@@ -124,44 +124,6 @@ struct AppIconView: View {
     }
 }
 
-/// Rounded panel used by every screen.
-struct Card<Content: View>: View {
-    @ViewBuilder var content: Content
-
-    var body: some View {
-        content
-            .padding(16)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Brand.card, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-            .overlay(
-                RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .strokeBorder(.quaternary, lineWidth: 1)
-            )
-    }
-}
-
-/// Large colored header shown at the top of each screen.
-struct ScreenHeader: View {
-    let section: AppSection
-    var detail: String?
-
-    var body: some View {
-        HStack(spacing: 14) {
-            Image(systemName: section.symbol)
-                .font(.system(size: 26, weight: .semibold))
-                .foregroundStyle(.white)
-                .frame(width: 54, height: 54)
-                .background(section.tint.gradient, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-            VStack(alignment: .leading, spacing: 3) {
-                Text(section.title).font(.largeTitle.bold())
-                Text(detail ?? section.subtitle)
-                    .foregroundStyle(.secondary)
-            }
-            Spacer()
-        }
-    }
-}
-
 enum ByteFormat {
     static func string(_ bytes: Int64) -> String {
         ByteCountFormatter.string(fromByteCount: bytes, countStyle: .file)

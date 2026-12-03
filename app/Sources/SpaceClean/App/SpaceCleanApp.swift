@@ -18,7 +18,7 @@ struct SpaceCleanApp: App {
         WindowGroup("Space-Clean") {
             ContentView()
                 .environment(engine)
-                .frame(minWidth: 900, minHeight: 600)
+                .frame(minWidth: 1040, minHeight: 680)
         }
         .windowStyle(.hiddenTitleBar)
         .commands {

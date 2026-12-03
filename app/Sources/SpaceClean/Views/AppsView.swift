@@ -1,0 +1,301 @@
+import AppKit
+import SwiftUI
+
+/// One row of `sc uninstall --list` (JSON when piped).
+struct InstalledApp: Decodable, Hashable {
+    let name: String
+    let bundleID: String
+    let source: String
+    let uninstallName: String
+    let path: String
+    let size: String
+
+    enum CodingKeys: String, CodingKey {
+        case name, source, path, size
+        case bundleID = "bundle_id"
+        case uninstallName = "uninstall_name"
+    }
+}
+
+/// An installed app plus what the app reads from the bundle and Spotlight.
+struct AppRecord: Identifiable {
+    let app: InstalledApp
+    let version: String?
+    let lastUsed: Date?
+    let bytes: Int64
+
+    var id: String { app.path }
+}
+
+@Observable
+final class AppsModel {
+    enum Sort: String, CaseIterable {
+        case name = "Nome", size = "Tamanho", lastUsed = "Último uso"
+    }
+
+    private(set) var records: [AppRecord] = []
+    private(set) var running: Set<String> = []
+    private(set) var loading = false
+    private(set) var loaded = false
+    var errorText: String?
+    var selection = Set<String>()
+    var search = ""
+    var sort: Sort = .size
+    var ascending = false
+
+    var visible: [AppRecord] {
+        let filtered = search.isEmpty
+            ? records
+            : records.filter { $0.app.name.localizedCaseInsensitiveContains(search) }
+        let sorted: [AppRecord] = switch sort {
+        case .name:
+            filtered.sorted { $0.app.name.localizedStandardCompare($1.app.name) == .orderedAscending }
+        case .size:
+            filtered.sorted { $0.bytes < $1.bytes }
+        case .lastUsed:
+            filtered.sorted { ($0.lastUsed ?? .distantPast) < ($1.lastUsed ?? .distantPast) }
+        }
+        return ascending ? sorted : sorted.reversed()
+    }
+
+    var totalBytes: Int64 { records.reduce(0) { $0 + $1.bytes } }
+    var selected: [AppRecord] { records.filter { selection.contains($0.id) } }
+
+    func toggleSort(_ value: Sort) {
+        if sort == value {
+            ascending.toggle()
+        } else {
+            sort = value
+            ascending = value == .name
+        }
+    }
+
+    @MainActor
+    func load(engine: SCEngine) async {
+        loading = true
+        errorText = nil
+        defer { loading = false; loaded = true }
+        do {
+            let apps = try await engine.json([InstalledApp].self, ["uninstall", "--list"])
+            records = await Task.detached(priority: .userInitiated) {
+                apps.map { app in
+                    let url = URL(fileURLWithPath: app.path)
+                    let info = Bundle(url: url)?.infoDictionary
+                    let version = info?["CFBundleShortVersionString"] as? String
+                    let lastUsed = NSMetadataItem(url: url)?.value(forAttribute: "kMDItemLastUsedDate") as? Date
+                    return AppRecord(app: app, version: version, lastUsed: lastUsed, bytes: ByteParse.lastSize(in: app.size) ?? 0)
+                }
+            }.value
+            running = Set(NSWorkspace.shared.runningApplications.compactMap(\.bundleIdentifier))
+            selection.formIntersection(records.map(\.id))
+        } catch {
+            errorText = error.localizedDescription
+        }
+    }
+}
+
+struct AppsView: View {
+    @Bindable var model: AppsModel
+    @Environment(SCEngine.self) private var engine
+
+    var body: some View {
+        VStack(spacing: 0) {
+            toolbar
+                .padding(.horizontal, 28)
+                .padding(.top, 8)
+                .padding(.bottom, 10)
+
+            if model.loading && model.records.isEmpty {
+                ProgressView("Lendo os apps instalados...")
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else if let error = model.errorText, model.records.isEmpty {
+                FailureView(message: error) { Task { await model.load(engine: engine) } }
+            } else {
+                list
+            }
+        }
+        .overlay(alignment: .bottom) {
+            if !model.selection.isEmpty { selectionBar.transition(.move(edge: .bottom).combined(with: .opacity)) }
+        }
+        .animation(.spring(duration: 0.3), value: model.selection.isEmpty)
+        .task {
+            if !model.loaded { await model.load(engine: engine) }
+        }
+    }
+
+    private var toolbar: some View {
+        HStack(spacing: 6) {
+            Text("Desinstalar")
+                .font(.system(size: 12, weight: .semibold))
+                .padding(.horizontal, 12)
+                .padding(.vertical, 6)
+                .background(.white.opacity(0.14), in: Capsule())
+            Button {
+                Task { await model.load(engine: engine) }
+            } label: {
+                Image(systemName: "arrow.clockwise")
+                    .rotationEffect(.degrees(model.loading ? 360 : 0))
+                    .animation(model.loading ? .linear(duration: 1).repeatForever(autoreverses: false) : .default, value: model.loading)
+            }
+            .buttonStyle(ChipButtonStyle())
+            .help("Atualizar a lista")
+
+            Spacer()
+
+            ForEach(AppsModel.Sort.allCases, id: \.self) { sort in
+                Button {
+                    model.toggleSort(sort)
+                } label: {
+                    HStack(spacing: 3) {
+                        Text(sort.rawValue)
+                        if model.sort == sort {
+                            Image(systemName: model.ascending ? "arrow.up" : "arrow.down")
+                                .font(.system(size: 9, weight: .bold))
+                        }
+                    }
+                }
+                .buttonStyle(ChipButtonStyle(active: model.sort == sort))
+            }
+
+            HStack(spacing: 5) {
+                Image(systemName: "magnifyingglass").foregroundStyle(.white.opacity(0.5))
+                TextField("Buscar", text: $model.search)
+                    .textFieldStyle(.plain)
+                    .frame(width: 130)
+            }
+            .font(.system(size: 12))
+            .padding(.horizontal, 10)
+            .padding(.vertical, 6)
+            .background(.white.opacity(0.07), in: Capsule())
+            .padding(.leading, 6)
+        }
+    }
+
+    private var list: some View {
+        ScrollView {
+            LazyVStack(spacing: 2) {
+                HStack {
+                    Text("Apps instalados").font(.system(size: 12, weight: .semibold))
+                    Text("\(model.records.count)").font(.system(size: 12)).foregroundStyle(.white.opacity(0.5))
+                    Spacer()
+                    Text(ByteFormat.string(model.totalBytes))
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundStyle(.white.opacity(0.7))
+                }
+                .padding(.horizontal, 16)
+                .padding(.bottom, 6)
+
+                ForEach(model.visible) { record in
+                    AppRow(
+                        record: record,
+                        running: model.running.contains(record.app.bundleID),
+                        selected: model.selection.contains(record.id)
+                    ) {
+                        if model.selection.contains(record.id) {
+                            model.selection.remove(record.id)
+                        } else {
+                            model.selection.insert(record.id)
+                        }
+                    }
+                }
+            }
+            .padding(.horizontal, 12)
+            .padding(.bottom, model.selection.isEmpty ? 16 : 90)
+        }
+    }
+
+    private var selectionBar: some View {
+        let chosen = model.selected
+        let bytes = chosen.reduce(Int64(0)) { $0 + $1.bytes }
+        return HStack(spacing: 14) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(chosen.count == 1 ? "1 app selecionado" : "\(chosen.count) apps selecionados")
+                    .font(.system(size: 14, weight: .semibold))
+                Text("\(ByteFormat.string(bytes)) mais os arquivos que eles deixam")
+                    .font(.system(size: 11.5))
+                    .foregroundStyle(.white.opacity(0.6))
+            }
+            Spacer()
+            Button("Limpar seleção") { model.selection.removeAll() }
+                .buttonStyle(ChipButtonStyle())
+            Button {
+                engine.openInTerminal(["uninstall"] + chosen.map(\.app.uninstallName))
+            } label: {
+                Label("Desinstalar", systemImage: "trash")
+            }
+            .buttonStyle(PillButtonStyle(tint: Color(hex: 0xFF8A8A)))
+        }
+        .padding(.horizontal, 20)
+        .padding(.vertical, 12)
+        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(.white.opacity(0.1)))
+        .padding(.horizontal, 28)
+        .padding(.bottom, 18)
+    }
+}
+
+private struct AppRow: View {
+    let record: AppRecord
+    let running: Bool
+    let selected: Bool
+    let toggle: () -> Void
+    @State private var hovering = false
+
+    private static let relative: RelativeDateTimeFormatter = {
+        let formatter = RelativeDateTimeFormatter()
+        formatter.locale = Locale(identifier: "pt_BR")
+        formatter.unitsStyle = .full
+        return formatter
+    }()
+
+    var body: some View {
+        Button(action: toggle) {
+            HStack(spacing: 14) {
+                Image(nsImage: NSWorkspace.shared.icon(forFile: record.app.path))
+                    .resizable()
+                    .frame(width: 38, height: 38)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(record.app.name).font(.system(size: 14, weight: .semibold))
+                    HStack(spacing: 0) {
+                        Text(meta)
+                        if running {
+                            Text(" · ").foregroundStyle(.white.opacity(0.4))
+                            Text("aberto agora").foregroundStyle(Color(hex: 0x5FD38D))
+                        }
+                    }
+                    .font(.system(size: 11.5))
+                    .foregroundStyle(.white.opacity(0.55))
+                }
+                Spacer()
+                Image(systemName: selected ? "checkmark.square.fill" : "square")
+                    .font(.system(size: 18))
+                    .foregroundStyle(selected ? Color(hex: 0xB78CFF) : .white.opacity(0.35))
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 10)
+            .background(
+                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    .fill(.white.opacity(selected ? 0.10 : (hovering ? 0.05 : 0)))
+            )
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .onHover { hovering = $0 }
+        .contextMenu {
+            Button("Mostrar no Finder") {
+                NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: record.app.path)])
+            }
+        }
+    }
+
+    private var meta: String {
+        var parts: [String] = []
+        if let version = record.version, !version.isEmpty { parts.append(version) }
+        parts.append(ByteFormat.string(record.bytes))
+        if let date = record.lastUsed, !running {
+            parts.append("aberto " + Self.relative.localizedString(for: date, relativeTo: .now))
+        }
+        if record.app.source != "App" { parts.append(record.app.source) }
+        return parts.joined(separator: " · ")
+    }
+}
