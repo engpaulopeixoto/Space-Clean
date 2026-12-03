@@ -2,6 +2,10 @@
 
 App em SwiftUI que mostra o Space-Clean numa janela: barra lateral com **Limpar**, **Desinstalar**, **Otimizar**, **Analisar** e **Status**. Todo o trabalho é feito pelo comando `spaceclean` (o mesmo do terminal); o app só mostra prévias e dados, e as ações que apagam algo abrem no Terminal para você confirmar.
 
+## Organizar a barra de menus
+
+No painel da barra de menus, **Organizar a barra de menus** coloca dois itens na barra: um separador `|` e uma seta. Segure ⌘ e arraste para a esquerda do separador os ícones que quer esconder; a seta mostra e oculta esses ícones (clique direito na seta abre as opções). O botão de relógio faz os ícones se esconderem sozinhos 10 segundos depois de aparecerem. Para testar sem mexer nas suas preferências: `SPACECLEAN_ORGANIZER_TEST=1 swift run` liga, oculta e mostra, e imprime a posição dos itens.
+
 ## Rodar durante o desenvolvimento
 
 ```bash
