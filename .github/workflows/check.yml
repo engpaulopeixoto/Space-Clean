@@ -108,13 +108,23 @@ jobs:
           install-only: true
           skip-cache: true
 
+      # Space-Clean has no windows branch (only the upstream project does), so
+      # the skill audit checks the Windows side only when that branch exists.
       - name: Fetch the Windows CLI for the skill audit
-        run: git fetch --no-tags --depth=1 origin windows:refs/remotes/origin/windows
+        id: windows
+        run: |
+          if git ls-remote --exit-code --heads origin windows > /dev/null; then
+            git fetch --no-tags --depth=1 origin windows:refs/remotes/origin/windows
+            echo "require=1" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::No windows branch; the skill audit checks the macOS side only."
+            echo "require=0" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Fetch recent history for the skill version check
         run: git fetch --no-tags --deepen=100 origin "$GITHUB_SHA"
 
       - name: Run check script
         env:
-          MOLE_SKILL_AUDIT_REQUIRE_WINDOWS: "1"
+          MOLE_SKILL_AUDIT_REQUIRE_WINDOWS: ${{ steps.windows.outputs.require }}
         run: ./scripts/check.sh --no-format
