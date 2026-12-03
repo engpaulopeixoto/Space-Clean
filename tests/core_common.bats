@@ -1828,3 +1828,24 @@ PROBE
     while IFS=: read -r _ count; do total=$((total + count)); done <<< "$output"
     [ "$total" -ge 20 ]
 }
+
+@test "mole_clean_section_skipped matches whole keys from SPACECLEAN_CLEAN_SKIP" {
+    # shellcheck disable=SC2016  # the inner bash expands these
+    run env HOME="$HOME" PROJECT_ROOT="$PROJECT_ROOT" SPACECLEAN_CLEAN_SKIP="system, developer,trash" /bin/bash --noprofile --norc -c '
+        source "$PROJECT_ROOT/lib/core/common.sh"
+        for key in system developer trash user dev app_caches; do
+            if mole_clean_section_skipped "$key"; then echo "$key=skip"; else echo "$key=run"; fi
+        done
+    '
+    [ "$status" -eq 0 ] || return 1
+    [ "$output" = $'system=skip\ndeveloper=skip\ntrash=skip\nuser=run\ndev=run\napp_caches=run' ]
+}
+
+@test "mole_clean_section_skipped skips nothing when SPACECLEAN_CLEAN_SKIP is unset" {
+    # shellcheck disable=SC2016  # the inner bash expands these
+    run env -u SPACECLEAN_CLEAN_SKIP HOME="$HOME" PROJECT_ROOT="$PROJECT_ROOT" /bin/bash --noprofile --norc -c '
+        source "$PROJECT_ROOT/lib/core/common.sh"
+        mole_clean_section_skipped system && echo skip || echo run
+    '
+    [ "$output" = "run" ]
+}

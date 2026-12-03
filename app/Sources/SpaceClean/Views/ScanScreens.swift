@@ -1,0 +1,257 @@
+import SwiftUI
+
+// MARK: - Limpar
+
+struct CleanView: View {
+    @Bindable var model: ScanModel
+    let run: CleanRunModel
+    @Environment(SCEngine.self) private var engine
+
+    var body: some View {
+        switch run.phase {
+        case .running:
+            CleanRunningView(run: run)
+        case .finished:
+            CleanFinishedView(run: run) {
+                run.reset()
+                model.reset()
+            }
+        case let .failed(message):
+            FailureView(message: message) {
+                run.reset()
+                model.start(engine: engine, command: "clean")
+            }
+        case .idle:
+            preview
+        }
+    }
+
+    @ViewBuilder private var preview: some View {
+        switch model.phase {
+        case .idle where ProcessInfo.processInfo.environment["SPACECLEAN_AUTOSCAN"] == "1":
+            // Development aid: start the preview at once (for screenshots).
+            Color.clear.onAppear { model.start(engine: engine, command: "clean") }
+        case .idle:
+            Hero(planet: .ocean, ring: true,
+                 title: "Espaço de sobra para o que importa",
+                 message: "Encontra caches, logs, arquivos temporários e restos de apps que só ocupam espaço. Nesta etapa nada é apagado.") {
+                Button("Analisar") { model.start(engine: engine, command: "clean") }
+                    .buttonStyle(PillButtonStyle())
+                    .keyboardShortcut(.defaultAction)
+            }
+        case .scanning:
+            ScanningView(planet: .ocean, ring: true, model: model, showBytes: true)
+        case .done where model.filledSections.isEmpty:
+            Hero(planet: .ocean, ring: true,
+                 title: "Tudo limpo",
+                 message: "Não há nada para liberar agora.") {
+                Button("Analisar de novo") { model.start(engine: engine, command: "clean") }
+                    .buttonStyle(PillButtonStyle(prominent: false))
+            }
+        case .done:
+            CleanReviewView(model: model) {
+                let skip = CleanCategory.allKeys.filter { !model.selected.contains($0) }
+                run.start(engine: engine, skip: skip)
+            }
+        case let .failed(message):
+            FailureView(message: message) { model.start(engine: engine, command: "clean") }
+        }
+    }
+}
+
+// MARK: - Shared pieces
+
+/// Big planet, a title, a short text and the screen's main buttons.
+struct Hero<Actions: View>: View {
+    let planet: PlanetStyle
+    let ring: Bool
+    let title: String
+    let message: String
+    @ViewBuilder var actions: Actions
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Spacer(minLength: 10)
+            PlanetView(style: planet, size: ring ? 400 : 300, ring: ring)
+                .frame(height: 300)
+            Text(title)
+                .font(.system(size: 24, weight: .bold))
+                .padding(.top, 8)
+            Text(message)
+                .font(.system(size: 14))
+                .foregroundStyle(.white.opacity(0.65))
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: 440)
+                .padding(.top, 8)
+            actions
+                .padding(.top, 26)
+            Spacer(minLength: 10)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .padding(.horizontal, 30)
+    }
+}
+
+/// Planet with a small moon in orbit while the preview runs.
+private struct ScanningView: View {
+    let planet: PlanetStyle
+    let ring: Bool
+    let model: ScanModel
+    let showBytes: Bool
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Spacer(minLength: 10)
+            ZStack {
+                PlanetView(style: planet, size: ring ? 380 : 280, ring: ring)
+                OrbitingMoon(radius: ring ? 175 : 150)
+            }
+            .frame(width: 380, height: 300)
+            Text(showBytes && model.totalBytes > 0 ? ByteFormat.string(model.totalBytes) : "Analisando...")
+                .font(.system(size: 30, weight: .bold, design: .rounded))
+                .contentTransition(.numericText())
+                .animation(.default, value: model.totalBytes)
+                .padding(.top, 6)
+            Text(model.current.map { "Verificando \($0)" } ?? "Preparando...")
+                .foregroundStyle(.white.opacity(0.6))
+                .padding(.top, 6)
+            Button("Parar") { model.cancel() }
+                .buttonStyle(PillButtonStyle(prominent: false))
+                .padding(.top, 24)
+            Spacer(minLength: 10)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+}
+
+struct OrbitingMoon: View {
+    let radius: CGFloat
+
+    var body: some View {
+        TimelineView(.animation) { timeline in
+            let t = timeline.date.timeIntervalSinceReferenceDate
+            let angle = t * 1.6
+            Circle()
+                .fill(RadialGradient(colors: [.white, Color(hex: 0x9FB4C8)], center: .topLeading, startRadius: 0, endRadius: 16))
+                .frame(width: 14, height: 14)
+                .shadow(color: .white.opacity(0.6), radius: 6)
+                .offset(x: cos(angle) * radius, y: sin(angle) * radius * 0.32)
+                .rotationEffect(.degrees(-16))
+        }
+        .allowsHitTesting(false)
+    }
+}
+
+/// Summary column on the left, the preview's groups on the right.
+private struct ResultsLayout<Summary: View>: View {
+    let model: ScanModel
+    let showBytes: Bool
+    @ViewBuilder var summary: Summary
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 26) {
+            VStack(spacing: 6) {
+                summary
+                Spacer(minLength: 0)
+            }
+            .frame(width: 300)
+            .padding(.top, 10)
+
+            ScrollView {
+                LazyVStack(spacing: 12) {
+                    ForEach(model.filledSections) { section in
+                        SectionCard(section: section, showBytes: showBytes)
+                    }
+                }
+                .padding(.vertical, 10)
+                .padding(.trailing, 6)
+            }
+            .scrollIndicators(.never)
+        }
+        .padding(.horizontal, 28)
+        .padding(.bottom, 16)
+    }
+}
+
+private struct SectionCard: View {
+    let section: ScanSection
+    let showBytes: Bool
+    @State private var expanded = true
+
+    var body: some View {
+        GlassCard(padding: 0) {
+            VStack(spacing: 0) {
+                Button {
+                    withAnimation(.easeInOut(duration: 0.2)) { expanded.toggle() }
+                } label: {
+                    HStack {
+                        Image(systemName: "chevron.right")
+                            .font(.system(size: 11, weight: .bold))
+                            .rotationEffect(.degrees(expanded ? 90 : 0))
+                            .foregroundStyle(.white.opacity(0.5))
+                        Text(section.name).font(.system(size: 14, weight: .semibold))
+                        Text("\(section.items.count)")
+                            .font(.system(size: 11, weight: .semibold))
+                            .foregroundStyle(.white.opacity(0.5))
+                        Spacer()
+                        if showBytes, section.bytes > 0 {
+                            Text(ByteFormat.string(section.bytes))
+                                .font(.system(size: 14, weight: .semibold, design: .rounded))
+                        }
+                    }
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 12)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+
+                if expanded {
+                    Divider().overlay(.white.opacity(0.06))
+                    ForEach(section.items) { item in
+                        HStack(spacing: 10) {
+                            Image(systemName: item.kind == .action ? "circle.fill" : "exclamationmark.circle.fill")
+                                .font(.system(size: item.kind == .action ? 5 : 12))
+                                .foregroundStyle(item.kind == .action ? .white.opacity(0.4) : Color(hex: 0xF5C26B))
+                                .frame(width: 14)
+                            VStack(alignment: .leading, spacing: 1) {
+                                Text(item.label).font(.system(size: 13))
+                                if !item.detail.isEmpty {
+                                    Text(item.detail)
+                                        .font(.system(size: 11))
+                                        .foregroundStyle(.white.opacity(0.5))
+                                }
+                            }
+                            Spacer()
+                            if showBytes, let bytes = item.bytes {
+                                Text(ByteFormat.string(bytes))
+                                    .font(.system(size: 12, design: .rounded))
+                                    .foregroundStyle(.white.opacity(0.7))
+                            }
+                        }
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 7)
+                    }
+                    .padding(.bottom, 6)
+                }
+            }
+        }
+    }
+}
+
+struct FailureView: View {
+    let message: String
+    let retry: () -> Void
+
+    var body: some View {
+        VStack(spacing: 14) {
+            Image(systemName: "exclamationmark.triangle.fill")
+                .font(.system(size: 36))
+                .foregroundStyle(Color(hex: 0xF5C26B))
+            Text("Não foi possível concluir").font(.system(size: 20, weight: .bold))
+            Text(message).foregroundStyle(.white.opacity(0.65))
+            Button("Tentar de novo", action: retry)
+                .buttonStyle(PillButtonStyle(prominent: false))
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+}

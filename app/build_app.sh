@@ -1,0 +1,81 @@
+#!/bin/bash
+# Builds "Space-Clean.app" from this Swift package.
+# usage: app/build_app.sh            -> app/build/Space-Clean.app
+#        app/build_app.sh --install  -> also copies it to /Applications
+set -euo pipefail
+
+APP_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+OUT="$APP_DIR/build/Space-Clean.app"
+
+cd "$APP_DIR"
+swift build -c release
+BIN="$(swift build -c release --show-bin-path)/SpaceClean"
+
+# Assemble and sign in a scratch folder outside the project. A project kept in
+# an iCloud Drive folder (Documents, Desktop) gets Finder information attached
+# to every new file, even right after `xattr -c`, and codesign refuses a bundle
+# that carries it ("resource fork, Finder information, or similar detritus").
+STAGE="$(mktemp -d "${TMPDIR:-/tmp}/spaceclean-app.XXXXXX")"
+trap 'rm -rf "$STAGE"' EXIT # SAFE: scratch folder this script created
+APP="$STAGE/Space-Clean.app"
+mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
+cp "$BIN" "$APP/Contents/MacOS/SpaceClean"
+
+# App icon: render the logo once at 1024 px, then let macOS make every size.
+ICONSET="$STAGE/AppIcon.iconset"
+mkdir -p "$ICONSET"
+"$BIN" --export-icon "$ICONSET/icon_512x512@2x.png"
+for size in 16 32 128 256 512; do
+    sips -z "$size" "$size" "$ICONSET/icon_512x512@2x.png" --out "$ICONSET/icon_${size}x${size}.png" > /dev/null
+    double=$((size * 2))
+    if [[ $size -lt 512 ]]; then
+        sips -z "$double" "$double" "$ICONSET/icon_512x512@2x.png" --out "$ICONSET/icon_${size}x${size}@2x.png" > /dev/null
+    fi
+done
+iconutil -c icns "$ICONSET" -o "$APP/Contents/Resources/AppIcon.icns"
+cat > "$APP/Contents/Info.plist" << 'PLIST'
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleName</key><string>Space-Clean</string>
+    <key>CFBundleDisplayName</key><string>Space-Clean</string>
+    <key>CFBundleIdentifier</key><string>com.engpaulopeixoto.spaceclean</string>
+    <key>CFBundleExecutable</key><string>SpaceClean</string>
+    <key>CFBundleIconFile</key><string>AppIcon</string>
+    <key>CFBundlePackageType</key><string>APPL</string>
+    <key>CFBundleShortVersionString</key><string>0.1.0</string>
+    <key>CFBundleVersion</key><string>1</string>
+    <key>CFBundleDevelopmentRegion</key><string>pt-BR</string>
+    <key>LSMinimumSystemVersion</key><string>14.0</string>
+    <key>NSHighResolutionCapable</key><true/>
+</dict>
+</plist>
+PLIST
+# Sign with the "Space-Clean Dev" certificate when this Mac has one
+# (app/make_signing_cert.sh creates it): the same signature on every build lets
+# macOS keep Full Disk Access and folder permissions. Without it, an ad-hoc
+# signature still runs, but macOS treats each build as a new app.
+SIGN_ID="${SPACECLEAN_SIGN_IDENTITY:-Space-Clean Dev}"
+if ! security find-certificate -c "$SIGN_ID" > /dev/null 2>&1; then
+    echo "Aviso: certificado \"$SIGN_ID\" não encontrado; assinando sem identidade (rode app/make_signing_cert.sh)." >&2
+    SIGN_ID="-"
+fi
+xattr -cr "$APP"
+codesign --force --sign "$SIGN_ID" "$APP" > /dev/null
+codesign --verify "$APP"
+
+# ditto keeps the signed bundle intact; attributes iCloud adds to the copy
+# later do not touch the signed contents.
+rm -rf "$OUT" # SAFE: build output this script owns
+mkdir -p "$(dirname "$OUT")"
+ditto "$APP" "$OUT"
+echo "Pronto: $OUT"
+
+if [[ "${1:-}" == "--install" ]]; then
+    DEST="/Applications/Space-Clean.app"
+    osascript -e 'quit app "Space-Clean"' > /dev/null 2>&1 || true
+    rm -rf "$DEST" # SAFE: the copy of this app that --install put there
+    ditto "$APP" "$DEST"
+    echo "Instalado: $DEST"
+fi

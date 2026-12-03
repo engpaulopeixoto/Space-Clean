@@ -2119,3 +2119,15 @@ mole_cleanup_targets_exist() {
     done
     return 1
 }
+
+# Sections the desktop app's checkboxes turned off, by key, comma separated:
+# SPACECLEAN_CLEAN_SKIP=system,developer,trash. The preview and the real run
+# read the same list, so the run removes only what the preview showed.
+# Keys: system user app_caches browsers cloud_office developer apps_utilities
+# virtualization app_support leftovers apple_silicon device_backups time_machine
+# trash (inside user)
+mole_clean_section_skipped() {
+    local key="$1"
+    [[ -n "${SPACECLEAN_CLEAN_SKIP:-}" ]] || return 1
+    [[ ",${SPACECLEAN_CLEAN_SKIP// /}," == *",${key},"* ]]
+}
