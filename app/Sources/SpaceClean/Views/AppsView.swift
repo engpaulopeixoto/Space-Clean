@@ -33,6 +33,13 @@ final class AppsModel {
         case name = "Nome", size = "Tamanho", lastUsed = "Último uso"
     }
 
+    enum Tab: String, CaseIterable {
+        case uninstall = "Desinstalar", update = "Atualizar"
+    }
+
+    var tab: Tab = ProcessInfo.processInfo.environment["SPACECLEAN_APPS_TAB"] == "update" ? .update : .uninstall
+    let updates = UpdatesModel()
+
     private(set) var records: [AppRecord] = []
     private(set) var running: Set<String> = []
     private(set) var loading = false
@@ -102,6 +109,44 @@ struct AppsView: View {
     @State private var authorizing = false
 
     var body: some View {
+        switch model.tab {
+        case .uninstall: uninstallBody
+        case .update: UpdatesView(model: model.updates, tabPicker: AnyView(tabPicker))
+        }
+    }
+
+    /// The two sub-tabs of Apps: remove apps, or bring them up to date.
+    private var tabPicker: some View {
+        HStack(spacing: 2) {
+            ForEach(AppsModel.Tab.allCases, id: \.self) { tab in
+                Button {
+                    withAnimation(.easeInOut(duration: 0.15)) { model.tab = tab }
+                } label: {
+                    HStack(spacing: 5) {
+                        Text(tab.rawValue)
+                        if tab == .update, model.updates.phase == .ready, !model.updates.updates.isEmpty {
+                            Text("\(model.updates.updates.count)")
+                                .font(.system(size: 10, weight: .bold))
+                                .padding(.horizontal, 5)
+                                .padding(.vertical, 1)
+                                .background(Color(hex: 0xB78CFF).opacity(0.35), in: Capsule())
+                        }
+                    }
+                    .font(.system(size: 12, weight: .semibold))
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 6)
+                    .background(model.tab == tab ? .white.opacity(0.14) : .clear, in: Capsule())
+                    .foregroundStyle(model.tab == tab ? .white : .white.opacity(0.6))
+                    .contentShape(Capsule())
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .padding(2)
+        .background(.white.opacity(0.05), in: Capsule())
+    }
+
+    private var uninstallBody: some View {
         VStack(spacing: 0) {
             toolbar
                 .padding(.horizontal, 28)
@@ -138,11 +183,7 @@ struct AppsView: View {
 
     private var toolbar: some View {
         HStack(spacing: 6) {
-            Text("Desinstalar")
-                .font(.system(size: 12, weight: .semibold))
-                .padding(.horizontal, 12)
-                .padding(.vertical, 6)
-                .background(.white.opacity(0.14), in: Capsule())
+            tabPicker
             Button {
                 Task { await model.load(engine: engine) }
             } label: {
