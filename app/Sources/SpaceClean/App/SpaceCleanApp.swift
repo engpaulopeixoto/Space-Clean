@@ -4,6 +4,7 @@ import SwiftUI
 struct SpaceCleanApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @State private var engine = SCEngine()
+    @State private var permissions = Permissions()
 
     init() {
         // `SpaceClean --export-icon <file.png>` renders the app icon and quits;
@@ -18,6 +19,7 @@ struct SpaceCleanApp: App {
         WindowGroup("Space-Clean") {
             ContentView()
                 .environment(engine)
+                .environment(permissions)
                 .frame(minWidth: 1040, minHeight: 680)
         }
         .windowStyle(.hiddenTitleBar)

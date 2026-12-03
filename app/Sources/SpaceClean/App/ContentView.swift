@@ -18,6 +18,8 @@ struct ContentView: View {
                     .padding(.top, 12)
                     .padding(.bottom, 6)
 
+                FullDiskAccessBanner()
+
                 Group {
                     if engine.executableURL == nil {
                         MissingCLIView()
@@ -90,12 +92,18 @@ private struct TopBar: View {
 
 private struct LogoMenu: View {
     @Environment(SCEngine.self) private var engine
+    @Environment(Permissions.self) private var permissions
 
     var body: some View {
         Menu {
             Button("Histórico de limpezas") { engine.openInTerminal(["history"]) }
             Button("Abrir o Space-Clean no Terminal") { engine.openInTerminal([]) }
-            Button("Usar Touch ID no lugar da senha") { engine.openInTerminal(["touchid"]) }
+            if !permissions.touchIDForSudo {
+                Button("Usar Touch ID no lugar da senha") { engine.openInTerminal(["touchid"]) }
+            }
+            Button(permissions.fullDiskAccess ? "Acesso Total ao Disco: ativo" : "Dar Acesso Total ao Disco…") {
+                permissions.openFullDiskAccessSettings()
+            }
             Divider()
             Button("Buscar atualizações") { engine.openInTerminal(["update"]) }
             Button("Sobre o Space-Clean") {
@@ -144,5 +152,42 @@ private struct MissingCLIView: View {
                 .frame(maxWidth: 460)
         }
         .padding(40)
+    }
+}
+
+/// Asks once for Full Disk Access, the macOS permission that stops the
+/// folder-by-folder prompts. Hidden once granted or dismissed.
+private struct FullDiskAccessBanner: View {
+    @Environment(Permissions.self) private var permissions
+    @AppStorage("fdaBannerDismissed") private var dismissed = false
+
+    var body: some View {
+        if !permissions.fullDiskAccess && !dismissed {
+            HStack(spacing: 12) {
+                Image(systemName: "externaldrive.badge.checkmark")
+                    .font(.system(size: 16))
+                    .foregroundStyle(Color(hex: 0xF5C26B))
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Dê o Acesso Total ao Disco uma vez")
+                        .font(.system(size: 12.5, weight: .semibold))
+                    Text("Assim o macOS para de pedir permissão pasta por pasta. Ative o Space-Clean (e o Terminal) em Ajustes › Privacidade e Segurança.")
+                        .font(.system(size: 11))
+                        .foregroundStyle(.white.opacity(0.65))
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 8)
+                Button("Abrir Ajustes") { permissions.openFullDiskAccessSettings() }
+                    .buttonStyle(ChipButtonStyle(active: true))
+                Button("Agora não") { dismissed = true }
+                    .buttonStyle(ChipButtonStyle())
+            }
+            .padding(.horizontal, 14)
+            .padding(.vertical, 10)
+            .background(.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 12))
+            .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(.white.opacity(0.08)))
+            .frame(maxWidth: 760)
+            .padding(.horizontal, 24)
+            .padding(.bottom, 6)
+        }
     }
 }

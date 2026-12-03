@@ -51,9 +51,17 @@ cat > "$APP/Contents/Info.plist" << 'PLIST'
 </dict>
 </plist>
 PLIST
-# Ad-hoc signature so macOS runs the local build.
+# Sign with the "Space-Clean Dev" certificate when this Mac has one
+# (app/make_signing_cert.sh creates it): the same signature on every build lets
+# macOS keep Full Disk Access and folder permissions. Without it, an ad-hoc
+# signature still runs, but macOS treats each build as a new app.
+SIGN_ID="${SPACECLEAN_SIGN_IDENTITY:-Space-Clean Dev}"
+if ! security find-certificate -c "$SIGN_ID" > /dev/null 2>&1; then
+    echo "Aviso: certificado \"$SIGN_ID\" não encontrado; assinando sem identidade (rode app/make_signing_cert.sh)." >&2
+    SIGN_ID="-"
+fi
 xattr -cr "$APP"
-codesign --force --sign - "$APP" > /dev/null
+codesign --force --sign "$SIGN_ID" "$APP" > /dev/null
 codesign --verify "$APP"
 
 # ditto keeps the signed bundle intact; attributes iCloud adds to the copy

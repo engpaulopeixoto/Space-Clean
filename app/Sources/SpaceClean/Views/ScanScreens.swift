@@ -288,6 +288,7 @@ private struct SectionCard: View {
 /// Shown when the preview skipped the system caches for lack of sudo.
 private struct AdminPreviewCard: View {
     @Environment(SCEngine.self) private var engine
+    @Environment(Permissions.self) private var permissions
 
     var body: some View {
         GlassCard(padding: 14) {
@@ -304,9 +305,11 @@ private struct AdminPreviewCard: View {
                         engine.openInTerminal(["clean", "--dry-run"], authenticateFirst: true)
                     }
                     .buttonStyle(ChipButtonStyle(active: true))
-                    Button("Usar Touch ID") { engine.openInTerminal(["touchid"]) }
-                        .buttonStyle(ChipButtonStyle())
-                        .help("Troca a senha do sudo pela digital, neste Mac")
+                    if !permissions.touchIDForSudo {
+                        Button("Usar Touch ID") { engine.openInTerminal(["touchid"]) }
+                            .buttonStyle(ChipButtonStyle())
+                            .help("Troca a senha do sudo pela digital, neste Mac")
+                    }
                 }
             }
         }
