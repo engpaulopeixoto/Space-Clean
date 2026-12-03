@@ -52,18 +52,64 @@ struct SpaceCleanApp: App {
 /// Started with `swift run`, the process is not an app bundle yet, so it has to
 /// ask macOS for a Dock icon and keyboard focus itself.
 final class AppDelegate: NSObject, NSApplicationDelegate {
+    /// Opened by macOS at login (the "Abrir ao iniciar" switch): start in the
+    /// menu bar only, with no window and no Dock icon.
+    private var launchedAtLogin = false
+
+    func applicationWillFinishLaunching(_ notification: Notification) {
+        let event = NSAppleEventManager.shared().currentAppleEvent
+        launchedAtLogin = event?.paramDescriptor(forKeyword: keyAEPropData)?.enumCodeValue == keyAELaunchedAsLogInItem
+            || ProcessInfo.processInfo.environment["SPACECLEAN_START_HIDDEN"] == "1"
+    }
+
     func applicationDidFinishLaunching(_ notification: Notification) {
-        NSApp.setActivationPolicy(.regular)
         // Run outside an app bundle (swift run) there is no .icns to show.
         if Bundle.main.bundleIdentifier == nil, let icon = AppIconView.image() {
             NSApp.applicationIconImage = icon
         }
-        NSApp.activate(ignoringOtherApps: true)
+        let center = NotificationCenter.default
+        center.addObserver(forName: NSWindow.didBecomeKeyNotification, object: nil, queue: .main) { note in
+            guard let window = note.object as? NSWindow, Self.isMainWindow(window) else { return }
+            MainActor.assumeIsolated { NSApp.setActivationPolicy(.regular) }
+        }
+        center.addObserver(forName: NSWindow.willCloseNotification, object: nil, queue: .main) { note in
+            guard let closing = note.object as? NSWindow, Self.isMainWindow(closing) else { return }
+            MainActor.assumeIsolated {
+                let others = NSApp.windows.filter { $0 !== closing && $0.isVisible && Self.isMainWindow($0) }
+                // Last window gone: leave the Dock, stay in the menu bar.
+                if others.isEmpty { NSApp.setActivationPolicy(.accessory) }
+            }
+        }
+
+        if launchedAtLogin {
+            NSApp.setActivationPolicy(.accessory)
+            // SwiftUI opens the window right after launch; close it once it exists.
+            DispatchQueue.main.async {
+                let windows = NSApp.windows.filter(Self.isMainWindow)
+                windows.forEach { $0.close() }
+                if ProcessInfo.processInfo.environment["SPACECLEAN_START_HIDDEN"] == "1" {
+                    FileHandle.standardError.write(Data("start-hidden: closed \(windows.count) of \(NSApp.windows.map { $0.identifier?.rawValue ?? "-" })\n".utf8))
+                }
+            }
+        } else {
+            NSApp.setActivationPolicy(.regular)
+            NSApp.activate(ignoringOtherApps: true)
+        }
         WindowSnapshot.scheduleIfRequested()
+    }
+
+    /// The app's own window, not the menu bar panel or a sheet.
+    nonisolated static func isMainWindow(_ window: NSWindow) -> Bool {
+        window.identifier?.rawValue.hasPrefix("main") == true
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
         false
+    }
+
+    /// Clicking the Dock icon with no window open brings the window back.
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        true
     }
 }
 

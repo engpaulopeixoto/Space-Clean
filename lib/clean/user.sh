@@ -41,7 +41,7 @@ _user_safe_clean_process_guarded() {
 }
 
 clean_trash() {
-    if is_path_whitelisted "$HOME/.Trash"; then
+    if mole_clean_section_skipped trash || is_path_whitelisted "$HOME/.Trash"; then
         return 0
     fi
     stop_section_spinner

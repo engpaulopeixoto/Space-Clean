@@ -5,6 +5,7 @@ struct ContentView: View {
     @State private var section: AppSection = .initial
     // Screen state lives here so results survive switching tabs.
     @State private var clean = ScanModel()
+    @State private var cleanRun = CleanRunModel()
     @State private var optimize = ScanModel()
     @State private var apps = AppsModel()
     @State private var analyze = AnalyzeModel()
@@ -27,7 +28,7 @@ struct ContentView: View {
                         MissingCLIView()
                     } else {
                         switch section {
-                        case .clean: CleanView(model: clean)
+                        case .clean: CleanView(model: clean, run: cleanRun)
                         case .apps: AppsView(model: apps)
                         case .optimize: OptimizeView(model: optimize)
                         case .analyze: AnalyzeView(model: analyze)

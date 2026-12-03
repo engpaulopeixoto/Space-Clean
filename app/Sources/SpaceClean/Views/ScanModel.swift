@@ -17,6 +17,8 @@ struct ScanSection: Identifiable {
     let id = UUID()
     let name: String
     var items: [ScanItem] = []
+    /// `sc clean` category key (SPACECLEAN_CLEAN_SKIP), nil for review-only.
+    var key: String? { CleanCategory.key(forSection: name) }
 
     var bytes: Int64 { items.reduce(0) { $0 + ($1.bytes ?? 0) } }
 }
@@ -38,6 +40,8 @@ final class ScanModel {
     /// The CLI's own "Espaço potencial" summary, when it prints one.
     private(set) var summary: String?
     private(set) var startedAt: Date?
+    /// Category keys the user left ticked for the real run.
+    var selected: Set<String> = []
     private var task: Task<Void, Never>?
 
     var current: String? { sections.last?.name }
@@ -52,6 +56,7 @@ final class ScanModel {
         sections = []
         notes = []
         summary = nil
+        selected = []
         startedAt = .now
         phase = .scanning
         task = Task { @MainActor in
@@ -59,6 +64,7 @@ final class ScanModel {
                 for try await line in engine.stream([command, "--dry-run"]) {
                     consume(line)
                 }
+                selected = Set(sections.compactMap { $0.items.isEmpty ? nil : $0.key })
                 phase = Task.isCancelled ? .idle : .done
             } catch is CancellationError {
                 phase = .idle
@@ -114,6 +120,18 @@ final class ScanModel {
             bytes: bytes,
             kind: marker == "○" ? .action : .attention
         )
+        // The Trash is emptied inside "User essentials"; the app offers it as
+        // a category of its own, as `SPACECLEAN_CLEAN_SKIP=trash` can skip it.
+        if label.hasPrefix("Lixeira") || label.hasPrefix("Trash") {
+            if let index = sections.firstIndex(where: { $0.name == CleanCategory.trashSection }) {
+                sections[index].items.append(item)
+            } else {
+                var trash = ScanSection(name: CleanCategory.trashSection)
+                trash.items.append(item)
+                sections.insert(trash, at: max(sections.count - 1, 0))
+            }
+            return
+        }
         sections[sections.count - 1].items.append(item)
     }
 

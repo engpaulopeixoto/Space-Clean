@@ -3,9 +3,9 @@ import Foundation
 import Observation
 
 /// Runs the `spaceclean` command line, which does all the real work.
-/// The app never deletes anything itself: previews run here, and every
-/// destructive command opens in Terminal, where the CLI asks for confirmation
-/// and for the administrator password exactly as it does when typed by hand.
+/// The app never deletes anything itself: the CLI does, with the same
+/// protections it has in Terminal. Previews and cleanup run here without a
+/// terminal; uninstall still opens in Terminal, where the CLI confirms.
 @Observable
 final class SCEngine {
     private(set) var executableURL: URL?
@@ -54,7 +54,7 @@ final class SCEngine {
     }
 
     /// Runs the CLI without a terminal and streams each output line.
-    func stream(_ arguments: [String]) -> AsyncThrowingStream<String, Error> {
+    func stream(_ arguments: [String], environment extra: [String: String] = [:]) -> AsyncThrowingStream<String, Error> {
         AsyncThrowingStream { continuation in
             guard let url = executableURL else {
                 continuation.finish(throwing: SCError.missingCLI)
@@ -63,7 +63,7 @@ final class SCEngine {
             let process = Process()
             process.executableURL = url
             process.arguments = arguments
-            process.environment = environment
+            process.environment = environment.merging(extra) { _, new in new }
             process.standardInput = FileHandle.nullDevice
             let pipe = Pipe()
             process.standardOutput = pipe

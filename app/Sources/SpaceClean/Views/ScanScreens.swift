@@ -4,9 +4,29 @@ import SwiftUI
 
 struct CleanView: View {
     @Bindable var model: ScanModel
+    let run: CleanRunModel
     @Environment(SCEngine.self) private var engine
 
     var body: some View {
+        switch run.phase {
+        case .running:
+            CleanRunningView(run: run)
+        case .finished:
+            CleanFinishedView(run: run) {
+                run.reset()
+                model.reset()
+            }
+        case let .failed(message):
+            FailureView(message: message) {
+                run.reset()
+                model.start(engine: engine, command: "clean")
+            }
+        case .idle:
+            preview
+        }
+    }
+
+    @ViewBuilder private var preview: some View {
         switch model.phase {
         case .idle where ProcessInfo.processInfo.environment["SPACECLEAN_AUTOSCAN"] == "1":
             // Development aid: start the preview at once (for screenshots).
@@ -29,28 +49,9 @@ struct CleanView: View {
                     .buttonStyle(PillButtonStyle(prominent: false))
             }
         case .done:
-            ResultsLayout(model: model, showBytes: true) {
-                PlanetView(style: .ocean, size: 220, ring: true).frame(height: 160)
-                Text(ByteFormat.string(model.totalBytes))
-                    .font(.system(size: 40, weight: .bold, design: .rounded))
-                Text("\(model.itemCount) itens podem ser liberados")
-                    .foregroundStyle(.white.opacity(0.65))
-                VStack(spacing: 10) {
-                    Button("Limpar agora") { engine.openInTerminal(["clean"]) }
-                        .buttonStyle(PillButtonStyle())
-                    Button("Analisar de novo") { model.start(engine: engine, command: "clean") }
-                        .buttonStyle(PillButtonStyle(prominent: false))
-                }
-                .padding(.top, 10)
-                Text("A limpeza abre no Terminal, onde você confirma e digita a senha de administrador se for preciso. O que vai para a Lixeira pode ser recuperado.")
-                    .font(.caption)
-                    .foregroundStyle(.white.opacity(0.45))
-                    .multilineTextAlignment(.center)
-                    .padding(.top, 4)
-                if model.needsAdmin {
-                    AdminPreviewCard()
-                        .padding(.top, 14)
-                }
+            CleanReviewView(model: model) {
+                let skip = CleanCategory.allKeys.filter { !model.selected.contains($0) }
+                run.start(engine: engine, skip: skip)
             }
         case let .failed(message):
             FailureView(message: message) { model.start(engine: engine, command: "clean") }
@@ -171,7 +172,7 @@ private struct ScanningView: View {
     }
 }
 
-private struct OrbitingMoon: View {
+struct OrbitingMoon: View {
     let radius: CGFloat
 
     var body: some View {

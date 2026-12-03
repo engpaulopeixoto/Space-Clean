@@ -1966,7 +1966,7 @@ perform_cleanup() {
             start_project_cache_prefetch
 
             # ===== 1. System =====
-            if [[ "$SYSTEM_CLEAN" == "true" ]]; then
+            if [[ "$SYSTEM_CLEAN" == "true" ]] && ! mole_clean_section_skipped system; then
                 start_section "System"
                 _run_cleanup_step clean_deep_system || return $?
                 _run_cleanup_step clean_local_snapshots || return $?
@@ -1982,87 +1982,111 @@ perform_cleanup() {
             fi
 
             # ===== 2. User essentials =====
-            start_section "$(mole_tr 'User essentials')"
-            _run_cleanup_step clean_user_essentials || return $?
-            _run_cleanup_step clean_finder_metadata || return $?
-            end_section
+            if ! mole_clean_section_skipped user; then
+                start_section "$(mole_tr 'User essentials')"
+                _run_cleanup_step clean_user_essentials || return $?
+                _run_cleanup_step clean_finder_metadata || return $?
+                end_section
+            fi
 
             # ===== 3. App caches (merged sandboxed and standard app caches) =====
-            start_section "$(mole_tr 'App caches')"
-            _run_cleanup_step clean_app_caches || return $?
-            end_section
+            if ! mole_clean_section_skipped app_caches; then
+                start_section "$(mole_tr 'App caches')"
+                _run_cleanup_step clean_app_caches || return $?
+                end_section
+            fi
 
             # ===== 4. Browsers =====
-            start_section "Browsers"
-            _run_cleanup_step clean_browsers || return $?
-            end_section
+            if ! mole_clean_section_skipped browsers; then
+                start_section "Browsers"
+                _run_cleanup_step clean_browsers || return $?
+                end_section
+            fi
 
             # ===== 5. Cloud & Office =====
-            start_section "$(mole_tr 'Cloud & Office')"
-            local _perf_cloud_office_start
-            debug_timer_start _perf_cloud_office_start
-            local cloud_office_rc=0
-            _run_cleanup_step run_cloud_and_office_cleanup || cloud_office_rc=$?
-            debug_timer_end "cleanup step: run_cloud_and_office_cleanup" \
-                _perf_cloud_office_start
-            if [[ $cloud_office_rc -ne 0 ]]; then
-                if mole_rc_timeout_or_signal "$cloud_office_rc"; then
-                    _mole_record_clean_cancellation "$cloud_office_rc"
-                    return "$cloud_office_rc"
-                else
-                    log_warning "$(mole_t 'Cloud & Office cleanup failed with exit code %s' "$cloud_office_rc")"
+            if ! mole_clean_section_skipped cloud_office; then
+                start_section "$(mole_tr 'Cloud & Office')"
+                local _perf_cloud_office_start
+                debug_timer_start _perf_cloud_office_start
+                local cloud_office_rc=0
+                _run_cleanup_step run_cloud_and_office_cleanup || cloud_office_rc=$?
+                debug_timer_end "cleanup step: run_cloud_and_office_cleanup" \
+                    _perf_cloud_office_start
+                if [[ $cloud_office_rc -ne 0 ]]; then
+                    if mole_rc_timeout_or_signal "$cloud_office_rc"; then
+                        _mole_record_clean_cancellation "$cloud_office_rc"
+                        return "$cloud_office_rc"
+                    else
+                        log_warning "$(mole_t 'Cloud & Office cleanup failed with exit code %s' "$cloud_office_rc")"
+                    fi
                 fi
+                end_section
             fi
-            end_section
 
             # ===== 6. Developer tools (merged CLI and GUI tooling) =====
-            start_section "$(mole_tr 'Developer tools')"
-            _run_cleanup_step clean_developer_tools || return $?
-            end_section
+            if ! mole_clean_section_skipped developer; then
+                start_section "$(mole_tr 'Developer tools')"
+                _run_cleanup_step clean_developer_tools || return $?
+                end_section
+            fi
 
             # ===== 7. Apps & utilities =====
-            start_section "$(mole_tr 'Apps & utilities')"
-            _run_cleanup_step clean_user_gui_applications || return $?
-            end_section
+            if ! mole_clean_section_skipped apps_utilities; then
+                start_section "$(mole_tr 'Apps & utilities')"
+                _run_cleanup_step clean_user_gui_applications || return $?
+                end_section
+            fi
 
             # ===== 8. Virtualization =====
-            start_section "Virtualization"
-            _run_cleanup_step clean_virtualization_tools || return $?
-            end_section
+            if ! mole_clean_section_skipped virtualization; then
+                start_section "Virtualization"
+                _run_cleanup_step clean_virtualization_tools || return $?
+                end_section
+            fi
 
             # ===== 9. Application Support =====
-            start_section "$(mole_tr 'Application Support')"
-            _run_cleanup_step clean_application_support_logs || return $?
-            end_section
+            if ! mole_clean_section_skipped app_support; then
+                start_section "$(mole_tr 'Application Support')"
+                _run_cleanup_step clean_application_support_logs || return $?
+                end_section
+            fi
 
             # ===== 10. App leftovers =====
-            start_section "$(mole_tr 'App leftovers')"
-            _run_cleanup_step clean_orphaned_app_data || return $?
-            _run_cleanup_step clean_orphaned_system_services || return $?
-            # No stale-LaunchServices step here. An earlier note said
-            # `lsregister -u` fails with -10814 for an app that is already
-            # gone; on macOS 27.0.1 (2026-10-27) it exits 0 and the record
-            # leaves the dump, so only the product decision keeps this out.
-            # `sc optimize` no longer rebuilds LaunchServices either: the
-            # rebuild made a running VPN extension read as reinstalled.
-            _run_cleanup_step clean_orphaned_container_stubs || return $?
-            _run_cleanup_step show_user_launch_agent_hint_notice || return $?
-            end_section
+            if ! mole_clean_section_skipped leftovers; then
+                start_section "$(mole_tr 'App leftovers')"
+                _run_cleanup_step clean_orphaned_app_data || return $?
+                _run_cleanup_step clean_orphaned_system_services || return $?
+                # No stale-LaunchServices step here. An earlier note said
+                # `lsregister -u` fails with -10814 for an app that is already
+                # gone; on macOS 27.0.1 (2026-10-27) it exits 0 and the record
+                # leaves the dump, so only the product decision keeps this out.
+                # `sc optimize` no longer rebuilds LaunchServices either: the
+                # rebuild made a running VPN extension read as reinstalled.
+                _run_cleanup_step clean_orphaned_container_stubs || return $?
+                _run_cleanup_step show_user_launch_agent_hint_notice || return $?
+                end_section
+            fi
 
             # ===== 11. Apple Silicon =====
-            _run_cleanup_step clean_apple_silicon_caches || return $?
+            if ! mole_clean_section_skipped apple_silicon; then
+                _run_cleanup_step clean_apple_silicon_caches || return $?
+            fi
 
             # ===== 12. Device backups & firmware =====
             # iOS backups are reported once, in the Large files section; a second
             # row here used a different size formatter and confused users.
-            start_section "$(mole_tr 'Device backups & firmware')"
-            _run_cleanup_step clean_cached_device_firmware || return $?
-            end_section
+            if ! mole_clean_section_skipped device_backups; then
+                start_section "$(mole_tr 'Device backups & firmware')"
+                _run_cleanup_step clean_cached_device_firmware || return $?
+                end_section
+            fi
 
             # ===== 13. Time Machine =====
-            start_section "$(mole_tr 'Time Machine')"
-            _run_cleanup_step clean_time_machine_failed_backups || return $?
-            end_section
+            if ! mole_clean_section_skipped time_machine; then
+                start_section "$(mole_tr 'Time Machine')"
+                _run_cleanup_step clean_time_machine_failed_backups || return $?
+                end_section
+            fi
 
             # ===== 14. Large files =====
             start_section "$(mole_tr 'Large files')"
