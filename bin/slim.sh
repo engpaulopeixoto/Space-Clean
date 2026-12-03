@@ -55,18 +55,18 @@ SLIM_FAILED_NAMES=()
 SLIM_FAILED_REASONS=()
 
 show_slim_help() {
-    echo "Usage: sc slim [OPTIONS]"
+    echo "$(mole_tr 'Usage: sc slim [OPTIONS]')"
     echo ""
-    echo "Remove the Intel code from universal apps on Apple Silicon."
-    echo "Each app is slimmed on a copy that must pass code signing and Gatekeeper"
-    echo "checks before it replaces the original, which moves to the Trash."
-    echo "App updates bring the Intel code back."
-    echo "Apps protected by ~/.config/spaceclean/whitelist are skipped."
+    echo "$(mole_tr 'Remove the Intel code from universal apps on Apple Silicon.')"
+    echo "$(mole_tr 'Each app is slimmed on a copy that must pass code signing and Gatekeeper')"
+    echo "$(mole_tr 'checks before it replaces the original, which moves to the Trash.')"
+    echo "$(mole_tr 'App updates bring the Intel code back.')"
+    echo "$(mole_tr 'Apps protected by ~/.config/spaceclean/whitelist are skipped.')"
     echo ""
-    echo "Options:"
-    echo "  --dry-run, -n     List apps and reclaimable space without changes"
-    echo "  --debug           Show why apps were skipped"
-    echo "  -h, --help        Show this help message"
+    echo "$(mole_tr 'Options:')"
+    echo "$(mole_tr '  --dry-run, -n     List apps and reclaimable space without changes')"
+    echo "$(mole_tr '  --debug           Show why apps were skipped')"
+    echo "$(mole_tr '  -h, --help        Show this help message')"
 }
 
 slim_app_roots() {
@@ -145,48 +145,48 @@ slim_skip_reason() {
         return
     }
     [[ -d "$app/Contents" ]] || {
-        echo "not an app bundle"
+        echo "$(mole_tr 'not an app bundle')"
         return
     }
     [[ -d "$app/Contents/_MASReceipt" ]] && {
-        echo "App Store app"
+        echo "$(mole_tr 'App Store app')"
         return
     }
     local owner
     owner=$("$STAT_BSD" -f %u "$app" 2> /dev/null || echo "")
     [[ "$owner" == "$(id -u)" ]] || {
-        echo "not owned by you"
+        echo "$(mole_tr 'not owned by you')"
         return
     }
     [[ -w "$(dirname "$app")" ]] || {
-        echo "folder not writable"
+        echo "$(mole_tr 'folder not writable')"
         return
     }
     if [[ -n "$(find "$app" ! -user "$(id -un)" -print -quit 2> /dev/null)" ]]; then
-        echo "contains files owned by another user"
+        echo "$(mole_tr 'contains files owned by another user')"
         return
     fi
     local bundle_id
     bundle_id=$(slim_plist_value "$app/Contents/Info.plist" CFBundleIdentifier || echo "")
     [[ -n "$bundle_id" ]] || {
-        echo "no bundle identifier"
+        echo "$(mole_tr 'no bundle identifier')"
         return
     }
     [[ "$bundle_id" == com.apple.* ]] && {
-        echo "Apple app"
+        echo "$(mole_tr 'Apple app')"
         return
     }
     if should_protect_path "$app" || should_protect_from_uninstall "$bundle_id" ||
         official_uninstaller_vendor "$bundle_id" "" "$app" > /dev/null; then
-        echo "protected app"
+        echo "$(mole_tr 'protected app')"
         return
     fi
     slim_app_prefers_rosetta "$bundle_id" && {
-        echo "set to open using Rosetta"
+        echo "$(mole_tr 'set to open using Rosetta')"
         return
     }
     if [[ "$check_running" == true ]] && slim_app_is_running "$app"; then
-        echo "still running"
+        echo "$(mole_tr 'still running')"
         return
     fi
     return 0
@@ -513,7 +513,7 @@ print_slim_list() {
         printf '  %s\n' "$(slim_display_row "${SLIM_APP_NAMES[i]}" "${SLIM_APP_BYTES[i]}" "$name_width")"
         total=$((total + SLIM_APP_BYTES[i]))
     done
-    printf '\n%s apps, %s of Intel code\n' "${#SLIM_APP_PATHS[@]}" "$(bytes_to_human "$total")"
+    printf "$(mole_tr '\n%s apps, %s of Intel code\n')" "${#SLIM_APP_PATHS[@]}" "$(bytes_to_human "$total")"
 }
 
 record_slim_failure() {
@@ -559,23 +559,23 @@ slim_verify_copy() {
 
     while IFS=$'\t' read -r rel _bytes; do
         slim_is_thin_arm "$copy/$rel" || {
-            echo "Apple Silicon code missing"
+            echo "$(mole_tr 'Apple Silicon code missing')"
             return 1
         }
     done < "$plan_file"
 
     run_with_timeout "$SLIM_VERIFY_TIMEOUT_SEC" codesign --verify --deep --strict "$copy" > /dev/null 2>&1 < /dev/null || {
-        echo "code signature check failed"
+        echo "$(mole_tr 'code signature check failed')"
         return 1
     }
     local copy_team
     copy_team=$(slim_signing_team "$copy") || copy_team=""
     [[ "$copy_team" == "$team" ]] || {
-        echo "signing team changed"
+        echo "$(mole_tr 'signing team changed')"
         return 1
     }
     run_with_timeout "$SLIM_VERIFY_TIMEOUT_SEC" spctl --assess --type execute "$copy" > /dev/null 2>&1 < /dev/null || {
-        echo "Gatekeeper check failed"
+        echo "$(mole_tr 'Gatekeeper check failed')"
         return 1
     }
     return 0
@@ -741,7 +741,7 @@ select_slim_apps() {
 confirm_slim_selection() {
     local -a indices=("$@")
     local idx total=0 running=false tag
-    echo -e "\n${PURPLE_BOLD}Apps to slim:${NC}"
+    echo -e "$(mole_t '\n%sApps to slim:%s' "${PURPLE_BOLD}" "${NC}")"
     for idx in "${indices[@]}"; do
         tag=""
         if slim_app_is_running "${SLIM_APP_PATHS[idx]}"; then
@@ -753,8 +753,8 @@ confirm_slim_selection() {
         total=$((total + SLIM_APP_BYTES[idx]))
     done
     echo ""
-    echo -e "${GRAY}Originals move to the Trash. App updates bring the Intel code back.${NC}"
-    [[ "$running" == false ]] || echo -e "${GRAY}Running apps are skipped, quit them before you confirm.${NC}"
+    echo -e "$(mole_t '%sOriginals move to the Trash. App updates bring the Intel code back.%s' "${GRAY}" "${NC}")"
+    [[ "$running" == false ]] || echo -e "$(mole_t '%sRunning apps are skipped, quit them before you confirm.%s' "${GRAY}" "${NC}")"
     local app_text="apps"
     [[ ${#indices[@]} -gt 1 ]] || app_text="app"
     echo -ne "${PURPLE}${ICON_ARROW}${NC} Slim ${#indices[@]} ${app_text}, $(bytes_to_human "$total")  ${GREEN}Enter${NC} confirm, ${GRAY}ESC${NC} cancel: "
@@ -817,21 +817,21 @@ show_slim_summary() {
         if [[ "$reason" == "still running" ]]; then
             local them="them"
             [[ "$names" == *", "* ]] || them="it"
-            details+=("${GRAY}${ICON_REVIEW} Quit ${them}, then run sc slim again${NC}")
+            details+=("$(mole_t '%s%s Quit %s, then run sc slim again%s' "${GRAY}" "${ICON_REVIEW}" "${them}" "${NC}")")
         fi
     done
 
-    [[ ${#details[@]} -gt 0 ]] || details+=("No apps were slimmed")
+    [[ ${#details[@]} -gt 0 ]] || details+=("$(mole_tr 'No apps were slimmed')")
 
-    local title="Slim complete"
-    [[ $total_failed -eq 0 ]] || title="Slim incomplete"
+    local title="$(mole_tr 'Slim complete')"
+    [[ $total_failed -eq 0 ]] || title="$(mole_tr 'Slim incomplete')"
     print_summary_block "$title" "${details[@]}"
     printf '\n'
 }
 
 slim_preflight() {
     if ! slim_host_is_apple_silicon; then
-        printf 'sc slim needs an Apple Silicon Mac; on an Intel Mac the Intel code is the code that runs.\n' >&2
+        printf "$(mole_tr 'sc slim needs an Apple Silicon Mac; on an Intel Mac the Intel code is the code that runs.\n')" >&2
         return "$SLIM_EXIT_UNSUPPORTED"
     fi
     load_mole_whitelist "$HOME" || return 1
@@ -850,8 +850,8 @@ main() {
             "--debug") export MO_DEBUG=1 ;;
             "--dry-run" | "-n") export MOLE_DRY_RUN=1 ;;
             *)
-                echo "Unknown option: $arg" >&2
-                echo "Use 'sc slim --help' for supported options." >&2
+                echo "$(mole_t 'Unknown option: %s' "$arg")" >&2
+                echo "$(mole_tr 'Use '\''sc slim --help'\'' for supported options.')" >&2
                 exit 1
                 ;;
         esac
@@ -862,17 +862,17 @@ main() {
     [[ $rc -eq 0 ]] || return 1
 
     if [[ "${MOLE_DRY_RUN:-0}" == "1" ]]; then
-        echo -e "${YELLOW}${ICON_DRY_RUN} DRY RUN MODE${NC}, No apps will be changed"
+        echo -e "$(mole_t '%s%s DRY RUN MODE%s, No apps will be changed' "${YELLOW}" "${ICON_DRY_RUN}" "${NC}")"
         printf '\n'
     fi
 
-    [[ -t 1 ]] && start_inline_spinner "Scanning apps..."
+    [[ -t 1 ]] && start_inline_spinner "$(mole_tr 'Scanning apps...')"
     local collect_rc=0
     collect_slim_candidates || collect_rc=$?
     [[ -t 1 ]] && stop_inline_spinner
 
     if [[ $collect_rc -ne 0 ]]; then
-        echo -e "${GREEN}${ICON_SUCCESS}${NC} No apps with Intel code to remove"
+        echo -e "$(mole_t '%s%s%s No apps with Intel code to remove' "${GREEN}" "${ICON_SUCCESS}" "${NC}")"
         return 0
     fi
 
@@ -880,7 +880,7 @@ main() {
     if [[ "${MOLE_DRY_RUN:-0}" == "1" || ! -t 0 || ! -t 1 ]]; then
         print_slim_list
         if [[ "${MOLE_DRY_RUN:-0}" != "1" ]]; then
-            printf 'Run sc slim in a terminal to choose apps.\n'
+            printf "$(mole_tr 'Run sc slim in a terminal to choose apps.\n')"
         fi
         return 0
     fi
@@ -907,7 +907,7 @@ main() {
         [[ ${#indices[@]} -le 1 ]] || prefix="[$current/${#indices[@]}] "
         before=$total_slimmed
         failed_before=${#SLIM_FAILED_REASONS[@]}
-        [[ -t 1 ]] && start_inline_spinner "${prefix}Slimming ${name}..."
+        [[ -t 1 ]] && start_inline_spinner "$(mole_t '%sSlimming %s...' "${prefix}" "${name}")"
         slim_one_app "$idx" || slim_rc=$?
         [[ -t 1 ]] && stop_inline_spinner
         if [[ -t 1 && -n "$prefix" ]]; then

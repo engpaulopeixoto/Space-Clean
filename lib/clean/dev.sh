@@ -1,5 +1,6 @@
 #!/bin/bash
 # Developer Tools Cleanup Module
+declare -F mole_tr > /dev/null 2>&1 || source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../core/i18n.sh" 2> /dev/null || { mole_tr() { printf '%s' "$1"; }; mole_t() { local f="${1//\\/\\\\}"; shift; printf -- "$f" "$@"; }; } # shellcheck disable=SC2059 # i18n: mole_tr/mole_t, English fallback when sourced without its directory
 set -euo pipefail
 
 # Owner commands follow configured roots, so lexical policy alone cannot
@@ -91,10 +92,10 @@ clean_tool_cache() {
 
     if [[ -n "$cache_path" ]] && is_path_whitelisted "$cache_path"; then
         if [[ "$DRY_RUN" == "true" ]]; then
-            echo -e "  ${YELLOW}${ICON_DRY_RUN}${NC} $description · would skip (whitelist)"
+            echo -e "$(mole_t '  %s%s%s %s · would skip (whitelist)' "${YELLOW}" "${ICON_DRY_RUN}" "${NC}" "$description")"
             note_activity
         else
-            echo -e "  ${GREEN}${ICON_SUCCESS}${NC} $description · skipped (whitelist)"
+            echo -e "$(mole_t '  %s%s%s %s · skipped (whitelist)' "${GREEN}" "${ICON_SUCCESS}" "${NC}" "$description")"
             note_activity
         fi
         log_operation "${MOLE_CURRENT_COMMAND:-clean}" "SKIPPED" "$cache_path" "whitelist"
@@ -115,7 +116,7 @@ clean_tool_cache() {
     if [[ "$DRY_RUN" != "true" ]]; then
         local command_rc=0
         if [[ -t 1 ]]; then
-            start_section_spinner "Cleaning $description..."
+            start_section_spinner "$(mole_t 'Cleaning %s...' "$description")"
         fi
         # The owner command reports nothing Space-Clean can parse, so the row measures
         # its root before and after and counts only what disappeared. Roots
@@ -181,7 +182,7 @@ clean_tool_cache() {
             return "$command_rc"
         fi
     else
-        echo -e "  ${YELLOW}${ICON_DRY_RUN}${NC} $description · would clean"
+        echo -e "$(mole_t '  %s%s%s %s · would clean' "${YELLOW}" "${ICON_DRY_RUN}" "${NC}" "$description")"
         note_activity
     fi
     return 0
@@ -205,7 +206,7 @@ clean_corepack_cache() {
     if command -v corepack > /dev/null 2>&1 && COREPACK_ENABLE_NETWORK=0 COREPACK_ENABLE_DOWNLOAD_PROMPT=0 run_with_timeout "$MOLE_TIMEOUT_QUICK_DETECT_SEC" corepack --version > /dev/null 2>&1; then
         COREPACK_ENABLE_DOWNLOAD_PROMPT=0 clean_tool_cache "Corepack cache" "$corepack_home" run_with_timeout "$MOLE_TIMEOUT_PKG_CLEANUP_SEC" corepack cache clean || return $?
     else
-        safe_clean "$corepack_home"/* "Corepack cache"
+        safe_clean "$corepack_home"/* "$(mole_tr 'Corepack cache')"
     fi
 }
 
@@ -365,7 +366,7 @@ clean_github_cli_cache() {
     fi
 
     if [[ "$DRY_RUN" == "true" ]]; then
-        echo -e "  ${YELLOW}${ICON_DRY_RUN}${NC} GitHub CLI cache · would clean"
+        echo -e "$(mole_t '  %s%s%s GitHub CLI cache · would clean' "${YELLOW}" "${ICON_DRY_RUN}" "${NC}")"
         note_activity
         return 0
     fi
@@ -373,7 +374,7 @@ clean_github_cli_cache() {
     local _MOLE_GITHUB_CLI_CLEAR_REASON=""
     local clear_status=0
     if [[ -t 1 ]]; then
-        start_section_spinner "Cleaning GitHub CLI cache..."
+        start_section_spinner "$(mole_tr 'Cleaning GitHub CLI cache...')"
     fi
     _run_github_cli_clear_cache_bound "$physical_cache_path" \
         "$expected_parent" "$expected_parent_id" "$expected_target_id" \
@@ -383,7 +384,7 @@ clean_github_cli_cache() {
     fi
 
     if [[ $clear_status -eq 0 ]]; then
-        echo -e "  ${GREEN}${ICON_SUCCESS}${NC} GitHub CLI cache"
+        echo -e "$(mole_t '  %s%s%s GitHub CLI cache' "${GREEN}" "${ICON_SUCCESS}" "${NC}")"
         note_activity
         log_operation "${MOLE_CURRENT_COMMAND:-clean}" "REMOVED" "$cache_path" "owner command: GitHub CLI cache"
         return 0
@@ -397,11 +398,11 @@ clean_github_cli_cache() {
             mole_defer_cleanup_family "GitHub CLI"
             ;;
         "process state unknown" | "cache path changed" | "owner cleanup failed")
-            echo -e "  ${GRAY}${ICON_WARNING}${NC} GitHub CLI cache · stopped (${_MOLE_GITHUB_CLI_CLEAR_REASON})"
+            echo -e "$(mole_t '  %s%s%s GitHub CLI cache · stopped (%s)' "${GRAY}" "${ICON_WARNING}" "${NC}" "${_MOLE_GITHUB_CLI_CLEAR_REASON}")"
             note_activity
             ;;
         *)
-            echo -e "  ${GRAY}${ICON_WARNING}${NC} GitHub CLI cache · stopped (owner cleanup failed)"
+            echo -e "$(mole_t '  %s%s%s GitHub CLI cache · stopped (owner cleanup failed)' "${GRAY}" "${ICON_WARNING}" "${NC}")"
             note_activity
             ;;
     esac
@@ -450,9 +451,9 @@ clean_conda_metadata_caches() {
     )
     if conda_cache_whitelisted "${conda_pkg_roots[@]}"; then
         if [[ "$DRY_RUN" == "true" ]]; then
-            echo -e "  ${YELLOW}${ICON_DRY_RUN}${NC} conda index/tarball/log caches · would skip (whitelist)"
+            echo -e "$(mole_t '  %s%s%s conda index/tarball/log caches · would skip (whitelist)' "${YELLOW}" "${ICON_DRY_RUN}" "${NC}")"
         else
-            echo -e "  ${GREEN}${ICON_SUCCESS}${NC} conda index/tarball/log caches · skipped (whitelist)"
+            echo -e "$(mole_t '  %s%s%s conda index/tarball/log caches · skipped (whitelist)' "${GREEN}" "${ICON_SUCCESS}" "${NC}")"
             note_activity
         fi
         return 0
@@ -557,9 +558,9 @@ clean_micromamba_caches() {
     for root in "${pkg_roots[@]}"; do
         conda_cache_whitelisted "$root" || continue
         if [[ "$DRY_RUN" == "true" ]]; then
-            echo -e "  ${YELLOW}${ICON_DRY_RUN}${NC} $description · would skip (whitelist)"
+            echo -e "$(mole_t '  %s%s%s %s · would skip (whitelist)' "${YELLOW}" "${ICON_DRY_RUN}" "${NC}" "$description")"
         else
-            echo -e "  ${GREEN}${ICON_SUCCESS}${NC} $description · skipped (whitelist)"
+            echo -e "$(mole_t '  %s%s%s %s · skipped (whitelist)' "${GREEN}" "${ICON_SUCCESS}" "${NC}" "$description")"
         fi
         note_activity
         log_operation "${MOLE_CURRENT_COMMAND:-clean}" "SKIPPED" "$root" "whitelist"
@@ -684,7 +685,7 @@ clean_pnpm_stores() {
     if pnpm_process_blocks_prune; then
         debug_log "pnpm process running or process state unknown, skipping store prune"
         if [[ "${DRY_RUN:-false}" == "true" ]]; then
-            echo -e "  ${YELLOW}${ICON_DRY_RUN}${NC} pnpm cache · would skip (pnpm busy)"
+            echo -e "$(mole_t '  %s%s%s pnpm cache · would skip (pnpm busy)' "${YELLOW}" "${ICON_DRY_RUN}" "${NC}")"
             note_activity
         fi
         return 0
@@ -713,7 +714,7 @@ clean_pnpm_stores() {
             continue
         fi
 
-        start_section_spinner "Checking pnpm store path..."
+        start_section_spinner "$(mole_tr 'Checking pnpm store path...')"
         store_path=$(COREPACK_ENABLE_NETWORK=0 COREPACK_ENABLE_DOWNLOAD_PROMPT=0 run_with_timeout \
             "$MOLE_TIMEOUT_QUICK_DETECT_SEC" "$pnpm_bin" store path 2> /dev/null) || store_path=""
         stop_section_spinner
@@ -775,7 +776,7 @@ clean_bun_cache() {
 
     local bun_cache_path="" cache_rc=0 bun_project_dir=""
     bun_project_dir=$(_bun_pm_project_dir) || return 0
-    if [[ -t 1 ]]; then start_section_spinner "Checking bun cache path..."; fi
+    if [[ -t 1 ]]; then start_section_spinner "$(mole_tr 'Checking bun cache path...')"; fi
     bun_cache_path=$(cd "$bun_project_dir" && run_with_timeout "$MOLE_TIMEOUT_QUICK_DETECT_SEC" bun pm cache 2> /dev/null) || cache_rc=$?
     if [[ -t 1 ]]; then stop_section_spinner; fi
     mole_rc_signal "$cache_rc" && return "$cache_rc"
@@ -815,7 +816,7 @@ clean_dev_npm() {
     local npm_cache_path="$npm_default_cache"
 
     if command -v npm > /dev/null 2>&1; then
-        start_section_spinner "Checking npm cache path..."
+        start_section_spinner "$(mole_tr 'Checking npm cache path...')"
         local npm_cache_rc=0
         npm_cache_path=$(run_with_timeout "$MOLE_TIMEOUT_QUICK_DETECT_SEC" npm config get cache 2> /dev/null) || npm_cache_rc=$?
         stop_section_spinner
@@ -853,24 +854,24 @@ clean_dev_npm() {
     # Clean custom npm cache path (if different from default)
     if [[ "$npm_cache_path_normalized" != "$npm_default_cache_normalized" ]]; then
         for i in "${!npm_residual_dirs[@]}"; do
-            safe_clean "$npm_cache_path/${npm_residual_dirs[$i]}"/* "${npm_descriptions[$i]} (custom path)"
+            safe_clean "$npm_cache_path/${npm_residual_dirs[$i]}"/* "$(mole_t '%s (custom path)' "${npm_descriptions[$i]}")"
         done
     fi
 
     clean_pnpm_stores || return $?
     # dlx is hard-safety whitelisted, which takes the whole pnpm root out of
     # the generic ~/Library/Caches sweep; name the rebuildable metadata here.
-    safe_clean "$HOME/Library/Caches/pnpm"/metadata*/* "pnpm metadata cache"
+    safe_clean "$HOME/Library/Caches/pnpm"/metadata*/* "$(mole_tr 'pnpm metadata cache')"
     clean_corepack_cache || return $?
     clean_bun_cache || return $?
 
     note_activity
-    safe_clean ~/.tnpm/_cacache/* "tnpm cache directory"
-    safe_clean ~/.tnpm/_logs/* "tnpm logs"
+    safe_clean ~/.tnpm/_cacache/* "$(mole_tr 'tnpm cache directory')"
+    safe_clean ~/.tnpm/_logs/* "$(mole_tr 'tnpm logs')"
     # Berry's global archives are installed dependencies loaded directly by
     # Plug'n'Play projects; keep them even when Yarn and Node are not running.
     # Keep the separate Classic download-cache target.
-    safe_clean ~/Library/Caches/Yarn/* "Yarn v1 cache"
+    safe_clean ~/Library/Caches/Yarn/* "$(mole_tr 'Yarn v1 cache')"
 }
 # Resolve a cache root to its physical location and prove that it remains a
 # descendant of its owner container. Both directories must be ordinary,
@@ -977,13 +978,13 @@ clean_guarded_dev_cache_root() {
 
     local physical_root=""
     if ! physical_root=$(guarded_dev_cache_root_physical_path "$container_root" "$cache_root"); then
-        echo -e "  ${GRAY}${ICON_WARNING}${NC} ${display_name} · stopped (cache path unsafe)"
+        echo -e "$(mole_t '  %s%s%s %s · stopped (cache path unsafe)' "${GRAY}" "${ICON_WARNING}" "${NC}" "${display_name}")"
         note_activity
         return 0
     fi
 
     if ! _mole_snapshot_path_identity "$container_root"; then
-        echo -e "  ${GRAY}${ICON_WARNING}${NC} ${display_name} · stopped (cache path unsafe)"
+        echo -e "$(mole_t '  %s%s%s %s · stopped (cache path unsafe)' "${GRAY}" "${ICON_WARNING}" "${NC}" "${display_name}")"
         note_activity
         return 0
     fi
@@ -991,7 +992,7 @@ clean_guarded_dev_cache_root() {
     local container_parent_id="$_MOLE_PATH_SNAPSHOT_PARENT_ID"
     local container_target_id="$_MOLE_PATH_SNAPSHOT_TARGET_ID"
     if ! _mole_snapshot_path_identity "$cache_root"; then
-        echo -e "  ${GRAY}${ICON_WARNING}${NC} ${display_name} · stopped (cache path unsafe)"
+        echo -e "$(mole_t '  %s%s%s %s · stopped (cache path unsafe)' "${GRAY}" "${ICON_WARNING}" "${NC}" "${display_name}")"
         note_activity
         return 0
     fi
@@ -1107,8 +1108,8 @@ clean_dev_python() {
             clean_tool_cache "pip cache" "$pip_cache_path" run_with_timeout "$MOLE_TIMEOUT_PKG_CLEANUP_SEC" pip3 cache purge || return $?
         fi
     fi
-    safe_clean ~/.pyenv/cache/* "pyenv cache"
-    safe_clean ~/.cache/poetry/* "Poetry cache"
+    safe_clean ~/.pyenv/cache/* "$(mole_tr 'pyenv cache')"
+    safe_clean ~/.cache/poetry/* "$(mole_tr 'Poetry cache')"
     # ~/Library/Caches/pypoetry is Poetry's macOS cache root, and its
     # virtualenvs child holds the live interpreters every project points at, so
     # that child is hard-safety whitelisted. Whitelisting a nested path also
@@ -1116,12 +1117,12 @@ clean_dev_python() {
     # user-cache sweep and the rebuildable siblings with it. Name those
     # siblings here: artifacts holds built wheels and cache holds repository
     # downloads, both of which Poetry refetches, while virtualenvs stays.
-    safe_clean ~/Library/Caches/pypoetry/artifacts/* "Poetry artifacts cache"
-    safe_clean ~/Library/Caches/pypoetry/cache/* "Poetry package cache"
+    safe_clean ~/Library/Caches/pypoetry/artifacts/* "$(mole_tr 'Poetry artifacts cache')"
+    safe_clean ~/Library/Caches/pypoetry/cache/* "$(mole_tr 'Poetry package cache')"
     clean_uv_cache || return $?
-    safe_clean ~/.cache/ruff/* "Ruff cache"
-    safe_clean ~/.cache/mypy/* "MyPy cache"
-    safe_clean ~/.pytest_cache/* "Pytest cache"
+    safe_clean ~/.cache/ruff/* "$(mole_tr 'Ruff cache')"
+    safe_clean ~/.cache/mypy/* "$(mole_tr 'MyPy cache')"
+    safe_clean ~/.pytest_cache/* "$(mole_tr 'Pytest cache')"
     clean_pyinstaller_bincache
     # Jupyter runtime files hold active kernel/server connections, not caches.
     # Hugging Face, PyTorch, TensorFlow and Weights & Biases keep downloaded
@@ -1249,14 +1250,14 @@ clean_go_cache_root() {
     # because `go clean -cache` empties the cache subdirectories and leaves the
     # root in place.
     if [[ "$cache_kind" == "GOMODCACHE" && -L "$cache_root" ]]; then
-        echo -e "  ${GRAY}${ICON_WARNING}${NC} ${display_name} · stopped (symlinked module root)"
+        echo -e "$(mole_t '  %s%s%s %s · stopped (symlinked module root)' "${GRAY}" "${ICON_WARNING}" "${NC}" "${display_name}")"
         note_activity
         return 0
     fi
 
     local physical_root=""
     if ! physical_root=$(go_cache_root_physical_path "$cache_root"); then
-        echo -e "  ${GRAY}${ICON_WARNING}${NC} ${display_name} · stopped (cache path unsafe)"
+        echo -e "$(mole_t '  %s%s%s %s · stopped (cache path unsafe)' "${GRAY}" "${ICON_WARNING}" "${NC}" "${display_name}")"
         note_activity
         return 0
     fi
@@ -1278,13 +1279,13 @@ clean_go_cache_root() {
         mole_defer_cleanup_family "Go"
         return 0
     elif [[ $process_state -ne 1 ]]; then
-        echo -e "  ${GRAY}${ICON_WARNING}${NC} ${display_name} · stopped (process state unknown)"
+        echo -e "$(mole_t '  %s%s%s %s · stopped (process state unknown)' "${GRAY}" "${ICON_WARNING}" "${NC}" "${display_name}")"
         note_activity
         return 0
     fi
 
     if ! _mole_snapshot_path_identity "$cache_root"; then
-        echo -e "  ${GRAY}${ICON_WARNING}${NC} ${display_name} · stopped (cache path unsafe)"
+        echo -e "$(mole_t '  %s%s%s %s · stopped (cache path unsafe)' "${GRAY}" "${ICON_WARNING}" "${NC}" "${display_name}")"
         note_activity
         return 0
     fi
@@ -1292,7 +1293,7 @@ clean_go_cache_root() {
     local lexical_parent_id="$_MOLE_PATH_SNAPSHOT_PARENT_ID"
     local lexical_target_id="$_MOLE_PATH_SNAPSHOT_TARGET_ID"
     if ! _mole_snapshot_path_identity "$physical_root"; then
-        echo -e "  ${GRAY}${ICON_WARNING}${NC} ${display_name} · stopped (cache path unsafe)"
+        echo -e "$(mole_t '  %s%s%s %s · stopped (cache path unsafe)' "${GRAY}" "${ICON_WARNING}" "${NC}" "${display_name}")"
         note_activity
         return 0
     fi
@@ -1304,7 +1305,7 @@ clean_go_cache_root() {
     local command_status=0
     local size_before_kb="" size_rc=0 freed_kb=0
     if [[ "$DRY_RUN" != "true" ]]; then
-        [[ -t 1 ]] && start_section_spinner "Cleaning $display_name..."
+        [[ -t 1 ]] && start_section_spinner "$(mole_t 'Cleaning %s...' "$display_name")"
         # Same before/after measurement as clean_tool_cache.
         size_before_kb=$(_owner_cache_size_kb "$cache_root") || size_rc=$?
         if mole_rc_signal "$size_rc"; then
@@ -1343,7 +1344,7 @@ clean_go_cache_root() {
 
     if [[ $command_status -eq 0 ]]; then
         if [[ "$DRY_RUN" == "true" ]]; then
-            echo -e "  ${YELLOW}${ICON_DRY_RUN}${NC} $display_name · would clean"
+            echo -e "$(mole_t '  %s%s%s %s · would clean' "${YELLOW}" "${ICON_DRY_RUN}" "${NC}" "$display_name")"
         elif ((freed_kb > 0)); then
             echo -e "  ${GREEN}${ICON_SUCCESS}${NC} $display_name · $(colorize_human_size "$(bytes_to_human_kb "$freed_kb")")"
             mole_add_cleaned_row 0 "$freed_kb"
@@ -1361,7 +1362,7 @@ clean_go_cache_root() {
         # A timed-out `go clean` skips this one cache instead of cancelling
         # unrelated cleanup, as clean_tool_cache does for its owner commands.
         # Go may already have removed part of the root, so say it stopped.
-        echo -e "  ${GRAY}${ICON_WARNING}${NC} ${display_name} · stopped (timed out)"
+        echo -e "$(mole_t '  %s%s%s %s · stopped (timed out)' "${GRAY}" "${ICON_WARNING}" "${NC}" "${display_name}")"
         note_activity
         log_warning_to_file "$display_name timed out after ${clean_budget}s and was skipped: go clean $clean_flag $physical_root"
         return 0
@@ -1374,10 +1375,10 @@ clean_go_cache_root() {
     if [[ "$_MOLE_GO_CACHE_BOUND_REASON" == "Go started" ]]; then
         mole_defer_cleanup_family "Go"
     elif [[ -n "$_MOLE_GO_CACHE_BOUND_REASON" ]]; then
-        echo -e "  ${GRAY}${ICON_WARNING}${NC} ${display_name} · stopped (${_MOLE_GO_CACHE_BOUND_REASON})"
+        echo -e "$(mole_t '  %s%s%s %s · stopped (%s)' "${GRAY}" "${ICON_WARNING}" "${NC}" "${display_name}" "${_MOLE_GO_CACHE_BOUND_REASON}")"
         note_activity
     else
-        echo -e "  ${GRAY}${ICON_WARNING}${NC} ${display_name} · stopped (owner cleanup failed)"
+        echo -e "$(mole_t '  %s%s%s %s · stopped (owner cleanup failed)' "${GRAY}" "${ICON_WARNING}" "${NC}" "${display_name}")"
         note_activity
     fi
     return 0
@@ -1449,10 +1450,10 @@ clean_dev_mise() {
         if [[ "${DRY_RUN:-false}" != "true" ]]; then
             clean_tool_cache "mise cache" "$mise_cache_path" run_with_timeout "$MOLE_TIMEOUT_PKG_CLEANUP_SEC" mise cache clear || return $?
         elif is_path_whitelisted "$mise_cache_path"; then
-            echo -e "  ${YELLOW}${ICON_DRY_RUN}${NC} mise cache · would skip (whitelist)"
+            echo -e "$(mole_t '  %s%s%s mise cache · would skip (whitelist)' "${YELLOW}" "${ICON_DRY_RUN}" "${NC}")"
             note_activity
         else
-            echo -e "  ${YELLOW}${ICON_DRY_RUN}${NC} mise cache · would clean"
+            echo -e "$(mole_t '  %s%s%s mise cache · would clean' "${YELLOW}" "${ICON_DRY_RUN}" "${NC}")"
             note_activity
         fi
         # The owner command is authoritative, including failure and timeout.
@@ -1460,7 +1461,7 @@ clean_dev_mise() {
         return 0
     fi
 
-    safe_clean "$mise_cache_path"/* "mise cache"
+    safe_clean "$mise_cache_path"/* "$(mole_tr 'mise cache')"
 }
 # Resolve a tool home from an optional env value plus default.
 # Only absolute paths without ".." / control characters are accepted from
@@ -1557,7 +1558,7 @@ clean_rust_dependency_cache_root() {
 
     local physical_root
     if ! physical_root=$(rust_cache_root_physical_path "$cargo_home" "$cache_root"); then
-        echo -e "  ${GRAY}${ICON_WARNING}${NC} ${display_name} · stopped (cache path leaves CARGO_HOME)"
+        echo -e "$(mole_t '  %s%s%s %s · stopped (cache path leaves CARGO_HOME)' "${GRAY}" "${ICON_WARNING}" "${NC}" "${display_name}")"
         note_activity
         return 0
     fi
@@ -1649,24 +1650,24 @@ clean_dev_rust() {
                 "${cargo_home}/registry/cache" \
                 "Rust cargo cache" || return 0
         else
-            echo -e "  ${GRAY}${ICON_WARNING}${NC} Rust dependency cache · stopped (process state unknown)"
+            echo -e "$(mole_t '  %s%s%s Rust dependency cache · stopped (process state unknown)' "${GRAY}" "${ICON_WARNING}" "${NC}")"
             note_activity
         fi
     fi
-    safe_clean "${rustup_home}/downloads"/* "Rustup downloads cache"
+    safe_clean "${rustup_home}/downloads"/* "$(mole_tr 'Rustup downloads cache')"
 }
 # Ruby/gem ecosystem caches (not installed versions).
 clean_dev_ruby() {
-    safe_clean ~/.rbenv/cache/* "rbenv download cache"
-    safe_clean ~/.gem/specs/* "gem spec cache"
-    safe_clean ~/.gem/ruby/*/cache/*.gem "gem package cache"
-    safe_clean ~/.bundle/cache/* "Ruby Bundler cache"
+    safe_clean ~/.rbenv/cache/* "$(mole_tr 'rbenv download cache')"
+    safe_clean ~/.gem/specs/* "$(mole_tr 'gem spec cache')"
+    safe_clean ~/.gem/ruby/*/cache/*.gem "$(mole_tr 'gem package cache')"
+    safe_clean ~/.bundle/cache/* "$(mole_tr 'Ruby Bundler cache')"
 }
 # Perl ecosystem caches (not installed modules).
 clean_dev_perl() {
     # ~/.cpan/sources is the distribution store CPAN installs from and reuses
     # across installs, so it stays. Only the throwaway build tree goes.
-    safe_clean ~/.cpan/build/* "CPAN build artifacts"
+    safe_clean ~/.cpan/build/* "$(mole_tr 'CPAN build artifacts')"
 }
 
 # Version folder names other than the one in use, host triple dropped
@@ -1794,9 +1795,9 @@ clean_docker_unused_data() {
 
     if is_path_whitelisted "$whitelist_path"; then
         if [[ "${DRY_RUN:-false}" == "true" ]]; then
-            echo -e "  ${YELLOW}${ICON_DRY_RUN}${NC} $description · would skip (whitelist)"
+            echo -e "$(mole_t '  %s%s%s %s · would skip (whitelist)' "${YELLOW}" "${ICON_DRY_RUN}" "${NC}" "$description")"
         else
-            echo -e "  ${GREEN}${ICON_SUCCESS}${NC} $description · skipped (whitelist)"
+            echo -e "$(mole_t '  %s%s%s %s · skipped (whitelist)' "${GREEN}" "${ICON_SUCCESS}" "${NC}" "$description")"
         fi
         note_activity
         log_operation "${MOLE_CURRENT_COMMAND:-clean}" "SKIPPED" "$whitelist_path" "whitelist"
@@ -1834,15 +1835,15 @@ clean_docker_unused_data() {
 
     if [[ "${DRY_RUN:-false}" == "true" ]]; then
         if [[ "$steps" == "image" ]]; then
-            echo -e "  ${YELLOW}${ICON_DRY_RUN}${NC} $description · would prune dangling images"
+            echo -e "$(mole_t '  %s%s%s %s · would prune dangling images' "${YELLOW}" "${ICON_DRY_RUN}" "${NC}" "$description")"
         else
-            echo -e "  ${YELLOW}${ICON_DRY_RUN}${NC} $description · would prune, build cache unused for 7 days"
+            echo -e "$(mole_t '  %s%s%s %s · would prune, build cache unused for 7 days' "${YELLOW}" "${ICON_DRY_RUN}" "${NC}" "$description")"
         fi
         note_activity
         return 0
     fi
 
-    [[ -t 1 ]] && start_section_spinner "Pruning Docker build cache..."
+    [[ -t 1 ]] && start_section_spinner "$(mole_tr 'Pruning Docker build cache...')"
     local total_bytes=0 step output rc bytes
     for step in $steps; do
         output="" rc=0
@@ -1901,11 +1902,11 @@ clean_dev_docker() {
         fi
         if [[ $size_rc -eq 0 && "$orb_size" =~ ^[0-9]+$ && "$orb_size" -gt 0 ]]; then
             note_activity
-            echo -e "  ${GRAY}${ICON_REVIEW}${NC} OrbStack container data · $(bytes_to_human $((orb_size * 1024)))"
+            echo -e "$(mole_t '  %s%s%s OrbStack container data · %s' "${GRAY}" "${ICON_REVIEW}" "${NC}" "$(bytes_to_human $((orb_size * 1024)))")"
             debug_log "OrbStack daemon-managed data left for manual prune ($orb_size KB)"
         fi
     fi
-    safe_clean ~/.docker/buildx/cache/* "Docker BuildX cache"
+    safe_clean ~/.docker/buildx/cache/* "$(mole_tr 'Docker BuildX cache')"
 }
 # Nix store garbage collection.
 # `nix-store --gc` removes only store paths no GC root references, so profile
@@ -1923,24 +1924,24 @@ clean_dev_nix() {
 # oidc-login, Azure kubelogin, aws-iam-authenticator).
 clean_dev_cloud() {
     clean_github_cli_cache || return $?
-    safe_clean ~/.kube/cache/discovery ~/.kube/cache/http "Kubernetes cache"
-    safe_clean ~/.local/share/containers/storage/tmp/* "Container storage temp"
-    safe_clean ~/.config/gcloud/logs/* "Google Cloud logs"
-    safe_clean ~/.azure/logs/* "Azure CLI logs"
+    safe_clean ~/.kube/cache/discovery ~/.kube/cache/http "$(mole_tr 'Kubernetes cache')"
+    safe_clean ~/.local/share/containers/storage/tmp/* "$(mole_tr 'Container storage temp')"
+    safe_clean ~/.config/gcloud/logs/* "$(mole_tr 'Google Cloud logs')"
+    safe_clean ~/.azure/logs/* "$(mole_tr 'Azure CLI logs')"
 }
 # Frontend build caches.
 clean_dev_frontend() {
-    safe_clean ~/.cache/typescript/* "TypeScript cache"
-    safe_clean ~/.cache/electron/* "Electron cache"
-    safe_clean ~/.cache/node-gyp/* "node-gyp cache"
-    safe_clean ~/.node-gyp/* "node-gyp build cache"
-    safe_clean ~/.turbo/cache/* "Turbo cache"
-    safe_clean ~/.vite/cache/* "Vite cache"
-    safe_clean ~/.cache/vite/* "Vite global cache"
-    safe_clean ~/.cache/webpack/* "Webpack cache"
-    safe_clean ~/.parcel-cache/* "Parcel cache"
-    safe_clean ~/.cache/eslint/* "ESLint cache"
-    safe_clean ~/.cache/prettier/* "Prettier cache"
+    safe_clean ~/.cache/typescript/* "$(mole_tr 'TypeScript cache')"
+    safe_clean ~/.cache/electron/* "$(mole_tr 'Electron cache')"
+    safe_clean ~/.cache/node-gyp/* "$(mole_tr 'node-gyp cache')"
+    safe_clean ~/.node-gyp/* "$(mole_tr 'node-gyp build cache')"
+    safe_clean ~/.turbo/cache/* "$(mole_tr 'Turbo cache')"
+    safe_clean ~/.vite/cache/* "$(mole_tr 'Vite cache')"
+    safe_clean ~/.cache/vite/* "$(mole_tr 'Vite global cache')"
+    safe_clean ~/.cache/webpack/* "$(mole_tr 'Webpack cache')"
+    safe_clean ~/.parcel-cache/* "$(mole_tr 'Parcel cache')"
+    safe_clean ~/.cache/eslint/* "$(mole_tr 'ESLint cache')"
+    safe_clean ~/.cache/prettier/* "$(mole_tr 'Prettier cache')"
 }
 # Check for multiple Android NDK versions.
 check_android_ndk() {
@@ -2041,11 +2042,11 @@ clean_xcode_documentation_cache() {
     _xcode_xctest_devices_process_running || process_state=$?
     if [[ $process_state -ne 1 ]]; then
         if [[ $pre_skipped_count -gt 0 ]]; then
-            echo -e "  ${GRAY}${ICON_WARNING}${NC} Xcode documentation cache · skipped ${pre_skipped_count} protected items"
+            echo -e "$(mole_t '  %s%s%s Xcode documentation cache · skipped %s protected items' "${GRAY}" "${ICON_WARNING}" "${NC}" "${pre_skipped_count}")"
             note_activity
         fi
         if [[ $process_state -eq 2 ]]; then
-            echo -e "  ${GRAY}${ICON_WARNING}${NC} Xcode documentation cache · skipped (process state unknown)"
+            echo -e "$(mole_t '  %s%s%s Xcode documentation cache · skipped (process state unknown)' "${GRAY}" "${ICON_WARNING}" "${NC}")"
             note_activity
         else
             mole_defer_cleanup_family "Xcode"
@@ -2063,7 +2064,7 @@ clean_xcode_documentation_cache() {
     fi
 
     if ! _xcode_ensure_sudo_session "Cleaning Xcode documentation cache requires admin access"; then
-        echo -e "  ${GRAY}${ICON_WARNING}${NC} Xcode documentation cache · skipped (sudo denied)"
+        echo -e "$(mole_t '  %s%s%s Xcode documentation cache · skipped (sudo denied)' "${GRAY}" "${ICON_WARNING}" "${NC}")"
         note_activity
         return 0
     fi
@@ -2088,7 +2089,7 @@ clean_xcode_documentation_cache() {
         process_state=0
         _xcode_xctest_devices_process_running || process_state=$?
         if [[ $process_state -ne 1 ]]; then
-            stop_reason="Xcode or build tools started"
+            stop_reason="$(mole_tr 'Xcode or build tools started')"
             [[ $process_state -eq 2 ]] && stop_reason="process state unknown"
             break
         fi
@@ -2101,31 +2102,31 @@ clean_xcode_documentation_cache() {
     done
 
     if [[ $removed_count -gt 0 ]]; then
-        echo -e "  ${GREEN}${ICON_SUCCESS}${NC} Xcode documentation cache · removed ${removed_count} old indexes"
+        echo -e "$(mole_t '  %s%s%s Xcode documentation cache · removed %s old indexes' "${GREEN}" "${ICON_SUCCESS}" "${NC}" "${removed_count}")"
         mole_add_cleaned_row "$removed_count" "$removed_size_kb"
         if [[ $skipped_count -gt 0 ]]; then
-            echo -e "  ${GRAY}${ICON_WARNING}${NC} Xcode documentation cache · skipped ${skipped_count} protected items"
+            echo -e "$(mole_t '  %s%s%s Xcode documentation cache · skipped %s protected items' "${GRAY}" "${ICON_WARNING}" "${NC}" "${skipped_count}")"
         fi
         if [[ $failed_count -gt 0 ]]; then
-            echo -e "  ${GRAY}${ICON_WARNING}${NC} Xcode documentation cache · could not remove ${failed_count} old indexes"
+            echo -e "$(mole_t '  %s%s%s Xcode documentation cache · could not remove %s old indexes' "${GRAY}" "${ICON_WARNING}" "${NC}" "${failed_count}")"
         fi
         note_activity
     elif [[ $failed_count -gt 0 ]]; then
-        echo -e "  ${GRAY}${ICON_WARNING}${NC} Xcode documentation cache · could not remove ${failed_count} old indexes"
+        echo -e "$(mole_t '  %s%s%s Xcode documentation cache · could not remove %s old indexes' "${GRAY}" "${ICON_WARNING}" "${NC}" "${failed_count}")"
         if [[ $skipped_count -gt 0 ]]; then
-            echo -e "  ${GRAY}${ICON_WARNING}${NC} Xcode documentation cache · skipped ${skipped_count} protected items"
+            echo -e "$(mole_t '  %s%s%s Xcode documentation cache · skipped %s protected items' "${GRAY}" "${ICON_WARNING}" "${NC}" "${skipped_count}")"
         fi
         note_activity
     elif [[ $skipped_count -gt 0 ]]; then
-        echo -e "  ${GRAY}${ICON_WARNING}${NC} Xcode documentation cache · skipped ${skipped_count} protected items"
+        echo -e "$(mole_t '  %s%s%s Xcode documentation cache · skipped %s protected items' "${GRAY}" "${ICON_WARNING}" "${NC}" "${skipped_count}")"
         note_activity
     elif [[ -z "$stop_reason" ]]; then
-        echo -e "  ${GRAY}${ICON_WARNING}${NC} Xcode documentation cache · no items removed"
+        echo -e "$(mole_t '  %s%s%s Xcode documentation cache · no items removed' "${GRAY}" "${ICON_WARNING}" "${NC}")"
         note_activity
     fi
     if [[ -n "$stop_reason" ]]; then
         if [[ "$stop_reason" == "process state unknown" ]]; then
-            echo -e "  ${GRAY}${ICON_WARNING}${NC} Xcode documentation cache · stopped (${stop_reason})"
+            echo -e "$(mole_t '  %s%s%s Xcode documentation cache · stopped (%s)' "${GRAY}" "${ICON_WARNING}" "${NC}" "${stop_reason}")"
             note_activity
         else
             mole_defer_cleanup_family "Xcode"
@@ -2319,7 +2320,7 @@ _xcode_safe_clean_guarded() {
     if ! declare -f safe_clean_guarded > /dev/null 2>&1; then
         if ! "$delete_guard"; then
             if [[ "$_MOLE_CLEAN_GUARD_REASON" == "process state unknown" ]]; then
-                echo -e "  ${GRAY}${ICON_WARNING}${NC} ${display_name} · stopped (${_MOLE_CLEAN_GUARD_REASON})"
+                echo -e "$(mole_t '  %s%s%s %s · stopped (%s)' "${GRAY}" "${ICON_WARNING}" "${NC}" "${display_name}" "${_MOLE_CLEAN_GUARD_REASON}")"
                 note_activity
             elif [[ "$delete_guard" == "_coresimulator_delete_guard_allows" ]]; then
                 mole_defer_cleanup_family "Simulator"
@@ -2336,7 +2337,7 @@ _xcode_safe_clean_guarded() {
     safe_clean_guarded "$delete_guard" "$@" || guarded_rc=$?
     if [[ $guarded_rc -eq 75 ]]; then
         if [[ "$_MOLE_CLEAN_GUARD_REASON" == "process state unknown" ]]; then
-            echo -e "  ${GRAY}${ICON_WARNING}${NC} ${display_name} · stopped (${_MOLE_CLEAN_GUARD_REASON})"
+            echo -e "$(mole_t '  %s%s%s %s · stopped (%s)' "${GRAY}" "${ICON_WARNING}" "${NC}" "${display_name}" "${_MOLE_CLEAN_GUARD_REASON}")"
             note_activity
         elif [[ "$delete_guard" == "_coresimulator_delete_guard_allows" ]]; then
             mole_defer_cleanup_family "Simulator"
@@ -2377,7 +2378,7 @@ clean_xcode_xctest_devices() {
     _xctest_devices_activity_state || process_state=$?
     if [[ $process_state -ne 1 ]]; then
         if [[ $process_state -eq 2 ]]; then
-            echo -e "  ${GRAY}${ICON_WARNING}${NC} Xcode XCTestDevices · skipped (process state unknown)"
+            echo -e "$(mole_t '  %s%s%s Xcode XCTestDevices · skipped (process state unknown)' "${GRAY}" "${ICON_WARNING}" "${NC}")"
             note_activity
         else
             mole_defer_cleanup_family "Xcode"
@@ -2443,7 +2444,7 @@ clean_xcode_system_coresimulator_caches() {
     _coresimulator_activity_state || process_state=$?
     if [[ $process_state -ne 1 ]]; then
         if [[ $process_state -eq 2 ]]; then
-            echo -e "  ${GRAY}${ICON_WARNING}${NC} Xcode Simulator system cache · skipped (process state unknown)"
+            echo -e "$(mole_t '  %s%s%s Xcode Simulator system cache · skipped (process state unknown)' "${GRAY}" "${ICON_WARNING}" "${NC}")"
             note_activity
         else
             mole_defer_cleanup_family "Simulator"
@@ -2459,7 +2460,7 @@ clean_xcode_system_coresimulator_caches() {
             process_state=0
             _coresimulator_activity_state || process_state=$?
             if [[ $process_state -ne 1 ]]; then
-                stop_reason="CoreSimulator started"
+                stop_reason="$(mole_tr 'CoreSimulator started')"
                 [[ $process_state -eq 2 ]] && stop_reason="process state unknown"
                 break
             fi
@@ -2479,7 +2480,7 @@ clean_xcode_system_coresimulator_caches() {
             process_state=0
             _coresimulator_activity_state || process_state=$?
             if [[ $process_state -ne 1 ]]; then
-                stop_reason="CoreSimulator started"
+                stop_reason="$(mole_tr 'CoreSimulator started')"
                 [[ $process_state -eq 2 ]] && stop_reason="process state unknown"
                 break
             fi
@@ -2492,12 +2493,12 @@ clean_xcode_system_coresimulator_caches() {
         if [[ "$cleanable_count" -gt 0 ]]; then
             local total_size_human
             total_size_human=$(bytes_to_human "$((total_size_kb * 1024))")
-            echo -e "  ${YELLOW}${ICON_DRY_RUN}${NC} Xcode Simulator system cache · would remove ${cleanable_count} entries (${total_size_human})"
+            echo -e "$(mole_t '  %s%s%s Xcode Simulator system cache · would remove %s entries (%s)' "${YELLOW}" "${ICON_DRY_RUN}" "${NC}" "${cleanable_count}" "${total_size_human}")"
             note_activity
         fi
         if [[ -n "$stop_reason" ]]; then
             if [[ "$stop_reason" == "process state unknown" ]]; then
-                echo -e "  ${GRAY}${ICON_WARNING}${NC} Xcode Simulator system cache · stopped (${stop_reason})"
+                echo -e "$(mole_t '  %s%s%s Xcode Simulator system cache · stopped (%s)' "${GRAY}" "${ICON_WARNING}" "${NC}" "${stop_reason}")"
                 note_activity
             else
                 mole_defer_cleanup_family "Simulator"
@@ -2507,7 +2508,7 @@ clean_xcode_system_coresimulator_caches() {
     fi
 
     if ! _xcode_ensure_sudo_session "Cleaning Xcode Simulator system cache requires admin access"; then
-        echo -e "  ${YELLOW}${ICON_WARNING}${NC} Xcode Simulator system cache · skipped (sudo denied)"
+        echo -e "$(mole_t '  %s%s%s Xcode Simulator system cache · skipped (sudo denied)' "${YELLOW}" "${ICON_WARNING}" "${NC}")"
         note_activity
         return 0
     fi
@@ -2521,7 +2522,7 @@ clean_xcode_system_coresimulator_caches() {
         process_state=0
         _coresimulator_activity_state || process_state=$?
         if [[ $process_state -ne 1 ]]; then
-            stop_reason="CoreSimulator started"
+            stop_reason="$(mole_tr 'CoreSimulator started')"
             [[ $process_state -eq 2 ]] && stop_reason="process state unknown"
             break
         fi
@@ -2543,7 +2544,7 @@ clean_xcode_system_coresimulator_caches() {
         process_state=0
         _coresimulator_activity_state || process_state=$?
         if [[ $process_state -ne 1 ]]; then
-            stop_reason="CoreSimulator started"
+            stop_reason="$(mole_tr 'CoreSimulator started')"
             [[ $process_state -eq 2 ]] && stop_reason="process state unknown"
             break
         fi
@@ -2561,28 +2562,28 @@ clean_xcode_system_coresimulator_caches() {
         local line_color
         line_color=$(cleanup_result_color_kb "$removed_size_kb")
         if [[ $skipped_count -gt 0 ]]; then
-            echo -e "  ${line_color}${ICON_SUCCESS}${NC} Xcode Simulator system cache · removed ${removed_count} ($(colorize_human_size "${removed_human}")), skipped ${skipped_count} protected"
+            echo -e "$(mole_t '  %s%s%s Xcode Simulator system cache · removed %s (%s), skipped %s protected' "${line_color}" "${ICON_SUCCESS}" "${NC}" "${removed_count}" "$(colorize_human_size "${removed_human}")" "${skipped_count}")"
         else
-            echo -e "  ${line_color}${ICON_SUCCESS}${NC} Xcode Simulator system cache · removed ${removed_count} ($(colorize_human_size "${removed_human}"))"
+            echo -e "$(mole_t '  %s%s%s Xcode Simulator system cache · removed %s (%s)' "${line_color}" "${ICON_SUCCESS}" "${NC}" "${removed_count}" "$(colorize_human_size "${removed_human}")")"
         fi
         if [[ $failed_count -gt 0 ]]; then
-            echo -e "  ${GRAY}${ICON_WARNING}${NC} Xcode Simulator system cache · could not remove ${failed_count} entries"
+            echo -e "$(mole_t '  %s%s%s Xcode Simulator system cache · could not remove %s entries' "${GRAY}" "${ICON_WARNING}" "${NC}" "${failed_count}")"
         fi
         mole_add_cleaned_row "$removed_count" "$removed_size_kb"
         note_activity
     elif [[ $failed_count -gt 0 ]]; then
-        echo -e "  ${GRAY}${ICON_WARNING}${NC} Xcode Simulator system cache · could not remove ${failed_count} entries"
+        echo -e "$(mole_t '  %s%s%s Xcode Simulator system cache · could not remove %s entries' "${GRAY}" "${ICON_WARNING}" "${NC}" "${failed_count}")"
         if [[ $skipped_count -gt 0 ]]; then
-            echo -e "  ${YELLOW}${ICON_WARNING}${NC} Xcode Simulator system cache · skipped ${skipped_count} protected"
+            echo -e "$(mole_t '  %s%s%s Xcode Simulator system cache · skipped %s protected' "${YELLOW}" "${ICON_WARNING}" "${NC}" "${skipped_count}")"
         fi
         note_activity
     elif [[ $skipped_count -gt 0 ]]; then
-        echo -e "  ${YELLOW}${ICON_WARNING}${NC} Xcode Simulator system cache · skipped ${skipped_count} protected, none removed"
+        echo -e "$(mole_t '  %s%s%s Xcode Simulator system cache · skipped %s protected, none removed' "${YELLOW}" "${ICON_WARNING}" "${NC}" "${skipped_count}")"
         note_activity
     fi
     if [[ -n "$stop_reason" ]]; then
         if [[ "$stop_reason" == "process state unknown" ]]; then
-            echo -e "  ${GRAY}${ICON_WARNING}${NC} Xcode Simulator system cache · stopped (${stop_reason})"
+            echo -e "$(mole_t '  %s%s%s Xcode Simulator system cache · stopped (%s)' "${GRAY}" "${ICON_WARNING}" "${NC}" "${stop_reason}")"
             note_activity
         else
             mole_defer_cleanup_family "Simulator"
@@ -2619,7 +2620,7 @@ clean_xcode_device_support() {
         local preflight_mtime=""
         for candidate in "${preflight_dirs[@]}"; do
             if ! preflight_mtime=$("$STAT_BSD" -f%m "$candidate" 2> /dev/null) || [[ ! "$preflight_mtime" =~ ^[0-9]+$ ]]; then
-                echo -e "  ${GRAY}${ICON_WARNING}${NC} ${display_name} · skipped (metadata unavailable)"
+                echo -e "$(mole_t '  %s%s%s %s · skipped (metadata unavailable)' "${GRAY}" "${ICON_WARNING}" "${NC}" "${display_name}")"
                 note_activity
                 return 0
             fi
@@ -2662,7 +2663,7 @@ clean_xcode_device_support() {
     _xcode_xctest_devices_process_running || process_state=$?
     if [[ $process_state -ne 1 ]]; then
         if [[ $process_state -eq 2 ]]; then
-            echo -e "  ${GRAY}${ICON_WARNING}${NC} ${display_name} · skipped (process state unknown)"
+            echo -e "$(mole_t '  %s%s%s %s · skipped (process state unknown)' "${GRAY}" "${ICON_WARNING}" "${NC}" "${display_name}")"
             note_activity
         else
             mole_defer_cleanup_family "Xcode"
@@ -2674,13 +2675,13 @@ clean_xcode_device_support() {
     local -a version_dirs=()
     local scan_file=""
     scan_file=$(mktemp "${TMPDIR:-/tmp}/spaceclean-device-support.XXXXXX") || {
-        echo -e "  ${GRAY}${ICON_WARNING}${NC} ${display_name} · skipped (scan unavailable)"
+        echo -e "$(mole_t '  %s%s%s %s · skipped (scan unavailable)' "${GRAY}" "${ICON_WARNING}" "${NC}" "${display_name}")"
         note_activity
         return 0
     }
     if ! command find "$ds_dir" -mindepth 1 -maxdepth 1 -print0 > "$scan_file" 2> /dev/null; then
         rm -f "$scan_file" # SAFE: exact temporary file created by mktemp above
-        echo -e "  ${GRAY}${ICON_WARNING}${NC} ${display_name} · skipped (scan unavailable)"
+        echo -e "$(mole_t '  %s%s%s %s · skipped (scan unavailable)' "${GRAY}" "${ICON_WARNING}" "${NC}" "${display_name}")"
         note_activity
         return 0
     fi
@@ -2696,7 +2697,7 @@ clean_xcode_device_support() {
         local mtime=""
         for entry in "${version_dirs[@]}"; do
             if ! mtime=$("$STAT_BSD" -f%m "$entry" 2> /dev/null) || [[ ! "$mtime" =~ ^[0-9]+$ ]]; then
-                echo -e "  ${GRAY}${ICON_WARNING}${NC} ${display_name} · skipped (metadata unavailable)"
+                echo -e "$(mole_t '  %s%s%s %s · skipped (metadata unavailable)' "${GRAY}" "${ICON_WARNING}" "${NC}" "${display_name}")"
                 note_activity
                 return 0
             fi
@@ -2740,7 +2741,7 @@ clean_xcode_device_support() {
                     process_state=0
                     _xcode_xctest_devices_process_running || process_state=$?
                     if [[ $process_state -ne 1 ]]; then
-                        dry_stop_reason="Xcode or build tools started"
+                        dry_stop_reason="$(mole_tr 'Xcode or build tools started')"
                         [[ $process_state -eq 2 ]] && dry_stop_reason="process state unknown"
                         break
                     fi
@@ -2759,7 +2760,7 @@ clean_xcode_device_support() {
                     process_state=0
                     _xcode_xctest_devices_process_running || process_state=$?
                     if [[ $process_state -ne 1 ]]; then
-                        dry_stop_reason="Xcode or build tools started"
+                        dry_stop_reason="$(mole_tr 'Xcode or build tools started')"
                         [[ $process_state -eq 2 ]] && dry_stop_reason="process state unknown"
                         break
                     fi
@@ -2772,12 +2773,12 @@ clean_xcode_device_support() {
                 done
                 if [[ "$dry_run_count" -gt 0 ]]; then
                     stale_size_human=$(bytes_to_human "$((stale_size_kb * 1024))")
-                    echo -e "  ${YELLOW}${ICON_DRY_RUN}${NC} ${display_name} · would remove ${dry_run_count} old versions (${stale_size_human}), keeping ${keep_count} most recent"
+                    echo -e "$(mole_t '  %s%s%s %s · would remove %s old versions (%s), keeping %s most recent' "${YELLOW}" "${ICON_DRY_RUN}" "${NC}" "${display_name}" "${dry_run_count}" "${stale_size_human}" "${keep_count}")"
                     note_activity
                 fi
                 if [[ -n "$dry_stop_reason" ]]; then
                     if [[ "$dry_stop_reason" == "process state unknown" ]]; then
-                        echo -e "  ${GRAY}${ICON_WARNING}${NC} ${display_name} · stopped (${dry_stop_reason})"
+                        echo -e "$(mole_t '  %s%s%s %s · stopped (%s)' "${GRAY}" "${ICON_WARNING}" "${NC}" "${display_name}" "${dry_stop_reason}")"
                         note_activity
                     else
                         mole_defer_cleanup_family "Xcode"
@@ -2793,7 +2794,7 @@ clean_xcode_device_support() {
                     process_state=0
                     _xcode_xctest_devices_process_running || process_state=$?
                     if [[ $process_state -ne 1 ]]; then
-                        stop_reason="Xcode or build tools started"
+                        stop_reason="$(mole_tr 'Xcode or build tools started')"
                         [[ $process_state -eq 2 ]] && stop_reason="process state unknown"
                         break
                     fi
@@ -2811,7 +2812,7 @@ clean_xcode_device_support() {
                     process_state=0
                     _xcode_xctest_devices_process_running || process_state=$?
                     if [[ $process_state -ne 1 ]]; then
-                        stop_reason="Xcode or build tools started"
+                        stop_reason="$(mole_tr 'Xcode or build tools started')"
                         [[ $process_state -eq 2 ]] && stop_reason="process state unknown"
                         break
                     fi
@@ -2825,13 +2826,13 @@ clean_xcode_device_support() {
                     stale_size_human=$(bytes_to_human "$((removed_size_kb * 1024))")
                     local line_color
                     line_color=$(cleanup_result_color_kb "$removed_size_kb")
-                    echo -e "  ${line_color}${ICON_SUCCESS}${NC} ${display_name} · removed ${removed_count} old versions, $(colorize_human_size "${stale_size_human}")"
+                    echo -e "$(mole_t '  %s%s%s %s · removed %s old versions, %s' "${line_color}" "${ICON_SUCCESS}" "${NC}" "${display_name}" "${removed_count}" "$(colorize_human_size "${stale_size_human}")")"
                     mole_add_cleaned_row "$removed_count" "$removed_size_kb"
                     note_activity
                 fi
                 if [[ -n "$stop_reason" ]]; then
                     if [[ "$stop_reason" == "process state unknown" ]]; then
-                        echo -e "  ${GRAY}${ICON_WARNING}${NC} ${display_name} · stopped (${stop_reason})"
+                        echo -e "$(mole_t '  %s%s%s %s · stopped (%s)' "${GRAY}" "${ICON_WARNING}" "${NC}" "${display_name}" "${stop_reason}")"
                         note_activity
                     else
                         mole_defer_cleanup_family "Xcode"
@@ -2874,10 +2875,10 @@ clean_xcode_device_support() {
         process_state=0
         _xcode_xctest_devices_process_running || process_state=$?
         if [[ $process_state -ne 1 ]]; then
-            local stop_reason="Xcode or build tools started"
+            local stop_reason="$(mole_tr 'Xcode or build tools started')"
             [[ $process_state -eq 2 ]] && stop_reason="process state unknown"
             if [[ "$stop_reason" == "process state unknown" ]]; then
-                echo -e "  ${GRAY}${ICON_WARNING}${NC} ${display_name} · stopped (${stop_reason})"
+                echo -e "$(mole_t '  %s%s%s %s · stopped (%s)' "${GRAY}" "${ICON_WARNING}" "${NC}" "${display_name}" "${stop_reason}")"
                 note_activity
             else
                 mole_defer_cleanup_family "Xcode"
@@ -3225,9 +3226,9 @@ check_orphaned_simulator_runtimes() {
         if [[ "${_MOLE_SIMCTL_NEEDS_DEVELOPER_DIR:-false}" == "true" && -n "${_MOLE_SIMCTL_DEVELOPER_DIR:-}" ]]; then
             printf -v command_hint 'env DEVELOPER_DIR=%q xcrun simctl runtime delete %q' "$_MOLE_SIMCTL_DEVELOPER_DIR" "$id"
         else
-            printf -v command_hint 'xcrun simctl runtime delete %q' "$id"
+            printf -v command_hint "$(mole_tr 'xcrun simctl runtime delete %q')" "$id"
         fi
-        printf '  %s%s%s Orphaned simulator runtime · %s %s%s%s · no devices · remove with %s%s%s\n' "$GRAY" "$ICON_REVIEW" "$NC" "$platform" "$version" "$build_note" "$size_note" "$GRAY" "$command_hint" "$NC"
+        printf "$(mole_tr '  %s%s%s Orphaned simulator runtime · %s %s%s%s · no devices · remove with %s%s%s\n')" "$GRAY" "$ICON_REVIEW" "$NC" "$platform" "$version" "$build_note" "$size_note" "$GRAY" "$command_hint" "$NC"
         note_activity
     done < <(_simctl_orphan_runtime_rows "$device_json" "$runtime_json")
     return 0
@@ -3244,10 +3245,10 @@ clean_dev_mobile() {
         _resolve_simctl_developer_dir || resolve_rc=$?
         mole_rc_signal "$resolve_rc" && return "$resolve_rc"
         if [[ "$_MOLE_SIMCTL_RESOLUTION_STATUS" == "ambiguous" ]]; then
-            echo -e "  ${GRAY}${ICON_WARNING}${NC} Xcode unavailable simulators · multiple Xcode apps found; set DEVELOPER_DIR"
+            echo -e "$(mole_t '  %s%s%s Xcode unavailable simulators · multiple Xcode apps found; set DEVELOPER_DIR' "${GRAY}" "${ICON_WARNING}" "${NC}")"
             note_activity
         elif [[ "$_MOLE_SIMCTL_RESOLUTION_STATUS" == "explicit-invalid" ]]; then
-            echo -e "  ${GRAY}${ICON_WARNING}${NC} Xcode unavailable simulators · DEVELOPER_DIR has no simctl"
+            echo -e "$(mole_t '  %s%s%s Xcode unavailable simulators · DEVELOPER_DIR has no simctl' "${GRAY}" "${ICON_WARNING}" "${NC}")"
             note_activity
         elif [[ "$_MOLE_SIMCTL_RESOLUTION_STATUS" == "clt-only" ]]; then
             debug_log "Skipping unavailable simulator cleanup without a full Xcode installation"
@@ -3288,7 +3289,7 @@ clean_dev_mobile() {
 
             # A cold CoreSimulatorService can take seconds per probe; without a
             # spinner the last printed row looks like the run has stopped.
-            start_section_spinner "Checking Xcode simulators..."
+            start_section_spinner "$(mole_tr 'Checking Xcode simulators...')"
             if unavailable_devices_output=$(_run_simctl \
                 "$MOLE_TIMEOUT_MEDIUM_PROBE_SEC" list devices unavailable \
                 2> "$simctl_probe_stderr_target"); then
@@ -3323,13 +3324,13 @@ clean_dev_mobile() {
             if [[ "$simctl_probe_ok" != "true" ]]; then
                 stop_section_spinner
                 if mole_rc_timeout "$simctl_probe_first_status" && mole_rc_timeout "$simctl_probe_retry_status"; then
-                    echo -e "  ${GRAY}${ICON_WARNING}${NC} Xcode unavailable simulators · simctl probe timed out"
+                    echo -e "$(mole_t '  %s%s%s Xcode unavailable simulators · simctl probe timed out' "${GRAY}" "${ICON_WARNING}" "${NC}")"
                 else
                     local simctl_probe_exit_code=$simctl_probe_retry_status
                     if mole_rc_timeout "$simctl_probe_exit_code"; then
                         simctl_probe_exit_code=$simctl_probe_first_status
                     fi
-                    echo -e "  ${GRAY}${ICON_WARNING}${NC} Xcode unavailable simulators · simctl probe failed (exit=${simctl_probe_exit_code})"
+                    echo -e "$(mole_t '  %s%s%s Xcode unavailable simulators · simctl probe failed (exit=%s)' "${GRAY}" "${ICON_WARNING}" "${NC}" "${simctl_probe_exit_code}")"
                 fi
                 note_activity
                 simctl_available=false
@@ -3379,7 +3380,7 @@ clean_dev_mobile() {
                             fi
                         done
                         stop_section_spinner
-                        echo -e "  ${YELLOW}${ICON_DRY_RUN}${NC} Xcode unavailable simulators · would clean ${unavailable_before}, ${unavailable_size_human}"
+                        echo -e "$(mole_t '  %s%s%s Xcode unavailable simulators · would clean %s, %s' "${YELLOW}" "${ICON_DRY_RUN}" "${NC}" "${unavailable_before}" "${unavailable_size_human}")"
                         note_activity
                     else
                         debug_log "Xcode unavailable simulators already clean"
@@ -3389,7 +3390,7 @@ clean_dev_mobile() {
                     if ((unavailable_before == 0)); then
                         debug_log "Xcode unavailable simulators already clean"
                     else
-                        start_section_spinner "Checking unavailable simulators..."
+                        start_section_spinner "$(mole_tr 'Checking unavailable simulators...')"
 
                         # Capture error output for diagnostics
                         local delete_output
@@ -3403,7 +3404,7 @@ clean_dev_mobile() {
                             unavailable_devices_output=$(_run_simctl "$MOLE_TIMEOUT_PKG_LIST_SEC" list devices unavailable 2> /dev/null) || recount_exit_code=$?
                             stop_section_spinner
                             if [[ $recount_exit_code -ne 0 ]]; then
-                                echo -e "  ${YELLOW}${ICON_WARNING}${NC} Xcode unavailable simulators · cleanup completed, unable to verify remaining devices"
+                                echo -e "$(mole_t '  %s%s%s Xcode unavailable simulators · cleanup completed, unable to verify remaining devices' "${YELLOW}" "${ICON_WARNING}" "${NC}")"
                                 debug_log "simctl recount returned $recount_exit_code"
                             else
                                 unavailable_after=$(printf '%s\n' "$unavailable_devices_output" | command awk '/\(unavailable/ { count++ } END { print count+0 }')
@@ -3417,10 +3418,10 @@ clean_dev_mobile() {
                                 local line_color
                                 line_color=$(cleanup_result_color_kb "$unavailable_size_kb")
                                 if ((removed_unavailable > 0)); then
-                                    echo -e "  ${line_color}${ICON_SUCCESS}${NC} Xcode unavailable simulators · removed ${removed_unavailable}, $(colorize_human_size "${unavailable_size_human}")"
+                                    echo -e "$(mole_t '  %s%s%s Xcode unavailable simulators · removed %s, %s' "${line_color}" "${ICON_SUCCESS}" "${NC}" "${removed_unavailable}" "$(colorize_human_size "${unavailable_size_human}")")"
                                     mole_add_cleaned_row "$removed_unavailable" "$unavailable_size_kb"
                                 else
-                                    echo -e "  ${line_color}${ICON_SUCCESS}${NC} Xcode unavailable simulators · cleanup completed, $(colorize_human_size "${unavailable_size_human}")"
+                                    echo -e "$(mole_t '  %s%s%s Xcode unavailable simulators · cleanup completed, %s' "${line_color}" "${ICON_SUCCESS}" "${NC}" "$(colorize_human_size "${unavailable_size_human}")")"
                                 fi
                             fi
                         else
@@ -3438,23 +3439,23 @@ clean_dev_mobile() {
                             # have permission" / "Operation not permitted" (NSCocoa
                             # 513), never as "permission denied".
                             if echo "$delete_output" | grep -qi "permission denied\|have permission\|operation not permitted"; then
-                                error_hint=" (macOS denied access)"
+                                error_hint="$(mole_tr ' (macOS denied access)')"
                             elif echo "$delete_output" | grep -qi "in use\|busy"; then
-                                error_hint=" (device in use)"
+                                error_hint="$(mole_tr ' (device in use)')"
                             elif echo "$delete_output" | grep -qi "unable to boot\|failed to boot"; then
-                                error_hint=" (boot failure)"
+                                error_hint="$(mole_tr ' (boot failure)')"
                             elif echo "$delete_output" | grep -qi "service"; then
-                                error_hint=" (CoreSimulator service issue)"
+                                error_hint="$(mole_tr ' (CoreSimulator service issue)')"
                             fi
 
                             # Native simctl owns simulator state. A nonzero result can
                             # mean the device became active after the list, so never
                             # bypass it with direct directory removal.
                             if mole_rc_timeout "$delete_exit_code"; then
-                                echo -e "  ${GRAY}${ICON_WARNING}${NC} Xcode unavailable simulators · cleanup timed out"
+                                echo -e "$(mole_t '  %s%s%s Xcode unavailable simulators · cleanup timed out' "${GRAY}" "${ICON_WARNING}" "${NC}")"
                                 debug_log "simctl delete unavailable timed out"
                             else
-                                echo -e "  ${GRAY}${ICON_WARNING}${NC} Xcode unavailable simulators cleanup failed${error_hint}"
+                                echo -e "$(mole_t '  %s%s%s Xcode unavailable simulators cleanup failed%s' "${GRAY}" "${ICON_WARNING}" "${NC}" "${error_hint}")"
                                 debug_log "simctl delete error: $delete_output"
                             fi
                         fi
@@ -3465,7 +3466,7 @@ clean_dev_mobile() {
             # The review reads the same service the listing above just failed
             # to reach; two more bounded waits would not warm it any faster.
             if [[ "$simctl_available" == "true" ]]; then
-                start_section_spinner "Checking simulator runtimes..."
+                start_section_spinner "$(mole_tr 'Checking simulator runtimes...')"
                 local orphan_review_status=0
                 check_orphaned_simulator_runtimes || orphan_review_status=$?
                 stop_section_spinner
@@ -3474,7 +3475,7 @@ clean_dev_mobile() {
                 debug_log "Orphaned runtime review skipped: unavailable-simulator probe failed"
             fi
         else
-            echo -e "  ${GRAY}${ICON_WARNING}${NC} Xcode unavailable simulators · simctl could not be resolved"
+            echo -e "$(mole_t '  %s%s%s Xcode unavailable simulators · simctl could not be resolved' "${GRAY}" "${ICON_WARNING}" "${NC}")"
             note_activity
         fi
     fi
@@ -3495,26 +3496,26 @@ clean_dev_mobile() {
         "Simulator runtime cache" \
         ~/Library/Developer/CoreSimulator/Profiles/Runtimes/*/Contents/Resources/RuntimeRoot/System/Library/Caches/* \
         "Simulator runtime cache" || return 0
-    safe_clean ~/Library/Caches/Google/AndroidStudio*/* "Android Studio cache"
+    safe_clean ~/Library/Caches/Google/AndroidStudio*/* "$(mole_tr 'Android Studio cache')"
     # safe_clean ~/Library/Caches/CocoaPods/* "CocoaPods cache"
     # safe_clean ~/.cache/flutter/* "Flutter cache"
-    safe_clean ~/.android/build-cache/* "Android build cache"
-    safe_clean ~/.android/cache/* "Android SDK cache"
+    safe_clean ~/.android/build-cache/* "$(mole_tr 'Android build cache')"
+    safe_clean ~/.android/cache/* "$(mole_tr 'Android SDK cache')"
     _xcode_safe_clean_guarded \
         _xcode_delete_guard_allows \
         "Xcode Interface Builder cache" \
         ~/Library/Developer/Xcode/UserData/IB\ Support/* \
         "Xcode Interface Builder cache" || return 0
-    safe_clean ~/.cache/swift-package-manager/* "Swift package manager cache"
-    safe_clean ~/Library/Caches/org.swift.swiftpm/* "Swift package manager library cache"
+    safe_clean ~/.cache/swift-package-manager/* "$(mole_tr 'Swift package manager cache')"
+    safe_clean ~/Library/Caches/org.swift.swiftpm/* "$(mole_tr 'Swift package manager library cache')"
     # Expo/React Native caches (preserve state.json which contains auth tokens).
-    safe_clean ~/.expo/expo-go/* "Expo Go cache"
-    safe_clean ~/.expo/android-apk-cache/* "Expo Android APK cache"
-    safe_clean ~/.expo/ios-simulator-app-cache/* "Expo iOS simulator app cache"
-    safe_clean ~/.expo/native-modules-cache/* "Expo native modules cache"
-    safe_clean ~/.expo/schema-cache/* "Expo schema cache"
-    safe_clean ~/.expo/template-cache/* "Expo template cache"
-    safe_clean ~/.expo/versions-cache/* "Expo versions cache"
+    safe_clean ~/.expo/expo-go/* "$(mole_tr 'Expo Go cache')"
+    safe_clean ~/.expo/android-apk-cache/* "$(mole_tr 'Expo Android APK cache')"
+    safe_clean ~/.expo/ios-simulator-app-cache/* "$(mole_tr 'Expo iOS simulator app cache')"
+    safe_clean ~/.expo/native-modules-cache/* "$(mole_tr 'Expo native modules cache')"
+    safe_clean ~/.expo/schema-cache/* "$(mole_tr 'Expo schema cache')"
+    safe_clean ~/.expo/template-cache/* "$(mole_tr 'Expo template cache')"
+    safe_clean ~/.expo/versions-cache/* "$(mole_tr 'Expo versions cache')"
 }
 # JVM ecosystem caches.
 # Gradle: Respects whitelist, cleaned when not protected via: sc clean --whitelist
@@ -3535,7 +3536,7 @@ clean_dev_jvm() {
     local scan_deadline=$((SECONDS + MOLE_TIMEOUT_HINT_SCAN_SEC))
     debug_log "Starting Gradle candidate listing"
     debug_timer_start scan_start
-    start_section_spinner "Scanning Gradle caches..."
+    start_section_spinner "$(mole_tr 'Scanning Gradle caches...')"
     # Shell globs expand before a function can show progress or enforce a
     # deadline. Materialize this narrow listing in one bounded worker instead;
     # a partial result never reaches a guard, preview, or deletion boundary.
@@ -3637,7 +3638,7 @@ clean_dev_jvm() {
                     "Gradle daemon/workers" || return 0
             fi
         else
-            echo -e "  ${GRAY}${ICON_WARNING}${NC} Gradle targets · skipped (process state unknown)"
+            echo -e "$(mole_t '  %s%s%s Gradle targets · skipped (process state unknown)' "${GRAY}" "${ICON_WARNING}" "${NC}")"
             note_activity
         fi
     fi
@@ -3738,7 +3739,7 @@ clean_dev_jetbrains_toolbox() {
                     idx=$((idx + 1))
                     continue
                 fi
-                safe_clean "$dir_path" "JetBrains Toolbox old IDE version"
+                safe_clean "$dir_path" "$(mole_tr 'JetBrains Toolbox old IDE version')"
                 note_activity
                 idx=$((idx + 1))
             done
@@ -3751,7 +3752,7 @@ clean_dev_jetbrains_toolbox() {
 # JetBrains IDE logs are safe to rebuild, unlike some cache subtrees that can
 # invalidate IDE indexes and trigger expensive reindexing.
 clean_dev_jetbrains_logs() {
-    safe_clean ~/Library/Logs/JetBrains/* "JetBrains IDE logs"
+    safe_clean ~/Library/Logs/JetBrains/* "$(mole_tr 'JetBrains IDE logs')"
 }
 
 # AI coding agents (Claude Code, Cursor Agent, etc.) auto-update but never
@@ -4068,7 +4069,7 @@ _versioned_agent_delete_guard_allows() {
 
 _report_versioned_agent_guard_stop() {
     local label="$1"
-    echo -e "  ${GRAY}${ICON_WARNING}${NC} ${label} · stopped (${_MOLE_CLEAN_GUARD_REASON})"
+    echo -e "$(mole_t '  %s%s%s %s · stopped (%s)' "${GRAY}" "${ICON_WARNING}" "${NC}" "${label}" "${_MOLE_CLEAN_GUARD_REASON}")"
     note_activity
 }
 
@@ -4288,7 +4289,7 @@ _claude_desktop_safe_clean_guarded() {
                 if [[ "$_MOLE_CLEAN_GUARD_REASON" == "Claude Desktop started" ]]; then
                     mole_defer_cleanup_family "Claude Desktop"
                 else
-                    echo -e "  ${GRAY}${ICON_WARNING}${NC} ${display_name} · stopped (${_MOLE_CLEAN_GUARD_REASON})"
+                    echo -e "$(mole_t '  %s%s%s %s · stopped (%s)' "${GRAY}" "${ICON_WARNING}" "${NC}" "${display_name}" "${_MOLE_CLEAN_GUARD_REASON}")"
                     note_activity
                 fi
                 return 1
@@ -4304,7 +4305,7 @@ _claude_desktop_safe_clean_guarded() {
         if [[ "$_MOLE_CLEAN_GUARD_REASON" == "Claude Desktop started" ]]; then
             mole_defer_cleanup_family "Claude Desktop"
         else
-            echo -e "  ${GRAY}${ICON_WARNING}${NC} ${display_name} · stopped (${_MOLE_CLEAN_GUARD_REASON})"
+            echo -e "$(mole_t '  %s%s%s %s · stopped (%s)' "${GRAY}" "${ICON_WARNING}" "${NC}" "${display_name}" "${_MOLE_CLEAN_GUARD_REASON}")"
             note_activity
         fi
         return 1
@@ -4422,7 +4423,7 @@ clean_claude_desktop_bundled_versions() {
     claude_desktop_running || process_state=$?
     if [[ $process_state -ne 1 ]]; then
         if [[ $process_state -eq 2 ]]; then
-            echo -e "  ${GRAY}${ICON_WARNING}${NC} Claude Desktop bundled Claude Code · skipped (process state unknown)"
+            echo -e "$(mole_t '  %s%s%s Claude Desktop bundled Claude Code · skipped (process state unknown)' "${GRAY}" "${ICON_WARNING}" "${NC}")"
             note_activity
         else
             mole_defer_cleanup_family "Claude Desktop"
@@ -4593,13 +4594,13 @@ clean_dev_automation_browsers() {
                     fi
                 done
             fi
-            echo -e "  ${GREEN}${ICON_SUCCESS}${NC} Leaked automation browsers · stopped ${stopped} processes"
+            echo -e "$(mole_t '  %s%s%s Leaked automation browsers · stopped %s processes' "${GREEN}" "${ICON_SUCCESS}" "${NC}" "${stopped}")"
         fi
         note_activity
     fi
 
     if [[ ${#stale_profiles[@]} -gt 0 ]]; then
-        safe_clean "${stale_profiles[@]}" "Leaked browser profiles" || return $?
+        safe_clean "${stale_profiles[@]}" "$(mole_tr 'Leaked browser profiles')" || return $?
     fi
     return 0
 }
@@ -4725,8 +4726,8 @@ clean_nuget_http_cache() {
 }
 
 clean_dev_other_langs() {
-    safe_clean ~/.composer/cache/* "PHP Composer cache (legacy)"
-    safe_clean ~/Library/Caches/composer/* "PHP Composer cache"
+    safe_clean ~/.composer/cache/* "$(mole_tr 'PHP Composer cache (legacy)')"
+    safe_clean ~/Library/Caches/composer/* "$(mole_tr 'PHP Composer cache')"
     # ~/.nuget/packages is NuGet's global packages folder, the restore target
     # itself rather than an HTTP cache, so it is the .NET equivalent of
     # ~/.m2/repository: emptying it forces a full re-download on the next
@@ -4735,8 +4736,8 @@ clean_dev_other_langs() {
     clean_nuget_http_cache || return $?
     # safe_clean ~/.pub-cache/* "Dart Pub cache"
     clean_dart_analysis_cache || return $?
-    safe_clean ~/.cache/bazel/* "Bazel cache"
-    safe_clean ~/.cache/zig/* "Zig cache"
+    safe_clean ~/.cache/bazel/* "$(mole_tr 'Bazel cache')"
+    safe_clean ~/.cache/zig/* "$(mole_tr 'Zig cache')"
     # DENO_DIR mixes remote imports with origin storage and downloaded runtime
     # payloads. The owner clean command resets the whole root, so Space-Clean keeps it
     # review-only and the generic user-cache sweep excludes it as well.
@@ -4744,26 +4745,26 @@ clean_dev_other_langs() {
 }
 # CI/CD and DevOps caches.
 clean_dev_cicd() {
-    safe_clean ~/.cache/terraform/* "Terraform cache"
-    safe_clean ~/.grafana/cache/* "Grafana cache"
+    safe_clean ~/.cache/terraform/* "$(mole_tr 'Terraform cache')"
+    safe_clean ~/.grafana/cache/* "$(mole_tr 'Grafana cache')"
     # Prometheus WAL holds committed samples needed after an unclean exit.
     # No open writer does not mean those samples have reached a data block.
-    safe_clean ~/.jenkins/workspace/*/target/* "Jenkins workspace cache"
-    safe_clean ~/.cache/gitlab-runner/* "GitLab Runner cache"
-    safe_clean ~/.github/cache/* "GitHub Actions cache"
-    safe_clean ~/.circleci/cache/* "CircleCI cache"
+    safe_clean ~/.jenkins/workspace/*/target/* "$(mole_tr 'Jenkins workspace cache')"
+    safe_clean ~/.cache/gitlab-runner/* "$(mole_tr 'GitLab Runner cache')"
+    safe_clean ~/.github/cache/* "$(mole_tr 'GitHub Actions cache')"
+    safe_clean ~/.circleci/cache/* "$(mole_tr 'CircleCI cache')"
     # ~/.sonar is the SonarScanner user home: its downloads live in cache/,
     # while ssl/ holds the truststore and keystore the user created.
-    safe_clean ~/.sonar/cache/* "SonarQube cache"
+    safe_clean ~/.sonar/cache/* "$(mole_tr 'SonarQube cache')"
 }
 # Database tool caches.
 clean_dev_database() {
-    safe_clean ~/Library/Caches/com.sequel-ace.sequel-ace/* "Sequel Ace cache"
-    safe_clean ~/Library/Caches/com.eggerapps.Sequel-Pro/* "Sequel Pro cache"
-    safe_clean ~/Library/Caches/redis-desktop-manager/* "Redis Desktop Manager cache"
-    safe_clean ~/Library/Caches/com.navicat.* "Navicat cache"
-    safe_clean ~/Library/Caches/com.dbeaver.* "DBeaver cache"
-    safe_clean ~/Library/Caches/com.redis.RedisInsight "Redis Insight cache"
+    safe_clean ~/Library/Caches/com.sequel-ace.sequel-ace/* "$(mole_tr 'Sequel Ace cache')"
+    safe_clean ~/Library/Caches/com.eggerapps.Sequel-Pro/* "$(mole_tr 'Sequel Pro cache')"
+    safe_clean ~/Library/Caches/redis-desktop-manager/* "$(mole_tr 'Redis Desktop Manager cache')"
+    safe_clean ~/Library/Caches/com.navicat.* "$(mole_tr 'Navicat cache')"
+    safe_clean ~/Library/Caches/com.dbeaver.* "$(mole_tr 'DBeaver cache')"
+    safe_clean ~/Library/Caches/com.redis.RedisInsight "$(mole_tr 'Redis Insight cache')"
 }
 postman_desktop_process_state() {
     mole_pgrep_any \
@@ -4864,13 +4865,13 @@ clean_postman_partition_caches() {
 
 # API/debugging tool caches.
 clean_dev_api_tools() {
-    safe_clean ~/Library/Caches/com.postmanlabs.mac/* "Postman cache"
+    safe_clean ~/Library/Caches/com.postmanlabs.mac/* "$(mole_tr 'Postman cache')"
     clean_postman_partition_caches || return $?
-    safe_clean ~/Library/Caches/com.konghq.insomnia/* "Insomnia cache"
-    safe_clean ~/Library/Caches/com.tinyapp.TablePlus/* "TablePlus cache"
-    safe_clean ~/Library/Caches/com.getpaw.Paw/* "Paw API cache"
-    safe_clean ~/Library/Caches/com.charlesproxy.charles/* "Charles Proxy cache"
-    safe_clean ~/Library/Caches/com.proxyman.NSProxy/* "Proxyman cache"
+    safe_clean ~/Library/Caches/com.konghq.insomnia/* "$(mole_tr 'Insomnia cache')"
+    safe_clean ~/Library/Caches/com.tinyapp.TablePlus/* "$(mole_tr 'TablePlus cache')"
+    safe_clean ~/Library/Caches/com.getpaw.Paw/* "$(mole_tr 'Paw API cache')"
+    safe_clean ~/Library/Caches/com.charlesproxy.charles/* "$(mole_tr 'Charles Proxy cache')"
+    safe_clean ~/Library/Caches/com.proxyman.NSProxy/* "$(mole_tr 'Proxyman cache')"
 }
 
 codex_desktop_process_state() {
@@ -4985,7 +4986,7 @@ clean_codex_desktop_caches() {
     codex_desktop_process_state || process_state=$?
     if [[ $process_state -ne 1 ]]; then
         if [[ $process_state -eq 2 ]]; then
-            echo -e "  ${GRAY}${ICON_WARNING}${NC} Codex Desktop caches · skipped (process state unknown)"
+            echo -e "$(mole_t '  %s%s%s Codex Desktop caches · skipped (process state unknown)' "${GRAY}" "${ICON_WARNING}" "${NC}")"
             note_activity
         else
             mole_defer_cleanup_family "Codex"
@@ -5198,7 +5199,7 @@ _codex_staging_safe_clean_guarded() {
         if ! _codex_staging_delete_guard_allows; then
             return 75
         fi
-        safe_clean "$stale_entry" "Codex Desktop stale update staging"
+        safe_clean "$stale_entry" "$(mole_tr 'Codex Desktop stale update staging')"
         return $?
     fi
 
@@ -5341,9 +5342,9 @@ clean_codex_desktop_staging() {
 
     if is_path_whitelisted "$staging_root"; then
         if [[ "${DRY_RUN:-false}" == "true" ]]; then
-            echo -e "  ${YELLOW}${ICON_DRY_RUN}${NC} Codex Desktop update staging · would skip (whitelist)"
+            echo -e "$(mole_t '  %s%s%s Codex Desktop update staging · would skip (whitelist)' "${YELLOW}" "${ICON_DRY_RUN}" "${NC}")"
         else
-            echo -e "  ${GREEN}${ICON_SUCCESS}${NC} Codex Desktop update staging · skipped (whitelist)"
+            echo -e "$(mole_t '  %s%s%s Codex Desktop update staging · skipped (whitelist)' "${GREEN}" "${ICON_SUCCESS}" "${NC}")"
         fi
         note_activity
         return 0
@@ -5353,7 +5354,7 @@ clean_codex_desktop_staging() {
     codex_desktop_process_state || process_state=$?
     if [[ $process_state -ne 1 ]]; then
         if [[ $process_state -eq 2 ]]; then
-            echo -e "  ${GRAY}${ICON_WARNING}${NC} Codex Desktop update staging · skipped (process state unknown)"
+            echo -e "$(mole_t '  %s%s%s Codex Desktop update staging · skipped (process state unknown)' "${GRAY}" "${ICON_WARNING}" "${NC}")"
             note_activity
         else
             mole_defer_cleanup_family "Codex"
@@ -5365,7 +5366,7 @@ clean_codex_desktop_staging() {
     codex_sparkle_updater_running || updater_state=$?
     if [[ $updater_state -ne 1 ]]; then
         if [[ $updater_state -eq 2 ]]; then
-            echo -e "  ${GRAY}${ICON_WARNING}${NC} Codex Desktop update staging · skipped (updater state unknown)"
+            echo -e "$(mole_t '  %s%s%s Codex Desktop update staging · skipped (updater state unknown)' "${GRAY}" "${ICON_WARNING}" "${NC}")"
             note_activity
         else
             mole_defer_cleanup_family "Codex"
@@ -5382,12 +5383,12 @@ clean_codex_desktop_staging() {
     fi
     if mole_rc_timeout_or_signal "$open_file_state"; then
         _mole_record_clean_cancellation "$open_file_state"
-        echo -e "  ${GRAY}${ICON_WARNING}${NC} Codex Desktop update staging · skipped (open-file check unavailable)"
+        echo -e "$(mole_t '  %s%s%s Codex Desktop update staging · skipped (open-file check unavailable)' "${GRAY}" "${ICON_WARNING}" "${NC}")"
         note_activity
         return 0
     fi
     if [[ "$open_file_state" -eq 2 ]]; then
-        echo -e "  ${GRAY}${ICON_WARNING}${NC} Codex Desktop update staging · skipped (open-file check unavailable)"
+        echo -e "$(mole_t '  %s%s%s Codex Desktop update staging · skipped (open-file check unavailable)' "${GRAY}" "${ICON_WARNING}" "${NC}")"
         note_activity
         return 0
     fi
@@ -5401,7 +5402,7 @@ clean_codex_desktop_staging() {
         if [[ $guarded_rc -eq 75 ]]; then
             case "$_MOLE_CLEAN_GUARD_REASON" in
                 "process state unknown" | "updater state unknown" | "open-file check unavailable")
-                    echo -e "  ${GRAY}${ICON_WARNING}${NC} Codex Desktop update staging · stopped (${_MOLE_CLEAN_GUARD_REASON})"
+                    echo -e "$(mole_t '  %s%s%s Codex Desktop update staging · stopped (%s)' "${GRAY}" "${ICON_WARNING}" "${NC}" "${_MOLE_CLEAN_GUARD_REASON}")"
                     note_activity
                     ;;
                 "staging entry changed")
@@ -5573,7 +5574,7 @@ _clean_codex_daemon_releases_locked() {
     # Without a complete lsof view (no sudo yet) nothing can be called idle;
     # say so instead of letting the preview look like there is nothing to do.
     if [[ "$open_unknown" == "true" ]]; then
-        echo -e "  ${GRAY}${ICON_WARNING}${NC} Codex daemon old releases · skipped (open-file check unavailable)"
+        echo -e "$(mole_t '  %s%s%s Codex daemon old releases · skipped (open-file check unavailable)' "${GRAY}" "${ICON_WARNING}" "${NC}")"
         note_activity
     fi
     [[ ${#candidates[@]} -gt 0 ]] || return 0
@@ -5612,9 +5613,9 @@ clean_codex_daemon_releases() {
 
     if is_path_whitelisted "$releases_dir"; then
         if [[ "${DRY_RUN:-false}" == "true" ]]; then
-            echo -e "  ${YELLOW}${ICON_DRY_RUN}${NC} Codex daemon old releases · would skip (whitelist)"
+            echo -e "$(mole_t '  %s%s%s Codex daemon old releases · would skip (whitelist)' "${YELLOW}" "${ICON_DRY_RUN}" "${NC}")"
         else
-            echo -e "  ${GREEN}${ICON_SUCCESS}${NC} Codex daemon old releases · skipped (whitelist)"
+            echo -e "$(mole_t '  %s%s%s Codex daemon old releases · skipped (whitelist)' "${GREEN}" "${ICON_SUCCESS}" "${NC}")"
         fi
         note_activity
         return 0
@@ -5685,7 +5686,7 @@ clean_codex_crashpad_pending() {
     codex_desktop_process_state || process_state=$?
     if [[ $process_state -ne 1 ]]; then
         if [[ $process_state -eq 2 ]]; then
-            echo -e "  ${GRAY}${ICON_WARNING}${NC} ${display_name} · skipped (process state unknown)"
+            echo -e "$(mole_t '  %s%s%s %s · skipped (process state unknown)' "${GRAY}" "${ICON_WARNING}" "${NC}" "${display_name}")"
             note_activity
         else
             mole_defer_cleanup_family "Codex"
@@ -5696,7 +5697,7 @@ clean_codex_crashpad_pending() {
     codex_crashpad_handler_process_state || handler_state=$?
     if [[ $handler_state -ne 1 ]]; then
         if [[ $handler_state -eq 2 ]]; then
-            echo -e "  ${GRAY}${ICON_WARNING}${NC} ${display_name} · skipped (crash handler state unknown)"
+            echo -e "$(mole_t '  %s%s%s %s · skipped (crash handler state unknown)' "${GRAY}" "${ICON_WARNING}" "${NC}" "${display_name}")"
             note_activity
         else
             mole_defer_cleanup_family "Codex"
@@ -5710,7 +5711,7 @@ clean_codex_crashpad_pending() {
     # process question is re-asked periodically inside the loop.
     local open_file_state=0
     if codex_sparkle_staging_has_open_files "$physical_root"; then
-        echo -e "  ${GRAY}${ICON_WARNING}${NC} ${display_name} · skipped (reports in use)"
+        echo -e "$(mole_t '  %s%s%s %s · skipped (reports in use)' "${GRAY}" "${ICON_WARNING}" "${NC}" "${display_name}")"
         note_activity
         return 0
     else
@@ -5721,7 +5722,7 @@ clean_codex_crashpad_pending() {
         return "$open_file_state"
     fi
     if [[ $open_file_state -eq 2 ]]; then
-        echo -e "  ${GRAY}${ICON_WARNING}${NC} ${display_name} · skipped (open-file check unavailable)"
+        echo -e "$(mole_t '  %s%s%s %s · skipped (open-file check unavailable)' "${GRAY}" "${ICON_WARNING}" "${NC}" "${display_name}")"
         note_activity
         return 0
     fi
@@ -5777,9 +5778,9 @@ clean_codex_crashpad_pending() {
         local cleaned_mb
         cleaned_mb=$(echo "$cleaned_kb" | awk '{printf "%.1f", $1/1024}' || echo "0.0")
         if [[ "$dry_run_mode" == "true" ]]; then
-            echo -e "  ${YELLOW}${ICON_DRY_RUN}${NC} Would clean $count stale Codex crash reports older than ${MOLE_ORPHAN_AGE_DAYS}d, about ${cleaned_mb}MB"
+            echo -e "$(mole_t '  %s%s%s Would clean %s stale Codex crash reports older than %sd, about %sMB' "${YELLOW}" "${ICON_DRY_RUN}" "${NC}" "$count" "${MOLE_ORPHAN_AGE_DAYS}" "${cleaned_mb}")"
         else
-            echo -e "  ${GREEN}${ICON_SUCCESS}${NC} Cleaned $count stale Codex crash reports older than ${MOLE_ORPHAN_AGE_DAYS}d, about ${cleaned_mb}MB"
+            echo -e "$(mole_t '  %s%s%s Cleaned %s stale Codex crash reports older than %sd, about %sMB' "${GREEN}" "${ICON_SUCCESS}" "${NC}" "$count" "${MOLE_ORPHAN_AGE_DAYS}" "${cleaned_mb}")"
         fi
         note_activity
     fi
@@ -5845,7 +5846,7 @@ _codex_runtime_safe_clean_guarded() {
         if ! _codex_runtime_delete_guard_allows; then
             guarded_rc=75
         else
-            safe_clean "$runtime_dir" "Codex CLI runtimes"
+            safe_clean "$runtime_dir" "$(mole_tr 'Codex CLI runtimes')"
             return $?
         fi
     else
@@ -5859,7 +5860,7 @@ _codex_runtime_safe_clean_guarded() {
         if [[ "$_MOLE_CLEAN_GUARD_REASON" == "Codex started" ]]; then
             mole_defer_cleanup_family "Codex"
         else
-            echo -e "  ${GRAY}${ICON_WARNING}${NC} Codex runtimes · stopped (${_MOLE_CLEAN_GUARD_REASON})"
+            echo -e "$(mole_t '  %s%s%s Codex runtimes · stopped (%s)' "${GRAY}" "${ICON_WARNING}" "${NC}" "${_MOLE_CLEAN_GUARD_REASON}")"
             note_activity
         fi
         return 1
@@ -5873,10 +5874,10 @@ clean_codex_runtimes() {
 
     if declare -f is_path_whitelisted > /dev/null 2>&1 && is_path_whitelisted "$runtime_root"; then
         if [[ "${DRY_RUN:-false}" == "true" ]]; then
-            echo -e "  ${YELLOW}${ICON_DRY_RUN}${NC} Codex runtimes · would skip (whitelist)"
+            echo -e "$(mole_t '  %s%s%s Codex runtimes · would skip (whitelist)' "${YELLOW}" "${ICON_DRY_RUN}" "${NC}")"
             note_activity
         else
-            echo -e "  ${GREEN}${ICON_SUCCESS}${NC} Codex runtimes · skipped (whitelist)"
+            echo -e "$(mole_t '  %s%s%s Codex runtimes · skipped (whitelist)' "${GREEN}" "${ICON_SUCCESS}" "${NC}")"
         fi
         note_activity
         return 0
@@ -5899,7 +5900,7 @@ clean_codex_runtimes() {
         if [[ "$has_stale_runtime" != "true" ]]; then
             return 0
         elif [[ $process_state -eq 2 ]]; then
-            echo -e "  ${GRAY}${ICON_WARNING}${NC} Codex runtimes · skipped (process state unknown)"
+            echo -e "$(mole_t '  %s%s%s Codex runtimes · skipped (process state unknown)' "${GRAY}" "${ICON_WARNING}" "${NC}")"
             note_activity
         else
             mole_defer_cleanup_family "Codex"
@@ -5910,10 +5911,10 @@ clean_codex_runtimes() {
     while IFS= read -r -d '' runtime_dir; do
         if declare -f is_path_whitelisted > /dev/null 2>&1 && is_path_whitelisted "$runtime_dir"; then
             if [[ "${DRY_RUN:-false}" == "true" ]]; then
-                echo -e "  ${YELLOW}${ICON_DRY_RUN}${NC} Codex runtimes · would skip (whitelist)"
+                echo -e "$(mole_t '  %s%s%s Codex runtimes · would skip (whitelist)' "${YELLOW}" "${ICON_DRY_RUN}" "${NC}")"
                 note_activity
             else
-                echo -e "  ${GREEN}${ICON_SUCCESS}${NC} Codex runtimes · skipped (whitelist)"
+                echo -e "$(mole_t '  %s%s%s Codex runtimes · skipped (whitelist)' "${GREEN}" "${ICON_SUCCESS}" "${NC}")"
             fi
             note_activity
             continue
@@ -5956,7 +5957,7 @@ clean_codex_runtimes() {
         fi
     fi
     # A preview cannot establish which removals will succeed, so omit its size.
-    echo -e "  ${GRAY}${ICON_REVIEW}${NC} Codex runtimes · manual review${review_size}"
+    echo -e "$(mole_t '  %s%s%s Codex runtimes · manual review%s' "${GRAY}" "${ICON_REVIEW}" "${NC}" "${review_size}")"
     note_activity
 }
 
@@ -6098,9 +6099,9 @@ clean_codex_marketplace_staging() {
 
     if is_path_whitelisted "$tmp_root" || is_path_whitelisted "$HOME/.codex"; then
         if [[ "${DRY_RUN:-false}" == "true" ]]; then
-            echo -e "  ${YELLOW}${ICON_DRY_RUN}${NC} Codex marketplace staging · would skip (whitelist)"
+            echo -e "$(mole_t '  %s%s%s Codex marketplace staging · would skip (whitelist)' "${YELLOW}" "${ICON_DRY_RUN}" "${NC}")"
         else
-            echo -e "  ${GREEN}${ICON_SUCCESS}${NC} Codex marketplace staging · skipped (whitelist)"
+            echo -e "$(mole_t '  %s%s%s Codex marketplace staging · skipped (whitelist)' "${GREEN}" "${ICON_SUCCESS}" "${NC}")"
         fi
         note_activity
         return 0
@@ -6110,7 +6111,7 @@ clean_codex_marketplace_staging() {
     codex_runtime_process_state || process_state=$?
     if [[ $process_state -ne 1 ]]; then
         if [[ $process_state -eq 2 ]]; then
-            echo -e "  ${GRAY}${ICON_WARNING}${NC} Codex marketplace staging · skipped (process state unknown)"
+            echo -e "$(mole_t '  %s%s%s Codex marketplace staging · skipped (process state unknown)' "${GRAY}" "${ICON_WARNING}" "${NC}")"
             note_activity
         else
             mole_defer_cleanup_family "Codex"
@@ -6143,12 +6144,12 @@ clean_codex_marketplace_staging() {
         fi
         if mole_rc_timeout_or_signal "$open_file_state"; then
             _mole_record_clean_cancellation "$open_file_state"
-            echo -e "  ${GRAY}${ICON_WARNING}${NC} Codex marketplace staging · skipped (open-file check unavailable)"
+            echo -e "$(mole_t '  %s%s%s Codex marketplace staging · skipped (open-file check unavailable)' "${GRAY}" "${ICON_WARNING}" "${NC}")"
             note_activity
             return 0
         fi
         if [[ "$open_file_state" -eq 2 ]]; then
-            echo -e "  ${GRAY}${ICON_WARNING}${NC} Codex marketplace staging · skipped (open-file check unavailable)"
+            echo -e "$(mole_t '  %s%s%s Codex marketplace staging · skipped (open-file check unavailable)' "${GRAY}" "${ICON_WARNING}" "${NC}")"
             note_activity
             return 0
         fi
@@ -6160,7 +6161,7 @@ clean_codex_marketplace_staging() {
         if [[ $guarded_rc -eq 75 ]]; then
             case "${_MOLE_CLEAN_GUARD_REASON:-}" in
                 "process state unknown" | "open-file check unavailable")
-                    echo -e "  ${GRAY}${ICON_WARNING}${NC} Codex marketplace staging · stopped (${_MOLE_CLEAN_GUARD_REASON})"
+                    echo -e "$(mole_t '  %s%s%s Codex marketplace staging · stopped (%s)' "${GRAY}" "${ICON_WARNING}" "${NC}" "${_MOLE_CLEAN_GUARD_REASON}")"
                     note_activity
                     ;;
                 "staging entry changed")
@@ -6183,11 +6184,11 @@ clean_chromium_default_caches() {
     [[ -d "$profile_root" ]] || return 0
 
     if [[ -z "$running_probe" ]]; then
-        safe_clean "$profile_root/Default/Cache"/* "$label browser cache"
-        safe_clean "$profile_root/Default/Code Cache"/* "$label code cache"
-        safe_clean "$profile_root/Default/GPUCache"/* "$label GPU cache"
-        safe_clean "$profile_root/Default/DawnGraphiteCache"/* "$label Dawn cache"
-        safe_clean "$profile_root/Default/DawnWebGPUCache"/* "$label WebGPU cache"
+        safe_clean "$profile_root/Default/Cache"/* "$(mole_t '%s browser cache' "$label")"
+        safe_clean "$profile_root/Default/Code Cache"/* "$(mole_t '%s code cache' "$label")"
+        safe_clean "$profile_root/Default/GPUCache"/* "$(mole_t '%s GPU cache' "$label")"
+        safe_clean "$profile_root/Default/DawnGraphiteCache"/* "$(mole_t '%s Dawn cache' "$label")"
+        safe_clean "$profile_root/Default/DawnWebGPUCache"/* "$(mole_t '%s WebGPU cache' "$label")"
         return 0
     fi
 
@@ -6225,7 +6226,7 @@ clean_antigravity_caches() {
     antigravity_or_gemini_running || process_state=$?
     if [[ $process_state -ne 1 ]]; then
         if [[ $process_state -eq 2 ]]; then
-            echo -e "  ${GRAY}${ICON_WARNING}${NC} Antigravity/Gemini caches · skipped (process state unknown)"
+            echo -e "$(mole_t '  %s%s%s Antigravity/Gemini caches · skipped (process state unknown)' "${GRAY}" "${ICON_WARNING}" "${NC}")"
             note_activity
         else
             mole_defer_cleanup_family "Antigravity/Gemini"
@@ -6294,7 +6295,7 @@ clean_t3code_desktop_caches() {
     t3code_desktop_process_state || process_state=$?
     if [[ $process_state -ne 1 ]]; then
         if [[ $process_state -eq 2 ]]; then
-            echo -e "  ${GRAY}${ICON_WARNING}${NC} T3 Code caches · skipped (process state unknown)"
+            echo -e "$(mole_t '  %s%s%s T3 Code caches · skipped (process state unknown)' "${GRAY}" "${ICON_WARNING}" "${NC}")"
             note_activity
         else
             mole_defer_cleanup_family "T3 Code"
@@ -6335,7 +6336,7 @@ clean_chrome_devtools_mcp_caches() {
     chrome_devtools_mcp_running || process_state=$?
     if [[ $process_state -ne 1 ]]; then
         if [[ $process_state -eq 2 ]]; then
-            echo -e "  ${GRAY}${ICON_WARNING}${NC} Chrome DevTools MCP caches · skipped (process state unknown)"
+            echo -e "$(mole_t '  %s%s%s Chrome DevTools MCP caches · skipped (process state unknown)' "${GRAY}" "${ICON_WARNING}" "${NC}")"
             note_activity
         else
             mole_defer_cleanup_family "Chrome DevTools MCP"
@@ -6446,7 +6447,7 @@ clean_playwright_mcp_caches() {
 
     [[ "$busy" == "true" ]] && mole_defer_cleanup_family "Playwright MCP"
     if [[ "$unknown" == "true" ]]; then
-        echo -e "  ${GRAY}${ICON_WARNING}${NC} Playwright MCP caches · skipped (process state unknown)"
+        echo -e "$(mole_t '  %s%s%s Playwright MCP caches · skipped (process state unknown)' "${GRAY}" "${ICON_WARNING}" "${NC}")"
         note_activity
     fi
     [[ ${#idle_profiles[@]} -gt 0 ]] || return 0
@@ -6637,7 +6638,7 @@ clean_agent_browser_old_chrome() {
                 mole_report_guard_stop "$label" mole_defer_cleanup_family "agent-browser"
                 ;;
             *)
-                echo -e "  ${GRAY}${ICON_WARNING}${NC} ${label} · stopped (${_MOLE_CLEAN_GUARD_REASON})"
+                echo -e "$(mole_t '  %s%s%s %s · stopped (%s)' "${GRAY}" "${ICON_WARNING}" "${NC}" "${label}" "${_MOLE_CLEAN_GUARD_REASON}")"
                 note_activity
                 ;;
         esac
@@ -6648,12 +6649,12 @@ clean_agent_browser_old_chrome() {
 
 # Misc dev tool caches.
 clean_dev_misc() {
-    safe_clean ~/Library/Caches/com.unity3d.*/* "Unity cache"
-    safe_clean ~/Library/Caches/com.mongodb.compass/* "MongoDB Compass cache"
-    safe_clean ~/Library/Caches/com.github.GitHubDesktop/* "GitHub Desktop cache"
-    safe_clean ~/Library/Caches/SentryCrash/* "Sentry crash reports"
-    safe_clean ~/Library/Caches/KSCrash/* "KSCrash reports"
-    safe_clean ~/Library/Caches/com.crashlytics.data/* "Crashlytics data"
+    safe_clean ~/Library/Caches/com.unity3d.*/* "$(mole_tr 'Unity cache')"
+    safe_clean ~/Library/Caches/com.mongodb.compass/* "$(mole_tr 'MongoDB Compass cache')"
+    safe_clean ~/Library/Caches/com.github.GitHubDesktop/* "$(mole_tr 'GitHub Desktop cache')"
+    safe_clean ~/Library/Caches/SentryCrash/* "$(mole_tr 'Sentry crash reports')"
+    safe_clean ~/Library/Caches/KSCrash/* "$(mole_tr 'KSCrash reports')"
+    safe_clean ~/Library/Caches/com.crashlytics.data/* "$(mole_tr 'Crashlytics data')"
     if [[ -d ~/Library/Application\ Support/Antigravity ]]; then
         mole_safe_clean_app_cache "Antigravity" \
             ~/Library/Application\ Support/Antigravity/Cache/* \
@@ -6702,9 +6703,9 @@ clean_dev_misc() {
             "Qoder cache"
     fi
     # Prisma ORM engine binaries cache
-    safe_clean ~/.cache/prisma/* "Prisma cache"
+    safe_clean ~/.cache/prisma/* "$(mole_tr 'Prisma cache')"
     # OpenCode AI tool cache
-    safe_clean ~/.cache/opencode/* "OpenCode cache"
+    safe_clean ~/.cache/opencode/* "$(mole_tr 'OpenCode cache')"
     # OpenCode snapshots back restore/revert, while diagnostic JSONL logs can
     # contain prompts and transcript events. Neither is default-cleanable.
     # Codex Chromium runtime caches are separate from its protected Application
@@ -6728,7 +6729,7 @@ clean_dev_misc() {
     # Cursor Agent session logs (versions cleaned separately in clean_dev_ai_agents)
     if [[ -d "$HOME/.local/share/cursor-agent" ]]; then
         local cursor_logs_rc=0
-        safe_find_delete "$HOME/.local/share/cursor-agent" "*.log" "$MOLE_LOG_AGE_DAYS" "f" "Cursor Agent logs" || cursor_logs_rc=$?
+        safe_find_delete "$HOME/.local/share/cursor-agent" "*.log" "$MOLE_LOG_AGE_DAYS" "f" "$(mole_tr 'Cursor Agent logs')" || cursor_logs_rc=$?
         if mole_rc_signal "$cursor_logs_rc"; then
             return "$cursor_logs_rc"
         fi
@@ -6736,7 +6737,7 @@ clean_dev_misc() {
     local cursor_worker_dir="$HOME/Library/Application Support/Cursor/User/globalStorage/anysphere.cursor-agent-worker"
     if [[ -d "$cursor_worker_dir" && ! -L "$cursor_worker_dir" ]]; then
         local cursor_worker_logs_rc=0
-        safe_find_delete "$cursor_worker_dir" "cursor-agent-worker-*.log" "$MOLE_LOG_AGE_DAYS" "f" "Cursor Agent worker logs" || cursor_worker_logs_rc=$?
+        safe_find_delete "$cursor_worker_dir" "$(mole_tr 'cursor-agent-worker-*.log')" "$MOLE_LOG_AGE_DAYS" "f" "$(mole_tr 'Cursor Agent worker logs')" || cursor_worker_logs_rc=$?
         if mole_rc_signal "$cursor_worker_logs_rc"; then
             return "$cursor_worker_logs_rc"
         fi
@@ -6753,7 +6754,7 @@ clean_dev_misc() {
     # plugin registry data, hooks, and session context. Do not clean it
     # automatically; users can remove specific paths manually if needed.
     # Wondershare orphan installer payload (bundle ID differs from live app)
-    safe_clean ~/Library/Application\ Support/com.wondershare.Installer/* "Wondershare installer payload"
+    safe_clean ~/Library/Application\ Support/com.wondershare.Installer/* "$(mole_tr 'Wondershare installer payload')"
 }
 # Shell and VCS leftovers.
 clean_dev_shell() {
@@ -6769,21 +6770,21 @@ clean_dev_shell() {
         omz_targets+=("$omz_entry")
     done
     if [[ ${#omz_targets[@]} -gt 0 ]]; then
-        safe_clean "${omz_targets[@]}" "Oh My Zsh cache"
+        safe_clean "${omz_targets[@]}" "$(mole_tr 'Oh My Zsh cache')"
     fi
-    safe_clean ~/.cache/pre-commit/* "pre-commit cache"
+    safe_clean ~/.cache/pre-commit/* "$(mole_tr 'pre-commit cache')"
 }
 # Network tool caches.
 clean_dev_network() {
-    safe_clean ~/.cache/curl/* "curl cache"
-    safe_clean ~/.cache/wget/* "wget cache"
-    safe_clean ~/Library/Caches/curl/* "macOS curl cache"
-    safe_clean ~/Library/Caches/wget/* "macOS wget cache"
+    safe_clean ~/.cache/curl/* "$(mole_tr 'curl cache')"
+    safe_clean ~/.cache/wget/* "$(mole_tr 'wget cache')"
+    safe_clean ~/Library/Caches/curl/* "$(mole_tr 'macOS curl cache')"
+    safe_clean ~/Library/Caches/wget/* "$(mole_tr 'macOS wget cache')"
 }
 # Elixir/Erlang ecosystem.
 # Note: ~/.mix/archives contains installed Mix tools - excluded from cleanup
 clean_dev_elixir() {
-    safe_clean ~/.hex/cache/* "Hex cache"
+    safe_clean ~/.hex/cache/* "$(mole_tr 'Hex cache')"
 }
 # Haskell has no cleanup stage: ~/.stack/programs holds Stack-installed GHC
 # compilers and ~/.cabal/packages is the downloaded source-tarball store cabal
@@ -6791,7 +6792,7 @@ clean_dev_elixir() {
 # than a redundant copy Space-Clean can drop.
 # OCaml ecosystem.
 clean_dev_ocaml() {
-    safe_clean ~/.opam/download-cache/* "Opam cache"
+    safe_clean ~/.opam/download-cache/* "$(mole_tr 'Opam cache')"
 }
 
 _run_developer_cleanup_step() {
@@ -6870,7 +6871,7 @@ clean_developer_tools() {
     # network re-download) and bootsnap/ (recompiled Ruby) leaves brew silent
     # for ~94s before its first output on the next run.
     _run_developer_cleanup_step \
-        safe_clean ~/Library/Caches/Homebrew/downloads/* "Homebrew cache" || return $?
+        safe_clean ~/Library/Caches/Homebrew/downloads/* "$(mole_tr 'Homebrew cache')" || return $?
     # Homebrew's lock directory is deliberately not swept. Every file in it is
     # zero bytes, so the whole directory reclaims nothing measurable, while
     # deleting a lock a running `brew fetch` still holds makes that fetch fail

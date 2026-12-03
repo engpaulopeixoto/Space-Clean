@@ -11,6 +11,8 @@ import (
 	"time"
 
 	tea "github.com/charmbracelet/bubbletea"
+
+	"github.com/engpaulopeixoto/space-clean/internal/i18n"
 )
 
 func (m *model) scheduleOverviewScans() tea.Cmd {
@@ -65,9 +67,9 @@ func (m *model) scheduleOverviewScans() tea.Cmd {
 	if len(pendingIndices) > 0 {
 		firstEntry := m.entries[pendingIndices[0]]
 		if len(pendingIndices) == 1 {
-			m.status = fmt.Sprintf("Scanning %s..., %d left", firstEntry.Name, remaining)
+			m.status = i18n.Tf("Scanning %s..., %d left", firstEntry.Name, remaining)
 		} else {
-			m.status = fmt.Sprintf("Scanning %d directories..., %d left", len(pendingIndices), remaining)
+			m.status = i18n.Tf("Scanning %d directories..., %d left", len(pendingIndices), remaining)
 		}
 	}
 
@@ -237,7 +239,7 @@ func (m *model) applyLiveChildSize(entry dirEntry, complete bool, result scanRes
 	// once per existing display tick, rather than once per child event.
 	m.liveEntriesDirty = true
 	m.clampEntrySelection()
-	m.status = fmt.Sprintf("Scanning %s...", displayPath(m.path))
+	m.status = i18n.Tf("Scanning %s...", displayPath(m.path))
 }
 
 func (m *model) flushLiveEntryUpdates() {
@@ -408,9 +410,9 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				m.cancelBackgroundCacheWrites(removedPaths)
 				invalidateCacheAncestry(removedPaths)
 				if msg.err != nil {
-					m.status = fmt.Sprintf("Moved %d items to Trash, some failed: %v", msg.count, msg.err)
+					m.status = i18n.Tf("Moved %d items to Trash, some failed: %v", msg.count, msg.err)
 				} else {
-					m.status = fmt.Sprintf("Moved %d items to Trash", msg.count)
+					m.status = i18n.Tf("Moved %d items to Trash", msg.count)
 				}
 				if msg.logWarning != "" {
 					m.status += " · " + msg.logWarning
@@ -455,9 +457,9 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				return m, cmd
 			}
 			if msg.err != nil {
-				m.status = fmt.Sprintf("Failed to move to Trash: %v", msg.err)
+				m.status = i18n.Tf("Failed to move to Trash: %v", msg.err)
 			} else {
-				m.status = fmt.Sprintf("Moved %d items to Trash", msg.count)
+				m.status = i18n.Tf("Moved %d items to Trash", msg.count)
 			}
 			if msg.logWarning != "" {
 				m.status += " · " + msg.logWarning
@@ -471,7 +473,7 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.cancelLiveScan()
 		m.scanning = false
 		if msg.err != nil {
-			m.status = fmt.Sprintf("Scan failed: %v", msg.err)
+			m.status = i18n.Tf("Scan failed: %v", msg.err)
 			return m, nil
 		}
 		filteredEntries := filterNonEmptyEntries(msg.result.Entries)
@@ -506,7 +508,7 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 
 		if msg.stale {
-			m.status = fmt.Sprintf("Loaded cached data for %s, refreshing...", displayPath(m.path))
+			m.status = i18n.Tf("Loaded cached data for %s, refreshing...", displayPath(m.path))
 			m.scanning = true
 			if m.totalFiles > 0 {
 				m.lastTotalFiles = m.totalFiles
@@ -533,7 +535,7 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		if msg.err != nil {
 			m.cancelLiveScan()
 			m.scanning = false
-			m.status = fmt.Sprintf("Scan failed: %v", msg.err)
+			m.status = i18n.Tf("Scan failed: %v", msg.err)
 			return m, nil
 		}
 		m.liveScanID = msg.id
@@ -555,7 +557,7 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.totalFiles = msg.totalFiles
 		m.viewNeedsRefresh = false
 		m.scanning = true
-		m.status = fmt.Sprintf("Scanning %s...", displayPath(m.path))
+		m.status = i18n.Tf("Scanning %s...", displayPath(m.path))
 		m.sortLiveEntriesForActiveMode()
 		m.applyLargeFilter()
 		if selectedPath != "" {
@@ -579,7 +581,7 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			return m, nil
 		case liveScanFailed:
 			m.applyLiveChildUpdate(msg.entry, scanResult{State: scanUnavailable})
-			m.status = fmt.Sprintf("Scan failed: %v", msg.err)
+			m.status = i18n.Tf("Scan failed: %v", msg.err)
 			return m, waitLiveScanEventCmd(m.liveScanEvents)
 		default:
 			return m, waitLiveScanEventCmd(m.liveScanEvents)
@@ -658,7 +660,7 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			if m.deleting && m.deleteCount != nil {
 				count := atomic.LoadInt64(m.deleteCount)
 				if count > 0 {
-					m.status = fmt.Sprintf("Moving to Trash... %s items", formatNumber(count))
+					m.status = i18n.Tf("Moving to Trash... %s items", formatNumber(count))
 				}
 			}
 			m.tickRunning = true
@@ -724,12 +726,12 @@ func (m model) updateKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 			audit := newDeleteAudit(m.selectedPathSizes(pathsToDelete))
 			if len(pathsToDelete) == 1 {
 				targetPath := pathsToDelete[0]
-				m.status = fmt.Sprintf("Moving %s to Trash...", filepath.Base(targetPath))
+				m.status = i18n.Tf("Moving %s to Trash...", filepath.Base(targetPath))
 				cmd := tea.Batch(deletePathCmd(targetPath, m.deleteCount, audit), m.startTick())
 				return m, cmd
 			}
 
-			m.status = fmt.Sprintf("Moving %d items to Trash...", len(pathsToDelete))
+			m.status = i18n.Tf("Moving %d items to Trash...", len(pathsToDelete))
 			cmd := tea.Batch(deleteMultiplePathsCmd(pathsToDelete, m.deleteCount, audit), m.startTick())
 			return m, cmd
 		case "esc", "q":
@@ -921,7 +923,7 @@ func (m model) updateKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 			if m.autoSortLiveEntries {
 				m.sortLiveEntriesForActiveMode()
 			}
-			m.status = fmt.Sprintf("Live sort: %s", liveSortModeLabel(m.liveSortMode))
+			m.status = i18n.Tf("Live sort: %s", liveSortModeLabel(m.liveSortMode))
 		}
 	case "o", "O":
 		// Open selected entries (multi-select aware).
@@ -931,7 +933,7 @@ func (m model) updateKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 				if len(m.largeMultiSelected) > 0 {
 					count := len(m.largeMultiSelected)
 					if count > maxBatchOpen {
-						m.status = fmt.Sprintf("Too many items to open, max %d, selected %d", maxBatchOpen, count)
+						m.status = i18n.Tf("Too many items to open, max %d, selected %d", maxBatchOpen, count)
 						return m, nil
 					}
 					for path := range m.largeMultiSelected {
@@ -939,20 +941,20 @@ func (m model) updateKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 							_ = safeOpen(p, false)
 						}(path)
 					}
-					m.status = fmt.Sprintf("Opening %d items...", count)
+					m.status = i18n.Tf("Opening %d items...", count)
 				} else {
 					selected := m.largeFiles[m.largeSelected]
 					go func(path string) {
 						_ = safeOpen(path, false)
 					}(selected.Path)
-					m.status = fmt.Sprintf("Opening %s...", selected.Name)
+					m.status = i18n.Tf("Opening %s...", selected.Name)
 				}
 			}
 		} else if len(m.entries) > 0 {
 			if len(m.multiSelected) > 0 {
 				count := len(m.multiSelected)
 				if count > maxBatchOpen {
-					m.status = fmt.Sprintf("Too many items to open, max %d, selected %d", maxBatchOpen, count)
+					m.status = i18n.Tf("Too many items to open, max %d, selected %d", maxBatchOpen, count)
 					return m, nil
 				}
 				for path := range m.multiSelected {
@@ -960,13 +962,13 @@ func (m model) updateKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 						_ = safeOpen(p, false)
 					}(path)
 				}
-				m.status = fmt.Sprintf("Opening %d items...", count)
+				m.status = i18n.Tf("Opening %d items...", count)
 			} else {
 				selected := m.entries[m.selected]
 				go func(path string) {
 					_ = safeOpen(path, false)
 				}(selected.Path)
-				m.status = fmt.Sprintf("Opening %s...", selected.Name)
+				m.status = i18n.Tf("Opening %s...", selected.Name)
 			}
 		}
 	case "f", "F":
@@ -977,7 +979,7 @@ func (m model) updateKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 				if len(m.largeMultiSelected) > 0 {
 					count := len(m.largeMultiSelected)
 					if count > maxBatchReveal {
-						m.status = fmt.Sprintf("Too many items to reveal, max %d, selected %d", maxBatchReveal, count)
+						m.status = i18n.Tf("Too many items to reveal, max %d, selected %d", maxBatchReveal, count)
 						return m, nil
 					}
 					for path := range m.largeMultiSelected {
@@ -985,20 +987,20 @@ func (m model) updateKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 							_ = safeOpen(p, true)
 						}(path)
 					}
-					m.status = fmt.Sprintf("Showing %d items in Finder...", count)
+					m.status = i18n.Tf("Showing %d items in Finder...", count)
 				} else {
 					selected := m.largeFiles[m.largeSelected]
 					go func(path string) {
 						_ = safeOpen(path, true)
 					}(selected.Path)
-					m.status = fmt.Sprintf("Showing %s in Finder...", selected.Name)
+					m.status = i18n.Tf("Showing %s in Finder...", selected.Name)
 				}
 			}
 		} else if len(m.entries) > 0 {
 			if len(m.multiSelected) > 0 {
 				count := len(m.multiSelected)
 				if count > maxBatchReveal {
-					m.status = fmt.Sprintf("Too many items to reveal, max %d, selected %d", maxBatchReveal, count)
+					m.status = i18n.Tf("Too many items to reveal, max %d, selected %d", maxBatchReveal, count)
 					return m, nil
 				}
 				for path := range m.multiSelected {
@@ -1006,13 +1008,13 @@ func (m model) updateKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 						_ = safeOpen(p, true)
 					}(path)
 				}
-				m.status = fmt.Sprintf("Showing %d items in Finder...", count)
+				m.status = i18n.Tf("Showing %d items in Finder...", count)
 			} else {
 				selected := m.entries[m.selected]
 				go func(path string) {
 					_ = safeOpen(path, true)
 				}(selected.Path)
-				m.status = fmt.Sprintf("Showing %s in Finder...", selected.Name)
+				m.status = i18n.Tf("Showing %s in Finder...", selected.Name)
 			}
 		}
 	case "p", "P":
@@ -1023,7 +1025,7 @@ func (m model) updateKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 				go func(path string) {
 					_ = safePreview(path)
 				}(selected.Path)
-				m.status = fmt.Sprintf("Previewing %s...", selected.Name)
+				m.status = i18n.Tf("Previewing %s...", selected.Name)
 			}
 		} else if len(m.entries) > 0 {
 			selected := m.entries[m.selected]
@@ -1031,7 +1033,7 @@ func (m model) updateKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 				go func(path string) {
 					_ = safePreview(path)
 				}(selected.Path)
-				m.status = fmt.Sprintf("Previewing %s...", selected.Name)
+				m.status = i18n.Tf("Previewing %s...", selected.Name)
 			}
 		}
 	case " ":
@@ -1062,7 +1064,7 @@ func (m model) updateKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 							}
 						}
 					}
-					m.status = fmt.Sprintf("%d selected, %s", count, humanizeBytes(totalSize))
+					m.status = i18n.Tf("%d selected, %s", count, humanizeBytes(totalSize))
 				} else {
 					m.status = scanSummary(m.totalSize, m.scanState)
 				}
@@ -1076,7 +1078,7 @@ func (m model) updateKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 				delete(m.multiSelected, selectedPath)
 			} else if m.entries[m.selected].State == scanUnavailable {
 				// An unreadable entry has no known size to confirm against.
-				m.status = fmt.Sprintf("Cannot select %s, size unknown", m.entries[m.selected].Name)
+				m.status = i18n.Tf("Cannot select %s, size unknown", m.entries[m.selected].Name)
 				return m, nil
 			} else {
 				m.multiSelected[selectedPath] = true
@@ -1084,7 +1086,7 @@ func (m model) updateKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 			count := len(m.multiSelected)
 			if count > 0 {
 				size, state := m.selectedEntryMeasurement()
-				m.status = fmt.Sprintf("%d selected, %s", count, measuredSizeLabel(size, state))
+				m.status = i18n.Tf("%d selected, %s", count, measuredSizeLabel(size, state))
 			} else {
 				m.status = scanSummary(m.totalSize, m.scanState)
 			}
@@ -1139,7 +1141,7 @@ func (m model) updateKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 			} else if m.selected < len(m.entries) {
 				selected := m.entries[m.selected]
 				if selected.State == scanUnavailable {
-					m.status = fmt.Sprintf("Cannot move %s to Trash, size unknown", selected.Name)
+					m.status = i18n.Tf("Cannot move %s to Trash, size unknown", selected.Name)
 					return m, nil
 				}
 				m.deleteConfirm = true
@@ -1170,7 +1172,7 @@ func (m model) updateLargeFilterInput(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		if m.largeFilter == "" {
 			m.status = scanSummary(m.totalSize, m.scanState)
 		} else {
-			m.status = fmt.Sprintf("Filter %q, %d matches", m.largeFilter, len(m.largeFiles))
+			m.status = i18n.Tf("Filter %q, %d matches", m.largeFilter, len(m.largeFiles))
 		}
 		return m, nil
 	case tea.KeyBackspace, tea.KeyDelete:
@@ -1213,7 +1215,7 @@ func (m model) updateEntryFilterInput(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		if m.entryFilter == "" {
 			m.status = scanSummary(m.totalSize, m.scanState)
 		} else {
-			m.status = fmt.Sprintf("Filter %q, %d matches", m.entryFilter, len(m.entries))
+			m.status = i18n.Tf("Filter %q, %d matches", m.entryFilter, len(m.entries))
 		}
 		return m, nil
 	case tea.KeyBackspace, tea.KeyDelete:
@@ -1297,7 +1299,7 @@ func (m model) goBack() (tea.Model, tea.Cmd) {
 		return m, nil
 	}
 	if last.NeedsRefresh {
-		m.status = fmt.Sprintf("Loaded cached data for %s, refreshing...", displayPath(m.path))
+		m.status = i18n.Tf("Loaded cached data for %s, refreshing...", displayPath(m.path))
 		m.scanning = true
 		if m.totalFiles > 0 {
 			m.lastTotalFiles = m.totalFiles
@@ -1409,7 +1411,7 @@ func (m model) enterSelectedDir() (tea.Model, tea.Cmd) {
 			m.clampEntrySelection()
 			m.clampLargeSelection()
 			if cached.NeedsRefresh {
-				m.status = fmt.Sprintf("Loaded cached data for %s, refreshing...", displayPath(m.path))
+				m.status = i18n.Tf("Loaded cached data for %s, refreshing...", displayPath(m.path))
 				m.scanning = true
 				if m.totalFiles > 0 {
 					m.lastTotalFiles = m.totalFiles
@@ -1417,7 +1419,7 @@ func (m model) enterSelectedDir() (tea.Model, tea.Cmd) {
 				cmd := tea.Batch(m.scanFreshCmd(m.path), m.startTick())
 				return m, cmd
 			}
-			m.status = fmt.Sprintf("Cached view for %s", displayPath(m.path))
+			m.status = i18n.Tf("Cached view for %s", displayPath(m.path))
 			m.scanning = false
 			return m, nil
 		}
@@ -1428,7 +1430,7 @@ func (m model) enterSelectedDir() (tea.Model, tea.Cmd) {
 		cmd := tea.Batch(m.scanCmd(m.path), m.startTick())
 		return m, cmd
 	}
-	m.status = fmt.Sprintf("File: %s, %s", selected.Name, humanizeBytes(selected.Size))
+	m.status = i18n.Tf("File: %s, %s", selected.Name, humanizeBytes(selected.Size))
 	return m, nil
 }
 

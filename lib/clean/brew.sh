@@ -2,6 +2,7 @@
 # Clean Homebrew caches and report orphaned dependencies
 # Env: DRY_RUN
 # Skips if run within 7 days, runs cleanup with package-manager timeouts
+declare -F mole_tr > /dev/null 2>&1 || source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../core/i18n.sh" 2> /dev/null || { mole_tr() { printf '%s' "$1"; }; mole_t() { local f="${1//\\/\\\\}"; shift; printf -- "$f" "$@"; }; } # shellcheck disable=SC2059 # i18n: mole_tr/mole_t, English fallback when sourced without its directory
 BREW_ACTIVE_LINK_PATHS=()
 BREW_ACTIVE_LINK_TARGETS=()
 BREW_ACTIVE_RESOLVED_TARGETS=()
@@ -36,7 +37,7 @@ show_brew_autoremove_preview() {
     else
         subject="${#names[@]} formulae"
     fi
-    echo -e "  ${GRAY}${ICON_REVIEW}${NC} Homebrew unused dependencies · ${subject} · remove with ${GRAY}brew autoremove${NC}"
+    echo -e "$(mole_t '  %s%s%s Homebrew unused dependencies · %s · remove with %sbrew autoremove%s' "${GRAY}" "${ICON_REVIEW}" "${NC}" "${subject}" "${GRAY}" "${NC}")"
 }
 
 # `brew cleanup --dry-run` shares the real run's arguments, so the preview
@@ -87,7 +88,7 @@ show_brew_cleanup_preview() {
     freed=$(sed -n 's/^==> This operation would free approximately \(.*\) of disk space\.$/\1/p' "$preview_file" | tail -1)
     freed=$(mole_terminal_safe_text "$freed")
     if [[ -n "$freed" ]]; then
-        echo -e "  ${YELLOW}${ICON_DRY_RUN}${NC} Homebrew cleanup · would free ${freed}"
+        echo -e "$(mole_t '  %s%s%s Homebrew cleanup · would free %s' "${YELLOW}" "${ICON_DRY_RUN}" "${NC}" "${freed}")"
     else
         echo -e "  ${YELLOW}${ICON_DRY_RUN}${NC} Homebrew cleanup · $(mole_count_label "${#rows[@]}" item)"
     fi
@@ -300,7 +301,7 @@ restore_homebrew_active_links() {
     done
 
     if [[ $restored -gt 0 ]]; then
-        echo -e "  ${GREEN}${ICON_SUCCESS}${NC} Homebrew links · restored ${restored} active executable(s)"
+        echo -e "$(mole_t '  %s%s%s Homebrew links · restored %s active executable(s)' "${GREEN}" "${ICON_SUCCESS}" "${NC}" "${restored}")"
         note_activity
     fi
     if [[ $failed -gt 0 ]]; then
@@ -324,7 +325,7 @@ clean_homebrew() {
     if [[ "${DRY_RUN:-false}" == "true" ]]; then
         # Check if Homebrew cache is whitelisted
         if is_path_whitelisted "$HOME/Library/Caches/Homebrew"; then
-            echo -e "  ${GREEN}${ICON_SUCCESS}${NC} Homebrew · skipped (whitelist)"
+            echo -e "$(mole_t '  %s%s%s Homebrew · skipped (whitelist)' "${GREEN}" "${ICON_SUCCESS}" "${NC}")"
             note_activity
         else
             if ! brew_cleanup_ran_recently "$brew_cache_file"; then
@@ -342,10 +343,10 @@ clean_homebrew() {
                     _mole_record_clean_cancellation "$dry_run_cleanup_exit" "Homebrew cleanup preview"
                     return "$dry_run_cleanup_exit"
                 elif mole_rc_timeout "$dry_run_cleanup_exit"; then
-                    echo -e "  ${GRAY}${ICON_WARNING}${NC} Homebrew cleanup preview timed out · run ${GRAY}brew cleanup --dry-run${NC} manually"
+                    echo -e "$(mole_t '  %s%s%s Homebrew cleanup preview timed out · run %sbrew cleanup --dry-run%s manually' "${GRAY}" "${ICON_WARNING}" "${NC}" "${GRAY}" "${NC}")"
                     note_activity
                 else
-                    echo -e "  ${YELLOW}${ICON_DRY_RUN}${NC} Homebrew · would cleanup"
+                    echo -e "$(mole_t '  %s%s%s Homebrew · would cleanup' "${YELLOW}" "${ICON_DRY_RUN}" "${NC}")"
                     note_activity
                 fi
                 # Autoremove sits after the window check in the real run too.
@@ -358,7 +359,7 @@ clean_homebrew() {
                 if [[ $dry_run_autoremove_exit -eq 0 ]] && brew_autoremove_preview_has_items "$dry_run_autoremove_file"; then
                     show_brew_autoremove_preview "$dry_run_autoremove_file"
                 elif mole_rc_timeout "$dry_run_autoremove_exit"; then
-                    echo -e "  ${GRAY}${ICON_WARNING}${NC} Autoremove preview timed out · run ${GRAY}brew autoremove --dry-run${NC} manually"
+                    echo -e "$(mole_t '  %s%s%s Autoremove preview timed out · run %sbrew autoremove --dry-run%s manually' "${GRAY}" "${ICON_WARNING}" "${NC}" "${GRAY}" "${NC}")"
                 fi
             fi
         fi
@@ -366,7 +367,7 @@ clean_homebrew() {
     fi
     # Keep behavior consistent with dry-run preview.
     if is_path_whitelisted "$HOME/Library/Caches/Homebrew"; then
-        echo -e "  ${GREEN}${ICON_SUCCESS}${NC} Homebrew · skipped (whitelist)"
+        echo -e "$(mole_t '  %s%s%s Homebrew · skipped (whitelist)' "${GREEN}" "${ICON_SUCCESS}" "${NC}")"
         note_activity
         return 0
     fi
@@ -414,11 +415,11 @@ clean_homebrew() {
         [[ -n "$freed_kb" ]] || freed_space=""
         if [[ $removed_count -gt 0 ]] || [[ -n "$freed_space" ]]; then
             if [[ -n "$freed_space" ]]; then
-                echo -e "  ${GREEN}${ICON_SUCCESS}${NC} Homebrew cleanup${NC} · ${GREEN}$freed_space${NC}"
+                echo -e "$(mole_t '  %s%s%s Homebrew cleanup%s · %s%s%s' "${GREEN}" "${ICON_SUCCESS}" "${NC}" "${NC}" "${GREEN}" "$freed_space" "${NC}")"
                 mole_add_cleaned_row "$removed_count" "$freed_kb"
                 note_activity
             else
-                echo -e "  ${GREEN}${ICON_SUCCESS}${NC} Homebrew cleanup · $(mole_count_label "${removed_count}" item)"
+                echo -e "$(mole_t '  %s%s%s Homebrew cleanup · %s' "${GREEN}" "${ICON_SUCCESS}" "${NC}" "$(mole_count_label "${removed_count}" item)")"
                 note_activity
             fi
         fi
@@ -430,7 +431,7 @@ clean_homebrew() {
             log_operation "${MOLE_CURRENT_COMMAND:-clean}" "REMOVED" "brew cleanup" "owner command"
         fi
     elif mole_rc_timeout "$brew_exit"; then
-        echo -e "  ${GRAY}${ICON_WARNING}${NC} Homebrew cleanup timed out · run ${GRAY}brew cleanup${NC} manually"
+        echo -e "$(mole_t '  %s%s%s Homebrew cleanup timed out · run %sbrew cleanup%s manually' "${GRAY}" "${ICON_WARNING}" "${NC}" "${GRAY}" "${NC}")"
         note_activity
     fi
     local autoremove_preview_file
@@ -440,11 +441,11 @@ clean_homebrew() {
     run_brew_autoremove_preview "$autoremove_preview_timeout" "$autoremove_preview_file" || autoremove_preview_exit=$?
     if [[ -t 1 ]]; then stop_inline_spinner; fi
     if mole_rc_timeout "$autoremove_preview_exit"; then
-        echo -e "  ${GRAY}${ICON_WARNING}${NC} Autoremove preview timed out · run ${GRAY}brew autoremove --dry-run${NC} manually"
+        echo -e "$(mole_t '  %s%s%s Autoremove preview timed out · run %sbrew autoremove --dry-run%s manually' "${GRAY}" "${ICON_WARNING}" "${NC}" "${GRAY}" "${NC}")"
         # Keep the manual-action guidance visible past the idle-section erase.
         note_activity
     elif [[ $autoremove_preview_exit -ne 0 ]]; then
-        echo -e "  ${GRAY}${ICON_WARNING}${NC} Autoremove preview failed · run ${GRAY}brew autoremove --dry-run${NC} manually"
+        echo -e "$(mole_t '  %s%s%s Autoremove preview failed · run %sbrew autoremove --dry-run%s manually' "${GRAY}" "${ICON_WARNING}" "${NC}" "${GRAY}" "${NC}")"
         note_activity
     elif brew_autoremove_preview_has_items "$autoremove_preview_file"; then
         show_brew_autoremove_preview "$autoremove_preview_file"

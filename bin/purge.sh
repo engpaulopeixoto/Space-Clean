@@ -169,7 +169,7 @@ perform_purge() {
     # Show scanning with spinner below the title line
     if [[ -t 1 ]]; then
         # Print title ONCE with newline; spinner occupies the line below
-        printf '%s\n' "${PURPLE_BOLD}Purge Project Artifacts${NC}"
+        printf '%s\n' "$(mole_t '%sPurge Project Artifacts%s' "${PURPLE_BOLD}" "${NC}")"
 
         # Capture terminal width in parent (most reliable before forking)
         local _parent_cols=80
@@ -232,7 +232,7 @@ perform_purge() {
         ) &
         monitor_pid=$!
     else
-        echo -e "${PURPLE_BOLD}Purge Project Artifacts${NC}"
+        echo -e "$(mole_t '%sPurge Project Artifacts%s' "${PURPLE_BOLD}" "${NC}")"
     fi
 
     clean_project_artifacts
@@ -252,7 +252,7 @@ perform_purge() {
             ;;
         completed | incomplete) ;;
         *)
-            log_error "Unknown purge outcome: $purge_outcome"
+            log_error "$(mole_t 'Unknown purge outcome: %s' "$purge_outcome")"
             return 1
             ;;
     esac
@@ -260,7 +260,7 @@ perform_purge() {
     # Final summary (matching clean.sh format)
     echo ""
 
-    local summary_heading="Purge complete"
+    local summary_heading="$(mole_tr 'Purge complete')"
     local -a summary_details=()
     local total_size_cleaned=0
     local total_items_cleaned=0
@@ -276,20 +276,20 @@ perform_purge() {
     fi
 
     if [[ "${MOLE_DRY_RUN:-0}" == "1" ]]; then
-        summary_heading="Dry run complete - no changes made"
+        summary_heading="$(mole_tr 'Dry run complete - no changes made')"
     fi
     if [[ "$purge_outcome" == "incomplete" ]]; then
-        summary_heading="Purge incomplete"
-        [[ "${MOLE_DRY_RUN:-0}" == "1" ]] && summary_heading="Dry run incomplete - no changes made"
+        summary_heading="$(mole_tr 'Purge incomplete')"
+        [[ "${MOLE_DRY_RUN:-0}" == "1" ]] && summary_heading="$(mole_tr 'Dry run incomplete - no changes made')"
     fi
 
     if [[ $total_items_cleaned -gt 0 ]]; then
         local freed_size_human
         freed_size_human=$(bytes_to_human_kb "$total_size_cleaned")
 
-        local summary_line="Estimated space freed: $(colorize_human_size "$freed_size_human")"
+        local summary_line="$(mole_t 'Estimated space freed: %s' "$(colorize_human_size "$freed_size_human")")"
         if [[ "${MOLE_DRY_RUN:-0}" == "1" ]]; then
-            summary_line="Would free approximately: $(colorize_human_size "$freed_size_human")"
+            summary_line="$(mole_t 'Would free approximately: %s' "$(colorize_human_size "$freed_size_human")")"
         fi
         if [[ ${PURGE_UNKNOWN_SIZE_COUNT:-0} -gt 0 ]]; then
             summary_line+=" + ${PURGE_UNKNOWN_SIZE_COUNT} unmeasured"
@@ -298,11 +298,11 @@ perform_purge() {
         summary_line+=" | Free: $(get_free_space)"
         summary_details+=("$summary_line")
     else
-        summary_details+=("No artifacts were removed.")
-        summary_details+=("Free space: $(get_free_space)")
+        summary_details+=("$(mole_tr 'No artifacts were removed.')")
+        summary_details+=("$(mole_t 'Free space: %s' "$(get_free_space)")")
     fi
     if [[ "$purge_outcome" == "incomplete" ]]; then
-        summary_details+=("Some artifacts were skipped or could not be processed.")
+        summary_details+=("$(mole_tr 'Some artifacts were skipped or could not be processed.')")
     fi
 
     # Log session end
@@ -315,19 +315,19 @@ perform_purge() {
 
 # Show help message
 show_help() {
-    echo -e "${PURPLE_BOLD}Space-Clean Purge${NC}, Clean old project build artifacts"
+    echo -e "$(mole_t '%sSpace-Clean Purge%s, Clean old project build artifacts' "${PURPLE_BOLD}" "${NC}")"
     echo ""
-    echo -e "${YELLOW}Usage:${NC} sc purge [options]"
+    echo -e "$(mole_t '%sUsage:%s sc purge [options]' "${YELLOW}" "${NC}")"
     echo ""
-    echo -e "${YELLOW}Options:${NC}"
-    echo "  --paths         Edit custom scan directories"
-    echo "  --dry-run       Preview purge actions without making changes"
-    echo "  --include-empty Show zero-size project artifact directories"
-    echo "  --yes           Confirm unattended cleanup of eligible artifacts"
-    echo "  --debug         Enable debug logging"
-    echo "  -h, --help      Show this help message"
+    echo -e "${YELLOW}$(mole_tr 'Options:')${NC}"
+    echo "$(mole_tr '  --paths         Edit custom scan directories')"
+    echo "$(mole_tr '  --dry-run       Preview purge actions without making changes')"
+    echo "$(mole_tr '  --include-empty Show zero-size project artifact directories')"
+    echo "$(mole_tr '  --yes           Confirm unattended cleanup of eligible artifacts')"
+    echo "$(mole_tr '  --debug         Enable debug logging')"
+    echo "$(mole_tr '  -h, --help      Show this help message')"
     echo ""
-    echo -e "${YELLOW}Default Paths:${NC}"
+    echo -e "$(mole_t '%sDefault Paths:%s' "${YELLOW}" "${NC}")"
     for path in "${DEFAULT_PURGE_SEARCH_PATHS[@]}"; do
         echo "  * $path"
     done
@@ -360,8 +360,8 @@ main() {
                 export MOLE_PURGE_INCLUDE_EMPTY=1
                 ;;
             *)
-                echo "Unknown option: $arg" >&2
-                echo "Use 'sc purge --help' for usage information" >&2
+                echo "$(mole_t 'Unknown option: %s' "$arg")" >&2
+                echo "$(mole_tr 'Use '\''sc purge --help'\'' for usage information')" >&2
                 exit 1
                 ;;
         esac
@@ -369,7 +369,7 @@ main() {
 
     start_purge
     if [[ "${MOLE_DRY_RUN:-0}" == "1" ]]; then
-        echo -e "${YELLOW}${ICON_DRY_RUN} DRY RUN MODE${NC}, No project artifacts will be removed"
+        echo -e "$(mole_t '%s%s DRY RUN MODE%s, No project artifacts will be removed' "${YELLOW}" "${ICON_DRY_RUN}" "${NC}")"
         printf '\n'
     fi
     hide_cursor

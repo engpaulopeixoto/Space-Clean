@@ -1,5 +1,6 @@
 #!/bin/bash
 
+declare -F mole_tr > /dev/null 2>&1 || source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../core/i18n.sh" 2> /dev/null || { mole_tr() { printf '%s' "$1"; }; mole_t() { local f="${1//\\/\\\\}"; shift; printf -- "$f" "$@"; }; } # shellcheck disable=SC2059 # i18n: mole_tr/mole_t, English fallback when sourced without its directory
 set -euo pipefail
 
 # Bundle-supplied display names can carry terminal control bytes. These render
@@ -61,7 +62,7 @@ decode_file_list() {
     local decoded_file decoded
 
     if ! decoded_file=$(create_temp_file 2> /dev/null); then
-        log_error "Failed to create temporary file for file list $app_name" >&2
+        log_error "$(mole_t 'Failed to create temporary file for file list %s' "$app_name")" >&2
         echo ""
         return 0
     fi
@@ -69,7 +70,7 @@ decode_file_list() {
     # macOS uses -D, GNU uses -d. Always return 0 for set -e safety.
     if ! printf '%s' "$encoded" | base64 -D > "$decoded_file" 2> /dev/null; then
         if ! printf '%s' "$encoded" | base64 -d > "$decoded_file" 2> /dev/null; then
-            log_error "Failed to decode file list for $app_name" >&2
+            log_error "$(mole_t 'Failed to decode file list for %s' "$app_name")" >&2
             rm -f "$decoded_file" 2> /dev/null || true # SAFE: exact scratch file created above
             echo ""
             return 0 # Return success with empty string
@@ -80,14 +81,14 @@ decode_file_list() {
     # $'\0' to an empty regex. Compare the decoded bytes before reading them.
     # shellcheck disable=SC2094 # cmp only reads the exact scratch file.
     if ! LC_ALL=C tr -d '\000' < "$decoded_file" | cmp -s - "$decoded_file"; then
-        log_warning "File list for $app_name contains null bytes, rejecting" >&2
+        log_warning "$(mole_t 'File list for %s contains null bytes, rejecting' "$app_name")" >&2
         rm -f "$decoded_file" 2> /dev/null || true # SAFE: exact scratch file created above
         echo ""
         return 0 # Return success with empty string
     fi
 
     if ! decoded=$(cat "$decoded_file"); then
-        log_error "Failed to read decoded file list for $app_name" >&2
+        log_error "$(mole_t 'Failed to read decoded file list for %s' "$app_name")" >&2
         rm -f "$decoded_file" 2> /dev/null || true # SAFE: exact scratch file created above
         echo ""
         return 0
@@ -96,7 +97,7 @@ decode_file_list() {
 
     while IFS= read -r line; do
         if [[ -n "$line" && ! "$line" =~ ^/ ]]; then
-            log_warning "Invalid path in file list for $app_name: $line" >&2
+            log_warning "$(mole_t 'Invalid path in file list for %s: %s' "$app_name" "$line")" >&2
             echo ""
             return 0 # Return success with empty string
         fi
@@ -118,7 +119,7 @@ decode_bundle_id_list() {
     local decoded_file decoded
 
     if ! decoded_file=$(create_temp_file 2> /dev/null); then
-        log_error "Failed to create temporary file for helper id list $app_name" >&2
+        log_error "$(mole_t 'Failed to create temporary file for helper id list %s' "$app_name")" >&2
         echo ""
         return 0
     fi
@@ -126,7 +127,7 @@ decode_bundle_id_list() {
     # macOS uses -D, GNU uses -d. Always return 0 for set -e safety.
     if ! printf '%s' "$encoded" | base64 -D > "$decoded_file" 2> /dev/null; then
         if ! printf '%s' "$encoded" | base64 -d > "$decoded_file" 2> /dev/null; then
-            log_error "Failed to decode helper id list for $app_name" >&2
+            log_error "$(mole_t 'Failed to decode helper id list for %s' "$app_name")" >&2
             rm -f "$decoded_file" 2> /dev/null || true # SAFE: exact scratch file created above
             echo ""
             return 0
@@ -137,14 +138,14 @@ decode_bundle_id_list() {
     # represented in a shell variable and $'\0' becomes an empty regex there.
     # shellcheck disable=SC2094 # cmp only reads the exact scratch file.
     if ! LC_ALL=C tr -d '\000' < "$decoded_file" | cmp -s - "$decoded_file"; then
-        log_warning "Helper id list for $app_name contains null bytes, rejecting" >&2
+        log_warning "$(mole_t 'Helper id list for %s contains null bytes, rejecting' "$app_name")" >&2
         rm -f "$decoded_file" 2> /dev/null || true # SAFE: exact scratch file created above
         echo ""
         return 0
     fi
 
     if ! decoded=$(cat "$decoded_file"); then
-        log_error "Failed to read decoded helper id list for $app_name" >&2
+        log_error "$(mole_t 'Failed to read decoded helper id list for %s' "$app_name")" >&2
         rm -f "$decoded_file" 2> /dev/null || true # SAFE: exact scratch file created above
         echo ""
         return 0
@@ -1991,7 +1992,7 @@ _batch_scan_app_details_impl() {
     # Cache current user outside loop
     local current_user=$(whoami)
 
-    if [[ -t 1 ]]; then start_inline_spinner "Scanning files..."; fi
+    if [[ -t 1 ]]; then start_inline_spinner "$(mole_tr 'Scanning files...')"; fi
     # shellcheck disable=SC2154 # selected_apps is provided by batch_uninstall_applications via dynamic scope.
     for selected_app in "${selected_apps[@]}"; do
         [[ -z "$selected_app" ]] && continue
@@ -2394,15 +2395,15 @@ _batch_scan_app_details_impl() {
         local blocked_detail blocked_name blocked_vendor
         for blocked_detail in "${blocked_apps[@]}"; do
             IFS='|' read -r blocked_name blocked_vendor <<< "$blocked_detail"
-            log_warning "$(_uninstall_display_text "$blocked_name") requires the official $blocked_vendor uninstaller"
+            log_warning "$(mole_t '%s requires the official %s uninstaller' "$(_uninstall_display_text "$blocked_name")" "$blocked_vendor")"
         done
     fi
 
     if [[ ${#manual_removal_apps[@]} -gt 0 ]]; then
         local manual_name
         for manual_name in "${manual_removal_apps[@]}"; do
-            log_warning "$(_uninstall_display_text "$manual_name") cannot be removed safely by Space-Clean from this location"
-            log_info "Move it to Trash in Finder; Space-Clean left protected containers and app data untouched"
+            log_warning "$(mole_t '%s cannot be removed safely by Space-Clean from this location' "$(_uninstall_display_text "$manual_name")")"
+            log_info "$(mole_tr 'Move it to Trash in Finder; Space-Clean left protected containers and app data untouched')"
         done
     fi
 }
@@ -2423,7 +2424,7 @@ _batch_preview_and_confirm() {
     while true; do
         local size_display=$(bytes_to_human "$((total_estimated_size * 1024))")
 
-        echo -e "\n${PURPLE_BOLD}Files to be removed:${NC}"
+        echo -e "$(mole_t '\n%sFiles to be removed:%s' "${PURPLE_BOLD}" "${NC}")"
 
         local review_index=0
         for detail in "${app_details[@]}"; do
@@ -2453,7 +2454,7 @@ _batch_preview_and_confirm() {
             )
 
             if [[ "$steam_managed" == "true" ]]; then
-                echo -e "  ${YELLOW}${ICON_WARNING}${NC} Steam launcher only; game files managed by Steam are not included"
+                echo -e "$(mole_t '  %s%s%s Steam launcher only; game files managed by Steam are not included' "${YELLOW}" "${ICON_WARNING}" "${NC}")"
             fi
             local leftover_note
             for leftover_note in ${leftover_notes[@]+"${leftover_notes[@]}"}; do
@@ -2491,18 +2492,18 @@ _batch_preview_and_confirm() {
             fi
             if [[ -n "$removed_data" ]]; then
                 if [[ -n "$personal_hint" ]]; then
-                    echo -e "\n${PURPLE_BOLD}Personal data to remove${NC}${personal_hint}"
+                    echo -e "$(mole_t '\n%sPersonal data to remove%s%s' "${PURPLE_BOLD}" "${NC}" "${personal_hint}")"
                     personal_hint=""
                 else
-                    echo -e "\n${PURPLE_BOLD}Personal data to remove:${NC}"
+                    echo -e "$(mole_t '\n%sPersonal data to remove:%s' "${PURPLE_BOLD}" "${NC}")"
                 fi
                 _uninstall_print_preview_paths "$removed_data" "  ${GREEN}${ICON_SUCCESS}${NC} " || return $?
             fi
             if [[ -n "$kept_data" ]]; then
                 if [[ -n "$personal_hint" ]]; then
-                    echo -e "\n${GRAY}Personal data kept${NC}${personal_hint}"
+                    echo -e "$(mole_t '\n%sPersonal data kept%s%s' "${GRAY}" "${NC}" "${personal_hint}")"
                 else
-                    echo -e "\n${GRAY}Personal data kept:${NC}"
+                    echo -e "$(mole_t '\n%sPersonal data kept:%s' "${GRAY}" "${NC}")"
                 fi
                 while IFS= read -r personal_path; do
                     local kept_display
@@ -2534,15 +2535,15 @@ _batch_preview_and_confirm() {
             # A dry run has nothing to confirm: the list above is the whole
             # answer, so a script or agent reading it gets a clean exit.
             if is_uninstall_dry_run; then
-                log_info "Dry run complete; the list above is the plan and no apps were removed."
+                log_info "$(mole_tr 'Dry run complete; the list above is the plan and no apps were removed.')"
                 return 4
             fi
-            log_error "Uninstall confirmation needs an interactive terminal; no apps were removed."
-            log_info "Run sc uninstall from an interactive terminal, or use sc uninstall --list to inspect apps"
+            log_error "$(mole_tr 'Uninstall confirmation needs an interactive terminal; no apps were removed.')"
+            log_info "$(mole_tr 'Run sc uninstall from an interactive terminal, or use sc uninstall --list to inspect apps')"
             return 3
         fi
 
-        echo -ne "${PURPLE}${ICON_ARROW}${NC} ${removal_note}  ${GREEN}Enter${NC} confirm, ${GRAY}ESC${NC} cancel: "
+        echo -ne "$(mole_t '%s%s%s %s  %sEnter%s confirm, %sESC%s cancel: ' "${PURPLE}" "${ICON_ARROW}" "${NC}" "${removal_note}" "${GREEN}" "${NC}" "${GRAY}" "${NC}")"
 
         drain_pending_input # Clean up any pending input before confirmation
         local key="" key_rc=0
@@ -2555,8 +2556,8 @@ _batch_preview_and_confirm() {
                 key=""
             else
                 echo ""
-                log_error "Could not read the uninstall confirmation; no apps were removed."
-                log_info "Run sc uninstall from an interactive terminal; nothing was changed"
+                log_error "$(mole_tr 'Could not read the uninstall confirmation; no apps were removed.')"
+                log_info "$(mole_tr 'Run sc uninstall from an interactive terminal; nothing was changed')"
                 return 3
             fi
         fi
@@ -2598,16 +2599,16 @@ _batch_preview_and_confirm() {
     # does not work reliably under Space-Clean's timed non-interactive execution path.
     if [[ "${MOLE_DRY_RUN:-0}" != "1" ]] &&
         { [[ ${#sudo_apps[@]} -gt 0 ]] || [[ ${#brew_cask_apps[@]} -gt 0 ]]; }; then
-        local admin_prompt="Admin required to uninstall selected apps"
+        local admin_prompt="$(mole_tr 'Admin required to uninstall selected apps')"
         if [[ ${#sudo_apps[@]} -gt 0 && ${#brew_cask_apps[@]} -eq 0 ]]; then
-            admin_prompt="Admin required for system apps: ${sudo_apps[*]}"
+            admin_prompt="$(mole_t 'Admin required for system apps: %s' "${sudo_apps[*]}")"
         elif [[ ${#brew_cask_apps[@]} -gt 0 && ${#sudo_apps[@]} -eq 0 ]]; then
-            admin_prompt="Admin required for Homebrew casks: ${brew_cask_apps[*]}"
+            admin_prompt="$(mole_t 'Admin required for Homebrew casks: %s' "${brew_cask_apps[*]}")"
         fi
 
         if ! ensure_sudo_session "$admin_prompt"; then
             echo ""
-            log_error "Admin access denied"
+            log_error "$(mole_tr 'Admin access denied')"
             return 1
         fi
     fi
@@ -2654,7 +2655,7 @@ _batch_execute_removals() {
             if [[ ${#app_details[@]} -gt 1 ]]; then
                 start_inline_spinner "[$current_index/${#app_details[@]}] Uninstalling $(_uninstall_display_text "$app_name")${brew_tag}..."
             else
-                start_inline_spinner "Uninstalling $(_uninstall_display_text "$app_name")${brew_tag}..."
+                start_inline_spinner "$(mole_t 'Uninstalling %s%s...' "$(_uninstall_display_text "$app_name")" "${brew_tag}")"
             fi
         fi
 
@@ -2664,8 +2665,8 @@ _batch_execute_removals() {
         if mole_rc_timeout_or_signal "$app_plan_rc"; then
             return "$app_plan_rc"
         elif [[ $app_plan_rc -ne 0 ]]; then
-            reason="selected app changed after preview"
-            suggestion="Select the app again and review the new removal plan"
+            reason="$(mole_tr 'selected app changed after preview')"
+            suggestion="$(mole_tr 'Select the app again and review the new removal plan')"
         fi
 
         # Rebuild the exact same-bundle installation snapshot immediately
@@ -2685,8 +2686,8 @@ _batch_execute_removals() {
             mole_rc_signal "$selector_rc" && return "$selector_rc"
             if [[ -n "$expected_selector" &&
                 ($selector_rc -ne 0 || "$_MOLE_UNINSTALL_SELECTED_SELECTOR" != "$expected_selector") ]]; then
-                reason="selected app metadata changed after preview"
-                suggestion="Select the app again and review the new removal plan"
+                reason="$(mole_tr 'selected app metadata changed after preview')"
+                suggestion="$(mole_tr 'Select the app again and review the new removal plan')"
             fi
         fi
         if [[ -z "$reason" ]] && mole_is_reverse_dns_bundle_id "$original_bundle_id"; then
@@ -2695,14 +2696,14 @@ _batch_execute_removals() {
                 _uninstall_decode_live_sibling_fingerprint \
                     "${encoded_live_sibling_fingerprint:-}"
             ); then
-                reason="unable to verify the reviewed app installation set"
-                suggestion="Select the app again and review the new removal plan"
+                reason="$(mole_tr 'unable to verify the reviewed app installation set')"
+                suggestion="$(mole_tr 'Select the app again and review the new removal plan')"
             elif ! preview_live_sibling_fingerprint=$(
                 _uninstall_live_fingerprint_without_successful_paths \
                     "$preview_live_sibling_fingerprint"
             ); then
-                reason="unable to verify the reviewed app installation set"
-                suggestion="Select the app again and review the new removal plan"
+                reason="$(mole_tr 'unable to verify the reviewed app installation set')"
+                suggestion="$(mole_tr 'Select the app again and review the new removal plan')"
             fi
 
             local live_sibling_rc=0
@@ -2710,8 +2711,8 @@ _batch_execute_removals() {
                 "$original_bundle_id" "$app_path" || live_sibling_rc=$?
             if [[ $live_sibling_rc -eq 0 || $live_sibling_rc -eq 1 ]]; then
                 if [[ "$preview_live_sibling_fingerprint" != "$_MOLE_UNINSTALL_LIVE_SIBLING_FINGERPRINT" ]]; then
-                    reason="the app installation set changed after preview"
-                    suggestion="Select the app again and review the new removal plan"
+                    reason="$(mole_tr 'the app installation set changed after preview')"
+                    suggestion="$(mole_tr 'Select the app again and review the new removal plan')"
                 fi
             elif [[ $live_sibling_rc -lt 128 &&
                 "$sibling_guard" == "guard_login" &&
@@ -2731,8 +2732,8 @@ _batch_execute_removals() {
             elif [[ $live_sibling_rc -ge 128 ]]; then
                 return "$live_sibling_rc"
             else
-                reason="unable to verify other apps with the same bundle id"
-                suggestion="Check mounted volumes and application folders, then try again"
+                reason="$(mole_tr 'unable to verify other apps with the same bundle id')"
+                suggestion="$(mole_tr 'Check mounted volumes and application folders, then try again')"
             fi
         fi
 
@@ -2747,8 +2748,8 @@ _batch_execute_removals() {
             if mole_rc_timeout_or_signal "$app_plan_rc"; then
                 return "$app_plan_rc"
             elif [[ $app_plan_rc -ne 0 ]]; then
-                reason="selected app changed after preview"
-                suggestion="Select the app again and review the new removal plan"
+                reason="$(mole_tr 'selected app changed after preview')"
+                suggestion="$(mole_tr 'Select the app again and review the new removal plan')"
             fi
         fi
 
@@ -2821,7 +2822,7 @@ _batch_execute_removals() {
             if [[ ${#app_details[@]} -gt 1 ]]; then
                 _phase_prefix="[$current_index/${#app_details[@]}] "
             fi
-            start_inline_spinner "${_phase_prefix}Removing $(_uninstall_display_text "$app_name") (${_phase_size})..."
+            start_inline_spinner "$(mole_t '%sRemoving %s (%s)...' "${_phase_prefix}" "$(_uninstall_display_text "$app_name")" "${_phase_size}")"
         fi
 
         local used_brew_successfully=false
@@ -2832,8 +2833,8 @@ _batch_execute_removals() {
             if mole_rc_timeout_or_signal "$app_plan_rc"; then
                 return "$app_plan_rc"
             elif [[ $app_plan_rc -ne 0 ]]; then
-                reason="selected app changed after preview"
-                suggestion="Select the app again and review the new removal plan"
+                reason="$(mole_tr 'selected app changed after preview')"
+                suggestion="$(mole_tr 'Select the app again and review the new removal plan')"
             fi
         fi
         if [[ -z "$reason" ]]; then
@@ -2843,7 +2844,7 @@ _batch_execute_removals() {
                 if [[ -t 1 ]]; then
                     stop_inline_spinner
                     [[ -t 2 ]] && printf '\r\033[2K' >&2
-                    printf '%s\n' "${_phase_prefix}Removing $(_uninstall_display_text "$app_name") (${_phase_size})..." >&2
+                    printf '%s\n' "$(mole_t '%sRemoving %s (%s)...' "${_phase_prefix}" "$(_uninstall_display_text "$app_name")" "${_phase_size}")" >&2
                 fi
                 # Space-Clean removes only the reviewed paths below. A cask zap can
                 # reach data that was not selected or even discovered.
@@ -2877,8 +2878,8 @@ _batch_execute_removals() {
                         if mole_rc_timeout_or_signal "$app_plan_rc"; then
                             return "$app_plan_rc"
                         elif [[ $app_plan_rc -ne 0 ]]; then
-                            reason="selected app changed after preview"
-                            suggestion="Select the app again and review the new removal plan"
+                            reason="$(mole_tr 'selected app changed after preview')"
+                            suggestion="$(mole_tr 'Select the app again and review the new removal plan')"
                         else
                             local removal_rc=0
                             mole_delete "$app_path" "$needs_sudo" \
@@ -2890,16 +2891,16 @@ _batch_execute_removals() {
                                     diagnosis=$(diagnose_removal_failure "$removal_rc" "$app_name")
                                     IFS='|' read -r reason suggestion <<< "$diagnosis"
                                 else
-                                    reason="brew cleanup incomplete, manual removal failed"
+                                    reason="$(mole_tr 'brew cleanup incomplete, manual removal failed')"
                                 fi
                             fi
                         fi
                     elif [[ $cask_state -eq 0 ]]; then
-                        reason="brew uninstall failed, package still installed"
-                        suggestion="Run brew uninstall --cask $cask_name"
+                        reason="$(mole_tr 'brew uninstall failed, package still installed')"
+                        suggestion="$(mole_t 'Run brew uninstall --cask %s' "$cask_name")"
                     else
-                        reason="brew uninstall failed, package state unknown"
-                        suggestion="Run brew uninstall --cask $cask_name"
+                        reason="$(mole_tr 'brew uninstall failed, package state unknown')"
+                        suggestion="$(mole_t 'Run brew uninstall --cask %s' "$cask_name")"
                     fi
                 fi
             elif [[ "$needs_sudo" == true ]]; then
@@ -2915,7 +2916,7 @@ _batch_execute_removals() {
                         fi
                         case "$resolved_target" in
                             /System/* | /usr/bin/* | /usr/lib/* | /bin/* | /sbin/* | /private/etc/*)
-                                reason="protected system symlink, cannot remove"
+                                reason="$(mole_tr 'protected system symlink, cannot remove')"
                                 ;;
                             *)
                                 local removal_rc=0
@@ -2923,7 +2924,7 @@ _batch_execute_removals() {
                                     "$expected_app_identity" || removal_rc=$?
                                 mole_rc_timeout_or_signal "$removal_rc" && return "$removal_rc"
                                 if [[ $removal_rc -ne 0 ]]; then
-                                    reason="failed to remove symlink"
+                                    reason="$(mole_tr 'failed to remove symlink')"
                                 fi
                                 ;;
                         esac
@@ -2933,7 +2934,7 @@ _batch_execute_removals() {
                             "$expected_app_identity" || removal_rc=$?
                         mole_rc_timeout_or_signal "$removal_rc" && return "$removal_rc"
                         if [[ $removal_rc -ne 0 ]]; then
-                            reason="failed to remove symlink"
+                            reason="$(mole_tr 'failed to remove symlink')"
                         fi
                     fi
                 else
@@ -2943,7 +2944,7 @@ _batch_execute_removals() {
                             "$expected_app_identity" || removal_rc=$?
                         mole_rc_timeout_or_signal "$removal_rc" && return "$removal_rc"
                         if [[ $removal_rc -ne 0 ]]; then
-                            reason="dry-run path validation failed"
+                            reason="$(mole_tr 'dry-run path validation failed')"
                         fi
                     else
                         local ret=0
@@ -2968,9 +2969,9 @@ _batch_execute_removals() {
                         diagnosis=$(diagnose_removal_failure "$removal_rc" "$app_name")
                         IFS='|' read -r reason suggestion <<< "$diagnosis"
                     elif [[ ! -w "$(dirname "$app_path")" ]]; then
-                        reason="parent directory not writable"
+                        reason="$(mole_tr 'parent directory not writable')"
                     else
-                        reason="remove failed, check permissions"
+                        reason="$(mole_tr 'remove failed, check permissions')"
                     fi
                 fi
             fi
@@ -2984,7 +2985,7 @@ _batch_execute_removals() {
                 if [[ ${#app_details[@]} -gt 1 ]]; then
                     _phase_prefix="[$current_index/${#app_details[@]}] "
                 fi
-                start_inline_spinner "${_phase_prefix}Cleaning files for $(_uninstall_display_text "$app_name")..."
+                start_inline_spinner "$(mole_t '%sCleaning files for %s...' "${_phase_prefix}" "$(_uninstall_display_text "$app_name")")"
             fi
             local related_remove_rc=0
             remove_file_list "$related_files" "false" \
@@ -3043,7 +3044,7 @@ _batch_execute_removals() {
 
             _batch_exec_stage="system file removal"
             if [[ -t 1 ]]; then
-                start_inline_spinner "${_phase_prefix}Cleaning system files for $(_uninstall_display_text "$app_name")..."
+                start_inline_spinner "$(mole_t '%sCleaning system files for %s...' "${_phase_prefix}" "$(_uninstall_display_text "$app_name")")"
             fi
             if [[ "$used_brew_successfully" == "true" ]]; then
                 local system_remove_rc=0
@@ -3131,15 +3132,15 @@ _batch_execute_removals() {
                             kept_reason="${_MOLE_UNINSTALL_REFUSAL_REASONS[$refusal_index]}"
                         fi
                     done
-                    local kept_label="Could not remove"
+                    local kept_label="$(mole_tr 'Could not remove')"
                     case "$kept_reason" in
-                        protected) kept_label="Kept (protected by Space-Clean)" ;;
-                        live-cache) kept_label="Kept (app may be active)" ;;
-                        access-denied) kept_label="macOS denied access" ;;
-                        ownership-unverified) kept_label="Kept (agent ownership unverified; review the plist)" ;;
-                        app-reappeared) kept_label="Kept (selected app path exists again; select the app again)" ;;
-                        shared-owner) kept_label="Kept (shared with another installed app)" ;;
-                        owner-unknown) kept_label="Kept (other copies of the app could not be checked)" ;;
+                        protected) kept_label="$(mole_tr 'Kept (protected by Space-Clean)')" ;;
+                        live-cache) kept_label="$(mole_tr 'Kept (app may be active)')" ;;
+                        access-denied) kept_label="$(mole_tr 'macOS denied access')" ;;
+                        ownership-unverified) kept_label="$(mole_tr 'Kept (agent ownership unverified; review the plist)')" ;;
+                        app-reappeared) kept_label="$(mole_tr 'Kept (selected app path exists again; select the app again)')" ;;
+                        shared-owner) kept_label="$(mole_tr 'Kept (shared with another installed app)')" ;;
+                        owner-unknown) kept_label="$(mole_tr 'Kept (other copies of the app could not be checked)')" ;;
                     esac
                     case "$kept_reason" in
                         app-reappeared | shared-owner | owner-unknown)
@@ -3156,7 +3157,7 @@ _batch_execute_removals() {
                 if [[ $family_kept_count -eq 1 ]]; then
                     echo -e "  ${YELLOW}${ICON_WARNING}${NC} $family_kept_label: $(mole_tilde_path "$family_kept_first")"
                 elif [[ $family_kept_count -gt 1 ]]; then
-                    echo -e "  ${YELLOW}${ICON_WARNING}${NC} $family_kept_label: $family_kept_count paths"
+                    echo -e "$(mole_t '  %s%s%s %s: %s paths' "${YELLOW}" "${ICON_WARNING}" "${NC}" "$family_kept_label" "$family_kept_count")"
                 fi
                 total_kb=$((total_kb - leftover_kb))
                 ((total_kb < 0)) && total_kb=0
@@ -3231,7 +3232,7 @@ _batch_render_summary() {
         [[ $success_count -gt 1 ]] && success_text="apps"
         local success_line="Removed ${success_count} ${success_text}"
         if is_uninstall_dry_run; then
-            success_line="Would remove ${success_count} ${success_text}"
+            success_line="$(mole_t 'Would remove %s %s' "${success_count}" "${success_text}")"
         fi
         if [[ -n "$freed_display" ]]; then
             if [[ "${MOLE_DELETE_MODE:-permanent}" == "trash" ]]; then
@@ -3312,14 +3313,14 @@ _batch_render_summary() {
             fi
 
             case "$first_reason" in
-                still*running*) reason_summary="is still running" ;;
-                remove*failed*) reason_summary="could not be removed" ;;
-                permission*denied*) reason_summary="permission denied" ;;
-                owned*by*) reason_summary="$first_reason, try with sudo" ;;
+                still*running*) reason_summary="$(mole_tr 'is still running')" ;;
+                remove*failed*) reason_summary="$(mole_tr 'could not be removed')" ;;
+                permission*denied*) reason_summary="$(mole_tr 'permission denied')" ;;
+                owned*by*) reason_summary="$(mole_t '%s, try with sudo' "$first_reason")" ;;
                 *) reason_summary="$first_reason" ;;
             esac
         fi
-        summary_details+=("${ICON_LIST} Failed: ${RED}${failed_list}${NC} ${reason_summary}")
+        summary_details+=("$(mole_t '%s Failed: %s%s%s %s' "${ICON_LIST}" "${RED}" "${failed_list}" "${NC}" "${reason_summary}")")
         if [[ -n "$suggestion_text" ]]; then
             summary_details+=("$suggestion_text")
         fi
@@ -3327,7 +3328,7 @@ _batch_render_summary() {
 
     if [[ $success_count -eq 0 && $failed_count -eq 0 ]]; then
         summary_status="info"
-        summary_details+=("No applications were uninstalled.")
+        summary_details+=("$(mole_tr 'No applications were uninstalled.')")
     fi
 
     if [[ ${#review_only_system_leftovers[@]} -gt 0 ]]; then
@@ -3341,7 +3342,7 @@ _batch_render_summary() {
         local kept_count=${#review_only_system_leftovers[@]}
         local kept_label="paths"
         [[ $kept_count -eq 1 ]] && kept_label="path"
-        summary_details+=("${ICON_REVIEW} Kept ${kept_count} system-level ${kept_label}, which Space-Clean never removes")
+        summary_details+=("$(mole_t '%s Kept %s system-level %s, which Space-Clean never removes' "${ICON_REVIEW}" "${kept_count}" "${kept_label}")")
     fi
 
     if [[ ${#system_extension_warning_apps[@]} -gt 0 ]]; then
@@ -3352,8 +3353,8 @@ _batch_render_summary() {
             ext_list+="$(_uninstall_display_text "${system_extension_warning_apps[idx]}")"
         done
 
-        summary_details+=("${ICON_REVIEW} System extensions may remain after removal: ${YELLOW}${ext_list}${NC}")
-        summary_details+=("${GRAY}${ICON_REVIEW}${NC} Check ${GRAY}System Settings > General > Login Items & Extensions${NC} to remove leftover extensions")
+        summary_details+=("$(mole_t '%s System extensions may remain after removal: %s%s%s' "${ICON_REVIEW}" "${YELLOW}" "${ext_list}" "${NC}")")
+        summary_details+=("$(mole_t '%s%s%s Check %sSystem Settings > General > Login Items & Extensions%s to remove leftover extensions' "${GRAY}" "${ICON_REVIEW}" "${NC}" "${GRAY}" "${NC}")")
     fi
 
     if [[ ${#background_items_warning_apps[@]} -gt 0 ]]; then
@@ -3364,7 +3365,7 @@ _batch_render_summary() {
             bg_list+="$(_uninstall_display_text "${background_items_warning_apps[idx]}")"
         done
 
-        summary_details+=("${ICON_REVIEW} Background item still running for ${YELLOW}${bg_list}${NC}, turn it off in ${GRAY}System Settings > Login Items & Extensions${NC}")
+        summary_details+=("$(mole_t '%s Background item still running for %s%s%s, turn it off in %sSystem Settings > Login Items & Extensions%s' "${ICON_REVIEW}" "${YELLOW}" "${bg_list}" "${NC}" "${GRAY}" "${NC}")")
     fi
 
     if [[ ${#running_at_uninstall_apps[@]} -gt 0 ]]; then
@@ -3375,16 +3376,16 @@ _batch_render_summary() {
             running_list+="$(_uninstall_display_text "${running_at_uninstall_apps[idx]}")"
         done
 
-        summary_details+=("${ICON_REVIEW} Still running during uninstall, files removed but process kept alive: ${YELLOW}${running_list}${NC}")
-        summary_details+=("${GRAY}${ICON_REVIEW}${NC} Quit the app to free its in-memory copy; reinstalling before quitting may behave oddly")
+        summary_details+=("$(mole_t '%s Still running during uninstall, files removed but process kept alive: %s%s%s' "${ICON_REVIEW}" "${YELLOW}" "${running_list}" "${NC}")")
+        summary_details+=("$(mole_t '%s%s%s Quit the app to free its in-memory copy; reinstalling before quitting may behave oddly' "${GRAY}" "${ICON_REVIEW}" "${NC}")")
     fi
 
-    local title="Uninstall complete"
+    local title="$(mole_tr 'Uninstall complete')"
     if [[ "$summary_status" == "warn" ]]; then
-        title="Uninstall incomplete"
+        title="$(mole_tr 'Uninstall incomplete')"
     fi
     if is_uninstall_dry_run; then
-        title="Uninstall dry run complete"
+        title="$(mole_tr 'Uninstall dry run complete')"
     fi
 
     # No blank line here: print_summary_block already opens with one.
@@ -3429,7 +3430,7 @@ batch_uninstall_applications() {
 
     # shellcheck disable=SC2154
     if [[ ${#selected_apps[@]} -eq 0 ]]; then
-        log_warning "No applications selected for uninstallation"
+        log_warning "$(mole_tr 'No applications selected for uninstallation')"
         return 0
     fi
 
@@ -3500,20 +3501,20 @@ batch_uninstall_applications() {
         # A signal already echoed through the INT/TERM trap; a timeout has
         # said nothing yet, and a silent exit is unreportable (#1340).
         if mole_rc_timeout "$_scan_rc"; then
-            log_error "The uninstall scan timed out before finishing; nothing was removed"
+            log_error "$(mole_tr 'The uninstall scan timed out before finishing; nothing was removed')"
         fi
         return "$_scan_rc"
     elif [[ $_scan_rc -ne 0 ]]; then
         _abort_uninstall_batch
-        log_error "Could not finish the uninstall scan ($_batch_scan_stage, exit $_scan_rc); nothing was removed"
+        log_error "$(mole_t 'Could not finish the uninstall scan (%s, exit %s); nothing was removed' "$_batch_scan_stage" "$_scan_rc")"
         local brew_failure=""
         if [[ "$_batch_scan_stage" == "Homebrew ownership check" ]] &&
             brew_failure=$(_mole_brew_failure_line 2> /dev/null); then
-            log_info "Homebrew itself failed: $brew_failure; fix Homebrew, then retry sc uninstall"
+            log_info "$(mole_t 'Homebrew itself failed: %s; fix Homebrew, then retry sc uninstall' "$brew_failure")"
         elif [[ "$_batch_scan_stage" == "Homebrew ownership check" ]]; then
-            log_info "'$_batch_scan_app_name' matches a Homebrew cask brew cannot read; run brew info --cask <cask>, fix or untap it, then retry sc uninstall --debug"
+            log_info "$(mole_t ''\''%s'\'' matches a Homebrew cask brew cannot read; run brew info --cask <cask>, fix or untap it, then retry sc uninstall --debug' "$_batch_scan_app_name")"
         else
-            log_info "Run sc uninstall --debug to see which scan failed"
+            log_info "$(mole_tr 'Run sc uninstall --debug to see which scan failed')"
         fi
         return 1
     fi
@@ -3585,11 +3586,11 @@ batch_uninstall_applications() {
     elif [[ $_execute_rc -ne 0 ]]; then
         _abort_uninstall_batch
         if mole_rc_timeout "$_execute_rc"; then
-            log_error "Uninstall stopped at ${_batch_exec_app_name}: ${_batch_exec_stage} timed out; apps after it were not touched"
+            log_error "$(mole_t 'Uninstall stopped at %s: %s timed out; apps after it were not touched' "${_batch_exec_app_name}" "${_batch_exec_stage}")"
         else
-            log_error "Uninstall stopped at ${_batch_exec_app_name} during ${_batch_exec_stage} (exit ${_execute_rc}); apps after it were not touched"
+            log_error "$(mole_t 'Uninstall stopped at %s during %s (exit %s); apps after it were not touched' "${_batch_exec_app_name}" "${_batch_exec_stage}" "${_execute_rc}")"
         fi
-        log_info "Run sc uninstall --debug to see which step failed"
+        log_info "$(mole_tr 'Run sc uninstall --debug to see which step failed')"
         return 1
     fi
 

@@ -5,13 +5,29 @@
 
 set -euo pipefail
 
+# Interface language: use the checkout's catalog when present (local install),
+# else print messages as written (piped from curl).
+_mole_install_i18n="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" 2> /dev/null && pwd)/lib/core/i18n.sh"
+if [[ -r "$_mole_install_i18n" ]]; then
+    # shellcheck source=lib/core/i18n.sh
+    source "$_mole_install_i18n"
+else
+    mole_tr() { printf '%s' "$1"; }
+    mole_t() {
+        local fmt="${1//\\/\\\\}"
+        shift
+        # shellcheck disable=SC2059  # the format is the message by design
+        printf -- "$fmt" "$@"
+    }
+fi
+
 # The installed entrypoint refuses to run as root, so a root install would
 # write every file and then fail its own verification probe with the wrong
 # cause. Refuse up front with the same message, before anything is written.
 refuse_root_invocation() {
     local uid="${1:-0}"
     [[ "$uid" -eq 0 ]] || return 0
-    printf '%s\n' 'Run Space-Clean without sudo; it requests administrator access when needed.' >&2
+    printf '%s\n' "$(mole_tr 'Run Space-Clean without sudo; it requests administrator access when needed.')" >&2
     return 1
 }
 refuse_root_invocation "${EUID:-0}" || exit 1
@@ -199,7 +215,7 @@ needs_sudo() {
 
 ensure_sudo_ready() {
     if [[ "${MOLE_TEST_MODE:-0}" == "1" || "${MOLE_TEST_NO_AUTH:-0}" == "1" ]]; then
-        log_error "Admin access required, blocked in test mode"
+        log_error "$(mole_tr 'Admin access required, blocked in test mode')"
         return 1
     fi
 
@@ -214,7 +230,7 @@ ensure_sudo_ready() {
 maybe_sudo() {
     if needs_sudo; then
         if [[ "${MOLE_TEST_MODE:-0}" == "1" || "${MOLE_TEST_NO_AUTH:-0}" == "1" ]]; then
-            log_error "Admin access required, blocked in test mode"
+            log_error "$(mole_tr 'Admin access required, blocked in test mode')"
             return 1
         fi
         if [[ "${MOLE_ASSUME_SUDO_AUTH:-0}" == "1" ]]; then
@@ -590,56 +606,56 @@ report_install_lock_failure() {
     local install_lock_dir
     case "$INSTALL_LOCK_FAILURE" in
         no_admin)
-            log_error "Admin access to $INSTALL_DIR is required but not available"
-            log_error "Cache credentials first, then retry: sudo -v && sc update"
+            log_error "$(mole_t 'Admin access to %s is required but not available' "$INSTALL_DIR")"
+            log_error "$(mole_tr 'Cache credentials first, then retry: sudo -v && sc update')"
             ;;
         unsafe_ancestor)
             install_lock_dir="${INSTALL_LOCK_UNSAFE_ANCESTOR:-<dir>}"
             case "$INSTALL_LOCK_UNSAFE_ANCESTOR_REASON" in
                 symlink)
-                    log_error "$install_lock_dir is a symlink, so a privileged write through it cannot be trusted"
-                    log_error "See where it points, install under a real directory, then retry: ls -ld $install_lock_dir"
+                    log_error "$(mole_t '%s is a symlink, so a privileged write through it cannot be trusted' "$install_lock_dir")"
+                    log_error "$(mole_t 'See where it points, install under a real directory, then retry: ls -ld %s' "$install_lock_dir")"
                     ;;
                 not_root_owned)
-                    log_error "$install_lock_dir is not owned by root, so a privileged write there cannot be trusted"
-                    log_error "Restore ownership, then retry: sudo chown root:wheel $install_lock_dir"
+                    log_error "$(mole_t '%s is not owned by root, so a privileged write there cannot be trusted' "$install_lock_dir")"
+                    log_error "$(mole_t 'Restore ownership, then retry: sudo chown root:wheel %s' "$install_lock_dir")"
                     ;;
                 foreign_owner)
-                    log_error "$install_lock_dir is owned by neither root nor you"
-                    log_error "Take ownership, then retry: sudo chown $(id -un) $install_lock_dir"
+                    log_error "$(mole_t '%s is owned by neither root nor you' "$install_lock_dir")"
+                    log_error "$(mole_t 'Take ownership, then retry: sudo chown %s %s' "$(id -un)" "$install_lock_dir")"
                     ;;
                 acl)
-                    log_error "$install_lock_dir carries an ACL that grants access beyond its mode"
-                    log_error "Clear it, then retry: sudo chmod -N $install_lock_dir"
+                    log_error "$(mole_t '%s carries an ACL that grants access beyond its mode' "$install_lock_dir")"
+                    log_error "$(mole_t 'Clear it, then retry: sudo chmod -N %s' "$install_lock_dir")"
                     ;;
                 unreadable)
-                    log_error "$install_lock_dir could not be inspected, so it cannot be cleared for a privileged write"
-                    log_error "Look at it, then retry: sudo ls -lde $install_lock_dir"
+                    log_error "$(mole_t '%s could not be inspected, so it cannot be cleared for a privileged write' "$install_lock_dir")"
+                    log_error "$(mole_t 'Look at it, then retry: sudo ls -lde %s' "$install_lock_dir")"
                     ;;
                 writable)
-                    log_error "$install_lock_dir is writable by someone other than root"
-                    log_error "Close it, then retry: sudo chmod go-w $install_lock_dir"
+                    log_error "$(mole_t '%s is writable by someone other than root' "$install_lock_dir")"
+                    log_error "$(mole_t 'Close it, then retry: sudo chmod go-w %s' "$install_lock_dir")"
                     ;;
                 *)
-                    log_error "$install_lock_dir cannot be trusted for a privileged write"
-                    log_error "Inspect it, then retry: sudo ls -lde $install_lock_dir"
+                    log_error "$(mole_t '%s cannot be trusted for a privileged write' "$install_lock_dir")"
+                    log_error "$(mole_t 'Inspect it, then retry: sudo ls -lde %s' "$install_lock_dir")"
                     ;;
             esac
             ;;
         lock_dir)
             log_error "$INSTALL_DIR/.spaceclean-update.lock is not a usable lock directory"
-            log_error "Inspect it, then retry: sudo ls -lde $INSTALL_DIR/.spaceclean-update.lock"
+            log_error "$(mole_t 'Inspect it, then retry: sudo ls -lde %s/.spaceclean-update.lock' "$INSTALL_DIR")"
             ;;
         lock_path)
             log_error "$INSTALL_DIR/.spaceclean-update.lock/kernel.lock is not a regular file"
-            log_error "Remove it, then retry: sudo rm -f $INSTALL_DIR/.spaceclean-update.lock/kernel.lock"
+            log_error "$(mole_t 'Remove it, then retry: sudo rm -f %s/.spaceclean-update.lock/kernel.lock' "$INSTALL_DIR")"
             ;;
         no_mutex)
-            log_error "Neither /usr/bin/lockf nor /bin/mkdir is usable, so concurrent installs cannot be kept apart"
-            log_error "Check that /bin and /usr/bin are intact, then retry: ls -l /bin/mkdir /usr/bin/lockf"
+            log_error "$(mole_tr 'Neither /usr/bin/lockf nor /bin/mkdir is usable, so concurrent installs cannot be kept apart')"
+            log_error "$(mole_tr 'Check that /bin and /usr/bin are intact, then retry: ls -l /bin/mkdir /usr/bin/lockf')"
             ;;
         *)
-            log_error "Another install or update is running, wait for it to finish and retry"
+            log_error "$(mole_tr 'Another install or update is running, wait for it to finish and retry')"
             ;;
     esac
 }
@@ -738,7 +754,7 @@ resolve_source_dir() {
         # Both release-tag lookups failed (typically GitHub API rate limits
         # while codeload still works). Keep the install usable, but say
         # loudly that this is now a nightly source install, not a release.
-        log_warning "Could not resolve the latest release tag; installing from main (nightly source)"
+        log_warning "$(mole_tr 'Could not resolve the latest release tag; installing from main (nightly source)')"
         branch="main"
     fi
     if [[ "$branch" != "main" && "$branch" != "dev" ]]; then
@@ -748,7 +764,7 @@ resolve_source_dir() {
     if [[ "$branch" == "main" ]]; then
         source_commit="${MOLE_INSTALL_COMMIT:-}"
         if [[ -n "$source_commit" && ! "$source_commit" =~ ^[0-9a-f]{40}$ ]]; then
-            log_error "Invalid pinned source commit"
+            log_error "$(mole_tr 'Invalid pinned source commit')"
             exit 1
         fi
         if [[ -z "$source_commit" ]]; then
@@ -761,7 +777,7 @@ resolve_source_dir() {
     local url
     url=$(source_archive_url "$branch" "$source_commit")
 
-    start_line_spinner "Fetching Space-Clean source, ${branch}..."
+    start_line_spinner "$(mole_t 'Fetching Space-Clean source, %s...' "${branch}")"
     if command -v curl > /dev/null 2>&1; then
         if curl_download_with_retry "$url" "$tmp/spaceclean.tar.gz" 2> /dev/null; then
             if tar -xzf "$tmp/spaceclean.tar.gz" -C "$tmp" 2> /dev/null; then
@@ -779,15 +795,15 @@ resolve_source_dir() {
             stop_line_spinner
             # Only exit early for version tags (not for main/dev branches)
             if [[ "$branch" != "main" && "$branch" != "dev" ]]; then
-                log_error "Could not download Space-Clean ${branch} from GitHub. Check that github.com is reachable from this network"
-                log_error "Retry when it is, or confirm the tag exists on the releases page if the network is fine"
+                log_error "$(mole_t 'Could not download Space-Clean %s from GitHub. Check that github.com is reachable from this network' "${branch}")"
+                log_error "$(mole_tr 'Retry when it is, or confirm the tag exists on the releases page if the network is fine')"
                 exit 1
             fi
         fi
     fi
     stop_line_spinner
 
-    start_line_spinner "Cloning Space-Clean source..."
+    start_line_spinner "$(mole_tr 'Cloning Space-Clean source...')"
     if installer_git_runs_quietly; then
         local clone_succeeded=false
         if [[ -n "$source_commit" ]]; then
@@ -816,7 +832,7 @@ resolve_source_dir() {
     fi
     stop_line_spinner
 
-    log_error "Failed to fetch source files. Ensure curl or git is available."
+    log_error "$(mole_tr 'Failed to fetch source files. Ensure curl or git is available.')"
     exit 1
 }
 
@@ -977,7 +993,7 @@ verify_release_asset_checksum() {
     # trips that can take several seconds each. With nothing on screen this is
     # the longest silent stretch of an install and reads as a hang, so keep a
     # spinner up until the first real line prints.
-    start_line_spinner "Verifying ${asset_name}..."
+    start_line_spinner "$(mole_t 'Verifying %s...' "${asset_name}")"
 
     if [[ "$tag" == "$INSTALL_CHECKSUMS_TAG" && -n "$INSTALL_CHECKSUMS_FILE" &&
         -f "$INSTALL_CHECKSUMS_FILE" ]]; then
@@ -1014,7 +1030,7 @@ verify_release_asset_checksum() {
 
         if [[ "$attestation_status" -eq 1 ]]; then
             stop_line_spinner
-            log_error "Release attestation verification failed for ${asset_name}"
+            log_error "$(mole_t 'Release attestation verification failed for %s' "${asset_name}")"
             return 1
         fi
 
@@ -1030,7 +1046,7 @@ verify_release_asset_checksum() {
             result=0
             if [[ "$attestation_status" -eq 0 ]]; then
                 stop_line_spinner
-                log_success "Verified ${asset_name} · sha256 + attestation"
+                log_success "$(mole_t 'Verified %s · sha256 + attestation' "${asset_name}")"
             fi
         fi
     fi
@@ -1056,21 +1072,21 @@ get_installed_version() {
 resolve_install_channel() {
     case "${MOLE_VERSION:-}" in
         main | latest)
-            printf 'nightly\n'
+            printf "$(mole_tr 'nightly\n')"
             return 0
             ;;
         dev)
-            printf 'dev\n'
+            printf "$(mole_tr 'dev\n')"
             return 0
             ;;
     esac
 
     if [[ "${MOLE_EDGE_INSTALL:-}" == "true" ]]; then
-        printf 'nightly\n'
+        printf "$(mole_tr 'nightly\n')"
         return 0
     fi
 
-    printf 'stable\n'
+    printf "$(mole_tr 'stable\n')"
 }
 
 write_install_channel_metadata() {
@@ -1130,7 +1146,7 @@ parse_args() {
             continue
         fi
         if [[ -n "$version_token" ]]; then
-            log_error "Unexpected argument: $token"
+            log_error "$(mole_t 'Unexpected argument: %s' "$token")"
             exit 1
         fi
         case "$token" in
@@ -1152,7 +1168,7 @@ parse_args() {
                 unset 'args[$i]'
                 ;;
             *)
-                log_error "Unknown option: $token"
+                log_error "$(mole_t 'Unknown option: %s' "$token")"
                 exit 1
                 ;;
         esac
@@ -1167,7 +1183,7 @@ parse_args() {
         case $1 in
             --prefix)
                 if [[ -z "${2:-}" ]]; then
-                    log_error "Missing value for --prefix"
+                    log_error "$(mole_tr 'Missing value for --prefix')"
                     exit 1
                 fi
                 INSTALL_DIR="$2"
@@ -1175,7 +1191,7 @@ parse_args() {
                 ;;
             --config)
                 if [[ -z "${2:-}" ]]; then
-                    log_error "Missing value for --config"
+                    log_error "$(mole_tr 'Missing value for --config')"
                     exit 1
                 fi
                 CONFIG_DIR="$2"
@@ -1190,11 +1206,11 @@ parse_args() {
                 shift 1
                 ;;
             --help | -h)
-                log_error "Unknown option: $1"
+                log_error "$(mole_t 'Unknown option: %s' "$1")"
                 exit 1
                 ;;
             *)
-                log_error "Unknown option: $1"
+                log_error "$(mole_t 'Unknown option: %s' "$1")"
                 exit 1
                 ;;
         esac
@@ -1214,7 +1230,7 @@ normalize_install_dir() {
 # Environment checks and directory setup
 check_requirements() {
     if [[ "$OSTYPE" != "darwin"* ]]; then
-        log_error "This tool is designed for macOS only"
+        log_error "$(mole_tr 'This tool is designed for macOS only')"
         exit 1
     fi
 
@@ -1225,15 +1241,15 @@ check_requirements() {
         /usr/bin/sw_vers -productVersion 2> /dev/null) || macos_version_rc=$?
     if [[ $macos_version_rc -ne 0 ||
         ! "$macos_version" =~ ^[0-9]+(\.[0-9]+){0,2}$ ]]; then
-        log_error "Could not determine a supported macOS version (probe exit $macos_version_rc)"
-        log_error "Verify sw_vers works, then retry the installation"
+        log_error "$(mole_t 'Could not determine a supported macOS version (probe exit %s)' "$macos_version_rc")"
+        log_error "$(mole_tr 'Verify sw_vers works, then retry the installation')"
         exit 1
     fi
     local macos_major="${macos_version%%.*}"
     macos_major=$((10#$macos_major))
     if [[ $macos_major -lt $minimum_macos_major ]]; then
-        log_error "Space-Clean requires macOS $minimum_macos_major or newer; found $macos_version"
-        log_error "Upgrade macOS before installing this release"
+        log_error "$(mole_t 'Space-Clean requires macOS %s or newer; found %s' "$minimum_macos_major" "$macos_version")"
+        log_error "$(mole_tr 'Upgrade macOS before installing this release')"
         exit 1
     fi
 
@@ -1253,11 +1269,11 @@ check_requirements() {
                 return 0
             fi
 
-            echo -e "${YELLOW}Space-Clean is installed via Homebrew${NC}"
+            echo -e "$(mole_t '%sSpace-Clean is installed via Homebrew%s' "${YELLOW}" "${NC}")"
             echo ""
-            echo "Choose one:"
-            echo -e "  1. Update via Homebrew: ${GREEN}brew upgrade spaceclean${NC}"
-            echo -e "  2. Switch to manual: ${GREEN}brew uninstall --force spaceclean${NC} then re-run this"
+            echo "$(mole_tr 'Choose one:')"
+            echo -e "$(mole_t '  1. Update via Homebrew: %sbrew upgrade spaceclean%s' "${GREEN}" "${NC}")"
+            echo -e "$(mole_t '  2. Switch to manual: %sbrew uninstall --force spaceclean%s then re-run this' "${GREEN}" "${NC}")"
             echo ""
             exit 1
         else
@@ -1269,14 +1285,14 @@ check_requirements() {
             # `sc update` window. Report the conflict with the exact command and
             # keep installing; a manual copy can coexist with the keg.
             local active_launcher="${mole_path:-no spaceclean command on PATH}"
-            log_warning "A Homebrew Space-Clean is also installed, but the active launcher is ${active_launcher}"
-            log_warning "Leaving the Homebrew install untouched; this run installs the manual copy beside it"
-            log_warning "To remove the Homebrew copy instead: brew uninstall --force spaceclean"
+            log_warning "$(mole_t 'A Homebrew Space-Clean is also installed, but the active launcher is %s' "${active_launcher}")"
+            log_warning "$(mole_tr 'Leaving the Homebrew install untouched; this run installs the manual copy beside it')"
+            log_warning "$(mole_tr 'To remove the Homebrew copy instead: brew uninstall --force spaceclean')"
         fi
     fi
 
     if [[ ! -d "$(dirname "$INSTALL_DIR")" ]]; then
-        log_error "Parent directory $(dirname "$INSTALL_DIR") does not exist"
+        log_error "$(mole_t 'Parent directory %s does not exist' "$(dirname "$INSTALL_DIR")")"
         exit 1
     fi
 }
@@ -1287,7 +1303,7 @@ create_directories() {
     fi
 
     if ! mkdir -p "$CONFIG_DIR" "$CONFIG_DIR/bin" "$CONFIG_DIR/lib"; then
-        log_error "Failed to create config directory: $CONFIG_DIR"
+        log_error "$(mole_t 'Failed to create config directory: %s' "$CONFIG_DIR")"
         exit 1
     fi
 
@@ -1319,17 +1335,17 @@ build_binary_from_source() {
         return 1
     fi
 
-    start_line_spinner "Building ${binary_name} from source..."
+    start_line_spinner "$(mole_t 'Building %s from source...' "${binary_name}")"
 
     if (cd "$SOURCE_DIR" && go build -ldflags="-s -w" -o "$target_path" "./$cmd_dir" > /dev/null 2>&1); then
         if [[ -t 1 ]]; then stop_line_spinner; fi
         chmod +x "$target_path"
-        log_success "Built ${binary_name} from source"
+        log_success "$(mole_t 'Built %s from source' "${binary_name}")"
         return 0
     fi
 
     if [[ -t 1 ]]; then stop_line_spinner; fi
-    log_warning "Failed to build ${binary_name} from source"
+    log_warning "$(mole_t 'Failed to build %s from source' "${binary_name}")"
     return 1
 }
 
@@ -1360,7 +1376,7 @@ download_binary() {
             rm -f "$staged_path"
             return 1
         fi
-        log_success "Installed local ${binary_name} binary"
+        log_success "$(mole_t 'Installed local %s binary' "${binary_name}")"
         return 0
     elif [[ -f "$SOURCE_DIR/bin/${binary_name}-darwin-${arch_suffix}" ]]; then
         if ! cp "$SOURCE_DIR/bin/${binary_name}-darwin-${arch_suffix}" "$staged_path" ||
@@ -1368,7 +1384,7 @@ download_binary() {
             rm -f "$staged_path"
             return 1
         fi
-        log_success "Installed local ${binary_name} binary"
+        log_success "$(mole_t 'Installed local %s binary' "${binary_name}")"
         return 0
     fi
 
@@ -1383,7 +1399,7 @@ download_binary() {
     local version
     version=$(get_source_version)
     if [[ -z "$version" ]]; then
-        log_warning "Could not determine version for ${binary_name}, trying local build"
+        log_warning "$(mole_t 'Could not determine version for %s, trying local build' "${binary_name}")"
         if build_binary_from_source "$binary_name" "$staged_path" &&
             install_staged_binary "$staged_path" "$target_path"; then
             return 0
@@ -1398,7 +1414,7 @@ download_binary() {
 
     # Skip preflight network checks to avoid false negatives.
 
-    start_line_spinner "Downloading ${binary_name}..."
+    start_line_spinner "$(mole_t 'Downloading %s...' "${binary_name}")"
 
     # Both download attempts are followed by another route, so a failure here
     # is a step in the flow rather than the end of it. Surfacing curl's raw
@@ -1418,7 +1434,7 @@ download_binary() {
         # onto an unverified source build (classic verification-stripping
         # downgrade). Explicit source builds remain available via
         # MOLE_VERSION=main / MOLE_EDGE_INSTALL=true.
-        log_error "Verification failed for ${binary_name}; aborting instead of falling back to an unverified build"
+        log_error "$(mole_t 'Verification failed for %s; aborting instead of falling back to an unverified build' "${binary_name}")"
         log_error "Retry later, or opt into a source build explicitly: MOLE_VERSION=main ./install.sh (piping from curl: | bash -s -- main)"
         return 1
     fi
@@ -1432,12 +1448,12 @@ download_binary() {
     fi
     if [[ -n "$fallback_tag" && "$fallback_tag" != "$release_tag" ]]; then
         local fallback_url="https://github.com/engpaulopeixoto/Space-Clean/releases/download/${fallback_tag}/${asset_name}"
-        start_line_spinner "Retrying ${binary_name} from ${fallback_tag}..."
+        start_line_spinner "$(mole_t 'Retrying %s from %s...' "${binary_name}" "${fallback_tag}")"
         if curl_download_with_retry "$fallback_url" "$staged_path" 2> /dev/null; then
             if [[ -t 1 ]]; then stop_line_spinner; fi
             if verify_release_asset_checksum "$fallback_tag" "$asset_name" "$staged_path" &&
                 install_staged_binary "$staged_path" "$target_path"; then
-                log_success "Installed ${binary_name} from ${fallback_tag} · v${version} not yet published"
+                log_success "$(mole_t 'Installed %s from %s · v%s not yet published' "${binary_name}" "${fallback_tag}" "${version}")"
                 return 0
             fi
             rm -f "$staged_path"
@@ -1446,7 +1462,7 @@ download_binary() {
             # asset arrived but did not verify, which is evidence of tampering
             # or a corrupted checksums file, not of unavailability. Only a
             # plain download failure may continue into the source build.
-            log_error "Verification failed for ${binary_name} from ${fallback_tag}; aborting instead of falling back to an unverified build"
+            log_error "$(mole_t 'Verification failed for %s from %s; aborting instead of falling back to an unverified build' "${binary_name}" "${fallback_tag}")"
             log_error "Retry later, or opt into a source build explicitly: MOLE_VERSION=main ./install.sh (piping from curl: | bash -s -- main)"
             return 1
         fi
@@ -1454,14 +1470,14 @@ download_binary() {
         if [[ -t 1 ]]; then stop_line_spinner; fi
     fi
 
-    log_warning "Could not download ${binary_name} binary, v${version}, trying local build"
+    log_warning "$(mole_t 'Could not download %s binary, v%s, trying local build' "${binary_name}" "${version}")"
     if build_binary_from_source "$binary_name" "$staged_path" &&
         install_staged_binary "$staged_path" "$target_path"; then
         return 0
     fi
     rm -f "$staged_path"
-    log_error "Failed to install ${binary_name} binary"
-    log_error "Its release download from github.com did not complete, so ${binary_name} stays unavailable; run sc update again once github.com is reachable"
+    log_error "$(mole_t 'Failed to install %s binary' "${binary_name}")"
+    log_error "$(mole_t 'Its release download from github.com did not complete, so %s stays unavailable; run sc update again once github.com is reachable' "${binary_name}")"
     return 1
 }
 
@@ -1480,11 +1496,11 @@ report_config_copy_failure() {
         export LC_ALL=C
         printf '%q' "$dir"
     )
-    log_error "Could not replace Space-Clean files in $dir, an earlier sudo install may own them"
+    log_error "$(mole_t 'Could not replace Space-Clean files in %s, an earlier sudo install may own them' "$dir")"
     if [[ "$CONFIG_DIR" == "$HOME/.config/spaceclean" ]]; then
-        log_error "Take ownership, then retry: sudo chown -R $user $quoted && sc update"
+        log_error "$(mole_t 'Take ownership, then retry: sudo chown -R %s %s && sc update' "$user" "$quoted")"
     else
-        log_error "Fix the owner of the files this lists, then run sc update: find $quoted ! -user $user"
+        log_error "$(mole_t 'Fix the owner of the files this lists, then run sc update: find %s ! -user %s' "$quoted" "$user")"
     fi
 }
 
@@ -1500,7 +1516,7 @@ install_files() {
     config_dir_abs="$(cd "$CONFIG_DIR" && pwd)"
 
     if [[ ! -f "$SOURCE_DIR/spaceclean" ]]; then
-        log_error "spaceclean executable not found in ${SOURCE_DIR:-unknown}"
+        log_error "$(mole_t 'spaceclean executable not found in %s' "${SOURCE_DIR:-unknown}")"
         exit 1
     fi
 
@@ -1510,7 +1526,7 @@ install_files() {
     if [[ "$source_dir_abs" != "$install_dir_abs" ]] && needs_sudo; then
         log_admin "Admin access required for /usr/local/bin"
         if [[ "${MOLE_TEST_MODE:-0}" == "1" || "${MOLE_TEST_NO_AUTH:-0}" == "1" ]]; then
-            log_error "Admin access required, blocked in test mode"
+            log_error "$(mole_tr 'Admin access required, blocked in test mode')"
             return 1
         fi
         # Explicit failure checks throughout this function: callers run
@@ -1520,8 +1536,8 @@ install_files() {
         # the old entry script in place (the 1.45.0 -> 1.47.0 fake
         # "Updated to latest version" incident).
         if ! ensure_sudo_ready; then
-            log_error "Admin access to $INSTALL_DIR is required but not available"
-            log_error "Cache credentials first, then retry: sudo -v && sc update"
+            log_error "$(mole_t 'Admin access to %s is required but not available' "$INSTALL_DIR")"
+            log_error "$(mole_tr 'Cache credentials first, then retry: sudo -v && sc update')"
             return 1
         fi
     fi
@@ -1571,8 +1587,8 @@ install_files() {
         if ! maybe_sudo cp "$SOURCE_DIR/spaceclean" "$INSTALL_DIR/spaceclean.new" ||
             ! maybe_sudo chmod +x "$INSTALL_DIR/spaceclean.new" ||
             ! maybe_sudo mv -f "$INSTALL_DIR/spaceclean.new" "$INSTALL_DIR/spaceclean"; then
-            log_error "Failed to install spaceclean to $INSTALL_DIR (admin access missing or denied)"
-            log_error "Cache credentials first, then retry: sudo -v && sc update"
+            log_error "$(mole_t 'Failed to install spaceclean to %s (admin access missing or denied)' "$INSTALL_DIR")"
+            log_error "$(mole_tr 'Cache credentials first, then retry: sudo -v && sc update')"
             return 1
         fi
     fi
@@ -1581,7 +1597,7 @@ install_files() {
         if ! maybe_sudo cp "$SOURCE_DIR/sc" "$INSTALL_DIR/sc.new" ||
             ! maybe_sudo chmod +x "$INSTALL_DIR/sc.new" ||
             ! maybe_sudo mv -f "$INSTALL_DIR/sc.new" "$INSTALL_DIR/sc"; then
-            log_error "Failed to install sc alias to $INSTALL_DIR (admin access missing or denied)"
+            log_error "$(mole_t 'Failed to install sc alias to %s (admin access missing or denied)' "$INSTALL_DIR")"
             return 1
         fi
     fi
@@ -1616,7 +1632,7 @@ install_files() {
         config_replacement=${config_replacement//&/\\&}
         config_replacement=${config_replacement//|/\\|}
         if ! maybe_sudo /usr/bin/sed -i '' "s|^SCRIPT_DIR=.*|SCRIPT_DIR=$config_replacement|" "$INSTALL_DIR/spaceclean"; then
-            log_error "Failed to point $INSTALL_DIR/spaceclean at $CONFIG_DIR"
+            log_error "$(mole_t 'Failed to point %s/spaceclean at %s' "$INSTALL_DIR" "$CONFIG_DIR")"
             return 1
         fi
     fi
@@ -1625,7 +1641,7 @@ install_files() {
     # alias, the modules and the libraries separately described the layout
     # rather than the outcome, and every one of them is a hard failure that
     # returns above if it goes wrong.
-    log_success "Installed to $INSTALL_DIR"
+    log_success "$(mole_t 'Installed to %s' "$INSTALL_DIR")"
 
     local helper_install_marker="$CONFIG_DIR/.helper_install_incomplete"
     : > "$helper_install_marker"
@@ -1651,19 +1667,19 @@ verify_installation() {
         expected_version="$(get_source_version 2> /dev/null || true)"
         installed_version="$(get_installed_version 2> /dev/null || true)"
         if [[ -n "$expected_version" && -n "$installed_version" && "$expected_version" != "$installed_version" ]]; then
-            log_error "Installed spaceclean reports $installed_version but $expected_version was expected"
-            log_error "The entry script at $INSTALL_DIR/spaceclean was not replaced; retry with: sudo -v && sc update"
+            log_error "$(mole_t 'Installed spaceclean reports %s but %s was expected' "$installed_version" "$expected_version")"
+            log_error "$(mole_t 'The entry script at %s/spaceclean was not replaced; retry with: sudo -v && sc update' "$INSTALL_DIR")"
             exit 1
         fi
 
         if run_install_probe_with_timeout 5 "$INSTALL_DIR/spaceclean" --help > /dev/null 2>&1; then
             return 0
         else
-            log_error "Installed Space-Clean did not answer the bounded help probe"
+            log_error "$(mole_tr 'Installed Space-Clean did not answer the bounded help probe')"
             return 1
         fi
     else
-        log_error "Installation verification failed"
+        log_error "$(mole_tr 'Installation verification failed')"
         exit 1
     fi
 }
@@ -1674,12 +1690,12 @@ setup_path() {
     fi
 
     if [[ "$INSTALL_DIR" != "/usr/local/bin" ]]; then
-        log_warning "$INSTALL_DIR is not in your PATH"
+        log_warning "$(mole_t '%s is not in your PATH' "$INSTALL_DIR")"
         echo ""
-        echo "To use spaceclean from anywhere, add this line to your shell profile:"
+        echo "$(mole_tr 'To use spaceclean from anywhere, add this line to your shell profile:')"
         echo "export PATH=\"$INSTALL_DIR:\$PATH\""
         echo ""
-        echo "For example, add it to ~/.zshrc or ~/.bash_profile"
+        echo "$(mole_tr 'For example, add it to ~/.zshrc or ~/.bash_profile')"
     fi
 }
 
@@ -1714,15 +1730,15 @@ print_usage_summary() {
     echo ""
     echo "Usage:"
     if [[ ":$PATH:" == *":$INSTALL_DIR:"* ]]; then
-        echo "  sc                           # Interactive menu"
-        echo "  sc clean                     # Deep cleanup"
-        echo "  sc uninstall                 # Remove apps + leftovers"
-        echo "  sc optimize                  # Check and maintain system"
-        echo "  sc analyze                   # Explore disk usage"
-        echo "  sc status                    # Monitor system health"
-        echo "  sc touchid                   # Configure Touch ID for sudo"
-        echo "  sc update                    # Update to latest version"
-        echo "  sc --help                    # Show all commands"
+        echo "$(mole_tr '  sc                           # Interactive menu')"
+        echo "$(mole_tr '  sc clean                     # Deep cleanup')"
+        echo "$(mole_tr '  sc uninstall                 # Remove apps + leftovers')"
+        echo "$(mole_tr '  sc optimize                  # Check and maintain system')"
+        echo "$(mole_tr '  sc analyze                   # Explore disk usage')"
+        echo "$(mole_tr '  sc status                    # Monitor system health')"
+        echo "$(mole_tr '  sc touchid                   # Configure Touch ID for sudo')"
+        echo "$(mole_tr '  sc update                    # Update to latest version')"
+        echo "$(mole_tr '  sc --help                    # Show all commands')"
     else
         echo "  $INSTALL_DIR/sc                           # Interactive menu"
         echo "  $INSTALL_DIR/sc clean                     # Deep cleanup"
@@ -1789,7 +1805,7 @@ perform_install() {
         commit_hash=$(get_source_commit_hash || true)
     fi
     if ! write_install_channel_metadata "$install_channel" "$commit_hash" "${MOLE_INSTALL_RECEIPT:-}"; then
-        log_warning "Could not write install channel metadata"
+        log_warning "$(mole_tr 'Could not write install channel metadata')"
     fi
 
     # Edge installs get a suffix to make the version explicit.
@@ -1797,8 +1813,8 @@ perform_install() {
         installed_version="${installed_version}-edge"
         echo ""
         local branch_name="${MOLE_VERSION:-main}"
-        log_warning "Edge version installed on ${branch_name} branch"
-        log_info "This is a testing version; use 'sc update' to switch to stable"
+        log_warning "$(mole_t 'Edge version installed on %s branch' "${branch_name}")"
+        log_info "$(mole_tr 'This is a testing version; use '\''sc update'\'' to switch to stable')"
     fi
 
     print_usage_summary "installed" "$installed_version"
@@ -1809,7 +1825,7 @@ perform_update() {
 
     if homebrew_owns_mole; then
         if [[ "$EUID" -eq 0 ]]; then
-            log_error "Run the Homebrew update without sudo."
+            log_error "$(mole_tr 'Run the Homebrew update without sudo.')"
             return 1
         fi
         resolve_source_dir 2> /dev/null || true
@@ -1820,10 +1836,10 @@ perform_update() {
             source "$SOURCE_DIR/lib/core/common.sh"
             update_via_homebrew "$current_version"
         else
-            log_error "Cannot update Homebrew-managed Space-Clean without full installation"
+            log_error "$(mole_tr 'Cannot update Homebrew-managed Space-Clean without full installation')"
             echo ""
-            echo "Please update via Homebrew:"
-            echo -e "  ${GREEN}brew upgrade spaceclean${NC}"
+            echo "$(mole_tr 'Please update via Homebrew:')"
+            echo -e "$(mole_t '  %sbrew upgrade spaceclean%s' "${GREEN}" "${NC}")"
             exit 1
         fi
         exit 0
@@ -1833,7 +1849,7 @@ perform_update() {
     installed_version="$(get_installed_version || true)"
 
     if [[ -z "$installed_version" ]]; then
-        log_warning "Space-Clean is not currently installed in $INSTALL_DIR. Running fresh installation."
+        log_warning "$(mole_t 'Space-Clean is not currently installed in %s. Running fresh installation.' "$INSTALL_DIR")"
         perform_install
         return
     fi
@@ -1843,12 +1859,12 @@ perform_update() {
     target_version="$(get_source_version || true)"
 
     if [[ -z "$target_version" ]]; then
-        log_error "Unable to determine the latest Space-Clean version."
+        log_error "$(mole_tr 'Unable to determine the latest Space-Clean version.')"
         exit 1
     fi
 
     if [[ "$installed_version" == "$target_version" ]]; then
-        echo -e "${GREEN}${ICON_SUCCESS}${NC} Already on latest version, $installed_version"
+        echo -e "$(mole_t '%s%s%s Already on latest version, %s' "${GREEN}" "${ICON_SUCCESS}" "${NC}" "$installed_version")"
         exit 0
     fi
 
@@ -1856,7 +1872,7 @@ perform_update() {
     VERBOSE=0
     create_directories || {
         VERBOSE=$old_verbose
-        log_error "Failed to create directories"
+        log_error "$(mole_tr 'Failed to create directories')"
         exit 1
     }
     acquire_install_lock || {
@@ -1866,12 +1882,12 @@ perform_update() {
     }
     install_files || {
         VERBOSE=$old_verbose
-        log_error "Failed to install files"
+        log_error "$(mole_tr 'Failed to install files')"
         exit 1
     }
     verify_installation || {
         VERBOSE=$old_verbose
-        log_error "Failed to verify installation"
+        log_error "$(mole_tr 'Failed to verify installation')"
         exit 1
     }
     setup_path
@@ -1890,16 +1906,16 @@ perform_update() {
         commit_hash=$(get_source_commit_hash || true)
     fi
     if ! write_install_channel_metadata "$install_channel" "$commit_hash" "${MOLE_INSTALL_RECEIPT:-}"; then
-        log_warning "Could not write install channel metadata"
+        log_warning "$(mole_tr 'Could not write install channel metadata')"
     fi
 
-    echo -e "${GREEN}${ICON_SUCCESS}${NC} Updated to latest version, $updated_version"
+    echo -e "$(mole_t '%s%s%s Updated to latest version, %s' "${GREEN}" "${ICON_SUCCESS}" "${NC}" "$updated_version")"
 }
 
 main() {
     parse_args "$@"
     normalize_install_dir || {
-        log_error "Could not resolve the installation directory: $INSTALL_DIR"
+        log_error "$(mole_t 'Could not resolve the installation directory: %s' "$INSTALL_DIR")"
         exit 1
     }
 

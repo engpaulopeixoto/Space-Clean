@@ -13,6 +13,8 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/lipgloss"
+
+	"github.com/engpaulopeixoto/space-clean/internal/i18n"
 )
 
 const (
@@ -271,11 +273,11 @@ func runJSONMode() {
 // printed and exit 0. A snapshot with no core metrics, or an encoding error, fails.
 func writeJSONSnapshot(stdout, stderr io.Writer, data MetricsSnapshot, err error) int {
 	if err != nil {
-		_, _ = fmt.Fprintf(stderr, "status: collect failed: %v\n", err)
+		_, _ = fmt.Fprintf(stderr, i18n.T("status: collect failed: %v\n"), err)
 	}
 	if !hasCoreMetrics(data) {
 		if err == nil {
-			_, _ = fmt.Fprintln(stderr, "status: collect failed: no metrics collected")
+			_, _ = fmt.Fprintln(stderr, i18n.T("status: collect failed: no metrics collected"))
 		}
 		return 1
 	}
@@ -283,7 +285,7 @@ func writeJSONSnapshot(stdout, stderr io.Writer, data MetricsSnapshot, err error
 	encoder := json.NewEncoder(stdout)
 	encoder.SetIndent("", "  ")
 	if err := encoder.Encode(data); err != nil {
-		_, _ = fmt.Fprintf(stderr, "error encoding JSON: %v\n", err)
+		_, _ = fmt.Fprintf(stderr, i18n.T("error encoding JSON: %v\n"), err)
 		return 1
 	}
 	return 0
@@ -364,17 +366,17 @@ func parseArgs(args []string, stdout, stderr io.Writer) (int, bool) {
 	err := flag.CommandLine.Parse(args)
 	switch {
 	case errors.Is(err, flag.ErrHelp):
-		_, _ = fmt.Fprint(stdout, usageText)
+		_, _ = fmt.Fprint(stdout, i18n.TLines(usageText))
 		return 0, false
 	case err != nil:
 		_, _ = fmt.Fprintln(stderr, err)
-		_, _ = fmt.Fprintln(stderr, "Use 'sc status --help' for usage information")
+		_, _ = fmt.Fprintln(stderr, i18n.T("Use 'sc status --help' for usage information"))
 		return 1, false
 	}
 
 	if err := validateFlags(); err != nil {
 		_, _ = fmt.Fprintln(stderr, err)
-		_, _ = fmt.Fprintln(stderr, "Use 'sc status --help' for usage information")
+		_, _ = fmt.Fprintln(stderr, i18n.T("Use 'sc status --help' for usage information"))
 		return 1, false
 	}
 	return 0, true

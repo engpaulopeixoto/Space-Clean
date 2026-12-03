@@ -1,5 +1,6 @@
 #!/bin/bash
 # User GUI Applications Cleanup Module (desktop apps, media, utilities).
+declare -F mole_tr > /dev/null 2>&1 || source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../core/i18n.sh" 2> /dev/null || { mole_tr() { printf '%s' "$1"; }; mole_t() { local f="${1//\\/\\\\}"; shift; printf -- "$f" "$@"; }; } # shellcheck disable=SC2059 # i18n: mole_tr/mole_t, English fallback when sourced without its directory
 set -euo pipefail
 
 _xcode_cleanup_process_state() {
@@ -22,9 +23,9 @@ _simulator_cleanup_process_state() {
 
 _xcode_cleanup_skip_reason() {
     if [[ "$1" -eq 0 ]]; then
-        printf 'Xcode or build tooling running\n'
+        printf "$(mole_tr 'Xcode or build tooling running\n')"
     else
-        printf 'process state unknown\n'
+        printf "$(mole_tr 'process state unknown\n')"
     fi
 }
 
@@ -219,7 +220,7 @@ clean_xcode_derived_data() {
 
     # Filtering runs a protection check per project, about a second for 128
     # projects before the measuring spinner below starts.
-    start_section_spinner "Checking Xcode DerivedData..."
+    start_section_spinner "$(mole_tr 'Checking Xcode DerivedData...')"
 
     # Count projects before recording an active-process skip, so an empty
     # DerivedData root stays silent.
@@ -246,7 +247,7 @@ clean_xcode_derived_data() {
     if [[ $xcode_state -ne 1 ]]; then
         stop_section_spinner
         if [[ $xcode_state -eq 2 ]]; then
-            echo -e "  ${GRAY}${ICON_WARNING}${NC} Xcode DerivedData · skipped (process state unknown)"
+            echo -e "$(mole_t '  %s%s%s Xcode DerivedData · skipped (process state unknown)' "${GRAY}" "${ICON_WARNING}" "${NC}")"
             note_activity
         else
             mole_defer_cleanup_family "Xcode"
@@ -269,10 +270,10 @@ clean_xcode_derived_data() {
         # Sizing every project means one du per entry plus a process probe on
         # each side of it. On a real DerivedData that is tens of seconds with
         # nothing on screen, which reads as a freeze.
-        start_section_spinner "Measuring Xcode DerivedData, 0/${project_count}..."
+        start_section_spinner "$(mole_t 'Measuring Xcode DerivedData, 0/%s...' "${project_count}")"
         for dir in "${projects[@]}"; do
             dry_run_seen=$((dry_run_seen + 1))
-            start_section_spinner "Measuring Xcode DerivedData, ${dry_run_seen}/${project_count}..."
+            start_section_spinner "$(mole_t 'Measuring Xcode DerivedData, %s/%s...' "${dry_run_seen}" "${project_count}")"
             xcode_state=0
             _xcode_cleanup_process_state || xcode_state=$?
             if [[ $xcode_state -ne 1 ]]; then
@@ -309,7 +310,7 @@ clean_xcode_derived_data() {
             [[ $dry_run_count -eq 1 ]] && project_label="project"
             local size_human
             size_human=$(bytes_to_human "$((size_kb * 1024))")
-            echo -e "  ${YELLOW}${ICON_DRY_RUN}${NC} Xcode DerivedData · ${dry_run_count} ${project_label}, $(colorize_human_size "${size_human}") ${YELLOW}dry${NC}"
+            echo -e "$(mole_t '  %s%s%s Xcode DerivedData · %s %s, %s %sdry%s' "${YELLOW}" "${ICON_DRY_RUN}" "${NC}" "${dry_run_count}" "${project_label}" "$(colorize_human_size "${size_human}")" "${YELLOW}" "${NC}")"
             note_activity
             # Large files skips its DerivedData row only when this row holds
             # every project; a kept or skipped one still needs that row.
@@ -319,7 +320,7 @@ clean_xcode_derived_data() {
         fi
         if [[ -n "$dry_run_stopped_reason" ]]; then
             if [[ "$dry_run_stopped_reason" == "process state unknown" ]]; then
-                echo -e "  ${GRAY}${ICON_WARNING}${NC} Xcode DerivedData · stopped (${dry_run_stopped_reason})"
+                echo -e "$(mole_t '  %s%s%s Xcode DerivedData · stopped (%s)' "${GRAY}" "${ICON_WARNING}" "${NC}" "${dry_run_stopped_reason}")"
                 note_activity
             else
                 mole_defer_cleanup_family "Xcode"
@@ -336,10 +337,10 @@ clean_xcode_derived_data() {
     # Each project costs a du, two process probes, and the removal itself, so a
     # large DerivedData runs for tens of seconds. Without this the section
     # prints nothing until every project is gone.
-    start_section_spinner "Removing Xcode DerivedData, 0/${project_count}..."
+    start_section_spinner "$(mole_t 'Removing Xcode DerivedData, 0/%s...' "${project_count}")"
     for dir in "${projects[@]}"; do
         seen=$((seen + 1))
-        start_section_spinner "Removing Xcode DerivedData, ${seen}/${project_count}..."
+        start_section_spinner "$(mole_t 'Removing Xcode DerivedData, %s/%s...' "${seen}" "${project_count}")"
         xcode_state=0
         _xcode_cleanup_process_state || xcode_state=$?
         if [[ $xcode_state -ne 1 ]]; then
@@ -379,7 +380,7 @@ clean_xcode_derived_data() {
         size_human=$(bytes_to_human "$((removed_size_kb * 1024))")
         local line_color
         line_color=$(cleanup_result_color_kb "$removed_size_kb" 2> /dev/null || echo "$GREEN")
-        echo -e "  ${line_color}${ICON_SUCCESS}${NC} Xcode DerivedData · ${removed} ${project_label}, $(colorize_human_size "${size_human}")"
+        echo -e "$(mole_t '  %s%s%s Xcode DerivedData · %s %s, %s' "${line_color}" "${ICON_SUCCESS}" "${NC}" "${removed}" "${project_label}" "$(colorize_human_size "${size_human}")")"
         mole_add_cleaned_row "$removed" "$removed_size_kb"
         note_activity
         if [[ -z "$stopped_reason" && $removed -eq $all_count ]]; then
@@ -388,7 +389,7 @@ clean_xcode_derived_data() {
     fi
     if [[ -n "$stopped_reason" ]]; then
         if [[ "$stopped_reason" == "process state unknown" ]]; then
-            echo -e "  ${GRAY}${ICON_WARNING}${NC} Xcode DerivedData · stopped (${stopped_reason})"
+            echo -e "$(mole_t '  %s%s%s Xcode DerivedData · stopped (%s)' "${GRAY}" "${ICON_WARNING}" "${NC}" "${stopped_reason}")"
             note_activity
         else
             mole_defer_cleanup_family "Xcode"
@@ -461,7 +462,7 @@ clean_xcode_tools() {
             }
         else
             if [[ $simulator_state -eq 2 ]]; then
-                echo -e "  ${GRAY}${ICON_WARNING}${NC} Simulator caches · skipped (process state unknown)"
+                echo -e "$(mole_t '  %s%s%s Simulator caches · skipped (process state unknown)' "${GRAY}" "${ICON_WARNING}" "${NC}")"
                 note_activity
             else
                 mole_defer_cleanup_family "Simulator"
@@ -508,7 +509,7 @@ clean_xcode_tools() {
             _xcode_cleanup_process_state || xcode_state=$?
             if [[ $xcode_state -ne 1 ]]; then
                 if [[ $xcode_state -eq 2 ]]; then
-                    echo -e "  ${GRAY}${ICON_WARNING}${NC} Xcode build products/DerivedData · stopped (process state unknown)"
+                    echo -e "$(mole_t '  %s%s%s Xcode build products/DerivedData · stopped (process state unknown)' "${GRAY}" "${ICON_WARNING}" "${NC}")"
                     note_activity
                 else
                     mole_defer_cleanup_family "Xcode"
@@ -527,7 +528,7 @@ clean_xcode_tools() {
             clean_xcode_derived_data || return $?
         else
             if [[ $xcode_state -eq 2 ]]; then
-                echo -e "  ${GRAY}${ICON_WARNING}${NC} Xcode cache/build products · skipped (process state unknown)"
+                echo -e "$(mole_t '  %s%s%s Xcode cache/build products · skipped (process state unknown)' "${GRAY}" "${ICON_WARNING}" "${NC}")"
                 note_activity
             else
                 mole_defer_cleanup_family "Xcode"
@@ -607,7 +608,7 @@ clean_editor_obsolete_extensions() {
             esac
             target="$ext_root/$key"
             [[ -d "$target" ]] || continue
-            safe_clean "$target" "Obsolete $editor_label extension"
+            safe_clean "$target" "$(mole_t 'Obsolete %s extension' "$editor_label")"
         done < <(_mole_obsolete_extension_keys "$obsolete_file")
     done
 }
@@ -623,22 +624,22 @@ clean_code_editors() {
     # Each Electron editor's cache and log folders go through one call, so a
     # well-used editor reads as one line, not nine. Every item is still
     # rechecked before removal, and a running owner stops the whole app.
-    mole_safe_clean_app_cache "Visual Studio Code" \
+    mole_safe_clean_app_cache "$(mole_tr 'Visual Studio Code')" \
         ~/Library/Application\ Support/Code/logs/* \
         ~/Library/Application\ Support/Code/Cache/* \
         ~/Library/Application\ Support/Code/CachedExtensionVSIXs/* \
         ~/Library/Application\ Support/Code/CachedData/* \
         ~/Library/Application\ Support/Code/WebStorage/*/CacheStorage/* \
         "VS Code cache"
-    safe_clean ~/Library/Caches/com.sublimetext.*/* "Sublime Text cache"
-    safe_clean ~/Library/Caches/Zed/* "Zed cache"
+    safe_clean ~/Library/Caches/com.sublimetext.*/* "$(mole_tr 'Sublime Text cache')"
+    safe_clean ~/Library/Caches/Zed/* "$(mole_tr 'Zed cache')"
     # Zed npm caches: node/cache (system-node scratch) and node/node-v*/cache
     # (per-version managed runtime, see #88); keep editor state under db/ untouched.
     mole_safe_clean_app_cache "Zed" \
         ~/Library/Application\ Support/Zed/node/cache/* \
         ~/Library/Application\ Support/Zed/node/node-v*/cache/* \
         "Zed npm cache"
-    safe_clean ~/Library/Logs/Zed/* "Zed logs"
+    safe_clean ~/Library/Logs/Zed/* "$(mole_tr 'Zed logs')"
     clean_editor_obsolete_extensions
     # Shared desktop extension caches have more than one possible owner.
     if [[ -d ~/Library/Application\ Support/CodeBuddyExtension ]]; then
@@ -653,7 +654,7 @@ clean_code_editors() {
     fi
     # CodeBuddy CN (VS Code fork, Electron)
     if [[ -d ~/Library/Application\ Support/CodeBuddy\ CN ]]; then
-        mole_safe_clean_app_cache "CodeBuddy CN" \
+        mole_safe_clean_app_cache "$(mole_tr 'CodeBuddy CN')" \
             ~/Library/Application\ Support/CodeBuddy\ CN/Cache/* \
             ~/Library/Application\ Support/CodeBuddy\ CN/CachedData/* \
             ~/Library/Application\ Support/CodeBuddy\ CN/CachedExtensionVSIXs/* \
@@ -1169,25 +1170,25 @@ clean_wechat_container_caches() {
 
 # Communication apps.
 clean_communication_apps() {
-    mole_safe_clean_app_cache "Discord" ~/Library/Application\ Support/discord/Cache/* "Discord cache"
-    mole_safe_clean_app_cache "Legcord" ~/Library/Application\ Support/legcord/Cache/* "Legcord cache"
+    mole_safe_clean_app_cache "Discord" ~/Library/Application\ Support/discord/Cache/* "$(mole_tr 'Discord cache')"
+    mole_safe_clean_app_cache "Legcord" ~/Library/Application\ Support/legcord/Cache/* "$(mole_tr 'Legcord cache')"
     # Vesktop moves Electron's session data to sessionData; its vencordFiles sibling stays.
     mole_safe_clean_app_cache "Vesktop" \
         ~/Library/Application\ Support/vesktop/sessionData/Cache/* \
         ~/Library/Application\ Support/vesktop/sessionData/Code\ Cache/* \
         "Vesktop cache"
-    mole_safe_clean_app_cache "Slack" ~/Library/Application\ Support/Slack/Cache/* "Slack cache"
-    safe_clean ~/Library/Caches/us.zoom.xos/* "Zoom cache"
-    safe_clean ~/Library/Caches/com.tencent.xinWeChat/* "WeChat cache"
-    safe_clean ~/Library/Caches/ru.keepcoder.Telegram/* "Telegram cache"
+    mole_safe_clean_app_cache "Slack" ~/Library/Application\ Support/Slack/Cache/* "$(mole_tr 'Slack cache')"
+    safe_clean ~/Library/Caches/us.zoom.xos/* "$(mole_tr 'Zoom cache')"
+    safe_clean ~/Library/Caches/com.tencent.xinWeChat/* "$(mole_tr 'WeChat cache')"
+    safe_clean ~/Library/Caches/ru.keepcoder.Telegram/* "$(mole_tr 'Telegram cache')"
 
-    safe_clean ~/Library/Caches/com.microsoft.teams2/* "Microsoft Teams cache"
-    safe_clean ~/Library/Caches/net.whatsapp.WhatsApp/* "WhatsApp cache"
-    safe_clean ~/Library/Caches/com.skype.skype/* "Skype cache"
-    safe_clean ~/Library/Caches/com.tencent.meeting/* "Tencent Meeting cache"
-    safe_clean ~/Library/Caches/com.tencent.WeWorkMac/* "WeCom cache"
-    safe_clean ~/Library/Caches/com.tencent.qq/* "QQ cache"
-    safe_clean ~/Library/Caches/com.feishu.*/* "Feishu cache"
+    safe_clean ~/Library/Caches/com.microsoft.teams2/* "$(mole_tr 'Microsoft Teams cache')"
+    safe_clean ~/Library/Caches/net.whatsapp.WhatsApp/* "$(mole_tr 'WhatsApp cache')"
+    safe_clean ~/Library/Caches/com.skype.skype/* "$(mole_tr 'Skype cache')"
+    safe_clean ~/Library/Caches/com.tencent.meeting/* "$(mole_tr 'Tencent Meeting cache')"
+    safe_clean ~/Library/Caches/com.tencent.WeWorkMac/* "$(mole_tr 'WeCom cache')"
+    safe_clean ~/Library/Caches/com.tencent.qq/* "$(mole_tr 'QQ cache')"
+    safe_clean ~/Library/Caches/com.feishu.*/* "$(mole_tr 'Feishu cache')"
     _clean_messaging_container_roots "Feishu/Lark" \
         _feishu_service_worker_delete_guard_allows \
         _feishu_disk_cache_delete_guard_allows \
@@ -1197,7 +1198,7 @@ clean_communication_apps() {
     clean_notion_service_worker_caches
     clean_notion_partition_disk_caches
     if [[ -d ~/Library/Application\ Support/Microsoft/Teams ]]; then
-        mole_safe_clean_app_cache "Microsoft Teams" \
+        mole_safe_clean_app_cache "$(mole_tr 'Microsoft Teams')" \
             ~/Library/Application\ Support/Microsoft/Teams/Cache/* \
             ~/Library/Application\ Support/Microsoft/Teams/Application\ Cache/* \
             ~/Library/Application\ Support/Microsoft/Teams/Code\ Cache/* \
@@ -1210,19 +1211,19 @@ clean_communication_apps() {
 }
 # DingTalk.
 clean_dingtalk() {
-    safe_clean ~/Library/Caches/dd.work.exclusive4aliding/* "DingTalk iDingTalk cache"
-    safe_clean ~/Library/Caches/com.alibaba.AliLang.osx/* "AliLang security component"
+    safe_clean ~/Library/Caches/dd.work.exclusive4aliding/* "$(mole_tr 'DingTalk iDingTalk cache')"
+    safe_clean ~/Library/Caches/com.alibaba.AliLang.osx/* "$(mole_tr 'AliLang security component')"
     if [[ -d ~/Library/Application\ Support/iDingTalk ]]; then
-        safe_clean ~/Library/Application\ Support/iDingTalk/log/* "DingTalk logs"
-        safe_clean ~/Library/Application\ Support/iDingTalk/holmeslogs/* "DingTalk holmes logs"
+        safe_clean ~/Library/Application\ Support/iDingTalk/log/* "$(mole_tr 'DingTalk logs')"
+        safe_clean ~/Library/Application\ Support/iDingTalk/holmeslogs/* "$(mole_tr 'DingTalk holmes logs')"
     fi
 }
 # AI assistants.
 clean_ai_apps() {
-    safe_clean ~/Library/Caches/com.openai.chat/* "ChatGPT cache"
-    safe_clean ~/Library/Caches/com.anthropic.claudefordesktop/* "Claude desktop cache"
-    safe_clean ~/Library/Logs/Claude/* "Claude logs"
-    safe_clean ~/Library/Caches/com.lmstudio.lmstudio/* "LM Studio cache"
+    safe_clean ~/Library/Caches/com.openai.chat/* "$(mole_tr 'ChatGPT cache')"
+    safe_clean ~/Library/Caches/com.anthropic.claudefordesktop/* "$(mole_tr 'Claude desktop cache')"
+    safe_clean ~/Library/Logs/Claude/* "$(mole_tr 'Claude logs')"
+    safe_clean ~/Library/Caches/com.lmstudio.lmstudio/* "$(mole_tr 'LM Studio cache')"
     # LM Studio <=0.3.5 used ~/.cache/lm-studio as its complete home directory,
     # including models, presets, chats, and runtime state. LM Studio moved new
     # installs to ~/.lmstudio in 0.3.6, but existing data is not migrated, so
@@ -1294,13 +1295,13 @@ clean_figma_desktop_caches() {
             done
         done
     fi
-    mole_safe_clean_app_cache "Figma" "${cache_targets[@]}" "Figma cache"
+    mole_safe_clean_app_cache "Figma" "${cache_targets[@]}" "$(mole_tr 'Figma cache')"
 }
 
 # Design and creative tools.
 clean_design_tools() {
-    safe_clean ~/Library/Caches/com.bohemiancoding.sketch3/* "Sketch cache"
-    safe_clean ~/Library/Application\ Support/com.bohemiancoding.sketch3/cache/* "Sketch app cache"
+    safe_clean ~/Library/Caches/com.bohemiancoding.sketch3/* "$(mole_tr 'Sketch cache')"
+    safe_clean ~/Library/Application\ Support/com.bohemiancoding.sketch3/cache/* "$(mole_tr 'Sketch app cache')"
     local adobe_rc=0
     _dev_safe_clean_process_guarded _adobe_app_running "Adobe" "Adobe cache" \
         ~/Library/Caches/Adobe/* "Adobe cache" || adobe_rc=$?
@@ -1345,9 +1346,9 @@ clean_jianying_pro_generated_caches() {
     local process_state=0
     jianying_pro_is_running || process_state=$?
     if [[ $process_state -ne 1 ]]; then
-        local skip_reason="JianyingPro running"
+        local skip_reason="$(mole_tr 'JianyingPro running')"
         [[ $process_state -eq 2 ]] && skip_reason="process state unknown"
-        echo -e "  ${GRAY}${ICON_WARNING}${NC} JianyingPro generated caches · skipped ($skip_reason)"
+        echo -e "$(mole_t '  %s%s%s JianyingPro generated caches · skipped (%s)' "${GRAY}" "${ICON_WARNING}" "${NC}" "$skip_reason")"
         note_activity
         return 0
     fi
@@ -1370,15 +1371,15 @@ clean_jianying_pro_generated_caches() {
 
     [[ ${#targets[@]} -gt 0 ]] || return 0
 
-    safe_clean "${targets[@]}" "JianyingPro generated cache"
+    safe_clean "${targets[@]}" "$(mole_tr 'JianyingPro generated cache')"
 }
 
 clean_video_tools() {
-    safe_clean ~/Library/Caches/net.telestream.screenflow10/* "ScreenFlow cache"
-    safe_clean ~/Library/Caches/com.apple.FinalCut/* "Final Cut Pro cache"
-    safe_clean ~/Library/Caches/com.blackmagic-design.DaVinciResolve/* "DaVinci Resolve cache"
-    safe_clean ~/Movies/CacheClip/* "DaVinci Resolve CacheClip"
-    safe_clean ~/Library/Caches/com.adobe.PremierePro.*/* "Premiere Pro cache"
+    safe_clean ~/Library/Caches/net.telestream.screenflow10/* "$(mole_tr 'ScreenFlow cache')"
+    safe_clean ~/Library/Caches/com.apple.FinalCut/* "$(mole_tr 'Final Cut Pro cache')"
+    safe_clean ~/Library/Caches/com.blackmagic-design.DaVinciResolve/* "$(mole_tr 'DaVinci Resolve cache')"
+    safe_clean ~/Movies/CacheClip/* "$(mole_tr 'DaVinci Resolve CacheClip')"
+    safe_clean ~/Library/Caches/com.adobe.PremierePro.*/* "$(mole_tr 'Premiere Pro cache')"
     clean_jianying_pro_generated_caches
 }
 # Autodesk Fusion helpers (AcCoreConsole, ADPClientService) outlive the main
@@ -1811,7 +1812,7 @@ clean_autodesk_fusion_old_bundles() {
 
     local _MOLE_AUTODESK_FUSION_PRODUCTION_ROOT=""
     if ! _autodesk_fusion_trusted_production_root "$production_dir"; then
-        echo -e "  ${GRAY}${ICON_WARNING}${NC} Autodesk Fusion old versions · skipped (production root not trusted)"
+        echo -e "$(mole_t '  %s%s%s Autodesk Fusion old versions · skipped (production root not trusted)' "${GRAY}" "${ICON_WARNING}" "${NC}")"
         note_activity
         return 0
     fi
@@ -1823,13 +1824,13 @@ clean_autodesk_fusion_old_bundles() {
     _autodesk_fusion_resolve_current_version \
         "$production_root" "$cleanup_deadline" || current_rc=$?
     if mole_rc_timeout "$current_rc"; then
-        echo -e "  ${GRAY}${ICON_WARNING}${NC} Autodesk Fusion old versions · skipped (current version probe timed out)"
+        echo -e "$(mole_t '  %s%s%s Autodesk Fusion old versions · skipped (current version probe timed out)' "${GRAY}" "${ICON_WARNING}" "${NC}")"
         note_activity
         return 0
     elif [[ $current_rc -ge 128 ]]; then
         return "$current_rc"
     elif [[ $current_rc -ne 0 ]]; then
-        echo -e "  ${GRAY}${ICON_WARNING}${NC} Autodesk Fusion old versions · skipped (current version unknown)"
+        echo -e "$(mole_t '  %s%s%s Autodesk Fusion old versions · skipped (current version unknown)' "${GRAY}" "${ICON_WARNING}" "${NC}")"
         note_activity
         return 0
     fi
@@ -1841,13 +1842,13 @@ clean_autodesk_fusion_old_bundles() {
         "$production_root" "$current_dir" "$current_version" \
         "$cleanup_deadline" || plan_rc=$?
     if mole_rc_timeout "$plan_rc"; then
-        echo -e "  ${GRAY}${ICON_WARNING}${NC} Autodesk Fusion old versions · skipped (inventory timed out)"
+        echo -e "$(mole_t '  %s%s%s Autodesk Fusion old versions · skipped (inventory timed out)' "${GRAY}" "${ICON_WARNING}" "${NC}")"
         note_activity
         return 0
     elif [[ $plan_rc -ge 128 ]]; then
         return "$plan_rc"
     elif [[ $plan_rc -ne 0 ]]; then
-        echo -e "  ${GRAY}${ICON_WARNING}${NC} Autodesk Fusion old versions · skipped (inventory incomplete)"
+        echo -e "$(mole_t '  %s%s%s Autodesk Fusion old versions · skipped (inventory incomplete)' "${GRAY}" "${ICON_WARNING}" "${NC}")"
         note_activity
         return 0
     fi
@@ -1857,7 +1858,7 @@ clean_autodesk_fusion_old_bundles() {
     autodesk_cache_process_state || process_state=$?
     if [[ $process_state -ne 1 ]]; then
         if [[ $process_state -eq 2 ]]; then
-            echo -e "  ${GRAY}${ICON_WARNING}${NC} Autodesk Fusion old versions · skipped (process state unknown)"
+            echo -e "$(mole_t '  %s%s%s Autodesk Fusion old versions · skipped (process state unknown)' "${GRAY}" "${ICON_WARNING}" "${NC}")"
             note_activity
         else
             mole_defer_cleanup_family "Autodesk Fusion"
@@ -1883,7 +1884,7 @@ clean_autodesk_fusion_old_bundles() {
         guard_rc=0
         _autodesk_fusion_delete_guard_allows "$dir" || guard_rc=$?
         if mole_rc_timeout "$guard_rc"; then
-            stopped_reason="verification timed out"
+            stopped_reason="$(mole_tr 'verification timed out')"
             break
         elif [[ $guard_rc -ge 128 ]]; then
             return "$guard_rc"
@@ -1900,7 +1901,7 @@ clean_autodesk_fusion_old_bundles() {
             size_kb=$(get_path_size_kb "$dir" "$size_timeout") || size_rc=$?
         fi
         if mole_rc_timeout "$size_rc"; then
-            stopped_reason="size probe timed out"
+            stopped_reason="$(mole_tr 'size probe timed out')"
             break
         elif [[ $size_rc -ge 128 ]]; then
             return "$size_rc"
@@ -1916,7 +1917,7 @@ clean_autodesk_fusion_old_bundles() {
             guard_rc=0
             _autodesk_fusion_delete_guard_allows "$dir" || guard_rc=$?
             if mole_rc_timeout "$guard_rc"; then
-                stopped_reason="verification timed out"
+                stopped_reason="$(mole_tr 'verification timed out')"
                 break
             elif [[ $guard_rc -ge 128 ]]; then
                 return "$guard_rc"
@@ -1943,7 +1944,7 @@ clean_autodesk_fusion_old_bundles() {
             total_size=$((total_size + size_kb))
             cleaned_count=$((cleaned_count + 1))
         elif mole_rc_timeout "$remove_rc"; then
-            stopped_reason="removal timed out"
+            stopped_reason="$(mole_tr 'removal timed out')"
             break
         elif [[ $remove_rc -ge 128 ]]; then
             return "$remove_rc"
@@ -1959,7 +1960,7 @@ clean_autodesk_fusion_old_bundles() {
             # caller-specific final guard. Diagnose that refusal after the
             # failed sink without adding a third full Fusion guard to the
             # successful deletion path.
-            stopped_reason="candidate replaced"
+            stopped_reason="$(mole_tr 'candidate replaced')"
             break
         else
             failed_count=$((failed_count + 1))
@@ -1971,29 +1972,29 @@ clean_autodesk_fusion_old_bundles() {
         local size_human
         size_human=$(bytes_to_human "$((total_size * 1024))")
         if [[ "${DRY_RUN:-false}" == "true" ]]; then
-            echo -e "  ${YELLOW}${ICON_DRY_RUN}${NC} Autodesk Fusion old versions${NC} · ${YELLOW}$(mole_count_label "${cleaned_count}" dir), $(colorize_human_size "$size_human") ${YELLOW}dry${NC}"
+            echo -e "$(mole_t '  %s%s%s Autodesk Fusion old versions%s · %s%s, %s %sdry%s' "${YELLOW}" "${ICON_DRY_RUN}" "${NC}" "${NC}" "${YELLOW}" "$(mole_count_label "${cleaned_count}" dir)" "$(colorize_human_size "$size_human")" "${YELLOW}" "${NC}")"
         else
             local line_color
             line_color=$(cleanup_result_color_kb "$total_size")
-            echo -e "  ${line_color}${ICON_SUCCESS}${NC} Autodesk Fusion old versions${NC} · ${line_color}$(mole_count_label "${cleaned_count}" dir), $(colorize_human_size "${size_human}")"
+            echo -e "$(mole_t '  %s%s%s Autodesk Fusion old versions%s · %s%s, %s' "${line_color}" "${ICON_SUCCESS}" "${NC}" "${NC}" "${line_color}" "$(mole_count_label "${cleaned_count}" dir)" "$(colorize_human_size "${size_human}")")"
         fi
         mole_add_cleaned_row "$cleaned_count" "$total_size"
         note_activity
     fi
     if [[ $failed_count -gt 0 ]]; then
-        echo -e "  ${GRAY}${ICON_WARNING}${NC} Autodesk Fusion old versions · ${failed_count} failed"
+        echo -e "$(mole_t '  %s%s%s Autodesk Fusion old versions · %s failed' "${GRAY}" "${ICON_WARNING}" "${NC}" "${failed_count}")"
         note_activity
     fi
     if [[ -n "$stopped_reason" ]]; then
-        echo -e "  ${GRAY}${ICON_WARNING}${NC} Autodesk Fusion old versions · stopped (${stopped_reason})"
+        echo -e "$(mole_t '  %s%s%s Autodesk Fusion old versions · stopped (%s)' "${GRAY}" "${ICON_WARNING}" "${NC}" "${stopped_reason}")"
         note_activity
     fi
 }
 
 # 3D and CAD tools.
 clean_3d_tools() {
-    safe_clean ~/Library/Caches/org.blenderfoundation.blender/* "Blender cache"
-    safe_clean ~/Library/Caches/com.maxon.cinema4d/* "Cinema 4D cache"
+    safe_clean ~/Library/Caches/org.blenderfoundation.blender/* "$(mole_tr 'Blender cache')"
+    safe_clean ~/Library/Caches/com.maxon.cinema4d/* "$(mole_tr 'Cinema 4D cache')"
 
     local -a autodesk_targets=()
     local autodesk_entry
@@ -2010,7 +2011,7 @@ clean_3d_tools() {
         autodesk_cache_process_state || process_state=$?
         if [[ $process_state -ne 1 ]]; then
             if [[ $process_state -eq 2 ]]; then
-                echo -e "  ${GRAY}${ICON_WARNING}${NC} Autodesk cache · skipped (process state unknown)"
+                echo -e "$(mole_t '  %s%s%s Autodesk cache · skipped (process state unknown)' "${GRAY}" "${ICON_WARNING}" "${NC}")"
                 note_activity
             else
                 mole_defer_cleanup_family "Autodesk"
@@ -2024,7 +2025,7 @@ clean_3d_tools() {
         fi
     fi
 
-    safe_clean ~/Library/Caches/com.sketchup.*/* "SketchUp cache"
+    safe_clean ~/Library/Caches/com.sketchup.*/* "$(mole_tr 'SketchUp cache')"
 
     # Remove old Autodesk Fusion app bundles left by the in-app updater.
     # The updater keeps every version under webdeploy/production and leaves an
@@ -2074,79 +2075,79 @@ clean_futu_update_downloads() {
 }
 
 clean_productivity_apps() {
-    safe_clean ~/Library/Caches/com.tw93.MiaoYan/* "MiaoYan cache"
-    safe_clean ~/Library/Caches/com.klee.desktop/* "Klee cache"
-    safe_clean ~/Library/Caches/klee_desktop/* "Klee desktop cache"
-    safe_clean ~/Library/Caches/com.orabrowser.app/* "Ora browser cache"
-    safe_clean ~/Library/Caches/com.filo.client/* "Filo cache"
-    safe_clean ~/Library/Caches/com.flomoapp.mac/* "Flomo cache"
-    safe_clean ~/Library/Application\ Support/Quark/Cache/videoCache/* "Quark video cache"
-    safe_clean ~/Library/Containers/com.ranchero.NetNewsWire-Evergreen/Data/Library/Caches/* "NetNewsWire cache"
-    safe_clean ~/Library/Containers/com.ideasoncanvas.mindnode/Data/Library/Caches/* "MindNode cache"
-    safe_clean ~/.cache/kaku/* "Kaku cache"
-    safe_clean ~/Library/Application\ Support/spacedrive/thumbnails/* "Spacedrive thumbnail cache"
-    safe_clean ~/Library/Containers/is.follow/Data/Library/Application\ Support/Folo/Cache/Cache_Data/* "Folo cache"
+    safe_clean ~/Library/Caches/com.tw93.MiaoYan/* "$(mole_tr 'MiaoYan cache')"
+    safe_clean ~/Library/Caches/com.klee.desktop/* "$(mole_tr 'Klee cache')"
+    safe_clean ~/Library/Caches/klee_desktop/* "$(mole_tr 'Klee desktop cache')"
+    safe_clean ~/Library/Caches/com.orabrowser.app/* "$(mole_tr 'Ora browser cache')"
+    safe_clean ~/Library/Caches/com.filo.client/* "$(mole_tr 'Filo cache')"
+    safe_clean ~/Library/Caches/com.flomoapp.mac/* "$(mole_tr 'Flomo cache')"
+    safe_clean ~/Library/Application\ Support/Quark/Cache/videoCache/* "$(mole_tr 'Quark video cache')"
+    safe_clean ~/Library/Containers/com.ranchero.NetNewsWire-Evergreen/Data/Library/Caches/* "$(mole_tr 'NetNewsWire cache')"
+    safe_clean ~/Library/Containers/com.ideasoncanvas.mindnode/Data/Library/Caches/* "$(mole_tr 'MindNode cache')"
+    safe_clean ~/.cache/kaku/* "$(mole_tr 'Kaku cache')"
+    safe_clean ~/Library/Application\ Support/spacedrive/thumbnails/* "$(mole_tr 'Spacedrive thumbnail cache')"
+    safe_clean ~/Library/Containers/is.follow/Data/Library/Application\ Support/Folo/Cache/Cache_Data/* "$(mole_tr 'Folo cache')"
     clean_futu_update_downloads
 }
 # Music/media players (protect Spotify offline music).
 clean_media_players() {
     # Spotify's cache can contain offline music in more than one layout.
     # Absence of an offline marker does not prove it disposable.
-    safe_clean ~/Library/Caches/com.apple.Music "Apple Music cache"
-    safe_clean ~/Library/Caches/com.apple.podcasts "Apple Podcasts cache"
+    safe_clean ~/Library/Caches/com.apple.Music "$(mole_tr 'Apple Music cache')"
+    safe_clean ~/Library/Caches/com.apple.podcasts "$(mole_tr 'Apple Podcasts cache')"
     # Apple Podcasts sandbox container: zombie sparse files and stale artwork cache (#387)
-    safe_clean ~/Library/Containers/com.apple.podcasts/Data/tmp/StreamedMedia "Podcasts streamed media"
-    safe_clean ~/Library/Containers/com.apple.podcasts/Data/tmp/*.heic "Podcasts artwork cache"
-    safe_clean ~/Library/Containers/com.apple.podcasts/Data/tmp/*.img "Podcasts image cache"
-    safe_clean ~/Library/Containers/com.apple.podcasts/Data/tmp/*CFNetworkDownload*.tmp "Podcasts download temp"
-    safe_clean ~/Library/Caches/com.apple.TV/* "Apple TV cache"
-    safe_clean ~/Library/Caches/tv.plex.player.desktop "Plex cache"
-    safe_clean ~/Library/Caches/com.netease.163music "NetEase Music cache"
-    safe_clean ~/Library/Caches/com.tencent.QQMusic/* "QQ Music cache"
-    safe_clean ~/Library/Caches/com.tencent.QQMusicMac/* "QQ Music Mac cache"
+    safe_clean ~/Library/Containers/com.apple.podcasts/Data/tmp/StreamedMedia "$(mole_tr 'Podcasts streamed media')"
+    safe_clean ~/Library/Containers/com.apple.podcasts/Data/tmp/*.heic "$(mole_tr 'Podcasts artwork cache')"
+    safe_clean ~/Library/Containers/com.apple.podcasts/Data/tmp/*.img "$(mole_tr 'Podcasts image cache')"
+    safe_clean ~/Library/Containers/com.apple.podcasts/Data/tmp/*CFNetworkDownload*.tmp "$(mole_tr 'Podcasts download temp')"
+    safe_clean ~/Library/Caches/com.apple.TV/* "$(mole_tr 'Apple TV cache')"
+    safe_clean ~/Library/Caches/tv.plex.player.desktop "$(mole_tr 'Plex cache')"
+    safe_clean ~/Library/Caches/com.netease.163music "$(mole_tr 'NetEase Music cache')"
+    safe_clean ~/Library/Caches/com.tencent.QQMusic/* "$(mole_tr 'QQ Music cache')"
+    safe_clean ~/Library/Caches/com.tencent.QQMusicMac/* "$(mole_tr 'QQ Music Mac cache')"
     # QQ Music Mac sandboxed container caches (protect offline downloads in iDownloadProxy).
     local _qqmusic_container="$HOME/Library/Containers/com.tencent.QQMusicMac/Data/Library/Application Support/QQMusicMac"
     if [[ -d "$_qqmusic_container" ]]; then
-        safe_clean "$_qqmusic_container/iRRCache"/* "QQ Music streaming cache"
-        safe_clean "$_qqmusic_container/iLog"/* "QQ Music logs"
-        safe_clean "$_qqmusic_container/iCache"/* "QQ Music cache"
-        safe_clean "$_qqmusic_container/iTemp"/* "QQ Music temp files"
+        safe_clean "$_qqmusic_container/iRRCache"/* "$(mole_tr 'QQ Music streaming cache')"
+        safe_clean "$_qqmusic_container/iLog"/* "$(mole_tr 'QQ Music logs')"
+        safe_clean "$_qqmusic_container/iCache"/* "$(mole_tr 'QQ Music cache')"
+        safe_clean "$_qqmusic_container/iTemp"/* "$(mole_tr 'QQ Music temp files')"
     fi
-    safe_clean ~/Library/Containers/com.tencent.QQMusicMac/Data/Library/Caches/* "QQ Music container cache"
-    safe_clean ~/Library/Caches/com.kugou.mac/* "Kugou Music cache"
-    safe_clean ~/Library/Caches/com.kuwo.mac/* "Kuwo Music cache"
+    safe_clean ~/Library/Containers/com.tencent.QQMusicMac/Data/Library/Caches/* "$(mole_tr 'QQ Music container cache')"
+    safe_clean ~/Library/Caches/com.kugou.mac/* "$(mole_tr 'Kugou Music cache')"
+    safe_clean ~/Library/Caches/com.kuwo.mac/* "$(mole_tr 'Kuwo Music cache')"
 }
 # Video players.
 clean_video_players() {
-    safe_clean ~/Library/Caches/com.colliderli.iina "IINA cache"
-    safe_clean ~/Library/Caches/org.videolan.vlc "VLC cache"
-    safe_clean ~/Library/Caches/io.mpv "MPV cache"
-    safe_clean ~/Library/Caches/com.iqiyi.player "iQIYI cache"
-    safe_clean ~/Library/Caches/com.tencent.tenvideo "Tencent Video cache"
+    safe_clean ~/Library/Caches/com.colliderli.iina "$(mole_tr 'IINA cache')"
+    safe_clean ~/Library/Caches/org.videolan.vlc "$(mole_tr 'VLC cache')"
+    safe_clean ~/Library/Caches/io.mpv "$(mole_tr 'MPV cache')"
+    safe_clean ~/Library/Caches/com.iqiyi.player "$(mole_tr 'iQIYI cache')"
+    safe_clean ~/Library/Caches/com.tencent.tenvideo "$(mole_tr 'Tencent Video cache')"
     # Tencent Video sandboxed container caches.
     local _tenvideo_as="$HOME/Library/Containers/com.tencent.tenvideo/Data/Library/Application Support"
     if [[ -d "$_tenvideo_as" ]]; then
-        safe_clean "$_tenvideo_as/Upgrade"/* "Tencent Video old installer"
-        safe_clean "$_tenvideo_as/VideoNative"/* "Tencent Video native cache"
-        safe_clean "$_tenvideo_as/documentCache"/* "Tencent Video document cache"
+        safe_clean "$_tenvideo_as/Upgrade"/* "$(mole_tr 'Tencent Video old installer')"
+        safe_clean "$_tenvideo_as/VideoNative"/* "$(mole_tr 'Tencent Video native cache')"
+        safe_clean "$_tenvideo_as/documentCache"/* "$(mole_tr 'Tencent Video document cache')"
     fi
-    safe_clean ~/Library/Caches/tv.danmaku.bili/* "Bilibili cache"
-    safe_clean ~/Library/Caches/com.douyu.*/* "Douyu cache"
-    safe_clean ~/Library/Caches/com.huya.*/* "Huya cache"
-    safe_clean ~/Library/Containers/com.wuziqi.SenPlayer/Data/tmp/videoCache/* "SenPlayer video cache"
-    safe_clean ~/Library/Caches/smart.stremio*/* "Stremio cache"
+    safe_clean ~/Library/Caches/tv.danmaku.bili/* "$(mole_tr 'Bilibili cache')"
+    safe_clean ~/Library/Caches/com.douyu.*/* "$(mole_tr 'Douyu cache')"
+    safe_clean ~/Library/Caches/com.huya.*/* "$(mole_tr 'Huya cache')"
+    safe_clean ~/Library/Containers/com.wuziqi.SenPlayer/Data/tmp/videoCache/* "$(mole_tr 'SenPlayer video cache')"
+    safe_clean ~/Library/Caches/smart.stremio*/* "$(mole_tr 'Stremio cache')"
     if [[ -d ~/Library/Application\ Support/stremio ]]; then
-        safe_clean ~/Library/Application\ Support/stremio/stremio-server/stremio-cache/* "Stremio server cache"
+        safe_clean ~/Library/Application\ Support/stremio/stremio-server/stremio-cache/* "$(mole_tr 'Stremio server cache')"
     fi
 }
 # Download managers.
 clean_download_managers() {
-    safe_clean ~/Library/Caches/net.xmac.aria2gui "Aria2 cache"
-    safe_clean ~/Library/Caches/org.m0k.transmission "Transmission cache"
-    safe_clean ~/Library/Caches/com.qbittorrent.qBittorrent "qBittorrent cache"
-    safe_clean ~/Library/Caches/com.downie.Downie-* "Downie cache"
-    safe_clean ~/Library/Caches/com.folx.*/* "Folx cache"
-    safe_clean ~/Library/Caches/com.charlessoft.pacifist/* "Pacifist cache"
+    safe_clean ~/Library/Caches/net.xmac.aria2gui "$(mole_tr 'Aria2 cache')"
+    safe_clean ~/Library/Caches/org.m0k.transmission "$(mole_tr 'Transmission cache')"
+    safe_clean ~/Library/Caches/com.qbittorrent.qBittorrent "$(mole_tr 'qBittorrent cache')"
+    safe_clean ~/Library/Caches/com.downie.Downie-* "$(mole_tr 'Downie cache')"
+    safe_clean ~/Library/Caches/com.folx.*/* "$(mole_tr 'Folx cache')"
+    safe_clean ~/Library/Caches/com.charlessoft.pacifist/* "$(mole_tr 'Pacifist cache')"
     clean_neatdm_stale_segments || return $?
 }
 # Neat Download Manager: clean stale incomplete download segments.
@@ -2204,11 +2205,11 @@ clean_neatdm_stale_segments() {
         local size_human
         size_human=$(bytes_to_human "$((stale_kb * 1024))")
         if [[ "$DRY_RUN" == "true" ]]; then
-            echo -e "  ${YELLOW}${ICON_DRY_RUN}${NC} NeatDM stale downloads · $(mole_count_label "${stale_count}" item), $(colorize_human_size "$size_human") ${YELLOW}dry${NC}"
+            echo -e "$(mole_t '  %s%s%s NeatDM stale downloads · %s, %s %sdry%s' "${YELLOW}" "${ICON_DRY_RUN}" "${NC}" "$(mole_count_label "${stale_count}" item)" "$(colorize_human_size "$size_human")" "${YELLOW}" "${NC}")"
         else
             local line_color
             line_color=$(cleanup_result_color_kb "$stale_kb")
-            echo -e "  ${line_color}${ICON_SUCCESS}${NC} NeatDM stale downloads · $(mole_count_label "${stale_count}" item), $(colorize_human_size "${size_human}")"
+            echo -e "$(mole_t '  %s%s%s NeatDM stale downloads · %s, %s' "${line_color}" "${ICON_SUCCESS}" "${NC}" "$(mole_count_label "${stale_count}" item)" "$(colorize_human_size "${size_human}")")"
         fi
         mole_add_cleaned_row "$stale_count" "$stale_kb"
         note_activity
@@ -2216,87 +2217,87 @@ clean_neatdm_stale_segments() {
 }
 # Gaming platforms.
 clean_gaming_platforms() {
-    safe_clean ~/Library/Caches/com.valvesoftware.steam/* "Steam cache"
+    safe_clean ~/Library/Caches/com.valvesoftware.steam/* "$(mole_tr 'Steam cache')"
     if [[ -d ~/Library/Application\ Support/Steam ]]; then
-        safe_clean ~/Library/Application\ Support/Steam/htmlcache/* "Steam web cache"
-        safe_clean ~/Library/Application\ Support/Steam/appcache/* "Steam app cache"
-        safe_clean ~/Library/Application\ Support/Steam/depotcache/* "Steam depot cache"
-        safe_clean ~/Library/Application\ Support/Steam/steamapps/shadercache/* "Steam shader cache"
-        safe_clean ~/Library/Application\ Support/Steam/logs/* "Steam logs"
+        safe_clean ~/Library/Application\ Support/Steam/htmlcache/* "$(mole_tr 'Steam web cache')"
+        safe_clean ~/Library/Application\ Support/Steam/appcache/* "$(mole_tr 'Steam app cache')"
+        safe_clean ~/Library/Application\ Support/Steam/depotcache/* "$(mole_tr 'Steam depot cache')"
+        safe_clean ~/Library/Application\ Support/Steam/steamapps/shadercache/* "$(mole_tr 'Steam shader cache')"
+        safe_clean ~/Library/Application\ Support/Steam/logs/* "$(mole_tr 'Steam logs')"
     fi
-    safe_clean ~/Library/Caches/com.epicgames.EpicGamesLauncher/* "Epic Games cache"
-    safe_clean ~/Library/Caches/com.blizzard.Battle.net/* "Battle.net cache"
+    safe_clean ~/Library/Caches/com.epicgames.EpicGamesLauncher/* "$(mole_tr 'Epic Games cache')"
+    safe_clean ~/Library/Caches/com.blizzard.Battle.net/* "$(mole_tr 'Battle.net cache')"
     if [[ -d ~/Library/Application\ Support/Battle.net ]]; then
-        safe_clean ~/Library/Application\ Support/Battle.net/Cache/* "Battle.net app cache"
+        safe_clean ~/Library/Application\ Support/Battle.net/Cache/* "$(mole_tr 'Battle.net app cache')"
     fi
-    safe_clean ~/Library/Caches/com.ea.*/* "EA Origin cache"
-    safe_clean ~/Library/Caches/com.gog.galaxy/* "GOG Galaxy cache"
-    safe_clean ~/Library/Caches/com.riotgames.*/* "Riot Games cache"
+    safe_clean ~/Library/Caches/com.ea.*/* "$(mole_tr 'EA Origin cache')"
+    safe_clean ~/Library/Caches/com.gog.galaxy/* "$(mole_tr 'GOG Galaxy cache')"
+    safe_clean ~/Library/Caches/com.riotgames.*/* "$(mole_tr 'Riot Games cache')"
     if [[ -d ~/Library/Application\ Support/minecraft ]]; then
-        safe_clean ~/Library/Application\ Support/minecraft/logs/* "Minecraft logs"
-        safe_clean ~/Library/Application\ Support/minecraft/crash-reports/* "Minecraft crash reports"
-        safe_clean ~/Library/Application\ Support/minecraft/webcache/* "Minecraft web cache"
-        safe_clean ~/Library/Application\ Support/minecraft/webcache2/* "Minecraft web cache 2"
+        safe_clean ~/Library/Application\ Support/minecraft/logs/* "$(mole_tr 'Minecraft logs')"
+        safe_clean ~/Library/Application\ Support/minecraft/crash-reports/* "$(mole_tr 'Minecraft crash reports')"
+        safe_clean ~/Library/Application\ Support/minecraft/webcache/* "$(mole_tr 'Minecraft web cache')"
+        safe_clean ~/Library/Application\ Support/minecraft/webcache2/* "$(mole_tr 'Minecraft web cache 2')"
     fi
     if [[ -d ~/.lunarclient ]]; then
-        safe_clean ~/.lunarclient/game-cache/* "Lunar Client game cache"
-        safe_clean ~/.lunarclient/launcher-cache/* "Lunar Client launcher cache"
-        safe_clean ~/.lunarclient/logs/* "Lunar Client logs"
-        safe_clean ~/.lunarclient/offline/*/logs/* "Lunar Client offline logs"
-        safe_clean ~/.lunarclient/offline/files/*/logs/* "Lunar Client offline file logs"
+        safe_clean ~/.lunarclient/game-cache/* "$(mole_tr 'Lunar Client game cache')"
+        safe_clean ~/.lunarclient/launcher-cache/* "$(mole_tr 'Lunar Client launcher cache')"
+        safe_clean ~/.lunarclient/logs/* "$(mole_tr 'Lunar Client logs')"
+        safe_clean ~/.lunarclient/offline/*/logs/* "$(mole_tr 'Lunar Client offline logs')"
+        safe_clean ~/.lunarclient/offline/files/*/logs/* "$(mole_tr 'Lunar Client offline file logs')"
     fi
-    safe_clean ~/Library/Caches/net.pcsx2.PCSX2/* "PCSX2 cache"
+    safe_clean ~/Library/Caches/net.pcsx2.PCSX2/* "$(mole_tr 'PCSX2 cache')"
     if [[ -d ~/Library/Application\ Support/PCSX2 ]]; then
-        safe_clean ~/Library/Application\ Support/PCSX2/cache/* "PCSX2 shader cache"
-        safe_clean ~/Library/Logs/PCSX2/* "PCSX2 logs"
+        safe_clean ~/Library/Application\ Support/PCSX2/cache/* "$(mole_tr 'PCSX2 shader cache')"
+        safe_clean ~/Library/Logs/PCSX2/* "$(mole_tr 'PCSX2 logs')"
     fi
     if [[ -d ~/Library/Application\ Support/rpcs3 ]]; then
-        safe_clean ~/Library/Caches/net.rpcs3.rpcs3/* "RPCS3 cache"
-        safe_clean ~/Library/Application\ Support/rpcs3/logs/* "RPCS3 logs"
+        safe_clean ~/Library/Caches/net.rpcs3.rpcs3/* "$(mole_tr 'RPCS3 cache')"
+        safe_clean ~/Library/Application\ Support/rpcs3/logs/* "$(mole_tr 'RPCS3 logs')"
     fi
 }
 # Translation/dictionary apps.
 clean_translation_apps() {
-    safe_clean ~/Library/Caches/com.youdao.YoudaoDict "Youdao Dictionary cache"
-    safe_clean ~/Library/Caches/com.eudic.* "Eudict cache"
-    safe_clean ~/Library/Caches/com.bob-build.Bob "Bob Translation cache"
+    safe_clean ~/Library/Caches/com.youdao.YoudaoDict "$(mole_tr 'Youdao Dictionary cache')"
+    safe_clean ~/Library/Caches/com.eudic.* "$(mole_tr 'Eudict cache')"
+    safe_clean ~/Library/Caches/com.bob-build.Bob "$(mole_tr 'Bob Translation cache')"
 }
 # Screenshot/recording tools.
 clean_screenshot_tools() {
-    safe_clean ~/Library/Caches/com.cleanshot.* "CleanShot cache"
-    safe_clean ~/Library/Caches/com.reincubate.camo "Camo cache"
-    safe_clean ~/Library/Caches/com.xnipapp.xnip "Xnip cache"
+    safe_clean ~/Library/Caches/com.cleanshot.* "$(mole_tr 'CleanShot cache')"
+    safe_clean ~/Library/Caches/com.reincubate.camo "$(mole_tr 'Camo cache')"
+    safe_clean ~/Library/Caches/com.xnipapp.xnip "$(mole_tr 'Xnip cache')"
 }
 # Email clients.
 clean_email_clients() {
-    safe_clean ~/Library/Caches/com.readdle.smartemail-Mac "Spark cache"
-    safe_clean ~/Library/Caches/com.airmail.* "Airmail cache"
+    safe_clean ~/Library/Caches/com.readdle.smartemail-Mac "$(mole_tr 'Spark cache')"
+    safe_clean ~/Library/Caches/com.airmail.* "$(mole_tr 'Airmail cache')"
 }
 # Task management apps.
 clean_task_apps() {
-    safe_clean ~/Library/Caches/com.todoist.mac.Todoist "Todoist cache"
-    safe_clean ~/Library/Caches/com.any.do.* "Any.do cache"
+    safe_clean ~/Library/Caches/com.todoist.mac.Todoist "$(mole_tr 'Todoist cache')"
+    safe_clean ~/Library/Caches/com.any.do.* "$(mole_tr 'Any.do cache')"
 }
 # Shell/terminal utilities.
 clean_shell_utils() {
-    safe_clean ~/.zcompdump* "Zsh completion cache"
-    safe_clean ~/.lesshst "less history"
-    safe_clean ~/.viminfo.tmp "Vim temporary files"
-    safe_clean ~/.wget-hsts "wget HSTS cache"
-    safe_clean ~/.cacher/logs/* "Cacher logs"
-    safe_clean ~/.kite/logs/* "Kite logs"
-    safe_clean ~/Library/Caches/dev.warp.Warp-Stable/* "Warp cache"
-    safe_clean ~/Library/Logs/warp.log "Warp log"
-    safe_clean ~/Library/Caches/SentryCrash/Warp/* "Warp Sentry crash reports"
-    safe_clean ~/Library/Caches/com.mitchellh.ghostty/* "Ghostty cache"
+    safe_clean ~/.zcompdump* "$(mole_tr 'Zsh completion cache')"
+    safe_clean ~/.lesshst "$(mole_tr 'less history')"
+    safe_clean ~/.viminfo.tmp "$(mole_tr 'Vim temporary files')"
+    safe_clean ~/.wget-hsts "$(mole_tr 'wget HSTS cache')"
+    safe_clean ~/.cacher/logs/* "$(mole_tr 'Cacher logs')"
+    safe_clean ~/.kite/logs/* "$(mole_tr 'Kite logs')"
+    safe_clean ~/Library/Caches/dev.warp.Warp-Stable/* "$(mole_tr 'Warp cache')"
+    safe_clean ~/Library/Logs/warp.log "$(mole_tr 'Warp log')"
+    safe_clean ~/Library/Caches/SentryCrash/Warp/* "$(mole_tr 'Warp Sentry crash reports')"
+    safe_clean ~/Library/Caches/com.mitchellh.ghostty/* "$(mole_tr 'Ghostty cache')"
 }
 # Input methods and system utilities.
 clean_system_utils() {
-    safe_clean ~/Library/Caches/com.runjuu.Input-Source-Pro/* "Input Source Pro cache"
-    safe_clean ~/Library/Caches/macos-wakatime.WakaTime/* "WakaTime cache"
+    safe_clean ~/Library/Caches/com.runjuu.Input-Source-Pro/* "$(mole_tr 'Input Source Pro cache')"
+    safe_clean ~/Library/Caches/macos-wakatime.WakaTime/* "$(mole_tr 'WakaTime cache')"
     # WeType input method (image and dict update cache, not engine or user dict)
-    safe_clean ~/Library/Application\ Support/WeType/com.onevcat.Kingfisher.ImageCache.WeType/* "WeType image cache"
-    safe_clean ~/Library/Application\ Support/WeType/DictUpdate/* "WeType dict update cache"
+    safe_clean ~/Library/Application\ Support/WeType/com.onevcat.Kingfisher.ImageCache.WeType/* "$(mole_tr 'WeType image cache')"
+    safe_clean ~/Library/Application\ Support/WeType/DictUpdate/* "$(mole_tr 'WeType dict update cache')"
     # mihomo-party proxy tool (Electron)
     if [[ -d ~/Library/Application\ Support/mihomo-party ]]; then
         mole_safe_clean_app_cache "mihomo-party" \
@@ -2309,28 +2310,28 @@ clean_system_utils() {
             "mihomo-party cache"
     fi
     # Stash proxy tool
-    safe_clean ~/Library/Caches/ws.stash.app.mac/* "Stash cache"
+    safe_clean ~/Library/Caches/ws.stash.app.mac/* "$(mole_tr 'Stash cache')"
 }
 # Note-taking apps.
 clean_note_apps() {
-    safe_clean ~/Library/Caches/notion.id/* "Notion cache"
-    safe_clean ~/Library/Caches/md.obsidian/* "Obsidian cache"
-    safe_clean ~/Library/Caches/com.logseq.*/* "Logseq cache"
-    safe_clean ~/Library/Caches/com.bear-writer.*/* "Bear cache"
-    safe_clean ~/Library/Caches/com.evernote.*/* "Evernote cache"
-    safe_clean ~/Library/Caches/com.yinxiang.*/* "Yinxiang Note cache"
+    safe_clean ~/Library/Caches/notion.id/* "$(mole_tr 'Notion cache')"
+    safe_clean ~/Library/Caches/md.obsidian/* "$(mole_tr 'Obsidian cache')"
+    safe_clean ~/Library/Caches/com.logseq.*/* "$(mole_tr 'Logseq cache')"
+    safe_clean ~/Library/Caches/com.bear-writer.*/* "$(mole_tr 'Bear cache')"
+    safe_clean ~/Library/Caches/com.evernote.*/* "$(mole_tr 'Evernote cache')"
+    safe_clean ~/Library/Caches/com.yinxiang.*/* "$(mole_tr 'Yinxiang Note cache')"
 }
 # Launchers and automation tools.
 clean_launcher_apps() {
-    safe_clean ~/Library/Caches/com.runningwithcrayons.Alfred/* "Alfred cache"
-    safe_clean ~/Library/Caches/cx.c3.theunarchiver/* "The Unarchiver cache"
+    safe_clean ~/Library/Caches/com.runningwithcrayons.Alfred/* "$(mole_tr 'Alfred cache')"
+    safe_clean ~/Library/Caches/cx.c3.theunarchiver/* "$(mole_tr 'The Unarchiver cache')"
 }
 # Remote desktop tools.
 clean_remote_desktop() {
-    safe_clean ~/Library/Caches/com.teamviewer.*/* "TeamViewer cache"
-    safe_clean ~/Library/Caches/com.anydesk.*/* "AnyDesk cache"
-    safe_clean ~/Library/Caches/com.todesk.*/* "ToDesk cache"
-    safe_clean ~/Library/Caches/com.sunlogin.*/* "Sunlogin cache"
+    safe_clean ~/Library/Caches/com.teamviewer.*/* "$(mole_tr 'TeamViewer cache')"
+    safe_clean ~/Library/Caches/com.anydesk.*/* "$(mole_tr 'AnyDesk cache')"
+    safe_clean ~/Library/Caches/com.todesk.*/* "$(mole_tr 'ToDesk cache')"
+    safe_clean ~/Library/Caches/com.sunlogin.*/* "$(mole_tr 'Sunlogin cache')"
 }
 # Append the regular files directly in $1 that are at least $2 seconds old,
 # limited to the lowercase extensions in $3 (space-separated, empty for any),
@@ -2376,7 +2377,7 @@ clean_update_package_leftovers() {
         _mole_collect_stale_regular_files "$dir" 259200 ""
     done
     [[ ${#_MOLE_STALE_FILES[@]} -gt 0 ]] || return 0
-    safe_clean "${_MOLE_STALE_FILES[@]}" "Update package leftovers"
+    safe_clean "${_MOLE_STALE_FILES[@]}" "$(mole_tr 'Update package leftovers')"
 }
 
 # Main entry for GUI app cleanup.
@@ -2394,7 +2395,7 @@ clean_user_gui_applications() {
         clean_email_clients clean_task_apps clean_shell_utils clean_system_utils \
         clean_note_apps clean_launcher_apps clean_remote_desktop \
         clean_update_package_leftovers; do
-        start_section_spinner "Scanning apps..."
+        start_section_spinner "$(mole_tr 'Scanning apps...')"
         if [[ "$app_group" == "clean_download_managers" ]]; then
             group_rc=0
             "$app_group" || group_rc=$?

@@ -2,6 +2,7 @@
 # Space-Clean - Base Definitions and Utilities
 # Core definitions, constants, and basic utility functions used by all modules
 
+declare -F mole_tr > /dev/null 2>&1 || source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/i18n.sh" 2> /dev/null || { mole_tr() { printf '%s' "$1"; }; mole_t() { local f="${1//\\/\\\\}"; shift; printf -- "$f" "$@"; }; } # shellcheck disable=SC2059 # i18n: mole_tr/mole_t, English fallback when sourced without its directory
 set -euo pipefail
 
 # Prevent multiple sourcing
@@ -9,6 +10,10 @@ if [[ -n "${MOLE_BASE_LOADED:-}" ]]; then
     return 0
 fi
 readonly MOLE_BASE_LOADED=1
+
+# Interface language and message catalog (mole_t / mole_tr).
+# shellcheck source=lib/core/i18n.sh
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/i18n.sh"
 
 # Cleanup libraries read "$DRY_RUN" in 70+ places without a default, and only the
 # command entry points (bin/clean.sh and friends) assign it. Anything that sources
@@ -400,20 +405,20 @@ mole_report_unreadable_whitelist() {
     local file="$1" label="${2:-whitelist}" reason="${3:-file}"
     case "$reason" in
         directory)
-            printf 'Cannot access your %s directory: %s\n' "$label" "${file//[[:cntrl:]]/?}" >&2
-            printf '  Space-Clean stops so nothing you protected is cleaned by mistake. Run: chmod u+rx %q\n' "$file" >&2
+            printf "$(mole_tr 'Cannot access your %s directory: %s\n')" "$label" "${file//[[:cntrl:]]/?}" >&2
+            printf "$(mole_tr '  Space-Clean stops so nothing you protected is cleaned by mistake. Run: chmod u+rx %q\n')" "$file" >&2
             ;;
         invalid)
-            printf 'Cannot read your %s: invalid path or broken link: %s\n' "$label" "${file//[[:cntrl:]]/?}" >&2
-            printf '  Space-Clean stops so nothing you protected is cleaned by mistake. Restore this path or its link target before retrying.\n' >&2
+            printf "$(mole_tr 'Cannot read your %s: invalid path or broken link: %s\n')" "$label" "${file//[[:cntrl:]]/?}" >&2
+            printf "$(mole_tr '  Space-Clean stops so nothing you protected is cleaned by mistake. Restore this path or its link target before retrying.\n')" >&2
             ;;
         unknown)
-            printf 'Cannot inspect your %s path: %s\n' "$label" "${file//[[:cntrl:]]/?}" >&2
-            printf '  Space-Clean stops because absence could not be verified. Check access to this path before retrying.\n' >&2
+            printf "$(mole_tr 'Cannot inspect your %s path: %s\n')" "$label" "${file//[[:cntrl:]]/?}" >&2
+            printf "$(mole_tr '  Space-Clean stops because absence could not be verified. Check access to this path before retrying.\n')" >&2
             ;;
         *)
-            printf 'Cannot read your %s: %s\n' "$label" "${file//[[:cntrl:]]/?}" >&2
-            printf '  Space-Clean stops so nothing you protected is cleaned by mistake. Run: chmod u+r %q\n' "$file" >&2
+            printf "$(mole_tr 'Cannot read your %s: %s\n')" "$label" "${file//[[:cntrl:]]/?}" >&2
+            printf "$(mole_tr '  Space-Clean stops so nothing you protected is cleaned by mistake. Run: chmod u+r %q\n')" "$file" >&2
             ;;
     esac
 }
@@ -426,8 +431,8 @@ mole_report_unreadable_whitelist() {
 mole_whitelist_file_state() {
     local file="$1" label="${2:-whitelist}" problem="" probe_rc=0
     if [[ ! -x /usr/bin/perl ]]; then
-        printf 'Cannot inspect your %s: the system Perl runtime is unavailable.\n' "$label" >&2
-        printf '  Space-Clean stops so nothing you protected is cleaned by mistake. Restore /usr/bin/perl before retrying.\n' >&2
+        printf "$(mole_tr 'Cannot inspect your %s: the system Perl runtime is unavailable.\n')" "$label" >&2
+        printf "$(mole_tr '  Space-Clean stops so nothing you protected is cleaned by mistake. Restore /usr/bin/perl before retrying.\n')" >&2
         return 2
     fi
     problem=$(/usr/bin/perl -e '
@@ -1077,7 +1082,7 @@ bytes_to_human() {
     # GB: >= 1,000,000,000 bytes
     if ((bytes >= 1000000000)); then
         local scaled=$(((bytes * 100 + 500000000) / 1000000000))
-        printf "%d.%02dGB\n" $((scaled / 100)) $((scaled % 100))
+        printf '%d.%02dGB\n' $((scaled / 100)) $((scaled % 100))
     # MB: >= 1,000,000 bytes
     elif ((bytes >= 1000000)); then
         local scaled=$(((bytes * 10 + 500000) / 1000000))
@@ -1085,7 +1090,7 @@ bytes_to_human() {
             # Rounds up to 1000.0MB: print it as 1 GB, like the first GB value.
             printf "1.00GB\n"
         else
-            printf "%d.%01dMB\n" $((scaled / 10)) $((scaled % 10))
+            printf '%d.%01dMB\n' $((scaled / 10)) $((scaled % 10))
         fi
     # KB: >= 1,000 bytes (round up to nearest KB instead of decimal)
     elif ((bytes >= 1000)); then
@@ -1094,7 +1099,7 @@ bytes_to_human() {
             # Rounds up to 1000KB: print it as 1 MB, like the first MB value.
             printf "1.0MB\n"
         else
-            printf "%dKB\n" "$kb"
+            printf '%dKB\n' "$kb"
         fi
     else
         printf "%dB\n" "$bytes"
@@ -1107,11 +1112,13 @@ bytes_to_human() {
 # "1 item", "3 items": a count with its noun, singular for exactly one.
 mole_count_label() {
     local count="${1:-0}" noun="$2"
-    if [[ "$count" == "1" ]]; then
-        printf '%s %s' "$count" "$noun"
-    else
-        printf '%s %ss' "$count" "$noun"
+    local word="$noun"
+    [[ "$count" == "1" ]] || word="${noun}s"
+    # The noun and its plural are catalog keys (lib/i18n/pt.tsv), e.g. item/items.
+    if [[ "${MOLE_LANG:-en}" != "en" ]] && _mole_i18n_lookup "$word"; then
+        word="$_MOLE_T"
     fi
+    printf '%s %s' "$count" "$word"
 }
 
 bytes_to_human_kb() {
@@ -1291,7 +1298,7 @@ mole_join_names() {
     local count=$#
     [[ $count -gt 0 ]] || return 0
     if [[ $count -gt 4 ]]; then
-        printf '%s, %s, %s and %s more' "$1" "$2" "$3" "$((count - 3))"
+        printf "$(mole_tr '%s, %s, %s and %s more')" "$1" "$2" "$3" "$((count - 3))"
         return 0
     fi
     local out="$1"
@@ -1659,7 +1666,7 @@ mktemp_file() {
     local error_msg
     # Add .XXXXXX suffix to work with both BSD and GNU mktemp
     if ! error_msg=$(mktemp "$(mole_temp_path_template "$prefix")" 2>&1); then
-        echo "Error: Failed to create temporary file: $error_msg" >&2
+        echo "$(mole_t 'Error: Failed to create temporary file: %s' "$error_msg")" >&2
         return 1
     fi
     temp="$error_msg"
@@ -1750,7 +1757,7 @@ start_section() {
 # Shows "Nothing to tidy" if no activity was recorded
 end_section() {
     if [[ "${TRACK_SECTION:-0}" == "1" && "${SECTION_ACTIVITY:-0}" == "0" ]]; then
-        echo -e "  ${GREEN}${ICON_SUCCESS}${NC} Nothing to tidy"
+        echo -e "$(mole_t '  %s%s%s Nothing to tidy' "${GREEN}" "${ICON_SUCCESS}" "${NC}")"
     fi
     TRACK_SECTION=0
 }
@@ -1845,9 +1852,9 @@ update_progress_if_needed() {
         # Update the spinner text in place; restarting it here blinked the
         # line on every progress tick.
         if [[ -n "$label" ]]; then
-            start_section_spinner "Scanning ${label}, $completed/$total..."
+            start_section_spinner "$(mole_t 'Scanning %s, %s/%s...' "${label}" "$completed" "$total")"
         else
-            start_section_spinner "Scanning items... $completed/$total"
+            start_section_spinner "$(mole_t 'Scanning items... %s/%s' "$completed" "$total")"
         fi
 
         # Update the last_update_time variable
@@ -2013,7 +2020,7 @@ _dev_report_process_guard_stop() {
     local reason="$3"
 
     if [[ "$reason" == "process state unknown" || "$reason" == "process or cache path state unknown" ]]; then
-        echo -e "  ${GRAY}${ICON_WARNING}${NC} ${display_name} · stopped (${reason})"
+        echo -e "$(mole_t '  %s%s%s %s · stopped (%s)' "${GRAY}" "${ICON_WARNING}" "${NC}" "${display_name}" "${reason}")"
         note_activity
     else
         mole_defer_cleanup_family "$family"
@@ -2080,7 +2087,7 @@ mole_report_guard_stop() {
     local display_name="$1"
     shift
     if [[ "$_MOLE_CLEAN_GUARD_REASON" == "process state unknown" ]]; then
-        echo -e "  ${GRAY}${ICON_WARNING}${NC} ${display_name} · stopped (${_MOLE_CLEAN_GUARD_REASON})"
+        echo -e "$(mole_t '  %s%s%s %s · stopped (%s)' "${GRAY}" "${ICON_WARNING}" "${NC}" "${display_name}" "${_MOLE_CLEAN_GUARD_REASON}")"
         note_activity
     else
         "$@"

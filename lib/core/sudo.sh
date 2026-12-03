@@ -2,6 +2,7 @@
 # Sudo Session Manager
 # Unified sudo authentication and keepalive management
 
+declare -F mole_tr > /dev/null 2>&1 || source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/i18n.sh" 2> /dev/null || { mole_tr() { printf '%s' "$1"; }; mole_t() { local f="${1//\\/\\\\}"; shift; printf -- "$f" "$@"; }; } # shellcheck disable=SC2059 # i18n: mole_tr/mole_t, English fallback when sourced without its directory
 set -euo pipefail
 
 # ============================================================================
@@ -77,7 +78,7 @@ _mole_touchid_hint() {
     local enrolled=""
     enrolled=$(run_with_timeout "$MOLE_TIMEOUT_QUICK_DETECT_SEC" bioutil -c 2> /dev/null) || return 0
     [[ "$enrolled" =~ [1-9][0-9]*\ biometric\ template ]] || return 0
-    echo -e "${GRAY}Tip: run ${NC}sc touchid${GRAY} to use Touch ID instead of the password${NC}"
+    echo -e "$(mole_t '%sTip: run %ssc touchid%s to use Touch ID instead of the password%s' "${GRAY}" "${NC}" "${GRAY}" "${NC}")"
 }
 
 _request_password() {
@@ -187,7 +188,7 @@ request_sudo_access() {
     # the password; Cancel there falls back to sudo's own terminal prompt.
     # Killing it after a few seconds and starting another sudo opened the
     # same dialog twice and threw away a password typed into the first.
-    echo -e "${PURPLE}${ICON_ARROW}${NC} ${prompt_msg}${GRAY}, Touch ID or password${NC}"
+    echo -e "$(mole_t '%s%s%s %s%s, Touch ID or password%s' "${PURPLE}" "${ICON_ARROW}" "${NC}" "${prompt_msg}" "${GRAY}" "${NC}")"
 
     # shellcheck disable=SC2024,SC2094
     # Intentionally route sudo's native prompt to the same TTY device it reads from.

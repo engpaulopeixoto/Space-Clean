@@ -59,7 +59,7 @@ uninstall_normalize_size_display() {
     local app_path="${2:-}"
 
     if [[ -n "$app_path" ]] && uninstall_app_is_steam_launcher "$app_path"; then
-        echo "N/A (Steam-managed)"
+        echo "$(mole_tr 'N/A (Steam-managed)')"
         return 0
     fi
 
@@ -1612,7 +1612,7 @@ scan_applications() {
                 local status_line status_message status_completed status_total
                 status_line=$(cat "$scan_status_file" 2> /dev/null || echo "")
                 IFS='|' read -r status_message status_completed status_total <<< "$status_line"
-                [[ -z "$status_message" ]] && status_message="Scanning applications..."
+                [[ -z "$status_message" ]] && status_message="$(mole_tr 'Scanning applications...')"
                 local c="${MO_SPINNER_FRAMES[$((i % ${#MO_SPINNER_FRAMES[@]}))]}"
                 if [[ "$status_completed" =~ ^[0-9]+$ && "$status_total" =~ ^[0-9]+$ && $status_total -gt 0 ]]; then
                     printf "\r\033[K%s %s %d/%d" "$c" "$status_message" "$status_completed" "$status_total" >&2
@@ -1675,7 +1675,7 @@ scan_applications() {
         [[ $cache_source_is_temp == true ]] && rm -f "$cache_source" 2> /dev/null || true
         restore_scan_int_trap
         printf "\r\033[K" >&2
-        echo "No applications found to uninstall." >&2
+        echo "$(mole_tr 'No applications found to uninstall.')" >&2
         return 1
     fi
     # Phase 5: parallel metadata resolution for cold rows.
@@ -1694,7 +1694,7 @@ scan_applications() {
 
     if [[ ! -s "$scan_raw_file" ]]; then
         stop_scan_spinner
-        echo "No applications found to uninstall" >&2
+        echo "$(mole_tr 'No applications found to uninstall')" >&2
         rm -f "$scan_inventory_file" "$temp_file" "$scan_raw_file" "$merged_file" "$refresh_file" "$cache_snapshot_file" "$discovered_file" "$cached_rows_file" "$uncached_rows_file" "${temp_file}.sorted" "$spinner_shown_file" 2> /dev/null || true
         [[ $cache_source_is_temp == true ]] && rm -f "$cache_source" 2> /dev/null || true
         restore_scan_int_trap
@@ -1711,7 +1711,7 @@ load_applications() {
     local apps_file="$1"
 
     if [[ ! -f "$apps_file" || ! -s "$apps_file" ]]; then
-        log_warning "No applications found for uninstallation"
+        log_warning "$(mole_tr 'No applications found for uninstallation')"
         return 1
     fi
 
@@ -1726,7 +1726,7 @@ load_applications() {
     done < "$apps_file"
 
     if [[ ${#apps_data[@]} -eq 0 ]]; then
-        log_warning "No applications available for uninstallation"
+        log_warning "$(mole_tr 'No applications available for uninstallation')"
         return 1
     fi
 
@@ -1761,7 +1761,7 @@ uninstall_abort() {
     local reason="$1"
     stop_uninstall_interactive_screen
     show_cursor
-    log_error "Uninstall aborted: $reason"
+    log_error "$(mole_t 'Uninstall aborted: %s' "$reason")"
 }
 
 # Cleanup: restore cursor and kill keepalive.
@@ -1947,7 +1947,7 @@ match_apps_by_name() {
         fi
 
         if [[ "$found" == "false" ]]; then
-            echo -e "${YELLOW}Warning:${NC} No application found matching '$search_term'"
+            echo -e "$(mole_t '%sWarning:%s No application found matching '\''%s'\''' "${YELLOW}" "${NC}" "$search_term")"
         fi
     done
 }
@@ -2060,13 +2060,13 @@ uninstall_list_apps() {
 
     local total=${#apps_data[@]}
     if [[ $total -eq 0 ]]; then
-        echo "No applications found."
+        echo "$(mole_tr 'No applications found.')"
         [[ -z "$brew_inventory_dir" ]] || rm -rf -- "$brew_inventory_dir" # SAFE: private read-only Homebrew inventory directory created above
         return 0
     fi
 
     printf '\n'
-    printf '%-36s %-30s %-30s %8s\n' 'NAME' 'BUNDLE ID' 'UNINSTALL NAME' 'SIZE'
+    printf '%-36s %-30s %-30s %8s\n' 'NAME' "$(mole_tr 'BUNDLE ID')" "$(mole_tr 'UNINSTALL NAME')" 'SIZE'
     printf -- '-%.0s' $(seq 1 108)
     printf '\n'
 
@@ -2118,7 +2118,7 @@ uninstall_list_apps() {
             "$size_display"
     done
 
-    printf '\n%d application(s)  |  Remove with: sc uninstall <UNINSTALL NAME>\n\n' "$total"
+    printf "$(mole_tr '\n%d application(s)  |  Remove with: sc uninstall <UNINSTALL NAME>\n\n')" "$total"
     [[ -z "$brew_inventory_dir" ]] || rm -rf -- "$brew_inventory_dir" # SAFE: private read-only Homebrew inventory directory created above
     return 0
 }
@@ -2165,14 +2165,14 @@ main() {
                 list_mode=1
                 ;;
             "--whitelist")
-                echo "Unknown uninstall option: $arg" >&2
-                echo "Whitelist management is currently supported by: sc clean --whitelist / sc optimize --whitelist" >&2
-                echo "Use 'sc uninstall --help' for supported options." >&2
+                echo "$(mole_t 'Unknown uninstall option: %s' "$arg")" >&2
+                echo "$(mole_tr 'Whitelist management is currently supported by: sc clean --whitelist / sc optimize --whitelist')" >&2
+                echo "$(mole_tr 'Use '\''sc uninstall --help'\'' for supported options.')" >&2
                 exit 1
                 ;;
             -*)
-                echo "Unknown uninstall option: $arg" >&2
-                echo "Use 'sc uninstall --help' for supported options." >&2
+                echo "$(mole_t 'Unknown uninstall option: %s' "$arg")" >&2
+                echo "$(mole_tr 'Use '\''sc uninstall --help'\'' for supported options.')" >&2
                 exit 1
                 ;;
             *)
@@ -2194,7 +2194,7 @@ main() {
 
     hide_cursor
     if [[ "${MOLE_DRY_RUN:-0}" == "1" ]]; then
-        echo -e "${YELLOW}${ICON_DRY_RUN} DRY RUN MODE${NC}, No app files or settings will be modified"
+        echo -e "$(mole_t '%s%s DRY RUN MODE%s, No app files or settings will be modified' "${YELLOW}" "${ICON_DRY_RUN}" "${NC}")"
         printf '\n'
     fi
 
@@ -2220,14 +2220,14 @@ main() {
 
         if [[ ${#selected_apps[@]} -eq 0 ]]; then
             show_cursor
-            echo "No matching applications found."
+            echo "$(mole_tr 'No matching applications found.')"
             return 1
         fi
 
         show_cursor
         clear_screen
         local selection_count=${#selected_apps[@]}
-        echo -e "${BLUE}${ICON_CONFIRM}${NC} Matched ${selection_count} app(s):"
+        echo -e "$(mole_t '%s%s%s Matched %s app(s):' "${BLUE}" "${ICON_CONFIRM}" "${NC}" "${selection_count}")"
         local index=1
         for selected_app in "${selected_apps[@]}"; do
             IFS='|' read -r _ app_path app_name _ size last_used _ <<< "$selected_app"
@@ -2237,7 +2237,7 @@ main() {
             size_display=$(uninstall_normalize_size_display "$size" "$app_path")
             local last_display
             last_display=$(uninstall_normalize_last_used_display "$last_used")
-            printf "%d. %s  %s  |  Last: %s\n" "$index" "$safe_name" "$size_display" "$last_display"
+            printf "$(mole_tr '%d. %s  %s  |  Last: %s\n')" "$index" "$safe_name" "$size_display" "$last_display"
             ((index++))
         done
 
@@ -2264,7 +2264,7 @@ main() {
         start_uninstall_interactive_screen
 
         if [[ $first_scan == false ]]; then
-            echo -e "${GRAY}Checking application list...${NC}" >&2
+            echo -e "$(mole_t '%sChecking application list...%s' "${GRAY}" "${NC}")" >&2
         fi
         first_scan=false
 
@@ -2360,10 +2360,10 @@ main() {
         printf '\033[2J\033[H' >&2
         local selection_count=${#selected_apps[@]}
         if [[ $selection_count -eq 0 ]]; then
-            echo "No apps selected"
+            echo "$(mole_tr 'No apps selected')"
             continue
         fi
-        echo -e "${BLUE}${ICON_CONFIRM}${NC} Selected ${selection_count} apps:"
+        echo -e "$(mole_t '%s%s%s Selected %s apps:' "${BLUE}" "${ICON_CONFIRM}" "${NC}" "${selection_count}")"
         local -a summary_rows=()
         local max_name_display_width=0
         local max_size_width=0
@@ -2443,7 +2443,7 @@ main() {
             local padding_needed=$((max_name_display_width - name_display_width))
             local printf_name_width=$((name_byte_count + padding_needed))
 
-            printf "%d. %-*s  %*s  |  Last: %s\n" "$index" "$printf_name_width" "$name_cell" "$max_size_width" "$size_cell" "$last_cell"
+            printf "$(mole_tr '%d. %-*s  %*s  |  Last: %s\n')" "$index" "$printf_name_width" "$name_cell" "$max_size_width" "$size_cell" "$last_cell"
             ((index++))
         done
 
@@ -2463,7 +2463,7 @@ main() {
         local _key=""
         local _pressed=false
         while [[ $_countdown -gt 0 ]]; do
-            printf "\r${GRAY}Press Enter to return to the app list, press q to exit (%d)${NC} " "$_countdown"
+            printf "$(mole_t '\r%sPress Enter to return to the app list, press q to exit (%%d)%s ' "${GRAY}" "${NC}")" "$_countdown"
             if IFS= read -r -s -n1 -t 1 _key 2> /dev/null; then
                 _pressed=true
                 break

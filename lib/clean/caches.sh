@@ -1,5 +1,6 @@
 #!/bin/bash
 # Cache Cleanup Module
+declare -F mole_tr > /dev/null 2>&1 || source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../core/i18n.sh" 2> /dev/null || { mole_tr() { printf '%s' "$1"; }; mole_t() { local f="${1//\\/\\\\}"; shift; printf -- "$f" "$@"; }; } # shellcheck disable=SC2059 # i18n: mole_tr/mole_t, English fallback when sourced without its directory
 set -euo pipefail
 
 _MOLE_CACHES_MODULE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -50,11 +51,11 @@ check_tcc_permissions() {
     fi
     if [[ "$needs_permission_check" == "true" ]]; then
         echo ""
-        echo -e "${BLUE}First-time setup${NC}"
-        echo -e "${GRAY}macOS will request permissions to access Library folders.${NC}"
+        echo -e "$(mole_t '%sFirst-time setup%s' "${BLUE}" "${NC}")"
+        echo -e "$(mole_t '%smacOS will request permissions to access Library folders.%s' "${GRAY}" "${NC}")"
         echo -e "${GRAY}You may see ${GREEN}${#tcc_dirs[@]} permission dialogs${NC}${GRAY}, allow each one so these caches can be cleaned.${NC}"
         echo ""
-        echo -ne "${PURPLE}${ICON_ARROW}${NC} Press ${GREEN}Enter${NC} to continue: "
+        echo -ne "$(mole_t '%s%s%s Press %sEnter%s to continue: ' "${PURPLE}" "${ICON_ARROW}" "${NC}" "${GREEN}" "${NC}")"
         mole_report_program_status blocked permission
         read -r
         MOLE_SPINNER_PREFIX="" start_inline_spinner "Requesting permissions..."
@@ -227,13 +228,13 @@ clean_service_worker_cache() {
         line_color=$(cleanup_result_color_kb "$cleaned_size")
         if [[ "$DRY_RUN" != "true" ]]; then
             if [[ $protected_count -gt 0 ]]; then
-                echo -e "  ${line_color}${ICON_SUCCESS}${NC} $browser_name Service Worker${NC} · $(colorize_human_size "${cleaned_human}"), ${protected_count} protected"
+                echo -e "$(mole_t '  %s%s%s %s Service Worker%s · %s, %s protected' "${line_color}" "${ICON_SUCCESS}" "${NC}" "$browser_name" "${NC}" "$(colorize_human_size "${cleaned_human}")" "${protected_count}")"
             else
-                echo -e "  ${line_color}${ICON_SUCCESS}${NC} $browser_name Service Worker${NC} · $(colorize_human_size "${cleaned_human}")"
+                echo -e "$(mole_t '  %s%s%s %s Service Worker%s · %s' "${line_color}" "${ICON_SUCCESS}" "${NC}" "$browser_name" "${NC}" "$(colorize_human_size "${cleaned_human}")")"
             fi
             mole_add_cleaned_row "$cleaned_count" "$cleaned_size"
         else
-            echo -e "  ${YELLOW}${ICON_DRY_RUN}${NC} $browser_name Service Worker, would clean $(colorize_human_size "$cleaned_human"), ${protected_count} protected"
+            echo -e "$(mole_t '  %s%s%s %s Service Worker, would clean %s, %s protected' "${YELLOW}" "${ICON_DRY_RUN}" "${NC}" "$browser_name" "$(colorize_human_size "$cleaned_human")" "${protected_count}")"
         fi
         note_activity
         if [[ "$spinner_was_running" == "true" ]]; then
@@ -1199,17 +1200,17 @@ clean_python_bytecode_cache_group() {
         fi
 
         if [[ $skipped_count -gt 0 ]]; then
-            echo -e "  ${YELLOW}${ICON_DRY_RUN}${NC} Python bytecode cache · ${display_root}${NC} · ${YELLOW}$(mole_count_label "${removed_count}" dir), $(colorize_human_size "$size_human") ${YELLOW}dry, ${skipped_count} skipped${NC}"
+            echo -e "$(mole_t '  %s%s%s Python bytecode cache · %s%s · %s%s, %s %sdry, %s skipped%s' "${YELLOW}" "${ICON_DRY_RUN}" "${NC}" "${display_root}" "${NC}" "${YELLOW}" "$(mole_count_label "${removed_count}" dir)" "$(colorize_human_size "$size_human")" "${YELLOW}" "${skipped_count}" "${NC}")"
         else
-            echo -e "  ${YELLOW}${ICON_DRY_RUN}${NC} Python bytecode cache · ${display_root}${NC} · ${YELLOW}$(mole_count_label "${removed_count}" dir), $(colorize_human_size "$size_human") ${YELLOW}dry${NC}"
+            echo -e "$(mole_t '  %s%s%s Python bytecode cache · %s%s · %s%s, %s %sdry%s' "${YELLOW}" "${ICON_DRY_RUN}" "${NC}" "${display_root}" "${NC}" "${YELLOW}" "$(mole_count_label "${removed_count}" dir)" "$(colorize_human_size "$size_human")" "${YELLOW}" "${NC}")"
         fi
     else
         local line_color
         line_color=$(cleanup_result_color_kb "$total_size_kb")
         if [[ $skipped_count -gt 0 ]]; then
-            echo -e "  ${line_color}${ICON_SUCCESS}${NC} Python bytecode cache · ${display_root}${NC} · ${line_color}$(mole_count_label "${removed_count}" dir), $(colorize_human_size "${size_human}"), ${skipped_count} skipped"
+            echo -e "$(mole_t '  %s%s%s Python bytecode cache · %s%s · %s%s, %s, %s skipped' "${line_color}" "${ICON_SUCCESS}" "${NC}" "${display_root}" "${NC}" "${line_color}" "$(mole_count_label "${removed_count}" dir)" "$(colorize_human_size "${size_human}")" "${skipped_count}")"
         else
-            echo -e "  ${line_color}${ICON_SUCCESS}${NC} Python bytecode cache · ${display_root}${NC} · ${line_color}$(mole_count_label "${removed_count}" dir), $(colorize_human_size "${size_human}")"
+            echo -e "$(mole_t '  %s%s%s Python bytecode cache · %s%s · %s%s, %s' "${line_color}" "${ICON_SUCCESS}" "${NC}" "${display_root}" "${NC}" "${line_color}" "$(mole_count_label "${removed_count}" dir)" "$(colorize_human_size "${size_human}")")"
         fi
     fi
 
@@ -1225,7 +1226,7 @@ clean_project_caches() {
 
     if [[ -t 1 ]]; then
         MOLE_SPINNER_PREFIX="  "
-        start_inline_spinner "Searching project caches..."
+        start_inline_spinner "$(mole_tr 'Searching project caches...')"
     fi
 
     local scan_manifest="" scan_rc=0
@@ -1258,7 +1259,7 @@ clean_project_caches() {
     elif [[ -s "$scan_manifest" ]]; then
         # Checking the matches took 1.1s before the first row; the spinner
         # stays up until a row prints (rows stop it themselves).
-        if [[ -t 1 ]]; then start_section_spinner "Checking project caches..."; fi
+        if [[ -t 1 ]]; then start_section_spinner "$(mole_tr 'Checking project caches...')"; fi
         collect_project_cache_scans "$scan_manifest" || collect_rc=$?
     fi
     if [[ -t 1 ]]; then
@@ -1562,7 +1563,7 @@ collect_project_cache_scans() {
 
     if [[ $partial_scan_count -gt 0 ]]; then
         stop_section_spinner
-        echo -e "  ${GRAY}${ICON_WARNING}${NC} Project caches · partial coverage in $(mole_count_label "$partial_scan_count" "root scan")"
+        echo -e "$(mole_t '  %s%s%s Project caches · partial coverage in %s' "${GRAY}" "${ICON_WARNING}" "${NC}" "$(mole_count_label "$partial_scan_count" "root scan")")"
         if declare -f note_activity > /dev/null 2>&1; then
             note_activity
         fi
@@ -1574,7 +1575,7 @@ collect_project_cache_scans() {
         if [[ $failed_scan_count -eq 1 ]]; then
             scan_noun="root scan"
         fi
-        echo -e "  ${GRAY}${ICON_WARNING}${NC} Project caches · skipped ${failed_scan_count} slow/incomplete ${scan_noun}"
+        echo -e "$(mole_t '  %s%s%s Project caches · skipped %s slow/incomplete %s' "${GRAY}" "${ICON_WARNING}" "${NC}" "${failed_scan_count}" "${scan_noun}")"
         if declare -f note_activity > /dev/null 2>&1; then
             note_activity
         fi

@@ -69,9 +69,24 @@ Os dois usam a biblioteca [Bubble Tea](https://github.com/charmbracelet/bubblete
 | `~/.cache/spaceclean/` | Cache (resultados de varredura, checagem de atualização) |
 | `~/Library/Logs/spaceclean/` | `operations.log` e `deletions.log`, o histórico do que foi apagado |
 
+## Idioma da interface (i18n)
+
+A interface sai em português por padrão; `SPACECLEAN_LANG=en` (ou `en` em `~/.config/spaceclean/language`) volta para o inglês.
+
+| Arquivo | Papel |
+|---|---|
+| `lib/i18n/pt.tsv` | **Fonte das traduções**: `texto em inglês<TAB>tradução`. É o único arquivo editado à mão |
+| `scripts/i18n_build.py` | Gera os catálogos abaixo; `--check` falha se faltar tradução ou se um `%s` mudar; `--missing` lista o que falta |
+| `lib/i18n/pt.sh` | Gerado: busca usada pelo shell |
+| `internal/i18n/catalog_pt.go` | Gerado: mapa usado pelos binários Go |
+| `lib/core/i18n.sh` | `mole_tr`, `mole_t` e `mole_tr_block`; carregado por `lib/core/base.sh` |
+| `internal/i18n/i18n.go` | `i18n.T`, `i18n.Tf` e `i18n.TLines` para `cmd/analyze` e `cmd/status` |
+
+O texto em inglês no código é a chave. Sem tradução, a mensagem sai em inglês. JSON e outras saídas lidas por máquinas não são traduzidas.
+
 ## Testes e qualidade
 
-- `scripts/test.sh` roda tudo. `scripts/check.sh` roda lint e auditorias.
+- `scripts/test.sh` roda tudo (em inglês, com `SPACECLEAN_LANG=en`). `scripts/check.sh` roda lint e auditorias.
 - Os testes Bats precisam de **macOS** para passar por completo. Em Linux, boa parte falha porque usa ferramentas do macOS.
 - `.claude/rules/`, `AGENTS.md` e `.claude/skills/bugs/` guardam as regras de segurança do autor original, com o porquê de cada uma. Vale ler antes de mexer em `lib/core/file_ops.sh` ou `lib/clean/`.
 

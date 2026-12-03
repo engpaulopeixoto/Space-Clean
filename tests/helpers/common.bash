@@ -10,6 +10,9 @@
 # owner of the family's name folders. Point that probe at a folder that never
 # exists, so results never depend on the host's /Applications; a test that
 # needs a sibling sets its own root.
+# Assertions are written against the English messages; Portuguese is checked
+# separately (tests/i18n.bats).
+export SPACECLEAN_LANG="${SPACECLEAN_LANG:-en}"
 export MOLE_TEST_APP_FAMILY_ROOT="${MOLE_TEST_APP_FAMILY_ROOT:-${BATS_RUN_TMPDIR:-/tmp}/spaceclean-test-no-app-family}"
 
 # PROJECT_ROOT for files that need nothing else from the shared setup.

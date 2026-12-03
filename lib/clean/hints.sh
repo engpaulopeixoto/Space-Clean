@@ -1,6 +1,7 @@
 #!/bin/bash
 # Hint notices used by `sc clean` (non-destructive guidance only).
 
+declare -F mole_tr > /dev/null 2>&1 || source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../core/i18n.sh" 2> /dev/null || { mole_tr() { printf '%s' "$1"; }; mole_t() { local f="${1//\\/\\\\}"; shift; printf -- "$f" "$@"; }; } # shellcheck disable=SC2059 # i18n: mole_tr/mole_t, English fallback when sourced without its directory
 set -euo pipefail
 
 mole_hints_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -291,7 +292,7 @@ probe_project_artifact_hints() {
         fi
         # In-place spinner text swap per root: a multi-second walk with a
         # static label reads as a hang, a moving path reads as progress.
-        start_section_spinner "Scanning projects · $(mole_tilde_path "$root")"
+        start_section_spinner "$(mole_t 'Scanning projects · %s' "$(mole_tilde_path "$root")")"
         local root_projects_scanned=0
 
         if mole_purge_is_project_root "$root"; then
@@ -426,14 +427,14 @@ show_project_artifact_hint_notice() {
     # The probe walks up to 200 project roots and du-samples candidates under
     # a 15s budget; without a loading state the section title just sits there
     # and the result row pops out of nowhere.
-    start_section_spinner "Scanning project artifacts..."
+    start_section_spinner "$(mole_tr 'Scanning project artifacts...')"
     probe_project_artifact_hints
     stop_section_spinner
 
     if [[ "$PROJECT_ARTIFACT_HINT_DETECTED" != "true" ]]; then
         if [[ "${PROJECT_ARTIFACT_HINT_SCAN_SKIPPED:-false}" == "true" ]]; then
             note_activity
-            echo -e "  ${YELLOW}${ICON_WARNING}${NC} Build artifacts · scan skipped · ${GRAY}sc purge${NC}"
+            echo -e "$(mole_t '  %s%s%s Build artifacts · scan skipped · %ssc purge%s' "${YELLOW}" "${ICON_WARNING}" "${NC}" "${GRAY}" "${NC}")"
         fi
         return 0
     fi
@@ -490,7 +491,7 @@ show_project_artifact_hint_notice() {
     fi
 
     note_activity
-    echo -e "  ${YELLOW}${ICON_REVIEW}${NC} Build artifacts · ${GREEN}${detail}${NC} · ${GRAY}${review_command}${NC}${partial_note}"
+    echo -e "$(mole_t '  %s%s%s Build artifacts · %s%s%s · %s%s%s%s' "${YELLOW}" "${ICON_REVIEW}" "${NC}" "${GREEN}" "${detail}" "${NC}" "${GRAY}" "${review_command}" "${NC}" "${partial_note}")"
 }
 
 # shellcheck disable=SC2329
@@ -505,7 +506,7 @@ show_user_launch_agent_hint_notice() {
     local plist
 
     # Per-plist target probes add up; keep loading feedback on screen.
-    start_section_spinner "Checking login items..."
+    start_section_spinner "$(mole_tr 'Checking login items...')"
 
     while IFS= read -r -d '' plist; do
         local filename
@@ -528,16 +529,16 @@ show_user_launch_agent_hint_notice() {
             continue
         elif [[ -n "$program" ]] && hint_is_app_scoped_launch_target "$program"; then
             if [[ ! -e "$program" ]]; then
-                reason="Missing app/helper target"
+                reason="$(mole_tr 'Missing app/helper target')"
                 target=$(mole_tilde_path "$program")
             elif [[ ! -f "$program" || ! -x "$program" ]]; then
-                reason="Program target is not executable"
+                reason="$(mole_tr 'Program target is not executable')"
                 target=$(mole_tilde_path "$program")
             fi
         else
             associated=$(hint_extract_launch_agent_associated_bundle "$plist")
             if [[ -n "$associated" ]] && ! hint_launch_agent_bundle_exists "$associated"; then
-                reason="Associated app not found"
+                reason="$(mole_tr 'Associated app not found')"
                 target="$associated"
             fi
         fi
@@ -559,6 +560,6 @@ show_user_launch_agent_hint_notice() {
 
     local i
     for i in "${!sources[@]}"; do
-        echo -e "  ${YELLOW}${ICON_WARNING}${NC} Stale login item · ${sources[$i]} · ${GRAY}${reasons[$i]}: ${targets[$i]} · review before removing${NC}"
+        echo -e "$(mole_t '  %s%s%s Stale login item · %s · %s%s: %s · review before removing%s' "${YELLOW}" "${ICON_WARNING}" "${NC}" "${sources[$i]}" "${GRAY}" "${reasons[$i]}" "${targets[$i]}" "${NC}")"
     done
 }

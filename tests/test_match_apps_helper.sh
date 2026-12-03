@@ -14,6 +14,9 @@ if [[ ! -f "${_uninstall_script}" ]]; then
     return 1
 fi
 
+# shellcheck source=lib/core/i18n.sh
+source "${_repo_root}/lib/core/i18n.sh"
+
 # Suppress color codes in test output
 YELLOW=""
 NC=""

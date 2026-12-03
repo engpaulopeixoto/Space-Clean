@@ -1,6 +1,7 @@
 #!/bin/bash
 # Paginated menu with arrow key navigation
 
+declare -F mole_tr > /dev/null 2>&1 || source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../core/i18n.sh" 2> /dev/null || { mole_tr() { printf '%s' "$1"; }; mole_t() { local f="${1//\\/\\\\}"; shift; printf -- "$f" "$@"; }; } # shellcheck disable=SC2059 # i18n: mole_tr/mole_t, English fallback when sourced without its directory
 set -euo pipefail
 
 # Terminal control functions
@@ -58,7 +59,7 @@ paginated_multi_select() {
 
     # Validation
     if [[ ${#items[@]} -eq 0 ]]; then
-        echo "No items provided" >&2
+        echo "$(mole_tr 'No items provided')" >&2
         return 1
     fi
 
@@ -180,12 +181,12 @@ paginated_multi_select() {
         done
 
         # Header
-        printf "${clear_line}${PURPLE_BOLD}%s${NC}  ${GRAY}%d/%d selected${NC}\n" "${title}" "$selected_count" "$total_items" >&2
+        printf "$(mole_t '%s%s%%s%s  %s%%d/%%d selected%s\n' "${clear_line}" "${PURPLE_BOLD}" "${NC}" "${GRAY}" "${NC}")" "${title}" "$selected_count" "$total_items" >&2
 
         if [[ $total_items -eq 0 ]]; then
-            printf '%b' "${clear_line}${GRAY}No items available${NC}\n" >&2
+            printf '%b' "$(mole_t '%s%sNo items available%s\n' "${clear_line}" "${GRAY}" "${NC}")" >&2
             printf '%b' "${clear_line}\n" >&2
-            printf '%b' "${clear_line}${GRAY}Q${NC} Quit\n" >&2
+            printf '%b' "$(mole_t '%s%sQ%s Quit\n' "${clear_line}" "${GRAY}" "${NC}")" >&2
             printf '%b' "${clear_line}" >&2
             return
         fi
@@ -229,7 +230,7 @@ paginated_multi_select() {
 
         # Clear any remaining lines at bottom
         printf '%b' "${clear_line}\n" >&2
-        printf '%b' "${clear_line}${GRAY}${ICON_NAV_UP}${ICON_NAV_DOWN} | Space | Enter Save | Q Cancel${NC}\n" >&2
+        printf '%b' "$(mole_t '%s%s%s%s | Space | Enter Save | Q Cancel%s\n' "${clear_line}" "${GRAY}" "${ICON_NAV_UP}" "${ICON_NAV_DOWN}" "${NC}")" >&2
 
         # Clear one more line to ensure no artifacts
         printf '%b' "${clear_line}" >&2
@@ -337,6 +338,6 @@ paginated_multi_select() {
 
 # Export function for external use
 if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
-    echo "This is a library file. Source it from other scripts." >&2
+    echo "$(mole_tr 'This is a library file. Source it from other scripts.')" >&2
     exit 1
 fi

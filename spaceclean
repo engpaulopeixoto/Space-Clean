@@ -189,11 +189,11 @@ show_main_menu() {
 
     printf '\r\033[2K\n'
 
-    printf '\r\033[2K%s\n' "$(show_menu_option 1 "Clean        Free up disk space" "$([[ $selected -eq 1 ]] && echo true || echo false)")"
-    printf '\r\033[2K%s\n' "$(show_menu_option 2 "Uninstall    Remove apps completely" "$([[ $selected -eq 2 ]] && echo true || echo false)")"
-    printf '\r\033[2K%s\n' "$(show_menu_option 3 "Optimize     Refresh caches and services" "$([[ $selected -eq 3 ]] && echo true || echo false)")"
-    printf '\r\033[2K%s\n' "$(show_menu_option 4 "Analyze      Explore disk usage" "$([[ $selected -eq 4 ]] && echo true || echo false)")"
-    printf '\r\033[2K%s\n' "$(show_menu_option 5 "Status       Monitor system health" "$([[ $selected -eq 5 ]] && echo true || echo false)")"
+    printf '\r\033[2K%s\n' "$(show_menu_option 1 "$(mole_tr 'Clean        Free up disk space')" "$([[ $selected -eq 1 ]] && echo true || echo false)")"
+    printf '\r\033[2K%s\n' "$(show_menu_option 2 "$(mole_tr 'Uninstall    Remove apps completely')" "$([[ $selected -eq 2 ]] && echo true || echo false)")"
+    printf '\r\033[2K%s\n' "$(show_menu_option 3 "$(mole_tr 'Optimize     Refresh caches and services')" "$([[ $selected -eq 3 ]] && echo true || echo false)")"
+    printf '\r\033[2K%s\n' "$(show_menu_option 4 "$(mole_tr 'Analyze      Explore disk usage')" "$([[ $selected -eq 4 ]] && echo true || echo false)")"
+    printf '\r\033[2K%s\n' "$(show_menu_option 5 "$(mole_tr 'Status       Monitor system health')" "$([[ $selected -eq 5 ]] && echo true || echo false)")"
 
     if [[ -t 0 ]]; then
         printf '\r\033[2K\n'
@@ -375,7 +375,7 @@ main() {
                     --force | -f) force_update=true ;;
                     --nightly) nightly_update=true ;;
                     --help | -h)
-                        cat << 'EOF'
+                        mole_tr_block << 'EOF'
 Usage: sc update [--force] [--nightly]
 
 Update Space-Clean to the latest release.
@@ -388,8 +388,8 @@ EOF
                         exit 0
                         ;;
                     *)
-                        echo "Unknown update option: $arg" >&2
-                        echo "Use 'spaceclean update [--force] [--nightly]' for supported options." >&2
+                        echo "$(mole_t 'Unknown update option: %s' "$arg")" >&2
+                        echo "$(mole_tr 'Use '\''spaceclean update [--force] [--nightly]'\'' for supported options.')" >&2
                         exit 1
                         ;;
                 esac
@@ -403,7 +403,7 @@ EOF
                 case "$arg" in
                     "--dry-run" | "-n") dry_run_remove=true ;;
                     "--help" | "-h")
-                        cat << 'EOF'
+                        mole_tr_block << 'EOF'
 Usage: sc remove [--dry-run]
 
 Remove Space-Clean from this Mac. Operation logs in ~/Library/Logs/spaceclean are kept.
@@ -415,8 +415,8 @@ EOF
                         exit 0
                         ;;
                     *)
-                        echo "Unknown remove option: $arg" >&2
-                        echo "Use 'spaceclean remove [--dry-run]' for supported options." >&2
+                        echo "$(mole_t 'Unknown remove option: %s' "$arg")" >&2
+                        echo "$(mole_tr 'Use '\''spaceclean remove [--dry-run]'\'' for supported options.')" >&2
                         exit 1
                         ;;
                 esac
@@ -438,8 +438,8 @@ EOF
         *)
             # Errors belong on stderr so `sc $cmd > out` leaves the diagnostic
             # visible instead of burying it in the redirected file.
-            echo "Unknown command: ${args[0]}" >&2
-            echo "Use 'spaceclean --help' for usage information." >&2
+            echo "$(mole_t 'Unknown command: %s' "${args[0]}")" >&2
+            echo "$(mole_tr 'Use '\''spaceclean --help'\'' for usage information.')" >&2
             exit 1
             ;;
     esac

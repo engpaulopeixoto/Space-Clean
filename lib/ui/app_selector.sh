@@ -1,6 +1,7 @@
 #!/bin/bash
 # App selection functionality
 
+declare -F mole_tr > /dev/null 2>&1 || source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../core/i18n.sh" 2> /dev/null || { mole_tr() { printf '%s' "$1"; }; mole_t() { local f="${1//\\/\\\\}"; shift; printf -- "$f" "$@"; }; } # shellcheck disable=SC2059 # i18n: mole_tr/mole_t, English fallback when sourced without its directory
 set -euo pipefail
 
 # Note: get_display_width() is now defined in lib/core/ui.sh
@@ -100,7 +101,7 @@ MOLE_SELECTION_RESULT=""
 # shellcheck disable=SC2154  # apps_data is set by caller
 select_apps_for_uninstall() {
     if [[ ${#apps_data[@]} -eq 0 ]]; then
-        log_warning "No applications available for uninstallation"
+        log_warning "$(mole_tr 'No applications available for uninstallation')"
         return 1
     fi
 
@@ -112,7 +113,7 @@ select_apps_for_uninstall() {
     # alternate screen.
     if [[ $app_count -gt 100 && "${MOLE_ALT_SCREEN_ACTIVE:-}" != "1" ]]; then
         if [[ -t 2 ]]; then
-            printf "\rPreparing %d applications...    " "$app_count" >&2
+            printf "$(mole_tr '\rPreparing %d applications...    ')" "$app_count" >&2
         fi
     fi
 
@@ -221,7 +222,7 @@ select_apps_for_uninstall() {
     fi
 
     if [[ -z "$MOLE_SELECTION_RESULT" ]]; then
-        echo "No apps selected"
+        echo "$(mole_tr 'No apps selected')"
         return 1
     fi
 
@@ -242,6 +243,6 @@ select_apps_for_uninstall() {
 
 # Export function for external use
 if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
-    echo "This is a library file. Source it from other scripts." >&2
+    echo "$(mole_tr 'This is a library file. Source it from other scripts.')" >&2
     exit 1
 fi

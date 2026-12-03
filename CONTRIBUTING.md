@@ -1,97 +1,97 @@
-# Contributing to Space-Clean
+# Contribuindo com o Space-Clean
 
-## Setup
+## Preparação
 
 ```bash
-# Install development tools
+# Instala as ferramentas de desenvolvimento
 brew install shfmt shellcheck bats-core golangci-lint
 
-# Install goimports for better Go formatting
+# Instala o goimports para formatar melhor o Go
 go install golang.org/x/tools/cmd/goimports@latest
 
-# Install pre-commit hook (runs format/lint checks on every commit)
+# Instala o hook de pre-commit (roda formatação/lint a cada commit)
 git config core.hooksPath .githooks
 ```
 
-## Development
+## Desenvolvimento
 
-Run quality checks before committing (auto-formats code):
+Rode as verificações de qualidade antes de commitar (formata o código automaticamente):
 
 ```bash
 ./scripts/check.sh
 ```
 
-Run tests:
+Rode os testes:
 
 ```bash
 ./scripts/test.sh
 ```
 
-## Code Style
+## Estilo de código
 
-### Basic Rules
+### Regras básicas
 
-- Bash 3.2+ compatible (macOS default)
-- 4 spaces indent
-- Use `set -euo pipefail` in all scripts
-- Quote all variables: `"$variable"`
-- Use `[[ ]]` not `[ ]` for tests
-- Use `local` for function variables, `readonly` for constants
-- Function names: `snake_case`
-- BSD commands not GNU (e.g., `stat -f%z` not `stat --format`)
+- Compatível com Bash 3.2+ (padrão do macOS)
+- Indentação de 4 espaços
+- Use `set -euo pipefail` em todos os scripts
+- Coloque todas as variáveis entre aspas: `"$variable"`
+- Use `[[ ]]`, não `[ ]`, nos testes
+- Use `local` para variáveis de função e `readonly` para constantes
+- Nomes de funções: `snake_case`
+- Comandos BSD, não GNU (por exemplo, `stat -f%z`, não `stat --format`)
 
 Config: `.editorconfig` and `.shellcheckrc`
 
-### File Operations
+### Operações com arquivos
 
-**Always use safe wrappers, never `rm -rf` directly:**
+**Use sempre as funções seguras, nunca `rm -rf` diretamente:**
 
 ```bash
-# Single file/directory
+# Um arquivo/pasta
 safe_remove "/path/to/file"
 
-# Purge files older than 7 days
+# Remove arquivos com mais de 7 dias
 safe_find_delete "$dir" "*.log" 7 "f"
 
-# With sudo
+# Com sudo
 safe_sudo_remove "/Library/Caches/com.example"
 ```
 
-See `lib/core/file_ops.sh` for all safe functions.
+Veja todas as funções seguras em `lib/core/file_ops.sh`.
 
-### Pipefail Safety
+### Segurança com pipefail
 
-All commands that might fail must be handled:
+Todo comando que pode falhar precisa ser tratado:
 
 ```bash
-# Correct: handle failure
+# Correto: trata a falha
 find /nonexistent -name "*.cache" 2>/dev/null || true
 
-# Correct: check array before use
+# Correto: verifica o array antes de usar
 if [[ ${#array[@]} -gt 0 ]]; then
     for item in "${array[@]}"; do
         process "$item"
     done
 fi
 
-# Correct: arithmetic operations
+# Correto: operações aritméticas
 ((count++)) || true
 ```
 
-### Error Handling
+### Tratamento de erros
 
 ```bash
-# Network requests with timeout
+# Requisições de rede com limite de tempo
 result=$(curl -fsSL --connect-timeout 2 --max-time 3 "$url" 2>/dev/null || echo "")
 
-# Command existence check
+# Verifica se o comando existe
 if ! command -v brew >/dev/null 2>&1; then
     log_warning "Homebrew not installed"
     return 0
 fi
 ```
 
-### UI and Logging
+### Interface e logs
 
 ```bash
 # Logging
@@ -100,25 +100,25 @@ log_success "Cache cleaned"
 log_warning "Some files skipped"
 log_error "Operation failed"
 
-# Spinners
+# Indicadores de progresso
 with_spinner "Cleaning cache" rm -rf "$cache_dir"
 
-# Or inline
+# Ou na mesma linha
 start_inline_spinner "Processing..."
 # ... work ...
 stop_inline_spinner "Complete"
 ```
 
-### Debug Mode
+### Modo de depuração
 
-Enable debug output with `--debug`:
+Ative a saída de depuração com `--debug`:
 
 ```bash
 sc --debug clean
 ./bin/clean.sh --debug
 ```
 
-Modules check the internal `MO_DEBUG` variable:
+Os módulos verificam a variável interna `MO_DEBUG`:
 
 ```bash
 if [[ "${MO_DEBUG:-0}" == "1" ]]; then
@@ -126,63 +126,75 @@ if [[ "${MO_DEBUG:-0}" == "1" ]]; then
 fi
 ```
 
-Format: `[MODULE_NAME] message` output to stderr.
+Formato: `[MODULE_NAME] mensagem`, enviado para o stderr.
 
-## Requirements
+## Textos da interface (português)
 
-- macOS 12 or newer, works on Intel and Apple Silicon
-- Default macOS Bash 3.2+; administrator privileges are required for system-level cleanup tasks
-- Command Line Tools (`xcode-select --install`) for curl, tar, and standard utilities
-- Go 1.26+ is required to build the `sc status` or `sc analyze` TUI binaries locally.
+A interface é em português por padrão; o inglês fica disponível com `SPACECLEAN_LANG=en`. Todo texto novo exibido ao usuário segue esta regra:
 
-## Go Components
+1. Escreva a mensagem **em inglês** no código; o texto em inglês é a chave do catálogo.
+   - Shell: `mole_tr 'Texto fixo'` ou `mole_t 'Removed %s items' "$n"` (os `%s` são preenchidos em ordem).
+   - Go: `i18n.T("Texto")` ou `i18n.Tf("Removed %d items", n)`.
+2. Adicione a tradução em `lib/i18n/pt.tsv` (`inglês<TAB>português`), mantendo os mesmos `%s`/`%d`, `\n` e espaços iniciais, na mesma ordem.
+3. Rode `python3 scripts/i18n_build.py` para gerar `lib/i18n/pt.sh` e `internal/i18n/catalog_pt.go`. `scripts/i18n_build.py --check` falha se faltar tradução.
 
-`sc status` and `sc analyze` use Go with Bubble Tea for interactive dashboards.
+Saídas lidas por máquinas (JSON, linhas separadas por tab ou `|`, a linha `Space-Clean version`) **não** passam pelo catálogo. Os testes rodam em inglês (`SPACECLEAN_LANG=en`).
 
-**Code organization:**
+## Requisitos
 
-- Each module is split into focused files by responsibility.
-- `cmd/analyze/` owns disk traversal, caching, deletion, navigation, and rendering.
-- `cmd/status/` keeps collection, automation output, preferences, and rendering separate.
+- macOS 12 ou mais recente, em Intel e Apple Silicon
+- Bash 3.2+ padrão do macOS; privilégios de administrador são necessários para as limpezas de sistema
+- Command Line Tools (`xcode-select --install`) para curl, tar e utilitários padrão
+- Go 1.26+ é necessário para compilar localmente os binários `sc status` e `sc analyze`.
 
-**Development workflow:**
+## Componentes em Go
 
-- Format code with `./scripts/check.sh --format`
-- Run `go vet ./cmd/...` to check for issues
-- Build with `go build ./...` to verify all packages compile
+`sc status` e `sc analyze` usam Go com Bubble Tea para os painéis interativos.
 
-**Building Go Binaries:**
+**Organização do código:**
 
-For local development:
+- Cada módulo é dividido em arquivos por responsabilidade.
+- `cmd/analyze/` cuida da varredura do disco, cache, exclusão, navegação e renderização.
+- `cmd/status/` mantém separados a coleta, a saída para automação, as preferências e a renderização.
+
+**Fluxo de desenvolvimento:**
+
+- Formate o código com `./scripts/check.sh --format`
+- Rode `go vet ./cmd/...` para procurar problemas
+- Compile com `go build ./...` para conferir que todos os pacotes compilam
+
+**Compilando os binários Go:**
+
+Para desenvolvimento local:
 
 ```bash
-# Build binaries for current architecture
+# Compila os binários para a arquitetura atual
 make build
 
-# Or run directly without building
+# Ou roda direto sem compilar
 go run ./cmd/analyze
 go run ./cmd/status
 ```
 
-For releases, GitHub Actions builds architecture-specific binaries automatically.
+Nas versões publicadas, o GitHub Actions compila automaticamente os binários de cada arquitetura.
 
-**Guidelines:**
+**Diretrizes:**
 
-- Keep files focused on a single responsibility
-- Use named constants instead of magic numbers
-- Use context for timeout control on external commands
-- Add comments explaining the **why** behind non-obvious logic, not just what the code does
+- Mantenha cada arquivo com uma única responsabilidade
+- Use constantes nomeadas em vez de números mágicos
+- Use context para controlar o tempo limite de comandos externos
+- Escreva comentários explicando o **porquê** da lógica não óbvia, não só o que o código faz
 
-## Pull Requests
+## Pull requests
 
-1. Fork and create branch from `main`
-2. Make changes
-3. Run checks: `./scripts/check.sh`
-4. Commit and push
-5. Open PR targeting `main`
+1. Faça um fork e crie uma branch a partir da `main`
+2. Faça as alterações
+3. Rode as verificações: `./scripts/check.sh`
+4. Faça commit e push
+5. Abra o PR para a `main`
 
-CI will verify formatting, linting, and tests.
+A CI verifica formatação, lint e testes.
 
-## Licensing
+## Licença
 
-Space-Clean is GPL-3.0, and that is the licence your contribution carries. There is no CLA. You keep your copyright, and your code cannot be relicensed under different terms.
+O Space-Clean é GPL-3.0, e essa é a licença da sua contribuição. Não há CLA. Você mantém seus direitos autorais, e seu código não pode ser relicenciado em outros termos.

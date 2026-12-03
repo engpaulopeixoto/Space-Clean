@@ -1602,7 +1602,7 @@ PY
 }
 
 @test "loading Space-Clean appends /usr/sbin and /sbin to a PATH without them" {
-    run env -i HOME="$HOME" PATH="/usr/bin:/bin" PROJECT_ROOT="$PROJECT_ROOT" /bin/bash --noprofile --norc <<'EOF'
+    run env -i SPACECLEAN_LANG=en HOME="$HOME" PATH="/usr/bin:/bin" PROJECT_ROOT="$PROJECT_ROOT" /bin/bash --noprofile --norc <<'EOF'
 set -euo pipefail
 source "$PROJECT_ROOT/lib/core/base.sh"
 echo "PATH=$PATH"
@@ -1614,7 +1614,7 @@ EOF
     [[ "$output" == *"/usr/sbin/diskutil"* ]] || return 1
     [[ "$output" == *"/usr/sbin/lsof"* ]] || return 1
 
-    run env -i HOME="$HOME" PATH="/sbin:/usr/bin:/usr/sbin:/bin" PROJECT_ROOT="$PROJECT_ROOT" /bin/bash --noprofile --norc <<'EOF'
+    run env -i SPACECLEAN_LANG=en HOME="$HOME" PATH="/sbin:/usr/bin:/usr/sbin:/bin" PROJECT_ROOT="$PROJECT_ROOT" /bin/bash --noprofile --norc <<'EOF'
 set -euo pipefail
 source "$PROJECT_ROOT/lib/core/base.sh"
 echo "PATH=$PATH"
@@ -1640,7 +1640,7 @@ for allowed in '    n=$("$SYSCTL_CMD" -n hw.ncpu)' '    [[ "$(/usr/sbin/sysctl -
         exit 1
     fi
 done
-matched=$(find "$PROJECT_ROOT/lib" "$PROJECT_ROOT/bin" -name '*.sh' -print0 |
+matched=$(find "$PROJECT_ROOT/lib" "$PROJECT_ROOT/bin" -path "$PROJECT_ROOT/lib/i18n" -prune -o -name '*.sh' -print0 |
     xargs -0 grep -nE "$pattern" "$PROJECT_ROOT/spaceclean" "$PROJECT_ROOT/install.sh" |
     grep -vE '^[^:]+:[0-9]+:[[:space:]]*#' || true)
 if [[ -n "$matched" ]]; then

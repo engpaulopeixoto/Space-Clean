@@ -323,7 +323,7 @@ collect_installers() {
 
     # Start scanning with spinner
     if [[ -t 1 ]]; then
-        start_inline_spinner "Scanning for installers..."
+        start_inline_spinner "$(mole_tr 'Scanning for installers...')"
     fi
 
     # Start debug session
@@ -361,7 +361,7 @@ collect_installers() {
 
     # Calculate sizes with spinner
     if [[ -t 1 ]]; then
-        start_inline_spinner "Calculating sizes..."
+        start_inline_spinner "$(mole_tr 'Calculating sizes...')"
     fi
 
     # Process each installer
@@ -531,7 +531,7 @@ select_installers() {
             scroll_indicator=" ${GRAY}[${current_pos}/${total_items}]${NC}"
         fi
 
-        printf "${PURPLE_BOLD}Select Installers to Remove${NC}%s ${GRAY}· ${selected_human}, ${selected_count} selected${NC}\n" "$scroll_indicator"
+        printf "$(mole_t '%sSelect Installers to Remove%s%%s %s· %s, %s selected%s\n' "${PURPLE_BOLD}" "${NC}" "${GRAY}" "${selected_human}" "${selected_count}" "${NC}")" "$scroll_indicator"
         printf "%s\n" "$clear_line"
 
         # Calculate visible range
@@ -556,7 +556,7 @@ select_installers() {
         done
 
         printf "%s\n" "$clear_line"
-        printf "%s${GRAY}${ICON_NAV_UP}${ICON_NAV_DOWN}  |  Space Select  |  Enter Confirm  |  A All  |  I Invert  |  Q Quit${NC}\n" "$clear_line"
+        printf "$(mole_t '%%s%s%s%s  |  Space Select  |  Enter Confirm  |  A All  |  I Invert  |  Q Quit%s\n' "${GRAY}" "${ICON_NAV_UP}" "${ICON_NAV_DOWN}" "${NC}")" "$clear_line"
     }
 
     trap restore_terminal EXIT
@@ -835,7 +835,7 @@ delete_selected_installers() {
     confirm_human=$(bytes_to_human "$confirm_size")
 
     # Show files to be deleted
-    echo -e "${PURPLE_BOLD}Files to be removed:${NC}"
+    echo -e "$(mole_t '%sFiles to be removed:%s' "${PURPLE_BOLD}" "${NC}")"
     for ((plan_index = 0; plan_index < ${#INSTALLER_DELETE_PATHS[@]}; plan_index++)); do
         local file_path="${INSTALLER_DELETE_PATHS[$plan_index]}"
         local file_size="${INSTALLER_DELETE_SIZES[$plan_index]}"
@@ -868,7 +868,7 @@ delete_selected_installers() {
 
     # Delete each selected installer with spinner
     if [[ -t 1 ]]; then
-        start_inline_spinner "Removing installers..."
+        start_inline_spinner "$(mole_tr 'Removing installers...')"
     fi
 
     local delete_status=0
@@ -906,14 +906,14 @@ perform_installers() {
             elif mole_rc_timeout_or_signal "$collect_status"; then
                 scan_reason="interrupted"
             fi
-            printf '%sInstaller scan %s%s; no files selected' "$YELLOW" "$scan_reason" "$NC" >&2
+            printf "$(mole_tr '%sInstaller scan %s%s; no files selected')" "$YELLOW" "$scan_reason" "$NC" >&2
             if [[ -n "$INSTALLER_SCAN_FAILURE_PATH" ]]; then
                 printf ' (%s)' "$(installer_display_text "$INSTALLER_SCAN_FAILURE_PATH")" >&2
             fi
-            printf '\nCheck that the scan locations are readable and responsive, then retry sc installer.\n' >&2
+            printf "$(mole_tr '\nCheck that the scan locations are readable and responsive, then retry sc installer.\n')" >&2
             return "$collect_status"
         fi
-        echo -e "${GREEN}${ICON_SUCCESS}${NC} No installer files to clean"
+        echo -e "$(mole_t '%s%s%s No installer files to clean' "${GREEN}" "${ICON_SUCCESS}" "${NC}")"
         printf '\n'
         return 2 # Nothing to clean
     fi
@@ -930,7 +930,7 @@ perform_installers() {
         done
         printf '\n'
         if [[ "${MOLE_DRY_RUN:-0}" != "1" ]]; then
-            printf 'Run sc installer in a terminal to choose files.\n'
+            printf "$(mole_tr 'Run sc installer in a terminal to choose files.\n')"
         fi
         return 2
     fi
@@ -961,14 +961,14 @@ perform_installers() {
 }
 
 show_summary() {
-    local summary_heading="Installers cleaned"
+    local summary_heading="$(mole_tr 'Installers cleaned')"
     local -a summary_details=()
     local dry_run_mode="${MOLE_DRY_RUN:-0}"
 
     if [[ "$dry_run_mode" == "1" ]]; then
-        summary_heading="Dry run complete - no changes made"
+        summary_heading="$(mole_tr 'Dry run complete - no changes made')"
     elif [[ $total_delete_failed -gt 0 ]]; then
-        summary_heading="Installer cleanup incomplete"
+        summary_heading="$(mole_tr 'Installer cleanup incomplete')"
     fi
 
     if [[ $total_deleted -gt 0 ]]; then
@@ -976,21 +976,21 @@ show_summary() {
         freed_human=$(bytes_to_human "$estimated_freed_bytes")
 
         if [[ "$dry_run_mode" == "1" ]]; then
-            summary_details+=("Would remove ${GREEN}$total_deleted${NC} installers, free ${GREEN}${freed_human}${NC}")
+            summary_details+=("$(mole_t 'Would remove %s%s%s installers, free %s%s%s' "${GREEN}" "$total_deleted" "${NC}" "${GREEN}" "${freed_human}" "${NC}")")
         else
-            summary_details+=("Removed ${GREEN}$total_deleted${NC} installers, freed ${GREEN}${freed_human}${NC}")
+            summary_details+=("$(mole_t 'Removed %s%s%s installers, freed %s%s%s' "${GREEN}" "$total_deleted" "${NC}" "${GREEN}" "${freed_human}" "${NC}")")
             if [[ $total_delete_failed -eq 0 ]]; then
-                summary_details+=("Your Mac is cleaner now!")
+                summary_details+=("$(mole_tr 'Your Mac is cleaner now!')")
             fi
         fi
     else
-        summary_details+=("No installers were removed")
+        summary_details+=("$(mole_tr 'No installers were removed')")
     fi
 
     if [[ $total_delete_failed -gt 0 ]]; then
         local failure_label="installers"
         [[ $total_delete_failed -eq 1 ]] && failure_label="installer"
-        summary_details+=("Failed to remove ${YELLOW}$total_delete_failed${NC} $failure_label")
+        summary_details+=("$(mole_t 'Failed to remove %s%s%s %s' "${YELLOW}" "$total_delete_failed" "${NC}" "$failure_label")")
 
         local failure_count=${#INSTALLER_DELETE_FAILURES[@]}
         local failure_limit=5
@@ -1008,7 +1008,7 @@ show_summary() {
         done
 
         if [[ $failure_count -gt $failure_limit ]]; then
-            summary_details+=("${ICON_WARNING} $((failure_count - failure_limit)) more failed")
+            summary_details+=("$(mole_t '%s %s more failed' "${ICON_WARNING}" "$((failure_count - failure_limit))")")
         fi
     fi
 
@@ -1030,14 +1030,14 @@ main() {
                 export MOLE_DRY_RUN=1
                 ;;
             *)
-                echo "Unknown option: $arg" >&2
+                echo "$(mole_t 'Unknown option: %s' "$arg")" >&2
                 exit 1
                 ;;
         esac
     done
 
     if [[ "${MOLE_DRY_RUN:-0}" == "1" ]]; then
-        echo -e "${YELLOW}${ICON_DRY_RUN} DRY RUN MODE${NC}, No installer files will be removed"
+        echo -e "$(mole_t '%s%s DRY RUN MODE%s, No installer files will be removed' "${YELLOW}" "${ICON_DRY_RUN}" "${NC}")"
         printf '\n'
     fi
 
@@ -1073,7 +1073,7 @@ main() {
             if [[ $total_delete_failed -gt 0 ]]; then
                 show_summary
                 if mole_rc_timeout "$exit_code"; then
-                    echo -e "${YELLOW}${ICON_WARNING}${NC} A file check timed out, so later selections were left in place. Retry sc installer."
+                    echo -e "$(mole_t '%s%s%s A file check timed out, so later selections were left in place. Retry sc installer.' "${YELLOW}" "${ICON_WARNING}" "${NC}")"
                 fi
             fi
             return "$exit_code"

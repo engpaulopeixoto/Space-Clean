@@ -2,6 +2,7 @@
 # Purge paths management functionality
 # Opens config file for editing and shows current status
 
+declare -F mole_tr > /dev/null 2>&1 || source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../core/i18n.sh" 2> /dev/null || { mole_tr() { printf '%s' "$1"; }; mole_t() { local f="${1//\\/\\\\}"; shift; printf -- "$f" "$@"; }; } # shellcheck disable=SC2059 # i18n: mole_tr/mole_t, English fallback when sourced without its directory
 set -euo pipefail
 
 # Get script directory and source dependencies
@@ -27,7 +28,7 @@ ensure_config_template() {
 # ~/Work/ClientA
 # ~/Work/ClientB
 "; then
-            echo -e "${YELLOW}${ICON_WARNING}${NC} Could not initialize $(mole_tilde_path "$PURGE_PATHS_CONFIG")" >&2
+            echo -e "$(mole_t '%s%s%s Could not initialize %s' "${YELLOW}" "${ICON_WARNING}" "${NC}" "$(mole_tilde_path "$PURGE_PATHS_CONFIG")")" >&2
         fi
     fi
 }
@@ -44,11 +45,11 @@ manage_purge_paths() {
         printf '\033[2J\033[H'
     fi
 
-    echo -e "${PURPLE_BOLD}Purge Paths Configuration${NC}"
+    echo -e "$(mole_t '%sPurge Paths Configuration%s' "${PURPLE_BOLD}" "${NC}")"
     echo ""
 
     # Show current status
-    echo -e "${YELLOW}Current Scan Paths:${NC}"
+    echo -e "$(mole_t '%sCurrent Scan Paths:%s' "${YELLOW}" "${NC}")"
 
     # Reload config
     load_purge_config
@@ -60,7 +61,7 @@ manage_purge_paths() {
             if [[ -d "$path" ]]; then
                 echo -e "  ${GREEN}${ICON_SUCCESS}${NC} $display_path"
             else
-                echo -e "  ${GRAY}${ICON_EMPTY}${NC} $display_path${GRAY}, not found${NC}"
+                echo -e "$(mole_t '  %s%s%s %s%s, not found%s' "${GRAY}" "${ICON_EMPTY}" "${NC}" "$display_path" "${GRAY}" "${NC}")"
             fi
         done
     fi
@@ -78,7 +79,7 @@ manage_purge_paths() {
 
     echo ""
     if [[ $custom_count -gt 0 ]]; then
-        echo -e "${GRAY}Using custom config with $custom_count paths${NC}"
+        echo -e "$(mole_t '%sUsing custom config with %s paths%s' "${GRAY}" "$custom_count" "${NC}")"
     else
         echo -e "${GRAY}Using ${#DEFAULT_PURGE_SEARCH_PATHS[@]} default paths${NC}"
     fi
@@ -89,7 +90,7 @@ manage_purge_paths() {
     # The list below is already here: a default that exists on this Mac and
     # that no configured path equals or contains gets one quiet note, rather
     # than a second block repeating the list.
-    echo -e "${YELLOW}Default Paths:${NC}"
+    echo -e "$(mole_t '%sDefault Paths:%s' "${YELLOW}" "${NC}")"
     local resolved_default configured_path covered
     for path in "${DEFAULT_PURGE_SEARCH_PATHS[@]}"; do
         covered=true
@@ -106,18 +107,18 @@ manage_purge_paths() {
         if [[ "$covered" == "true" ]]; then
             echo -e "  ${GRAY}-${NC} $(mole_tilde_path "$path")"
         else
-            echo -e "  ${GRAY}-${NC} $(mole_tilde_path "$path")${GRAY}, not in your config${NC}"
+            echo -e "$(mole_t '  %s-%s %s%s, not in your config%s' "${GRAY}" "${NC}" "$(mole_tilde_path "$path")" "${GRAY}" "${NC}")"
         fi
     done
 
     echo ""
-    echo -e "${YELLOW}Config File:${NC} $display_config"
+    echo -e "$(mole_t '%sConfig File:%s %s' "${YELLOW}" "${NC}" "$display_config")"
     echo ""
 
     # Open in editor
     local editor="${EDITOR:-${VISUAL:-vim}}"
-    echo -e "Opening in ${CYAN}$editor${NC}..."
-    echo -e "${GRAY}Save and exit to apply changes. Leave empty to use defaults.${NC}"
+    echo -e "$(mole_t 'Opening in %s%s%s...' "${CYAN}" "$editor" "${NC}")"
+    echo -e "$(mole_t '%sSave and exit to apply changes. Leave empty to use defaults.%s' "${GRAY}" "${NC}")"
     echo ""
 
     # Wait for user to read
@@ -135,8 +136,8 @@ manage_purge_paths() {
     load_purge_config
 
     echo ""
-    echo -e "${GREEN}${ICON_SUCCESS}${NC} Configuration updated"
-    echo -e "${GRAY}Run 'sc purge' to clean with new paths${NC}"
+    echo -e "$(mole_t '%s%s%s Configuration updated' "${GREEN}" "${ICON_SUCCESS}" "${NC}")"
+    echo -e "$(mole_t '%sRun '\''sc purge'\'' to clean with new paths%s' "${GRAY}" "${NC}")"
     echo ""
 }
 

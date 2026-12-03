@@ -1,6 +1,7 @@
 #!/bin/bash
 # Optimize performance diagnosis helpers.
 
+declare -F mole_tr > /dev/null 2>&1 || source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../core/i18n.sh" 2> /dev/null || { mole_tr() { printf '%s' "$1"; }; mole_t() { local f="${1//\\/\\\\}"; shift; printf -- "$f" "$@"; }; } # shellcheck disable=SC2059 # i18n: mole_tr/mole_t, English fallback when sourced without its directory
 set -euo pipefail
 
 readonly MOLE_OPTIMIZE_DIAG_CPU_THRESHOLD_DEFAULT=25
@@ -92,9 +93,9 @@ opt_diag_family_total_for() {
 
 opt_diag_family_label() {
     case "$1" in
-        cloudshell) printf '%s\n' "CloudShell / AliEntSafe" ;;
+        cloudshell) printf '%s\n' "$(mole_tr 'CloudShell / AliEntSafe')" ;;
         syspolicyd) printf '%s\n' "syspolicyd" ;;
-        spotlight) printf '%s\n' "Spotlight indexing" ;;
+        spotlight) printf '%s\n' "$(mole_tr 'Spotlight indexing')" ;;
         *) printf '%s\n' "$1" ;;
     esac
 }
@@ -102,13 +103,13 @@ opt_diag_family_label() {
 opt_diag_family_note() {
     case "$1" in
         cloudshell)
-            printf '%s\n' "External enterprise agent pressure detected. Space-Clean will not terminate enterprise security processes; restart or policy checks must happen outside Space-Clean."
+            printf '%s\n' "$(mole_tr 'External enterprise agent pressure detected. Space-Clean will not terminate enterprise security processes; restart or policy checks must happen outside Space-Clean.')"
             ;;
         syspolicyd)
-            printf '%s\n' "Gatekeeper and code-signature assessment activity is elevated."
+            printf '%s\n' "$(mole_tr 'Gatekeeper and code-signature assessment activity is elevated.')"
             ;;
         spotlight)
-            printf '%s\n' "Metadata indexing or import work is consuming CPU."
+            printf '%s\n' "$(mole_tr 'Metadata indexing or import work is consuming CPU.')"
             ;;
         *)
             printf '%s\n' ""
@@ -263,18 +264,18 @@ opt_diag_detach_candidates() {
         safe_mount_path=$(mole_terminal_safe_text "$mount_path")
         if run_with_timeout 15 hdiutil detach "$mount_path" > /dev/null 2>&1; then # 15s: hdiutil detach, see lib/core/timeouts.sh
             detached=$((detached + 1))
-            printf '  %b Detached %s\n' "${GREEN}${ICON_SUCCESS}${NC}" "$safe_mount_path"
+            printf "$(mole_tr '  %b Detached %s\n')" "${GREEN}${ICON_SUCCESS}${NC}" "$safe_mount_path"
         else
             failed=$((failed + 1))
-            printf '  %b Failed to detach %s\n' "${YELLOW}${ICON_WARNING}${NC}" "$safe_mount_path"
+            printf "$(mole_tr '  %b Failed to detach %s\n')" "${YELLOW}${ICON_WARNING}${NC}" "$safe_mount_path"
         fi
     done <<< "$candidates"
 
     if [[ $detached -gt 1 ]]; then
-        echo -e "  ${GRAY}${ICON_REVIEW}${NC} Detached ${detached} mounted images"
+        echo -e "$(mole_t '  %s%s%s Detached %s mounted images' "${GRAY}" "${ICON_REVIEW}" "${NC}" "${detached}")"
     fi
     if [[ $failed -gt 1 ]]; then
-        echo -e "  ${GRAY}${ICON_REVIEW}${NC} ${failed} mounted images still need manual review"
+        echo -e "$(mole_t '  %s%s%s %s mounted images still need manual review' "${GRAY}" "${ICON_REVIEW}" "${NC}" "${failed}")"
     fi
 }
 
@@ -290,9 +291,9 @@ opt_diag_offer_detach_candidates() {
     done <<< "$candidates"
 
     if [[ "$count" -eq 1 ]]; then
-        echo -e "  ${GRAY}${ICON_LIST}${NC} Mounted image adds assessment overhead:"
+        echo -e "$(mole_t '  %s%s%s Mounted image adds assessment overhead:' "${GRAY}" "${ICON_LIST}" "${NC}")"
     else
-        echo -e "  ${GRAY}${ICON_LIST}${NC} Mounted images add assessment overhead:"
+        echo -e "$(mole_t '  %s%s%s Mounted images add assessment overhead:' "${GRAY}" "${ICON_LIST}" "${NC}")"
     fi
     while IFS=$'\t' read -r image_path mount_path; do
         [[ -z "$mount_path" ]] && continue
@@ -303,19 +304,19 @@ opt_diag_offer_detach_candidates() {
     done <<< "$candidates"
 
     if [[ "${MOLE_DRY_RUN:-0}" == "1" ]]; then
-        echo -e "  ${YELLOW}${ICON_DRY_RUN}${NC} Would offer detach for ${count} mounted image(s)"
+        echo -e "$(mole_t '  %s%s%s Would offer detach for %s mounted image(s)' "${YELLOW}" "${ICON_DRY_RUN}" "${NC}" "${count}")"
         return 0
     fi
 
     if [[ ! -t 1 ]]; then
-        echo -e "  ${GRAY}${ICON_REVIEW}${NC} Review these mounted images and detach any you no longer need"
+        echo -e "$(mole_t '  %s%s%s Review these mounted images and detach any you no longer need' "${GRAY}" "${ICON_REVIEW}" "${NC}")"
         return 0
     fi
 
-    echo -ne "  ${GRAY}${ICON_REVIEW}${NC} ${YELLOW}Detach now?${NC} ${GRAY}Enter confirm / Space cancel${NC}: "
+    echo -ne "$(mole_t '  %s%s%s %sDetach now?%s %sEnter confirm / Space cancel%s: ' "${GRAY}" "${ICON_REVIEW}" "${NC}" "${YELLOW}" "${NC}" "${GRAY}" "${NC}")"
     local key=""
     if ! key=$(read_key); then
-        echo -e "\n  ${GRAY}${ICON_WARNING}${NC} Kept mounted, whitelist via ${NC}sc optimize --whitelist${GRAY}${NC}"
+        echo -e "$(mole_t '\n  %s%s%s Kept mounted, whitelist via %ssc optimize --whitelist%s%s' "${GRAY}" "${ICON_WARNING}" "${NC}" "${NC}" "${GRAY}" "${NC}")"
         return 0
     fi
 
@@ -323,7 +324,7 @@ opt_diag_offer_detach_candidates() {
         echo ""
         opt_diag_detach_candidates "$candidates"
     else
-        echo -e "\n  ${GRAY}${ICON_WARNING}${NC} Kept mounted, whitelist via ${NC}sc optimize --whitelist${GRAY}${NC}"
+        echo -e "$(mole_t '\n  %s%s%s Kept mounted, whitelist via %ssc optimize --whitelist%s%s' "${GRAY}" "${ICON_WARNING}" "${NC}" "${NC}" "${GRAY}" "${NC}")"
     fi
 }
 
@@ -340,7 +341,7 @@ run_optimize_diagnostics() {
     threshold=$MOLE_OPTIMIZE_DIAG_CPU_THRESHOLD_DEFAULT
 
     echo ""
-    echo -e "${BLUE}Performance diagnosis${NC}"
+    echo -e "$(mole_t '%sPerformance diagnosis%s' "${BLUE}" "${NC}")"
 
     # Only families that name a cause: Gatekeeper assessment (with its
     # mounted-image offer below), Spotlight indexing and an enterprise agent.
@@ -378,18 +379,18 @@ run_optimize_diagnostics() {
     [[ -n "$vm_out" || -n "$runaway_out" ]] && extra_findings=1
 
     if [[ -z "$primary_family" && "$extra_findings" -eq 0 ]]; then
-        echo -e "  ${GREEN}${ICON_SUCCESS}${NC} No sustained high-CPU bottleneck detected"
+        echo -e "$(mole_t '  %s%s%s No sustained high-CPU bottleneck detected' "${GREEN}" "${ICON_SUCCESS}" "${NC}")"
     fi
     [[ -n "$vm_out" ]] && printf '%s\n' "$vm_out"
     [[ -n "$runaway_out" ]] && printf '%s\n' "$runaway_out"
 
     if [[ -n "$primary_family" ]]; then
         label=$(opt_diag_family_label "$primary_family")
-        echo -e "  ${YELLOW}${ICON_WARNING}${NC} Likely bottleneck: ${label} · ~${primary_avg}% CPU"
+        echo -e "$(mole_t '  %s%s%s Likely bottleneck: %s · ~%s%% CPU' "${YELLOW}" "${ICON_WARNING}" "${NC}" "${label}" "${primary_avg}")"
         echo -e "  ${GRAY}${ICON_REVIEW}${NC} $(opt_diag_family_note "$primary_family")"
 
         if [[ $sustained_count -gt 1 ]]; then
-            echo -e "  ${GRAY}${ICON_LIST}${NC} Additional sustained pressure:"
+            echo -e "$(mole_t '  %s%s%s Additional sustained pressure:' "${GRAY}" "${ICON_LIST}" "${NC}")"
             while IFS=$'\t' read -r family avg label; do
                 [[ -z "$family" || "$family" == "$primary_family" ]] && continue
                 echo -e "    ${GRAY}${label}${NC} ~${avg}%"
@@ -412,10 +413,10 @@ run_optimize_diagnostics() {
         detach_count=$(printf '%s\n' "$detach_candidates" | awk 'NF { count++ } END { print count + 0 }')
 
         if [[ -n "$spctl_status" ]]; then
-            echo -e "  ${GRAY}${ICON_LIST}${NC} Gatekeeper status: ${spctl_status}"
+            echo -e "$(mole_t '  %s%s%s Gatekeeper status: %s' "${GRAY}" "${ICON_LIST}" "${NC}" "${spctl_status}")"
         fi
         if [[ "$managed_count" -gt 0 && "$managed_count" == "$coresim_count" && "$detach_count" -eq 0 ]]; then
-            echo -e "  ${GRAY}${ICON_ADMIN}${NC} Only system-managed CoreSimulator images are mounted, informational only, not a detach target"
+            echo -e "$(mole_t '  %s%s%s Only system-managed CoreSimulator images are mounted, informational only, not a detach target' "${GRAY}" "${ICON_ADMIN}" "${NC}")"
         fi
 
         opt_diag_offer_detach_candidates "$detach_candidates"
@@ -595,14 +596,14 @@ opt_diag_idle_vm() {
 
     if [[ "$running" == "0" ]]; then
         if command -v docker > /dev/null 2>&1; then
-            echo -e "  ${YELLOW}${ICON_WARNING}${NC} Virtual machine holding ${vm_gb} with no running containers (likely Docker Desktop)"
-            echo -e "  ${GRAY}${ICON_REVIEW}${NC} If this is Docker Desktop, quitting it reclaims all of it; it reserves memory even when idle"
+            echo -e "$(mole_t '  %s%s%s Virtual machine holding %s with no running containers (likely Docker Desktop)' "${YELLOW}" "${ICON_WARNING}" "${NC}" "${vm_gb}")"
+            echo -e "$(mole_t '  %s%s%s If this is Docker Desktop, quitting it reclaims all of it; it reserves memory even when idle' "${GRAY}" "${ICON_REVIEW}" "${NC}")"
         else
-            echo -e "  ${YELLOW}${ICON_WARNING}${NC} Virtual machine holding ${vm_gb}"
-            echo -e "  ${GRAY}${ICON_REVIEW}${NC} Check Docker Desktop, UTM, or other virtualization tools for reclaimable memory"
+            echo -e "$(mole_t '  %s%s%s Virtual machine holding %s' "${YELLOW}" "${ICON_WARNING}" "${NC}" "${vm_gb}")"
+            echo -e "$(mole_t '  %s%s%s Check Docker Desktop, UTM, or other virtualization tools for reclaimable memory' "${GRAY}" "${ICON_REVIEW}" "${NC}")"
         fi
     else
-        echo -e "  ${GRAY}${ICON_LIST}${NC} Virtual machine using ${vm_gb}${running:+ (${running} containers running)}"
+        echo -e "$(mole_t '  %s%s%s Virtual machine using %s%s' "${GRAY}" "${ICON_LIST}" "${NC}" "${vm_gb}" "${running:+ (${running} containers running)}")"
     fi
     return 0
 }
@@ -622,8 +623,8 @@ opt_diag_runaway_process() {
     local found=1 pid comm cpu_hours run_hours pct
     while IFS=$'\t' read -r pid comm cpu_hours run_hours pct; do
         [[ -n "$pid" ]] || continue
-        echo -e "  ${YELLOW}${ICON_WARNING}${NC} ${comm} has burned ${cpu_hours}h CPU over ${run_hours}h of runtime (~${pct}% sustained)"
-        echo -e "  ${GRAY}${ICON_REVIEW}${NC} Sustained for its whole lifetime; if it is not doing real work: ${NC}kill -TERM ${pid}${NC}"
+        echo -e "$(mole_t '  %s%s%s %s has burned %sh CPU over %sh of runtime (~%s%% sustained)' "${YELLOW}" "${ICON_WARNING}" "${NC}" "${comm}" "${cpu_hours}" "${run_hours}" "${pct}")"
+        echo -e "$(mole_t '  %s%s%s Sustained for its whole lifetime; if it is not doing real work: %skill -TERM %s%s' "${GRAY}" "${ICON_REVIEW}" "${NC}" "${NC}" "${pid}" "${NC}")"
         found=0
     done < <(opt_diag_get_proctime_sample | head -400 |
         awk -v floor="$pct_floor" -v minh="$min_hours" "$MOLE_OPT_DIAG_TIME_AWK"'

@@ -1,0 +1,1803 @@
+# English<TAB>Portuguese. One message per line; keep every %s / %d and \n of the key.
+# After editing run scripts/i18n_build.py (generates pt.sh and internal/i18n/catalog_pt.go).
+             %s, ended %s\n	             %s, terminou %s\n
+    %start prune --entries caches --older-than %s%s	    %start prune --entries caches --older-than %s%s
+  %-10s %s, %s items, %s\n	  %-10s %s, %s itens, %s\n
+  %b Detached %s\n	  %b Desmontado %s\n
+  %b Failed to detach %s\n	  %b Falha ao desmontar %s\n
+  %b Skipped: Unable to scan installed applications (%s)\n	  %b Ignorado: não foi possível verificar os apps instalados (%s)\n
+  %s %s (kept for manual review)	  %s %s (mantido para revisão manual)
+  %s Space-Clean shell completion in %s	  %s Autocompletar do Space-Clean em %s
+  %s Space-Clean via Homebrew	  %s Space-Clean via Homebrew
+  %s System-level cleanup enabled, sudo session active	  %s Limpeza do sistema ativada, sessão sudo ativa
+  %s System-level cleanup skipped, requires sudo	  %s Limpeza do sistema ignorada, requer sudo
+  %s User-level cleanup will proceed automatically	  %s A limpeza do usuário seguirá automaticamente
+  %s!%s Could not delete from bundle: %s	  %s!%s Não foi possível apagar do pacote: %s
+  %s!%s Could not delete: %s · try manually with sudo	  %s!%s Não foi possível apagar: %s · tente manualmente com sudo
+  %s!%s Incomplete backup: %s · skipped (tmutil unavailable)	  %s!%s Backup incompleto: %s · ignorado (tmutil indisponível)
+  %s!%s Time Machine cleanup · skipped (backup in progress)	  %s!%s Limpeza do Time Machine · ignorada (backup em andamento)
+  %s!%s Time Machine cleanup · skipped (configuration check timed out)	  %s!%s Limpeza do Time Machine · ignorada (verificação da configuração excedeu o tempo)
+  %s!%s Time Machine cleanup · skipped (status unknown)	  %s!%s Limpeza do Time Machine · ignorada (estado desconhecido)
+  %s!%s Time Machine snapshots · skipped (backup in progress)	  %s!%s Snapshots do Time Machine · ignorados (backup em andamento)
+  %s!%s Time Machine snapshots · skipped (status unknown)	  %s!%s Snapshots do Time Machine · ignorados (estado desconhecido)
+  %s%s Would move to Trash: %s%s	  %s%s Moveria para a Lixeira: %s%s
+  %s%s Would remove: %s%s	  %s%s Removeria: %s%s
+  %s%s Would remove: %s/.cache/spaceclean%s	  %s%s Removeria: %s/.cache/spaceclean%s
+  %s%s Would remove: Space-Clean shell completion from %s%s	  %s%s Removeria: autocompletar do Space-Clean de %s%s
+  %s%s Would run: brew uninstall --force spaceclean%s	  %s%s Executaria: brew uninstall --force spaceclean%s
+  %s%s%s %s Launch Agent(s) point at a missing program · left in ~/Library/LaunchAgents	  %s%s%s %s Launch Agent(s) apontam para um programa ausente · mantidos em ~/Library/LaunchAgents
+  %s%s%s %s Service Worker%s · %s	  %s%s%s %s Service Worker%s · %s
+  %s%s%s %s Service Worker%s · %s, %s protected	  %s%s%s %s Service Worker%s · %s, %s protegidos
+  %s%s%s %s Service Worker, would clean %s, %s protected	  %s%s%s %s Service Worker, limparia %s, %s protegidos
+  %s%s%s %s has burned %sh CPU over %sh of runtime (~%s%% sustained)	  %s%s%s %s consumiu %sh de CPU em %sh de execução (~%s%% contínuo)
+  %s%s%s %s mounted images still need manual review	  %s%s%s %s imagens montadas ainda precisam de revisão manual
+  %s%s%s %s old versions · skipped (Current symlink broken)	  %s%s%s %s versões antigas · ignoradas (link Current quebrado)
+  %s%s%s %s old versions · skipped (process state unknown)	  %s%s%s %s versões antigas · ignoradas (estado do processo desconhecido)
+  %s%s%s %s old versions · stopped (%s)	  %s%s%s %s versões antigas · interrompido (%s)
+  %s%s%s %s old versions%s · %s%s, %s	  %s%s%s %s versões antigas%s · %s%s, %s
+  %s%s%s %s old versions%s · %s%s, %s %sdry%s	  %s%s%s %s versões antigas%s · %s%s, %s %sprévia%s
+  %s%s%s %s · %stime limit reached, skipped remaining items%s	  %s%s%s %s · %slimite de tempo atingido, itens restantes ignorados%s
+  %s%s%s %s · %stimed out, cleanup may be partial%s	  %s%s%s %s · %stempo esgotado, a limpeza pode estar incompleta%s
+  %s%s%s %s · removed %s old versions, %s	  %s%s%s %s · %s versões antigas removidas, %s
+  %s%s%s %s · skipped (crash handler state unknown)	  %s%s%s %s · ignorado (estado do gerenciador de falhas desconhecido)
+  %s%s%s %s · skipped (metadata unavailable)	  %s%s%s %s · ignorado (metadados indisponíveis)
+  %s%s%s %s · skipped (open-file check unavailable)	  %s%s%s %s · ignorado (verificação de arquivos abertos indisponível)
+  %s%s%s %s · skipped (process state unknown)	  %s%s%s %s · ignorado (estado do processo desconhecido)
+  %s%s%s %s · skipped (reports in use)	  %s%s%s %s · ignorado (relatórios em uso)
+  %s%s%s %s · skipped (scan unavailable)	  %s%s%s %s · ignorado (verificação indisponível)
+  %s%s%s %s · skipped (whitelist)	  %s%s%s %s · ignorado (lista de proteção)
+  %s%s%s %s · stopped (%s)	  %s%s%s %s · interrompido (%s)
+  %s%s%s %s · stopped (cache path leaves CARGO_HOME)	  %s%s%s %s · interrompido (o caminho do cache sai do CARGO_HOME)
+  %s%s%s %s · stopped (cache path unsafe)	  %s%s%s %s · interrompido (caminho do cache inseguro)
+  %s%s%s %s · stopped (owner cleanup failed)	  %s%s%s %s · interrompido (falha na limpeza pelo próprio app)
+  %s%s%s %s · stopped (process state unknown)	  %s%s%s %s · interrompido (estado do processo desconhecido)
+  %s%s%s %s · stopped (symlinked module root)	  %s%s%s %s · interrompido (raiz de módulos é um link simbólico)
+  %s%s%s %s · stopped (timed out)	  %s%s%s %s · interrompido (tempo esgotado)
+  %s%s%s %s · would clean	  %s%s%s %s · seria limpo
+  %s%s%s %s · would prune dangling images	  %s%s%s %s · removeria imagens órfãs
+  %s%s%s %s · would prune, build cache unused for 7 days	  %s%s%s %s · limparia o cache de build sem uso há 7 dias
+  %s%s%s %s · would remove %s old versions (%s), keeping %s most recent	  %s%s%s %s · removeria %s versões antigas (%s), mantendo as %s mais recentes
+  %s%s%s %s · would skip (whitelist)	  %s%s%s %s · seria ignorado (lista de proteção)
+  %s%s%s %s%s · %s%s %sdry%s	  %s%s%s %s%s · %s%s %sprévia%s
+  %s%s%s %s%s · %s%s files, %s	  %s%s%s %s%s · %s%s arquivos, %s
+  %s%s%s %s%s · %s%s files, %s dry%s	  %s%s%s %s%s · %s%s arquivos, %s prévia%s
+  %s%s%s %s%s, not found%s	  %s%s%s %s%s, não encontrado%s
+  %s%s%s %s: %s paths	  %s%s%s %s: %s caminhos
+  %s%s%s %sDetach now?%s %sEnter confirm / Space cancel%s: 	  %s%s%s %sDesmontar agora?%s %sEnter confirma / Espaço cancela%s:
+  %s%s%s (status %s)	  %s%s%s (status %s)
+  %s%s%s Additional sustained pressure:	  %s%s%s Outras pressões contínuas:
+  %s%s%s Antigravity/Gemini caches · skipped (process state unknown)	  %s%s%s Caches do Antigravity/Gemini · ignorados (estado do processo desconhecido)
+  %s%s%s Application Support logs/caches%s · %s	  %s%s%s Logs/caches de Application Support%s · %s
+  %s%s%s Application Support logs/caches%s · %s %sdry%s	  %s%s%s Logs/caches de Application Support%s · %s %sprévia%s
+  %s%s%s Application Support logs/caches%s · %sat least %s	  %s%s%s Logs/caches de Application Support%s · %spelo menos %s
+  %s%s%s Application Support logs/caches%s · %sat least %s %sdry%s	  %s%s%s Logs/caches de Application Support%s · %spelo menos %s %sprévia%s
+  %s%s%s Autodesk Fusion old versions · %s failed	  %s%s%s Versões antigas do Autodesk Fusion · %s falharam
+  %s%s%s Autodesk Fusion old versions · skipped (current version probe timed out)	  %s%s%s Versões antigas do Autodesk Fusion · ignoradas (verificação da versão atual excedeu o tempo)
+  %s%s%s Autodesk Fusion old versions · skipped (current version unknown)	  %s%s%s Versões antigas do Autodesk Fusion · ignoradas (versão atual desconhecida)
+  %s%s%s Autodesk Fusion old versions · skipped (inventory incomplete)	  %s%s%s Versões antigas do Autodesk Fusion · ignoradas (inventário incompleto)
+  %s%s%s Autodesk Fusion old versions · skipped (inventory timed out)	  %s%s%s Versões antigas do Autodesk Fusion · ignoradas (inventário excedeu o tempo)
+  %s%s%s Autodesk Fusion old versions · skipped (process state unknown)	  %s%s%s Versões antigas do Autodesk Fusion · ignoradas (estado do processo desconhecido)
+  %s%s%s Autodesk Fusion old versions · skipped (production root not trusted)	  %s%s%s Versões antigas do Autodesk Fusion · ignoradas (pasta de produção não confiável)
+  %s%s%s Autodesk Fusion old versions · stopped (%s)	  %s%s%s Versões antigas do Autodesk Fusion · interrompido (%s)
+  %s%s%s Autodesk Fusion old versions%s · %s%s, %s	  %s%s%s Versões antigas do Autodesk Fusion%s · %s%s, %s
+  %s%s%s Autodesk Fusion old versions%s · %s%s, %s %sdry%s	  %s%s%s Versões antigas do Autodesk Fusion%s · %s%s, %s %sprévia%s
+  %s%s%s Autodesk cache · skipped (process state unknown)	  %s%s%s Cache do Autodesk · ignorado (estado do processo desconhecido)
+  %s%s%s Autoremove preview failed · run %sbrew autoremove --dry-run%s manually	  %s%s%s A prévia do autoremove falhou · execute %sbrew autoremove --dry-run%s manualmente
+  %s%s%s Autoremove preview timed out · run %sbrew autoremove --dry-run%s manually	  %s%s%s A prévia do autoremove excedeu o tempo · execute %sbrew autoremove --dry-run%s manualmente
+  %s%s%s Broken login item: %s (app not found)	  %s%s%s Item de login quebrado: %s (app não encontrado)
+  %s%s%s Build artifacts · %s%s%s · %s%s%s%s	  %s%s%s Artefatos de build · %s%s%s · %s%s%s%s
+  %s%s%s Build artifacts · scan skipped · %ssc purge%s	  %s%s%s Artefatos de build · verificação ignorada · %ssc purge%s
+  %s%s%s Cached device firmware%s · %s%s files, %s	  %s%s%s Firmware de dispositivos em cache%s · %s%s arquivos, %s
+  %s%s%s Cached device firmware%s · %s%s files, %s %sdry%s	  %s%s%s Firmware de dispositivos em cache%s · %s%s arquivos, %s %sprévia%s
+  %s%s%s Check Docker Desktop, UTM, or other virtualization tools for reclaimable memory	  %s%s%s Verifique Docker Desktop, UTM ou outras ferramentas de virtualização para liberar memória
+  %s%s%s Chrome DevTools MCP caches · skipped (process state unknown)	  %s%s%s Caches do Chrome DevTools MCP · ignorados (estado do processo desconhecido)
+  %s%s%s Chrome profile caches · skipped (process state unknown)	  %s%s%s Caches de perfis do Chrome · ignorados (estado do processo desconhecido)
+  %s%s%s Claude Desktop bundled Claude Code · skipped (process state unknown)	  %s%s%s Claude Code embutido no Claude Desktop · ignorado (estado do processo desconhecido)
+  %s%s%s Cleaned %s mail attachments older than %sd, about %sMB	  %s%s%s %s anexos de e-mail com mais de %sd limpos, cerca de %sMB
+  %s%s%s Cleaned %s stale Codex crash reports older than %sd, about %sMB	  %s%s%s %s relatórios de falha antigos do Codex com mais de %sd limpos, cerca de %sMB
+  %s%s%s Cleaned %s, about %s	  %s%s%s %s limpos, cerca de %s
+  %s%s%s Close these apps before database optimization: %s	  %s%s%s Feche estes apps antes da otimização dos bancos de dados: %s
+  %s%s%s Cloud & Office · %stime limit reached, skipped remaining items%s	  %s%s%s Nuvem e Office · %slimite de tempo atingido, itens restantes ignorados%s
+  %s%s%s Codex Desktop caches · skipped (process state unknown)	  %s%s%s Caches do Codex Desktop · ignorados (estado do processo desconhecido)
+  %s%s%s Codex Desktop update staging · skipped (open-file check unavailable)	  %s%s%s Preparação de atualização do Codex Desktop · ignorada (verificação de arquivos abertos indisponível)
+  %s%s%s Codex Desktop update staging · skipped (process state unknown)	  %s%s%s Preparação de atualização do Codex Desktop · ignorada (estado do processo desconhecido)
+  %s%s%s Codex Desktop update staging · skipped (updater state unknown)	  %s%s%s Preparação de atualização do Codex Desktop · ignorada (estado do atualizador desconhecido)
+  %s%s%s Codex Desktop update staging · skipped (whitelist)	  %s%s%s Preparação de atualização do Codex Desktop · ignorada (lista de proteção)
+  %s%s%s Codex Desktop update staging · stopped (%s)	  %s%s%s Preparação de atualização do Codex Desktop · interrompido (%s)
+  %s%s%s Codex Desktop update staging · would skip (whitelist)	  %s%s%s Preparação de atualização do Codex Desktop · seria ignorada (lista de proteção)
+  %s%s%s Codex daemon old releases · skipped (open-file check unavailable)	  %s%s%s Versões antigas do daemon do Codex · ignoradas (verificação de arquivos abertos indisponível)
+  %s%s%s Codex daemon old releases · skipped (whitelist)	  %s%s%s Versões antigas do daemon do Codex · ignoradas (lista de proteção)
+  %s%s%s Codex daemon old releases · would skip (whitelist)	  %s%s%s Versões antigas do daemon do Codex · seriam ignoradas (lista de proteção)
+  %s%s%s Codex marketplace staging · skipped (open-file check unavailable)	  %s%s%s Preparação do marketplace do Codex · ignorada (verificação de arquivos abertos indisponível)
+  %s%s%s Codex marketplace staging · skipped (process state unknown)	  %s%s%s Preparação do marketplace do Codex · ignorada (estado do processo desconhecido)
+  %s%s%s Codex marketplace staging · skipped (whitelist)	  %s%s%s Preparação do marketplace do Codex · ignorada (lista de proteção)
+  %s%s%s Codex marketplace staging · stopped (%s)	  %s%s%s Preparação do marketplace do Codex · interrompido (%s)
+  %s%s%s Codex marketplace staging · would skip (whitelist)	  %s%s%s Preparação do marketplace do Codex · seria ignorada (lista de proteção)
+  %s%s%s Codex runtimes · manual review%s	  %s%s%s Runtimes do Codex · revisão manual%s
+  %s%s%s Codex runtimes · skipped (process state unknown)	  %s%s%s Runtimes do Codex · ignorados (estado do processo desconhecido)
+  %s%s%s Codex runtimes · skipped (whitelist)	  %s%s%s Runtimes do Codex · ignorados (lista de proteção)
+  %s%s%s Codex runtimes · stopped (%s)	  %s%s%s Runtimes do Codex · interrompido (%s)
+  %s%s%s Codex runtimes · would skip (whitelist)	  %s%s%s Runtimes do Codex · seriam ignorados (lista de proteção)
+  %s%s%s Could not remove override: %s	  %s%s%s Não foi possível remover a substituição: %s
+  %s%s%s Database optimization incomplete	  %s%s%s Otimização dos bancos de dados incompleta
+  %s%s%s Detached %s mounted images	  %s%s%s %s imagens montadas desmontadas
+  %s%s%s Dia Application Support cache · skipped (%s)	  %s%s%s Cache do Dia em Application Support · ignorado (%s)
+  %s%s%s Disk issues detected · run: sudo diskutil repairVolume /	  %s%s%s Problemas no disco detectados · execute: sudo diskutil repairVolume /
+  %s%s%s Disk permissions repair · skipped (admin access required)	  %s%s%s Reparo de permissões do disco · ignorado (requer acesso de administrador)
+  %s%s%s Disk verification failed (exit=%s)	  %s%s%s A verificação do disco falhou (saída=%s)
+  %s%s%s Disk verification result was not recognized	  %s%s%s Resultado da verificação do disco não reconhecido
+  %s%s%s Disk verification timed out	  %s%s%s A verificação do disco excedeu o tempo
+  %s%s%s Dropbox cache · skipped (process state unknown)	  %s%s%s Cache do Dropbox · ignorado (estado do processo desconhecido)
+  %s%s%s Edge updater old versions · skipped (process state unknown)	  %s%s%s Versões antigas do atualizador do Edge · ignoradas (estado do processo desconhecido)
+  %s%s%s Edge updater old versions · stopped (%s)	  %s%s%s Versões antigas do atualizador do Edge · interrompido (%s)
+  %s%s%s Edge updater old versions%s · %s%s, %s	  %s%s%s Versões antigas do atualizador do Edge%s · %s%s, %s
+  %s%s%s Edge updater old versions%s · %s%s, %s %sdry%s	  %s%s%s Versões antigas do atualizador do Edge%s · %s%s, %s %sprévia%s
+  %s%s%s External volume cleanup · %scould not bind mounted volume, no changes%s	  %s%s%s Limpeza de volume externo · %snão foi possível vincular o volume montado, nada alterado%s
+  %s%s%s External volume cleanup · %scould not prepare scan, no changes%s	  %s%s%s Limpeza de volume externo · %snão foi possível preparar a verificação, nada alterado%s
+  %s%s%s External volume cleanup · %sscan failed, no changes%s	  %s%s%s Limpeza de volume externo · %sa verificação falhou, nada alterado%s
+  %s%s%s External volume cleanup · %sscan interrupted, no changes%s	  %s%s%s Limpeza de volume externo · %sverificação interrompida, nada alterado%s
+  %s%s%s External volume cleanup · %sscan timed out, no changes%s	  %s%s%s Limpeza de volume externo · %sverificação excedeu o tempo, nada alterado%s
+  %s%s%s External volume cleanup%s · %s%s, %s	  %s%s%s Limpeza de volume externo%s · %s%s, %s
+  %s%s%s External volume cleanup%s · %s%s, %s %sdry%s	  %s%s%s Limpeza de volume externo%s · %s%s, %s %sprévia%s
+  %s%s%s Failed on %s databases	  %s%s%s Falha em %s bancos de dados
+  %s%s%s Failed to clean quarantine database	  %s%s%s Falha ao limpar o banco de dados de quarentena
+  %s%s%s Failed to enable .DS_Store prevention	  %s%s%s Falha ao ativar a prevenção de .DS_Store
+  %s%s%s Failed to enable .DS_Store prevention for %s volume type(s)	  %s%s%s Falha ao ativar a prevenção de .DS_Store em %s tipo(s) de volume
+  %s%s%s Failed to inspect Knowledge database size	  %s%s%s Falha ao verificar o tamanho do banco de dados Knowledge
+  %s%s%s Failed to inspect Notification Center database size	  %s%s%s Falha ao verificar o tamanho do banco de dados da Central de Notificações
+  %s%s%s Failed to inspect Spotlight index (exit=%s)	  %s%s%s Falha ao verificar o índice do Spotlight (saída=%s)
+  %s%s%s Failed to inspect Spotlight search rules	  %s%s%s Falha ao verificar as regras de busca do Spotlight
+  %s%s%s Failed to inspect active VPN state	  %s%s%s Falha ao verificar o estado da VPN ativa
+  %s%s%s Failed to inspect active apps before database optimization	  %s%s%s Falha ao verificar os apps abertos antes da otimização dos bancos de dados
+  %s%s%s Failed to inspect login items	  %s%s%s Falha ao verificar os itens de login
+  %s%s%s Failed to inspect login items (snapshot interrupted)	  %s%s%s Falha ao verificar os itens de login (captura interrompida)
+  %s%s%s Failed to inspect network health	  %s%s%s Falha ao verificar a saúde da rede
+  %s%s%s Failed to inspect quarantine database	  %s%s%s Falha ao verificar o banco de dados de quarentena
+  %s%s%s Failed to prepare saved state scan	  %s%s%s Falha ao preparar a verificação de estados salvos
+  %s%s%s Failed to prepare shared file list scan	  %s%s%s Falha ao preparar a verificação das listas de arquivos compartilhados
+  %s%s%s Failed to rebuild %s Finder cache service(s)	  %s%s%s Falha ao reconstruir %s serviço(s) de cache do Finder
+  %s%s%s Failed to rebuild Spotlight index	  %s%s%s Falha ao reconstruir o índice do Spotlight
+  %s%s%s Failed to refresh DNS cache	  %s%s%s Falha ao atualizar o cache de DNS
+  %s%s%s Failed to remove %s Finder cache target(s)	  %s%s%s Falha ao remover %s alvo(s) de cache do Finder
+  %s%s%s Failed to remove %s old saved state(s)	  %s%s%s Falha ao remover %s estado(s) salvo(s) antigo(s)
+  %s%s%s Failed to remove orphan Spotlight rules	  %s%s%s Falha ao remover regras órfãs do Spotlight
+  %s%s%s Failed to repair %s corrupted shared file list(s)	  %s%s%s Falha ao reparar %s lista(s) de arquivos compartilhados corrompida(s)
+  %s%s%s Failed to repair permissions, may not be needed	  %s%s%s Falha ao reparar permissões, talvez não seja necessário
+  %s%s%s Failed to run periodic maintenance (exit=%s)	  %s%s%s Falha ao executar a manutenção periódica (saída=%s)
+  %s%s%s Failed to scan old saved states	  %s%s%s Falha ao verificar estados salvos antigos
+  %s%s%s Failed to scan shared file lists	  %s%s%s Falha ao verificar listas de arquivos compartilhados
+  %s%s%s Firefox caches · skipped (process state unknown)	  %s%s%s Caches do Firefox · ignorados (estado do processo desconhecido)
+  %s%s%s Gatekeeper status: %s	  %s%s%s Status do Gatekeeper: %s
+  %s%s%s GitHub CLI cache	  %s%s%s Cache do GitHub CLI
+  %s%s%s GitHub CLI cache · stopped (%s)	  %s%s%s Cache do GitHub CLI · interrompido (%s)
+  %s%s%s GitHub CLI cache · stopped (owner cleanup failed)	  %s%s%s Cache do GitHub CLI · interrompido (falha na limpeza pelo próprio app)
+  %s%s%s GitHub CLI cache · would clean	  %s%s%s Cache do GitHub CLI · seria limpo
+  %s%s%s Google Drive cache · skipped (process state unknown)	  %s%s%s Cache do Google Drive · ignorado (estado do processo desconhecido)
+  %s%s%s Gradle targets · skipped (process state unknown)	  %s%s%s Alvos do Gradle · ignorados (estado do processo desconhecido)
+  %s%s%s Group Containers logs/caches%s · %s	  %s%s%s Logs/caches de Group Containers%s · %s
+  %s%s%s Group Containers logs/caches%s · %s %sdry%s	  %s%s%s Logs/caches de Group Containers%s · %s %sprévia%s
+  %s%s%s Group Containers logs/caches%s · %scleaned%s	  %s%s%s Logs/caches de Group Containers%s · %slimpo%s
+  %s%s%s Group Containers logs/caches%s · %sdry%s	  %s%s%s Logs/caches de Group Containers%s · %sprévia%s
+  %s%s%s Handoff clipboard cache%s · %s	  %s%s%s Cache da área de transferência do Handoff%s · %s
+  %s%s%s Handoff clipboard cache%s · %s %sdry%s	  %s%s%s Cache da área de transferência do Handoff%s · %s %sprévia%s
+  %s%s%s Homebrew cleanup preview timed out · run %sbrew cleanup --dry-run%s manually	  %s%s%s A prévia da limpeza do Homebrew excedeu o tempo · execute %sbrew cleanup --dry-run%s manualmente
+  %s%s%s Homebrew cleanup timed out · run %sbrew cleanup%s manually	  %s%s%s A limpeza do Homebrew excedeu o tempo · execute %sbrew cleanup%s manualmente
+  %s%s%s Homebrew cleanup · %s	  %s%s%s Limpeza do Homebrew · %s
+  %s%s%s Homebrew cleanup · would free %s	  %s%s%s Limpeza do Homebrew · liberaria %s
+  %s%s%s Homebrew cleanup%s · %s%s%s	  %s%s%s Limpeza do Homebrew%s · %s%s%s
+  %s%s%s Homebrew links · restored %s active executable(s)	  %s%s%s Links do Homebrew · %s executável(is) ativo(s) restaurado(s)
+  %s%s%s Homebrew unused dependencies · %s · remove with %sbrew autoremove%s	  %s%s%s Dependências sem uso do Homebrew · %s · remova com %sbrew autoremove%s
+  %s%s%s Homebrew · skipped (whitelist)	  %s%s%s Homebrew · ignorado (lista de proteção)
+  %s%s%s Homebrew · would cleanup	  %s%s%s Homebrew · seria limpo
+  %s%s%s If this is Docker Desktop, quitting it reclaims all of it; it reserves memory even when idle	  %s%s%s Se for o Docker Desktop, fechá-lo libera tudo isso; ele reserva memória mesmo ocioso
+  %s%s%s Incomplete APFS backup in %s: %s%s · %s	  %s%s%s Backup APFS incompleto em %s: %s%s · %s
+  %s%s%s Incomplete APFS backup in %s: %s%s · %s %sdry%s	  %s%s%s Backup APFS incompleto em %s: %s%s · %s %sprévia%s
+  %s%s%s Incomplete backup: %s%s · %s	  %s%s%s Backup incompleto: %s%s · %s
+  %s%s%s Incomplete backup: %s%s · %s %sdry%s	  %s%s%s Backup incompleto: %s%s · %s %sprévia%s
+  %s%s%s JianyingPro generated caches · skipped (%s)	  %s%s%s Caches gerados do JianyingPro · ignorados (%s)
+  %s%s%s Knowledge database cleanup skipped (database busy or locked)	  %s%s%s Limpeza do banco de dados Knowledge ignorada (banco ocupado ou bloqueado)
+  %s%s%s Leaked automation browsers · stopped %s processes	  %s%s%s Navegadores de automação esquecidos · %s processos encerrados
+  %s%s%s Likely bottleneck: %s · ~%s%% CPU	  %s%s%s Provável gargalo: %s · ~%s%% de CPU
+  %s%s%s Login items audit incomplete (app inventory interrupted; no conclusions published)	  %s%s%s Auditoria dos itens de login incompleta (inventário de apps interrompido; nenhuma conclusão publicada)
+  %s%s%s Login items audit incomplete (app inventory timed out; no conclusions published)	  %s%s%s Auditoria dos itens de login incompleta (inventário de apps excedeu o tempo; nenhuma conclusão publicada)
+  %s%s%s Login items audit incomplete (app inventory unavailable; no conclusions published)	  %s%s%s Auditoria dos itens de login incompleta (inventário de apps indisponível; nenhuma conclusão publicada)
+  %s%s%s Login items audit incomplete (could not prepare app inventory; no conclusions published)	  %s%s%s Auditoria dos itens de login incompleta (não foi possível preparar o inventário de apps; nenhuma conclusão publicada)
+  %s%s%s Login items audit incomplete (owner state unknown; no conclusions published)	  %s%s%s Auditoria dos itens de login incompleta (estado do dono desconhecido; nenhuma conclusão publicada)
+  %s%s%s Login items audit incomplete (probe interrupted; no conclusions published)	  %s%s%s Auditoria dos itens de login incompleta (verificação interrompida; nenhuma conclusão publicada)
+  %s%s%s Login items audit incomplete (time limit reached; no conclusions published)	  %s%s%s Auditoria dos itens de login incompleta (limite de tempo atingido; nenhuma conclusão publicada)
+  %s%s%s Mail Downloads · skipped (sizing unavailable)	  %s%s%s Downloads do Mail · ignorados (cálculo de tamanho indisponível)
+  %s%s%s Mounted image adds assessment overhead:	  %s%s%s Imagem montada aumenta o custo da avaliação:
+  %s%s%s Mounted images add assessment overhead:	  %s%s%s Imagens montadas aumentam o custo da avaliação:
+  %s%s%s NeatDM stale downloads · %s, %s	  %s%s%s Downloads antigos do NeatDM · %s, %s
+  %s%s%s NeatDM stale downloads · %s, %s %sdry%s	  %s%s%s Downloads antigos do NeatDM · %s, %s %sprévia%s
+  %s%s%s Network health check timed out	  %s%s%s A verificação da saúde da rede excedeu o tempo
+  %s%s%s Network stack refresh incomplete (%s operation(s) failed)	  %s%s%s Atualização da pilha de rede incompleta (%s operação(ões) falharam)
+  %s%s%s Network stack refresh · skipped (admin access required)	  %s%s%s Atualização da pilha de rede · ignorada (requer acesso de administrador)
+  %s%s%s No sustained high-CPU bottleneck detected	  %s%s%s Nenhum gargalo contínuo de CPU alta detectado
+  %s%s%s Nothing to clean	  %s%s%s Nada para limpar
+  %s%s%s Nothing to tidy	  %s%s%s Nada para organizar
+  %s%s%s Notification Center cleanup skipped (database busy or locked)	  %s%s%s Limpeza da Central de Notificações ignorada (banco ocupado ou bloqueado)
+  %s%s%s OneDrive cache · skipped (process state unknown)	  %s%s%s Cache do OneDrive · ignorado (estado do processo desconhecido)
+  %s%s%s Only system-managed CoreSimulator images are mounted, informational only, not a detach target	  %s%s%s Apenas imagens do CoreSimulator gerenciadas pelo sistema estão montadas; apenas informativo, não serão desmontadas
+  %s%s%s OrbStack container data · %s	  %s%s%s Dados de contêineres do OrbStack · %s
+  %s%s%s Orphaned app container stubs, %s%s removed%s	  %s%s%s Restos de contêineres de apps órfãos, %s%s removidos%s
+  %s%s%s Orphaned app container stubs, %s%s stubs dry%s	  %s%s%s Restos de contêineres de apps órfãos, %s%s restos prévia%s
+  %s%s%s Orphaned container stubs: %s could not be removed	  %s%s%s Restos de contêineres órfãos: %s não puderam ser removidos
+  %s%s%s Orphaned services · %s	  %s%s%s Serviços órfãos · %s
+  %s%s%s Orphaned services · %s%s found dry%s	  %s%s%s Serviços órfãos · %s%s encontrados prévia%s
+  %s%s%s Orphaned services · cleaned %s, %s	  %s%s%s Serviços órfãos · %s limpos, %s
+  %s%s%s Orphaned simulator runtime · %s %s%s%s · no devices · remove with %s%s%s\n	  %s%s%s Runtime de simulador órfão · %s %s%s%s · sem dispositivos · remova com %s%s%s\n
+  %s%s%s Orphaned system services · %sauthorization check timed out, skipped cleanup%s	  %s%s%s Serviços de sistema órfãos · %sverificação de autorização excedeu o tempo, limpeza ignorada%s
+  %s%s%s Orphaned system services · %sremoval timed out, stopped cleanup%s	  %s%s%s Serviços de sistema órfãos · %sremoção excedeu o tempo, limpeza interrompida%s
+  %s%s%s Orphaned system services · %sscan incomplete, skipped cleanup%s	  %s%s%s Serviços de sistema órfãos · %sverificação incompleta, limpeza ignorada%s
+  %s%s%s Orphaned system services · %stime limit reached, stopped cleanup%s	  %s%s%s Serviços de sistema órfãos · %slimite de tempo atingido, limpeza interrompida%s
+  %s%s%s Playwright MCP caches · skipped (process state unknown)	  %s%s%s Caches do Playwright MCP · ignorados (estado do processo desconhecido)
+  %s%s%s Power telemetry database · %s%s%s · %sactive, kept · %s%s	  %s%s%s Banco de telemetria de energia · %s%s%s · %sativo, mantido · %s%s
+  %s%s%s Preference scan hit its time budget, repaired %s so far	  %s%s%s A verificação de preferências atingiu o limite de tempo, %s reparados até agora
+  %s%s%s Project caches · partial coverage in %s	  %s%s%s Caches de projetos · cobertura parcial em %s
+  %s%s%s Project caches · skipped %s slow/incomplete %s	  %s%s%s Caches de projetos · %s %s lentos/incompletos ignorados
+  %s%s%s Python bytecode cache · %s%s · %s%s, %s	  %s%s%s Cache de bytecode do Python · %s%s · %s%s, %s
+  %s%s%s Python bytecode cache · %s%s · %s%s, %s %sdry%s	  %s%s%s Cache de bytecode do Python · %s%s · %s%s, %s %sprévia%s
+  %s%s%s Python bytecode cache · %s%s · %s%s, %s %sdry, %s skipped%s	  %s%s%s Cache de bytecode do Python · %s%s · %s%s, %s %sprévia, %s ignorados%s
+  %s%s%s Python bytecode cache · %s%s · %s%s, %s, %s skipped	  %s%s%s Cache de bytecode do Python · %s%s · %s%s, %s, %s ignorados
+  %s%s%s Review these mounted images and detach any you no longer need	  %s%s%s Revise estas imagens montadas e desmonte as que não precisa mais
+  %s%s%s Rust dependency cache · stopped (process state unknown)	  %s%s%s Cache de dependências do Rust · interrompido (estado do processo desconhecido)
+  %s%s%s Sandboxed app caches%s · %s	  %s%s%s Caches de apps em sandbox%s · %s
+  %s%s%s Sandboxed app caches%s · %s %sdry%s	  %s%s%s Caches de apps em sandbox%s · %s %sprévia%s
+  %s%s%s Sandboxed app caches%s · %scleaned%s	  %s%s%s Caches de apps em sandbox%s · %slimpo%s
+  %s%s%s Sandboxed app caches%s · %sdry%s	  %s%s%s Caches de apps em sandbox%s · %sprévia%s
+  %s%s%s Simulator caches · skipped (process state unknown)	  %s%s%s Caches de simuladores · ignorados (estado do processo desconhecido)
+  %s%s%s Skipped: No permission to access Application Support	  %s%s%s Ignorado: sem permissão para acessar Application Support
+  %s%s%s Skipped: No permission to access Library folders	  %s%s%s Ignorado: sem permissão para acessar as pastas da Biblioteca
+  %s%s%s Skipped: Unable to scan installed applications	  %s%s%s Ignorado: não foi possível verificar os apps instalados
+  %s%s%s Skipping active download: %s	  %s%s%s Ignorando download ativo: %s
+  %s%s%s Skipping incomplete download (open-file check unavailable): %s	  %s%s%s Ignorando download incompleto (verificação de arquivos abertos indisponível): %s
+  %s%s%s Skipping incomplete download after final open-file check: %s	  %s%s%s Ignorando download incompleto após a verificação final de arquivos abertos: %s
+  %s%s%s Spotlight index rebuild · skipped (admin access required)	  %s%s%s Reconstrução do índice do Spotlight · ignorada (requer acesso de administrador)
+  %s%s%s Spotlight indexing is disabled	  %s%s%s A indexação do Spotlight está desativada
+  %s%s%s Spotlight search is slow, rebuilding index, may take 1-2 hours	  %s%s%s A busca do Spotlight está lenta, reconstruindo o índice; pode levar 1-2 horas
+  %s%s%s Spotlight search rules changed or could not be read; kept	  %s%s%s As regras de busca do Spotlight mudaram ou não puderam ser lidas; mantidas
+  %s%s%s Spotlight speed check failed (%s probe(s))	  %s%s%s A verificação de velocidade do Spotlight falhou (%s teste(s))
+  %s%s%s Stale login item · %s · %s%s: %s · review before removing%s	  %s%s%s Item de login antigo · %s · %s%s: %s · revise antes de remover%s
+  %s%s%s Steam launcher only; game files managed by Steam are not included	  %s%s%s Apenas o launcher do Steam; os arquivos de jogos gerenciados pelo Steam não estão incluídos
+  %s%s%s Sustained for its whole lifetime; if it is not doing real work: %skill -TERM %s%s	  %s%s%s Contínuo durante toda a execução; se não estiver fazendo trabalho útil: %skill -TERM %s%s
+  %s%s%s System cleanup · %stime limit reached, skipped remaining slow scans%s	  %s%s%s Limpeza do sistema · %slimite de tempo atingido, verificações lentas restantes ignoradas%s
+  %s%s%s T3 Code caches · skipped (process state unknown)	  %s%s%s Caches do T3 Code · ignorados (estado do processo desconhecido)
+  %s%s%s Tart caches · prune failed	  %s%s%s Caches do Tart · a limpeza falhou
+  %s%s%s Tart caches · pruned	  %s%s%s Caches do Tart · limpos
+  %s%s%s Tart caches · pruned, %s reclaimed	  %s%s%s Caches do Tart · limpos, %s recuperados
+  %s%s%s Tart caches · skipped (process state unknown)	  %s%s%s Caches do Tart · ignorados (estado do processo desconhecido)
+  %s%s%s Tart caches · skipped (whitelist)	  %s%s%s Caches do Tart · ignorados (lista de proteção)
+  %s%s%s Tart caches · stopped (process state unknown)	  %s%s%s Caches do Tart · interrompido (estado do processo desconhecido)
+  %s%s%s Tart caches · would prune items older than %s days	  %s%s%s Caches do Tart · limparia itens com mais de %s dias
+  %s%s%s Tart caches · would prune items older than %s days (%s)	  %s%s%s Caches do Tart · limparia itens com mais de %s dias (%s)
+  %s%s%s Tart caches · would skip (whitelist)	  %s%s%s Caches do Tart · seriam ignorados (lista de proteção)
+  %s%s%s Time Machine backups · %sscan incomplete, skipped remaining cleanup%s	  %s%s%s Backups do Time Machine · %sverificação incompleta, limpeza restante ignorada%s
+  %s%s%s Time Machine backups · %sscan unavailable, skipped cleanup%s	  %s%s%s Backups do Time Machine · %sverificação indisponível, limpeza ignorada%s
+  %s%s%s Timed out on %s databases	  %s%s%s Tempo esgotado em %s bancos de dados
+  %s%s%s Trash · %s could not be removed	  %s%s%s Lixeira · %s não puderam ser removidos
+  %s%s%s Trash · emptied, %s	  %s%s%s Lixeira · esvaziada, %s
+  %s%s%s Trash · removed %s, %s could not be removed	  %s%s%s Lixeira · %s removidos, %s não puderam ser removidos
+  %s%s%s Trash · skipped, grant Full Disk Access to your terminal	  %s%s%s Lixeira · ignorada, conceda Acesso Total ao Disco ao seu terminal
+  %s%s%s Trash · would empty, %s	  %s%s%s Lixeira · seria esvaziada, %s
+  %s%s%s User app cache · stopped (DENO_DIR unresolved)	  %s%s%s Cache de apps do usuário · interrompido (DENO_DIR não resolvido)
+  %s%s%s User app cache · stopped (Deno root changed during cleanup)	  %s%s%s Cache de apps do usuário · interrompido (raiz do Deno mudou durante a limpeza)
+  %s%s%s Virtual machine holding %s	  %s%s%s Máquina virtual ocupando %s
+  %s%s%s Virtual machine holding %s with no running containers (likely Docker Desktop)	  %s%s%s Máquina virtual ocupando %s sem contêineres em execução (provavelmente Docker Desktop)
+  %s%s%s Virtual machine using %s%s	  %s%s%s Máquina virtual usando %s%s
+  %s%s%s Would clean %s mail attachments older than %sd, about %sMB	  %s%s%s Limparia %s anexos de e-mail com mais de %sd, cerca de %sMB
+  %s%s%s Would clean %s stale Codex crash reports older than %sd, about %sMB	  %s%s%s Limparia %s relatórios de falha antigos do Codex com mais de %sd, cerca de %sMB
+  %s%s%s Would clean %s, about %s	  %s%s%s Limparia %s, cerca de %s
+  %s%s%s Would offer detach for %s mounted image(s)	  %s%s%s Ofereceria desmontar %s imagem(ns) montada(s)
+  %s%s%s Would remove override: %s	  %s%s%s Removeria a substituição: %s
+  %s%s%s Xcode DerivedData · %s %s, %s	  %s%s%s Xcode DerivedData · %s %s, %s
+  %s%s%s Xcode DerivedData · %s %s, %s %sdry%s	  %s%s%s Xcode DerivedData · %s %s, %s %sprévia%s
+  %s%s%s Xcode DerivedData · skipped (process state unknown)	  %s%s%s Xcode DerivedData · ignorado (estado do processo desconhecido)
+  %s%s%s Xcode DerivedData · stopped (%s)	  %s%s%s Xcode DerivedData · interrompido (%s)
+  %s%s%s Xcode Simulator system cache · could not remove %s entries	  %s%s%s Cache de sistema do Simulador do Xcode · não foi possível remover %s entradas
+  %s%s%s Xcode Simulator system cache · removed %s (%s)	  %s%s%s Cache de sistema do Simulador do Xcode · %s removidos (%s)
+  %s%s%s Xcode Simulator system cache · removed %s (%s), skipped %s protected	  %s%s%s Cache de sistema do Simulador do Xcode · %s removidos (%s), %s protegidos ignorados
+  %s%s%s Xcode Simulator system cache · skipped %s protected	  %s%s%s Cache de sistema do Simulador do Xcode · %s protegidos ignorados
+  %s%s%s Xcode Simulator system cache · skipped %s protected, none removed	  %s%s%s Cache de sistema do Simulador do Xcode · %s protegidos ignorados, nada removido
+  %s%s%s Xcode Simulator system cache · skipped (process state unknown)	  %s%s%s Cache de sistema do Simulador do Xcode · ignorado (estado do processo desconhecido)
+  %s%s%s Xcode Simulator system cache · skipped (sudo denied)	  %s%s%s Cache de sistema do Simulador do Xcode · ignorado (sudo negado)
+  %s%s%s Xcode Simulator system cache · stopped (%s)	  %s%s%s Cache de sistema do Simulador do Xcode · interrompido (%s)
+  %s%s%s Xcode Simulator system cache · would remove %s entries (%s)	  %s%s%s Cache de sistema do Simulador do Xcode · removeria %s entradas (%s)
+  %s%s%s Xcode XCTestDevices · skipped (process state unknown)	  %s%s%s Xcode XCTestDevices · ignorado (estado do processo desconhecido)
+  %s%s%s Xcode build products/DerivedData · stopped (process state unknown)	  %s%s%s Produtos de build/DerivedData do Xcode · interrompido (estado do processo desconhecido)
+  %s%s%s Xcode cache/build products · skipped (process state unknown)	  %s%s%s Cache/produtos de build do Xcode · ignorados (estado do processo desconhecido)
+  %s%s%s Xcode documentation cache · could not remove %s old indexes	  %s%s%s Cache de documentação do Xcode · não foi possível remover %s índices antigos
+  %s%s%s Xcode documentation cache · no items removed	  %s%s%s Cache de documentação do Xcode · nenhum item removido
+  %s%s%s Xcode documentation cache · removed %s old indexes	  %s%s%s Cache de documentação do Xcode · %s índices antigos removidos
+  %s%s%s Xcode documentation cache · skipped %s protected items	  %s%s%s Cache de documentação do Xcode · %s itens protegidos ignorados
+  %s%s%s Xcode documentation cache · skipped (process state unknown)	  %s%s%s Cache de documentação do Xcode · ignorado (estado do processo desconhecido)
+  %s%s%s Xcode documentation cache · skipped (sudo denied)	  %s%s%s Cache de documentação do Xcode · ignorado (sudo negado)
+  %s%s%s Xcode documentation cache · stopped (%s)	  %s%s%s Cache de documentação do Xcode · interrompido (%s)
+  %s%s%s Xcode unavailable simulators cleanup failed%s	  %s%s%s A limpeza de simuladores indisponíveis do Xcode falhou%s
+  %s%s%s Xcode unavailable simulators · DEVELOPER_DIR has no simctl	  %s%s%s Simuladores indisponíveis do Xcode · DEVELOPER_DIR não tem simctl
+  %s%s%s Xcode unavailable simulators · cleanup completed, %s	  %s%s%s Simuladores indisponíveis do Xcode · limpeza concluída, %s
+  %s%s%s Xcode unavailable simulators · cleanup completed, unable to verify remaining devices	  %s%s%s Simuladores indisponíveis do Xcode · limpeza concluída, não foi possível verificar os dispositivos restantes
+  %s%s%s Xcode unavailable simulators · cleanup timed out	  %s%s%s Simuladores indisponíveis do Xcode · a limpeza excedeu o tempo
+  %s%s%s Xcode unavailable simulators · multiple Xcode apps found; set DEVELOPER_DIR	  %s%s%s Simuladores indisponíveis do Xcode · vários apps do Xcode encontrados; defina DEVELOPER_DIR
+  %s%s%s Xcode unavailable simulators · removed %s, %s	  %s%s%s Simuladores indisponíveis do Xcode · %s removidos, %s
+  %s%s%s Xcode unavailable simulators · simctl could not be resolved	  %s%s%s Simuladores indisponíveis do Xcode · não foi possível localizar o simctl
+  %s%s%s Xcode unavailable simulators · simctl probe failed (exit=%s)	  %s%s%s Simuladores indisponíveis do Xcode · teste do simctl falhou (saída=%s)
+  %s%s%s Xcode unavailable simulators · simctl probe timed out	  %s%s%s Simuladores indisponíveis do Xcode · teste do simctl excedeu o tempo
+  %s%s%s Xcode unavailable simulators · would clean %s, %s	  %s%s%s Simuladores indisponíveis do Xcode · limparia %s, %s
+  %s%s%s conda index/tarball/log caches · skipped (whitelist)	  %s%s%s Caches de índice/tarball/log do conda · ignorados (lista de proteção)
+  %s%s%s conda index/tarball/log caches · would skip (whitelist)	  %s%s%s Caches de índice/tarball/log do conda · seriam ignorados (lista de proteção)
+  %s%s%s mise cache · would clean	  %s%s%s Cache do mise · seria limpo
+  %s%s%s mise cache · would skip (whitelist)	  %s%s%s Cache do mise · seria ignorado (lista de proteção)
+  %s%s%s pnpm cache · would skip (pnpm busy)	  %s%s%s Cache do pnpm · seria ignorado (pnpm ocupado)
+  %s%s%s sqlite3 not available	  %s%s%s sqlite3 não disponível
+  %s(%s free)%s	  %s(%s livres)%s
+  %s-%s %s%s, not in your config%s	  %s-%s %s%s, não está na sua configuração%s
+  %s-%s Database optimization already optimal, sqlite3 unavailable	  %s-%s Otimização dos bancos de dados já ideal, sqlite3 indisponível
+  %s-%s Database optimization unavailable, process probe unavailable	  %s-%s Otimização dos bancos de dados indisponível, verificação de processos indisponível
+  %s-%s Login items unavailable (snapshot timed out)	  %s-%s Itens de login indisponíveis (captura excedeu o tempo)
+  %s-%s Notification Center database unavailable (no supported path)	  %s-%s Banco de dados da Central de Notificações indisponível (nenhum caminho suportado)
+  %s-%s Quarantine cleanup skipped, sqlite3 unavailable	  %s-%s Limpeza de quarentena ignorada, sqlite3 indisponível
+  %s-%s Shared file lists not readable (check directory permissions and Full Disk Access)	  %s-%s Listas de arquivos compartilhados ilegíveis (verifique as permissões da pasta e o Acesso Total ao Disco)
+  %sFilter:%s %s%s  %s(%d matches)%s\n\n	  %sFiltro:%s %s%s  %s(%d resultados)%s\n\n
+  %sIndexing will continue in background%s	  %sA indexação continuará em segundo plano%s
+  %sbrew upgrade spaceclean%s	  %sbrew upgrade spaceclean%s
+  --debug           Show detailed operation logs	  --debug           Mostra logs detalhados das operações
+  --debug           Show why apps were skipped	  --debug           Mostra por que apps foram ignorados
+  --debug         Enable debug logging	  --debug         Ativa logs de depuração
+  --dry-run         Preview Touch ID changes without modifying sudo config	  --dry-run         Prévia das mudanças do Touch ID sem alterar a configuração do sudo
+  --dry-run         Preview app uninstallation without making changes	  --dry-run         Prévia da desinstalação sem fazer alterações
+  --dry-run         Preview installer cleanup without making changes	  --dry-run         Prévia da limpeza de instaladores sem fazer alterações
+  --dry-run       Preview purge actions without making changes	  --dry-run       Prévia das ações de purge sem fazer alterações
+  --dry-run, -n     List apps and reclaimable space without changes	  --dry-run, -n     Lista apps e espaço recuperável sem alterações
+  --dry-run, -n     Preview cleanup without making changes	  --dry-run, -n     Prévia da limpeza sem fazer alterações
+  --dry-run, -n     Preview optimization without making changes	  --dry-run, -n     Prévia da otimização sem fazer alterações
+  --external PATH   Clean OS metadata from a mounted external volume	  --external PATH   Limpa metadados do sistema de um volume externo montado
+  --include-empty Show zero-size project artifact directories	  --include-empty Mostra pastas de artefatos de projeto com tamanho zero
+  --interval DURATION             With --watch, collection interval (default 1s)	  --interval DURATION             Com --watch, intervalo de coleta (padrão 1s)
+  --json                          Output one metrics snapshot as JSON	  --json                          Gera uma captura de métricas em JSON
+  --json           Output history as JSON	  --json           Gera o histórico em JSON
+  --json          Output the analysis as JSON instead of the interactive TUI	  --json          Gera a análise em JSON em vez da interface interativa
+  --keep-data       Start with no personal data selected; press D to choose	  --keep-data       Começa sem dados pessoais selecionados; pressione D para escolher
+  --limit N        Show the most recent N entries, 1-200	  --limit N        Mostra os N registros mais recentes, 1-200
+  --list            List installed apps with the exact name sc uninstall accepts	  --list            Lista os apps instalados com o nome exato que sc uninstall aceita
+  --nightly         Install latest unreleased main branch build	  --nightly         Instala a build mais recente não lançada da branch main
+  --paths         Edit custom scan directories	  --paths         Edita as pastas de varredura personalizadas
+  --permanent       Bypass macOS Trash and rm -rf immediately	  --permanent       Ignora a Lixeira do macOS e apaga com rm -rf imediatamente
+  --proc-cpu-alerts               Enable high-CPU process alerts (default true)	  --proc-cpu-alerts               Ativa alertas de processos com CPU alta (padrão true)
+  --proc-cpu-threshold PERCENT    Alert above this CPU percent (default 100)	  --proc-cpu-threshold PERCENT    Alerta acima deste percentual de CPU (padrão 100)
+  --proc-cpu-window DURATION      Time above the threshold before alerting (default 5m)	  --proc-cpu-window DURATION      Tempo acima do limite antes de alertar (padrão 5m)
+  --watch                         Stream snapshots as newline-delimited JSON	  --watch                         Transmite capturas como JSON delimitado por linha
+  --whitelist       Manage protected items	  --whitelist       Gerencia itens protegidos
+  --whitelist       Manage protected paths	  --whitelist       Gerencia caminhos protegidos
+  --whitelist       Not supported for uninstall (use clean/optimize)	  --whitelist       Não suportado no uninstall (use clean/optimize)
+  --with-data       Start with all personal data selected; press D to keep any	  --with-data       Começa com todos os dados pessoais selecionados; pressione D para manter algum
+  --yes           Confirm unattended cleanup of eligible artifacts	  --yes           Confirma a limpeza automática dos artefatos elegíveis
+  -f, --force       Force reinstall latest stable version	  -f, --force       Força a reinstalação da última versão estável
+  -h, --help                      Show this help message	  -h, --help                      Mostra esta ajuda
+  -h, --help        Show this help message	  -h, --help        Mostra esta ajuda
+  -h, --help       Show this help message	  -h, --help       Mostra esta ajuda
+  -h, --help      Show this help message	  -h, --help      Mostra esta ajuda
+  -n, --dry-run     Preview Space-Clean removal	  -n, --dry-run     Prévia da remoção do Space-Clean
+  1. Update via Homebrew: %sbrew upgrade spaceclean%s	  1. Atualize via Homebrew: %sbrew upgrade spaceclean%s
+  2. Switch to manual: %sbrew uninstall --force spaceclean%s then re-run this	  2. Mude para instalação manual: %sbrew uninstall --force spaceclean%s e execute isto novamente
+  Empty directory	  Pasta vazia
+  No deletion audit entries yet.\n	  Nenhum registro de exclusão ainda.\n
+  No large files found	  Nenhum arquivo grande encontrado
+  No matches for %q\n	  Nenhum resultado para %q\n
+  No operation history yet.\n	  Nenhum histórico de operações ainda.\n
+  Space-Clean stops because absence could not be verified. Check access to this path before retrying.\n	  O Space-Clean parou porque não foi possível confirmar a ausência. Verifique o acesso a este caminho antes de tentar novamente.\n
+  Space-Clean stops so nothing you protected is cleaned by mistake. Restore /usr/bin/perl before retrying.\n	  O Space-Clean parou para que nada que você protegeu seja limpo por engano. Restaure /usr/bin/perl antes de tentar novamente.\n
+  Space-Clean stops so nothing you protected is cleaned by mistake. Restore this path or its link target before retrying.\n	  O Space-Clean parou para que nada que você protegeu seja limpo por engano. Restaure este caminho ou o destino do link antes de tentar novamente.\n
+  Space-Clean stops so nothing you protected is cleaned by mistake. Run: chmod u+r %q\n	  O Space-Clean parou para que nada que você protegeu seja limpo por engano. Execute: chmod u+r %q\n
+  Space-Clean stops so nothing you protected is cleaned by mistake. Run: chmod u+rx %q\n	  O Space-Clean parou para que nada que você protegeu seja limpo por engano. Execute: chmod u+rx %q\n
+  disable           Disable Touch ID for sudo	  disable           Desativa o Touch ID para sudo
+  enable            Enable Touch ID for sudo	  enable            Ativa o Touch ID para sudo
+  sc                           # Interactive menu	  sc                           # Menu interativo
+  sc --help                    # Show all commands	  sc --help                    # Mostra todos os comandos
+  sc analyze                   # Explore disk usage	  sc analyze                   # Explora o uso do disco
+  sc analyze                 Machine-wide overview	  sc analyze                 Visão geral da máquina
+  sc analyze --json /Volumes Machine-readable output	  sc analyze --json /Volumes Saída legível por máquina
+  sc analyze ~/Library       Scan one directory	  sc analyze ~/Library       Varre uma pasta
+  sc clean                     # Deep cleanup	  sc clean                     # Limpeza profunda
+  sc optimize                  # Check and maintain system	  sc optimize                  # Verifica e mantém o sistema
+  sc status                       Interactive dashboard	  sc status                       Painel interativo
+  sc status                    # Monitor system health	  sc status                    # Monitora a saúde do sistema
+  sc status --json                One machine-readable snapshot	  sc status --json                Uma captura legível por máquina
+  sc status --watch --interval 2s Continuous NDJSON stream	  sc status --watch --interval 2s Fluxo NDJSON contínuo
+  sc touchid                   # Configure Touch ID for sudo	  sc touchid                   # Configura o Touch ID para sudo
+  sc uninstall                   Open interactive app selector	  sc uninstall                   Abre o seletor interativo de apps
+  sc uninstall                 # Remove apps + leftovers	  sc uninstall                 # Remove apps + restos
+  sc uninstall --dry-run slack   Preview Slack uninstallation	  sc uninstall --dry-run slack   Prévia da desinstalação do Slack
+  sc uninstall --list            Show installed apps and the names sc uninstall accepts	  sc uninstall --list            Mostra os apps instalados e os nomes que sc uninstall aceita
+  sc uninstall --with-data slack Uninstall Slack with its data selected	  sc uninstall --with-data slack Desinstala o Slack com seus dados selecionados
+  sc uninstall slack             Uninstall Slack	  sc uninstall slack             Desinstala o Slack
+  sc uninstall slack zoom        Uninstall Slack and Zoom	  sc uninstall slack zoom        Desinstala o Slack e o Zoom
+  sc update                    # Update to latest version	  sc update                    # Atualiza para a última versão
+  status            Show current Touch ID status	  status            Mostra o status atual do Touch ID
+  |  Total: %s	  |  Total: %s
+ (CoreSimulator service issue)	 (problema no serviço CoreSimulator)
+ (boot failure)	 (falha ao iniciar)
+ (device in use)	 (dispositivo em uso)
+ (macOS denied access)	 (o macOS negou acesso)
+ If this shell runs in a sandbox, run sc clean in your own terminal.	 Se este shell roda em uma sandbox, execute sc clean no seu próprio terminal.
+ purgeable	 recuperável
+ · +%d more	 · +%d mais
+ · last successful check	 · última verificação bem-sucedida
+ · no retained process activity	 · nenhuma atividade de processo registrada
+# Categories: %s	# Categorias: %s
+# Items: %s	# Itens: %s
+# Potential cleanup: %s	# Limpeza potencial: %s
+# Summary	# Resumo
+%%s%s%s%s  |  Space Select  |  Enter Confirm  |  A All  |  I Invert  |  Q Quit%s\n	%%s%s%s%s  |  Espaço Seleciona  |  Enter Confirma  |  A Todos  |  I Inverte  |  Q Sai%s\n
+%%s%s%s%s%s%s%sEnter%s%s%sX Skip%s%s%sQ%s\n	%%s%s%s%s%s%s%sEnter%s%s%sX Ignorar%s%s%sQ%s\n
+%%s%sPath:%s %%s\n	%%s%sCaminho:%s %%s\n
+%-6s %s  %s used, %s free	%-6s %s  %s usados, %s livres
+%-6s %s · Avail %s	%-6s %s · Disponível %s
+%.0fW max	%.0fW máx
+%d RPM	%d RPM
+%d cycles	%d ciclos
+%d selected, %s	%d selecionados, %s
+%d. %-*s  %*s  |  Last: %s\n	%d. %-*s  %*s  |  Última: %s\n
+%d. %s  %s  |  Last: %s\n	%d. %s  %s  |  Última: %s\n
+%s %s more failed	%s mais %s falharam
+%s %s, %s/%s in use\n	%s %s, %s/%s em uso\n
+%s (custom path)	%s (caminho personalizado)
+%s Active Whitelist: %s	%s Lista de proteção ativa: %s
+%s Background item still running for %s%s%s, turn it off in %sSystem Settings > Login Items & Extensions%s	%s Item em segundo plano ainda ativo para %s%s%s; desative em %sAjustes do Sistema > Itens de Início e Extensões%s
+%s Check GitHub access and try again.	%s Verifique o acesso ao GitHub e tente novamente.
+%s Check if you can access GitHub, https://github.com	%s Verifique se você consegue acessar o GitHub, https://github.com
+%s Check network connection and try again.	%s Verifique a conexão de rede e tente novamente.
+%s Connection timed out. Try again or check firewall.	%s A conexão excedeu o tempo. Tente novamente ou verifique o firewall.
+%s Could not resolve host. Check DNS or network connection.	%s Não foi possível resolver o host. Verifique o DNS ou a conexão de rede.
+%s Dawn cache	%s cache do Dawn
+%s Failed to connect. Check network or proxy settings.	%s Falha ao conectar. Verifique a rede ou as configurações de proxy.
+%s Failed: %s%s%s %s	%s Falhou: %s%s%s %s
+%s GPU cache	%s cache de GPU
+%s HTTP 404 Not Found. The installer may have moved.	%s HTTP 404 Não encontrado. O instalador pode ter mudado de lugar.
+%s Install curl with: %sbrew install curl%s	%s Instale o curl com: %sbrew install curl%s
+%s Kept %s system-level %s, which Space-Clean never removes	%s %s %s de nível de sistema mantidos; o Space-Clean nunca os remove
+%s Run %ssc update%s from a terminal, or cache credentials first: %ssudo -v && sc update%s	%s Execute %ssc update%s em um terminal, ou guarde as credenciais antes: %ssudo -v && sc update%s
+%s Still running during uninstall, files removed but process kept alive: %s%s%s	%s Ainda em execução durante a desinstalação; arquivos removidos, mas o processo continua ativo: %s%s%s
+%s System  %%s/%%s GB RAM | %%s/%%s GB Disk | Uptime %%sd\n	%s Sistema  %%s/%%s GB RAM | %%s/%%s GB Disco | Ligado há %%sd\n
+%s System extensions may remain after removal: %s%s%s	%s Extensões do sistema podem permanecer após a remoção: %s%s%s
+%s To explicitly reinstall anyway: %ssc update --nightly --force%s	%s Para reinstalar mesmo assim: %ssc update --nightly --force%s
+%s To remove Space-Clean: nix profile remove spaceclean or remove from your Nix configuration\n	%s Para remover o Space-Clean: nix profile remove spaceclean ou remova da sua configuração do Nix\n
+%s To try main: brew uninstall spaceclean && brew install --HEAD spaceclean\n	%s Para testar a main: brew uninstall spaceclean && brew install --HEAD spaceclean\n
+%s To update Space-Clean: nix profile upgrade spaceclean, or update the Space-Clean input in your Nix configuration\n	%s Para atualizar o Space-Clean: nix profile upgrade spaceclean, ou atualize a entrada do Space-Clean na sua configuração do Nix\n
+%s Try again later or use: %ssc update --nightly%s	%s Tente mais tarde ou use: %ssc update --nightly%s
+%s Try again with: %ssc update%s	%s Tente novamente com: %ssc update%s
+%s WebGPU cache	%s cache do WebGPU
+%s browser cache	%s cache do navegador
+%s cannot be removed safely by Space-Clean from this location	%s não pode ser removido com segurança pelo Space-Clean deste local
+%s cannot be trusted for a privileged write	%s não é confiável para uma escrita privilegiada
+%s carries an ACL that grants access beyond its mode	%s tem uma ACL que concede acesso além das suas permissões
+%s code cache	%s cache de código
+%s could not be inspected, so it cannot be cleared for a privileged write	%s não pôde ser inspecionado, então não pode ser liberado para uma escrita privilegiada
+%s high CPU	%s com CPU alta
+%s is a symlink, so a privileged write through it cannot be trusted	%s é um link simbólico, então uma escrita privilegiada por ele não é confiável
+%s is not in your PATH	%s não está no seu PATH
+%s is not owned by root, so a privileged write there cannot be trusted	%s não pertence ao root, então uma escrita privilegiada ali não é confiável
+%s is owned by neither root nor you	%s não pertence ao root nem a você
+%s is writable by someone other than root	%s pode ser alterado por alguém além do root
+%s memory pressure	%s com pressão de memória
+%s requires the official %s uninstaller	%s requer o desinstalador oficial de %s
+%s scanning	%s verificando
+%s%d local %s · snapshot-only space is not listed below%s%s\n	%s%d %s locais · o espaço só de snapshots não aparece abaixo%s%s\n
+%s%s Cleanup legacy configuration%s	%s%s Configuração antiga limpa%s
+%s%s DRY RUN MODE%s, No app files or settings will be modified	%s%s MODO PRÉVIA%s, nenhum arquivo ou configuração de app será alterado
+%s%s DRY RUN MODE%s, No apps will be changed	%s%s MODO PRÉVIA%s, nenhum app será alterado
+%s%s DRY RUN MODE%s, No files will be modified\n	%s%s MODO PRÉVIA%s, nenhum arquivo será alterado\n
+%s%s DRY RUN MODE%s, No installer files will be removed	%s%s MODO PRÉVIA%s, nenhum arquivo de instalador será removido
+%s%s DRY RUN MODE%s, No project artifacts will be removed	%s%s MODO PRÉVIA%s, nenhum artefato de projeto será removido
+%s%s DRY RUN MODE%s, No sudo authentication files will be modified	%s%s MODO PRÉVIA%s, nenhum arquivo de autenticação do sudo será alterado
+%s%s DRY RUN MODE%s, no files will be removed	%s%s MODO PRÉVIA%s, nenhum arquivo será removido
+%s%s Quit %s, then run sc slim again%s	%s%s Feche %s e execute sc slim novamente%s
+%s%s System caches need sudo, run %ssudo -v && sc clean --dry-run%s for full preview%s	%s%s Os caches do sistema precisam de sudo; execute %ssudo -v && sc clean --dry-run%s para a prévia completa%s
+%s%s Target files: %s and/or %s%s	%s%s Arquivos alvo: %s e/ou %s%s
+%s%s Touch ID disabled%s	%s%s Touch ID desativado%s
+%s%s Touch ID disabled, removed from sudo_local%s	%s%s Touch ID desativado, removido do sudo_local%s
+%s%s Touch ID is already enabled%s	%s%s O Touch ID já está ativado%s
+%s%s Touch ID is already enabled, no changes needed%s	%s%s O Touch ID já está ativado, nenhuma alteração necessária%s
+%s%s Use --dry-run to preview, --whitelist to manage protected paths%s	%s%s Use --dry-run para ver uma prévia, --whitelist para gerenciar caminhos protegidos%s
+%s%s%%s%s  %s%%d/%%d selected%s\n	%s%s%%s%s  %s%%d/%%d selecionados%s\n
+%s%s%s %s  %sEnter%s confirm, %sESC%s cancel: 	%s%s%s %s  %sEnter%s confirma, %sESC%s cancela:
+%s%s%s %s Remaining cleanup was skipped.	%s%s%s %s O restante da limpeza foi ignorado.
+%s%s%s %s | Free space: %s	%s%s%s %s | Espaço livre: %s
+%s%s%s %s%s, Touch ID or password%s	%s%s%s %s%s, Touch ID ou senha%s
+%s%s%s %sGrant Full Disk Access to your terminal in System Settings for best results%s	%s%s%s %sConceda Acesso Total ao Disco ao seu terminal em Ajustes do Sistema para melhores resultados%s
+%s%s%s A file check timed out, so later selections were left in place. Retry sc installer.	%s%s%s Uma verificação de arquivo excedeu o tempo, então as seleções seguintes foram mantidas. Execute sc installer novamente.
+%s%s%s Admin access already available	%s%s%s Acesso de administrador já disponível
+%s%s%s Admin access available, system preview included	%s%s%s Acesso de administrador disponível, prévia do sistema incluída
+%s%s%s Admin access granted	%s%s%s Acesso de administrador concedido
+%s%s%s Already on latest nightly, %s	%s%s%s Já está na nightly mais recente, %s
+%s%s%s Already on latest version, %s	%s%s%s Já está na versão mais recente, %s
+%s%s%s Check %sSystem Settings > General > Login Items & Extensions%s to remove leftover extensions	%s%s%s Verifique %sAjustes do Sistema > Geral > Itens de Início e Extensões%s para remover extensões restantes
+%s%s%s Check if awk, sysctl, and df commands are available	%s%s%s Verifique se os comandos awk, sysctl e df estão disponíveis
+%s%s%s Cloud-synced artifacts may also be removed from other devices.	%s%s%s Artefatos sincronizados na nuvem também podem ser removidos de outros dispositivos.
+%s%s%s Configuration updated	%s%s%s Configuração atualizada
+%s%s%s Could not initialize %s	%s%s%s Não foi possível inicializar %s
+%s%s%s Could not inspect %s; kept	%s%s%s Não foi possível inspecionar %s; mantido
+%s%s%s Could not measure %s; skipped	%s%s%s Não foi possível medir %s; ignorado
+%s%s%s Could not save purge paths to %s, using discovered paths for this run	%s%s%s Não foi possível salvar os caminhos de purge em %s; usando os caminhos descobertos nesta execução
+%s%s%s Debug log not writable: %s	%s%s%s Log de depuração sem permissão de escrita: %s
+%s%s%s Disk still %s%% full, run %ssc analyze%s to see the biggest folders	%s%s%s Disco ainda %s%% cheio; execute %ssc analyze%s para ver as maiores pastas
+%s%s%s Dry run complete, no changes made	%s%s%s Prévia concluída, nenhuma alteração feita
+%s%s%s Matched %s app(s):	%s%s%s %s app(s) encontrado(s):
+%s%s%s Missing dependency: bc	%s%s%s Dependência ausente: bc
+%s%s%s Missing optimization handler: %s	%s%s%s Rotina de otimização ausente: %s
+%s%s%s No apps with Intel code to remove	%s%s%s Nenhum app com código Intel para remover
+%s%s%s No installer files to clean	%s%s%s Nenhum arquivo de instalador para limpar
+%s%s%s No old project artifacts to clean	%s%s%s Nenhum artefato de projeto antigo para limpar
+%s%s%s Press %sEnter%s to confirm, %sESC%s to cancel: 	%s%s%s Pressione %sEnter%s para confirmar, %sESC%s para cancelar:
+%s%s%s Press %sEnter%s to continue: 	%s%s%s Pressione %sEnter%s para continuar:
+%s%s%s Press %sEnter%s to disable, %sQ%s to quit: 	%s%s%s Pressione %sEnter%s para desativar, %sQ%s para sair: 
+%s%s%s Press %sEnter%s to enable, %sQ%s to quit: 	%s%s%s Pressione %sEnter%s para ativar, %sQ%s para sair: 
+%s%s%s Press Enter to continue, or Space to skip	%s%s%s Pressione Enter para continuar, ou Espaço para pular
+%s%s%s Project discovery was incomplete; using completed roots without saving them. Run sc purge --paths to review search paths.	%s%s%s A descoberta de projetos ficou incompleta; usando as raízes concluídas sem salvá-las. Execute sc purge --paths para revisar os caminhos de busca.
+%s%s%s Protected items found	%s%s%s Itens protegidos encontrados
+%s%s%s Quit the app to free its in-memory copy; reinstalling before quitting may behave oddly	%s%s%s Feche o app para liberar a cópia em memória; reinstalar antes de fechar pode causar comportamento estranho
+%s%s%s Remove %s %s, %s%s  %sEnter%s confirm, %sESC%s cancel: 	%s%s%s Remover %s %s, %s%s  %sEnter%s confirma, %sESC%s cancela:
+%s%s%s Repaired stale launcher, now pointing at the current Homebrew install	%s%s%s Launcher desatualizado reparado; agora aponta para a instalação atual do Homebrew
+%s%s%s Selected %s apps:	%s%s%s %s apps selecionados:
+%s%s%s Skipped %s (activity changed after review)	%s%s%s %s ignorado (a atividade mudou após a revisão)
+%s%s%s Skipped %s (could not inspect contents; re-run sc purge to review it again)	%s%s%s %s ignorado (não foi possível inspecionar o conteúdo; execute sc purge novamente para revisar)
+%s%s%s Skipped %s (final removal check failed; re-run sc purge to review it again)	%s%s%s %s ignorado (a verificação final da remoção falhou; execute sc purge novamente para revisar)
+%s%s%s Skipped %s (in use; stop what has it open, then run sc purge again)	%s%s%s %s ignorado (em uso; feche o que o mantém aberto e execute sc purge novamente)
+%s%s%s Skipped %s (path changed after review)	%s%s%s %s ignorado (o caminho mudou após a revisão)
+%s%s%s Skipped %s (referenced by a LaunchAgent; unload or update the plist, then run sc purge again)	%s%s%s %s ignorado (referenciado por um LaunchAgent; descarregue ou atualize o plist e execute sc purge novamente)
+%s%s%s Skipped %s (scan root changed after review)	%s%s%s %s ignorado (a raiz da varredura mudou após a revisão)
+%s%s%s Skipped %s (scan root target changed after review)	%s%s%s %s ignorado (o destino da raiz da varredura mudou após a revisão)
+%s%s%s Skipped %s cloud-synced %s in non-interactive mode (confirmation required)	%s%s%s %s %s sincronizados na nuvem ignorados no modo não interativo (requer confirmação)
+%s%s%s Skipped %s project scan %s because scanning did not complete:	%s%s%s %s %s de projetos ignoradas porque a varredura não terminou:
+%s%s%s System caches need sudo. %sEnter%s continue, %sSpace%s skip: 	%s%s%s Os caches do sistema precisam de sudo. %sEnter%s continua, %sEspaço%s pula:
+%s%s%s Touch ID is enabled for sudo	%s%s%s O Touch ID está ativado para sudo
+%s%s%s Touch ID is not configured for sudo	%s%s%s O Touch ID não está configurado para sudo
+%s%s%s Unable to create a safe cleanup preview file	%s%s%s Não foi possível criar um arquivo seguro de prévia da limpeza
+%s%s%s Unknown action: %s	%s%s%s Ação desconhecida: %s
+%s%s%s Updated to %s	%s%s%s Atualizado para %s
+%s%s%s Updated to %s, %s	%s%s%s Atualizado para %s, %s
+%s%s%s Updated to latest version, %s	%s%s%s Atualizado para a versão mais recente, %s
+%s%s%s User app cache	%s%s%s Cache de apps do usuário
+%s%s%s%s Analyzing disk usage...\n\n	%s%s%s%s Analisando o uso do disco...\n\n
+%s%s%s%s Moving to Trash, please wait...\n	%s%s%s%s Movendo para a Lixeira, aguarde...\n
+%s%s%s%s Moving to Trash: %s%s items%s moved, please wait...\n	%s%s%s%s Movendo para a Lixeira: %s%s itens%s movidos, aguarde...\n
+%s%s%s%s Scanning%s: %s%s files%s, %s%s dirs%s, %s%s%s	%s%s%s%s Verificando%s: %s%s arquivos%s, %s%s pastas%s, %s%s%s
+%s%s%s%s | Space | Enter Save | Q Cancel%s\n	%s%s%s%s | Espaço | Enter Salva | Q Cancela%s\n
+%s%sNo items available%s\n	%s%sNenhum item disponível%s\n
+%s%sQ%s Quit\n	%s%sQ%s Sair\n
+%s, %s, %s and %s more	%s, %s, %s e mais %s
+%s, try with sudo	%s, tente com sudo
+%sAnalyze Disk%s  %s%s%s	%sAnalisar Disco%s  %s%s%s
+%sAnalyze Disk%s%s\n	%sAnalisar Disco%s%s\n
+%sApp bundle: only the bundle moves to Trash. Use %s to also remove its support files.%s\n	%sPacote do app: apenas o pacote vai para a Lixeira. Use %s para remover também os arquivos de suporte.%s\n
+%sAuthentication failed%s, continuing with user-level cleanup	%sFalha na autenticação%s, continuando com a limpeza no nível do usuário
+%sCancelled, no changes saved%s	%sCancelado, nenhuma alteração salva%s
+%sChecking application list...%s	%sVerificando a lista de aplicativos...%s
+%sClean External Volume%s	%sLimpar Volume Externo%s
+%sClean Your Mac%s	%sLimpar Seu Mac%s
+%sCleaning files for %s...	%sLimpando arquivos de %s...
+%sCleaning system files for %s...	%sLimpando arquivos de sistema de %s...
+%sConfig File:%s %s	%sArquivo de configuração:%s %s
+%sCurrent Scan Paths:%s	%sCaminhos de varredura atuais:%s
+%sDebug session log saved to:%s %s	%sLog da sessão de depuração salvo em:%s %s
+%sDefault Paths:%s	%sCaminhos padrão:%s
+%sDry Run Mode%s, Preview only, no deletions	%sModo Prévia%s, apenas visualização, nada será apagado
+%sFiles to be removed:%s	%sArquivos a remover:%s
+%sFirst run: discovering project directories...%s	%sPrimeira execução: descobrindo pastas de projetos...%s
+%sFirst-time setup%s	%sConfiguração inicial%s
+%sInstall with: %sbrew install bc%s	%sInstale com: %sbrew install bc%s
+%sInstaller scan %s%s; no files selected	%sVarredura de instaladores %s%s; nenhum arquivo selecionado
+%sMove to Trash:%s %d items, %s  %sPress Enter to confirm  |  ESC cancel%s\n	%sMover para a Lixeira:%s %d itens, %s  %sPressione Enter para confirmar  |  ESC cancela%s\n
+%sMove to Trash:%s %s, %s  %sPress Enter to confirm  |  ESC cancel%s\n	%sMover para a Lixeira:%s %s, %s  %sPressione Enter para confirmar  |  ESC cancela%s\n
+%sNo Space-Clean installation detected%s	%sNenhuma instalação do Space-Clean detectada%s
+%sNo artifacts could be prepared for review%s	%sNenhum artefato pôde ser preparado para revisão%s
+%sNo artifacts found in the completed project scans%s	%sNenhum artefato encontrado nas varreduras de projetos concluídas%s
+%sNo artifacts found to purge%s	%sNenhum artefato encontrado para remover%s
+%sNo eligible project artifacts to purge%s	%sNenhum artefato de projeto elegível para remover%s
+%sNo items selected%s	%sNenhum item selecionado%s
+%sNo matches\n	%sNenhum resultado\n
+%sOnly the app bundle moves to Trash. Use sc uninstall <App> to also remove support files.%s\n	%sApenas o pacote do app vai para a Lixeira. Use sc uninstall <App> para remover também os arquivos de suporte.%s\n
+%sOriginals move to the Trash. App updates bring the Intel code back.%s	%sOs originais vão para a Lixeira. Atualizações dos apps trazem o código Intel de volta.%s
+%sPerformance diagnosis%s	%sDiagnóstico de desempenho%s
+%sPurge Paths Configuration%s	%sConfiguração dos caminhos de purge%s
+%sPurge Project Artifacts%s	%sRemover Artefatos de Projetos%s
+%sPurge cancelled%s	%sPurge cancelado%s
+%sRe-run with 'sc purge --debug' to inspect the scan failure.%s	%sExecute novamente com 'sc purge --debug' para investigar a falha da varredura.%s
+%sRemove Space-Clean%s, will delete the following:	%sRemover o Space-Clean%s, os seguintes itens serão apagados:
+%sRemove Space-Clean%s, would delete the following:	%sRemover o Space-Clean%s, os seguintes itens seriam apagados:
+%sRemoving %s (%s)...	%sRemovendo %s (%s)...
+%sRun 'sc purge' to clean with new paths%s	%sExecute 'sc purge' para limpar com os novos caminhos%s
+%sRunning apps are skipped, quit them before you confirm.%s	%sApps em execução são ignorados; feche-os antes de confirmar.%s
+%sSave and exit to apply changes. Leave empty to use defaults.%s	%sSalve e saia para aplicar as alterações. Deixe vazio para usar o padrão.%s
+%sSelect Installers to Remove%s%%s %s· %s, %s selected%s\n	%sSelecione os Instaladores a Remover%s%%s %s· %s, %s selecionados%s\n
+%sSelect a location to explore:%s  	%sSelecione um local para explorar:%s
+%sSelect a location to explore:%s\n\n	%sSelecione um local para explorar:%s\n\n
+%sSelected paths:%s	%sCaminhos selecionados:%s
+%sShowing cached results while refreshing...%s\n\n	%sMostrando resultados em cache enquanto atualiza...%s\n\n
+%sSlimming %s...	%sEnxugando %s...
+%sSpace-Clean Purge%s, Clean old project build artifacts	%sSpace-Clean Purge%s, limpa artefatos antigos de build de projetos
+%sSpace-Clean is installed via Homebrew%s	%sO Space-Clean está instalado via Homebrew%s
+%sTip: run %ssc touchid%s to use Touch ID instead of the password%s	%sDica: execute %ssc touchid%s para usar o Touch ID em vez da senha%s
+%sTouch ID is not currently enabled%s	%sO Touch ID não está ativado no momento%s
+%sType to filter  |  Enter Apply  |  Esc Clear  |  Ctrl+C Quit%s\n	%sDigite para filtrar  |  Enter Aplica  |  Esc Limpa  |  Ctrl+C Sai%s\n
+%sUsage:%s sc purge [options]	%sUso:%s sc purge [opções]
+%sUse 'sc purge --paths' to exclude cloud storage roots.%s	%sUse 'sc purge --paths' para excluir as raízes de armazenamento em nuvem.%s
+%sUsing custom config with %s paths%s	%sUsando configuração personalizada com %s caminhos%s
+%sWarning:%s No application found matching '%s'	%sAviso:%s nenhum aplicativo encontrado com '%s'
+%sd ago	%sd atrás
+%sm ago	%sm atrás
+%smacOS will request permissions to access Library folders.%s	%sO macOS vai pedir permissão para acessar as pastas da Biblioteca.%s
+%sw ago	%ssem atrás
+%sy ago	%sa atrás
+%s|%s|optimize_task\n	%s|%s|optimize_task\n
+%s↑↓← | Space Select | / Edit | Esc Clear filter | O Open | P Preview | F File | ⌫ Del | Q Quit%s\n	%s↑↓← | Espaço Seleciona | / Edita | Esc Limpa filtro | O Abre | P Prévia | F Arquivo | ⌫ Apaga | Q Sai%s\n
+%s↑↓← | Space Select | / Filter | R Refresh | O Open | P Preview | F File | ⌫ Del %d | Esc Clear | Q/Ctrl+C Quit%s\n	%s↑↓← | Espaço Seleciona | / Filtra | R Atualiza | O Abre | P Prévia | F Arquivo | ⌫ Apaga %d | Esc Limpa | Q/Ctrl+C Sai%s\n
+%s↑↓← | Space Select | / Filter | R Refresh | O Open | P Preview | F File | ⌫ Del | Esc Back | Q/Ctrl+C Quit%s\n	%s↑↓← | Espaço Seleciona | / Filtra | R Atualiza | O Abre | P Prévia | F Arquivo | ⌫ Apaga | Esc Volta | Q/Ctrl+C Sai%s\n
+%s↑↓←→ | Enter | R Refresh | O Open | P Preview | F File | Esc Back | Q/Ctrl+C Quit%s\n	%s↑↓←→ | Enter | R Atualiza | O Abre | P Prévia | F Arquivo | Esc Volta | Q/Ctrl+C Sai%s\n
+%s↑↓←→ | Enter | Space Select | / Edit | Esc Clear filter | O Open | P Preview | F File | ⌫ Del | Q Quit%s\n	%s↑↓←→ | Enter | Espaço Seleciona | / Edita | Esc Limpa filtro | O Abre | P Prévia | F Arquivo | ⌫ Apaga | Q Sai%s\n
+%s↑↓←→ | Space Select | Enter | / Filter | R Refresh | O Open | P Preview | F File | ⌫ Del %d | Esc Clear | Q/Ctrl+C Quit%s\n	%s↑↓←→ | Espaço Seleciona | Enter | / Filtra | R Atualiza | O Abre | P Prévia | F Arquivo | ⌫ Apaga %d | Esc Limpa | Q/Ctrl+C Sai%s\n
+%s↑↓←→ | Space Select | Enter | / Filter | R Refresh | O Open | P Preview | F File | ⌫ Del %d | T Top %d | Esc Clear | Q/Ctrl+C Quit%s\n	%s↑↓←→ | Espaço Seleciona | Enter | / Filtra | R Atualiza | O Abre | P Prévia | F Arquivo | ⌫ Apaga %d | T Top %d | Esc Limpa | Q/Ctrl+C Sai%s\n
+%s↑↓←→ | Space Select | Enter | / Filter | R Refresh | O Open | P Preview | F File | ⌫ Del | Esc Back | Q/Ctrl+C Quit%s\n	%s↑↓←→ | Espaço Seleciona | Enter | / Filtra | R Atualiza | O Abre | P Prévia | F Arquivo | ⌫ Apaga | Esc Volta | Q/Ctrl+C Sai%s\n
+%s↑↓←→ | Space Select | Enter | / Filter | R Refresh | O Open | P Preview | F File | ⌫ Del | T Top %d | Esc Back | Q/Ctrl+C Quit%s\n	%s↑↓←→ | Espaço Seleciona | Enter | / Filtra | R Atualiza | O Abre | P Prévia | F Arquivo | ⌫ Apaga | T Top %d | Esc Volta | Q/Ctrl+C Sai%s\n
+%s↑↓→ | Enter | R Refresh | O Open | P Preview | F File | Esc/Q Quit%s\n	%s↑↓→ | Enter | R Atualiza | O Abre | P Prévia | F Arquivo | Esc/Q Sai%s\n
+'%s' matches a Homebrew cask brew cannot read; run brew info --cask <cask>, fix or untap it, then retry sc uninstall --debug	'%s' corresponde a um cask do Homebrew que o brew não consegue ler; execute brew info --cask <cask>, corrija ou remova o tap e tente sc uninstall --debug novamente
+, %dGPU	, %dGPU
+1 day	1 dia
+1 month	1 mês
+1 week	1 semana
+1 year	1 ano
+A Homebrew Space-Clean is also installed, but the active launcher is %s	Um Space-Clean do Homebrew também está instalado, mas o launcher ativo é %s
+ALERT	ALERTA
+Accessible rebuildable GPU caches, %s %s	Caches de GPU acessíveis e recriáveis, %s %s
+Address Book photo cache	Cache de fotos dos Contatos
+Admin access cannot be handed to the installer in this environment	O acesso de administrador não pode ser repassado ao instalador neste ambiente
+Admin access denied	Acesso de administrador negado
+Admin access required, blocked in test mode	Acesso de administrador necessário, bloqueado no modo de teste
+Admin access to %s is required but not available	Acesso de administrador a %s é necessário, mas não está disponível
+Admin required for Homebrew casks: %s	Acesso de administrador necessário para casks do Homebrew: %s
+Admin required for system apps: %s	Acesso de administrador necessário para apps do sistema: %s
+Admin required to uninstall selected apps	Acesso de administrador necessário para desinstalar os apps selecionados
+Airmail cache	Cache do Airmail
+Alfred cache	Cache do Alfred
+AliLang security component	Componente de segurança AliLang
+Alibaba Cloud cache	Cache do Alibaba Cloud
+All clear	Tudo certo
+Analyze      Explore disk usage	Analisar     Explorar o uso do disco
+Analyze external drives only	Analisar apenas unidades externas
+Android SDK cache	Cache do Android SDK
+Android Studio cache	Cache do Android Studio
+Android build cache	Cache de build do Android
+Another install or update is running, wait for it to finish and retry	Outra instalação ou atualização está em andamento; aguarde terminar e tente novamente
+Any.do cache	Cache do Any.do
+AnyDesk cache	Cache do AnyDesk
+App Nap disabled globally (NSAppSleepDisabled)	App Nap desativado globalmente (NSAppSleepDisabled)
+App Store app	App da App Store
+App Store cache	Cache do App Store
+App caches	Caches de apps
+App leftovers	Restos de apps
+App updates bring the Intel code back.	Atualizações dos apps trazem o código Intel de volta.
+Apple Configurator temp files	Arquivos temporários do Apple Configurator
+Apple ID cache	Cache do Apple ID
+Apple Intelligence extension cache	Cache de extensões do Apple Intelligence
+Apple Mail cache	Cache do Apple Mail
+Apple Media Services cache	Cache do Apple Media Services
+Apple Media Services temp files	Arquivos temporários do Apple Media Services
+Apple Music cache	Cache do Apple Music
+Apple Podcasts cache	Cache do Apple Podcasts
+Apple Python cache	Cache do Python da Apple
+Apple Silicon code missing	Código Apple Silicon ausente
+Apple Silicon media service cache	Cache do serviço de mídia do Apple Silicon
+Apple Silicon updates	Atualizações do Apple Silicon
+Apple TV cache	Cache do Apple TV
+Apple app	App da Apple
+Apple iWork cache	Cache do Apple iWork
+Application Support	Application Support
+Applied %s%s%s optimizations	%s%s%s otimizações aplicadas
+Applied %s%s%s optimizations, %s	%s%s%s otimizações aplicadas, %s
+Apps & utilities	Apps e utilitários
+Apps protected by ~/.config/spaceclean/whitelist are skipped.	Apps protegidos por ~/.config/spaceclean/whitelist são ignorados.
+Arc Dawn cache	Cache Dawn do Arc
+Arc GPU cache	Cache de GPU do Arc
+Arc GR shader cache	Cache de shaders GR do Arc
+Arc Graphite Dawn cache	Cache Graphite Dawn do Arc
+Arc cache	Cache do Arc
+Arc code cache	Cache de código do Arc
+Arc component CRX cache	Cache de componentes CRX do Arc
+Arc crash reports	Relatórios de falha do Arc
+Arc extensions CRX cache	Cache de extensões CRX do Arc
+Arc shader cache	Cache de shaders do Arc
+Architecture: %s\n	Arquitetura: %s\n
+Aria2 cache	Cache do Aria2
+Associated app not found	App associado não encontrado
+Attempting to uninstall Space-Clean via Homebrew...	Tentando desinstalar o Space-Clean via Homebrew...
+Avail  %s	Livre  %s
+Azure CLI logs	Logs do Azure CLI
+BUNDLE ID	ID DO PACOTE
+Back up now	Faça backup agora
+Baidu Netdisk cache	Cache do Baidu Netdisk
+Battery cycles high	Muitos ciclos de bateria
+Battery health low	Saúde da bateria baixa
+Battle.net app cache	Cache do app Battle.net
+Battle.net cache	Cache do Battle.net
+Bazel cache	Cache do Bazel
+Bear cache	Cache do Bear
+Bilibili cache	Cache do Bilibili
+Blender cache	Cache do Blender
+Bob Translation cache	Cache do Bob Translation
+Box cache	Cache do Box
+Brave Dawn cache	Cache Dawn do Brave
+Brave GPU cache	Cache de GPU do Brave
+Brave GR shader cache	Cache de shaders GR do Brave
+Brave Graphite Dawn cache	Cache Graphite Dawn do Brave
+Brave app cache	Cache do app Brave
+Brave code cache	Cache de código do Brave
+Brave component CRX cache	Cache de componentes CRX do Brave
+Brave crash reports	Relatórios de falha do Brave
+Brave shader cache	Cache de shaders do Brave
+Browser code signature caches, %s items	Caches de assinatura de código de navegadores, %s itens
+BrowserOS Dawn Graphite cache	Cache Dawn Graphite do BrowserOS
+BrowserOS Dawn WebGPU cache	Cache Dawn WebGPU do BrowserOS
+BrowserOS Dawn cache	Cache Dawn do BrowserOS
+BrowserOS GPU cache	Cache de GPU do BrowserOS
+BrowserOS GPU persistent cache	Cache persistente de GPU do BrowserOS
+BrowserOS GR shader cache	Cache de shaders GR do BrowserOS
+BrowserOS HTTP cache	Cache HTTP do BrowserOS
+BrowserOS code cache	Cache de código do BrowserOS
+BrowserOS component cache	Cache de componentes do BrowserOS
+BrowserOS crash reports	Relatórios de falha do BrowserOS
+BrowserOS shader cache	Cache de shaders do BrowserOS
+Building %s from source...	Compilando %s a partir do código-fonte...
+Built %s from source	%s compilado a partir do código-fonte
+By default, uninstalled files go to the macOS Trash so they can be	Por padrão, os arquivos desinstalados vão para a Lixeira do macOS para que possam ser
+C Cores	C Núcleos
+CFNetworkDownload_*.tmp	CFNetworkDownload_*.tmp
+COMMANDS	COMANDOS
+CPAN build artifacts	Artefatos de build do CPAN
+CPU	CPU
+CPU load high	Carga de CPU alta
+CPU temperature high	Temperatura da CPU alta
+Cache	Cache
+Cache credentials first, then retry: sudo -v && sc update	Guarde as credenciais antes e tente novamente: sudo -v && sc update
+Cached view for %s	Visualização em cache de %s
+Cacher logs	Logs do Cacher
+Calculating sizes...	Calculando tamanhos...
+Camo cache	Cache do Camo
+Cancelled	Cancelado
+Cannot access your %s directory: %s\n	Não foi possível acessar sua pasta %s: %s\n
+Cannot inspect your %s path: %s\n	Não foi possível inspecionar seu caminho %s: %s\n
+Cannot inspect your %s: the system Perl runtime is unavailable.\n	Não foi possível inspecionar seu %s: o Perl do sistema está indisponível.\n
+Cannot move %s to Trash, size unknown	Não foi possível mover %s para a Lixeira, tamanho desconhecido
+Cannot read symlink: %s	Não foi possível ler o link simbólico: %s
+Cannot read your %s: %s\n	Não foi possível ler seu %s: %s\n
+Cannot read your %s: invalid path or broken link: %s\n	Não foi possível ler seu %s: caminho inválido ou link quebrado: %s\n
+Cannot select %s, size unknown	Não foi possível selecionar %s, tamanho desconhecido
+Cannot update Homebrew-managed Space-Clean without full installation	Não é possível atualizar o Space-Clean gerenciado pelo Homebrew sem a instalação completa
+Channel: Nightly (%s)\n	Canal: Nightly (%s)\n
+Channel: Nightly\n	Canal: Nightly\n
+Charged	Carregada
+Charging	Carregando
+Charles Proxy cache	Cache do Charles Proxy
+ChatGPT cache	Cache do ChatGPT
+Check if disk needs repair	Verifique se o disco precisa de reparo
+Check mounted volumes and application folders, then try again	Verifique os volumes montados e as pastas de aplicativos e tente novamente
+Check that /bin and /usr/bin are intact, then retry: ls -l /bin/mkdir /usr/bin/lockf	Verifique se /bin e /usr/bin estão intactos e tente novamente: ls -l /bin/mkdir /usr/bin/lockf
+Check that it is still mounted with diskutil info -plist "%s", then retry	Verifique se ainda está montado com diskutil info -plist "%s" e tente novamente
+Check that the external volume is still connected.	Verifique se o volume externo ainda está conectado.
+Check this path's permissions and your terminal's disk access in System Settings.	Verifique as permissões deste caminho e o acesso ao disco do seu terminal em Ajustes do Sistema.
+Check your credentials or restart Terminal	Verifique suas credenciais ou reinicie o Terminal
+Checking %s...	Verificando %s...
+Checking Time Machine configuration...	Verificando a configuração do Time Machine...
+Checking Time Machine status...	Verificando o status do Time Machine...
+Checking Xcode DerivedData...	Verificando o Xcode DerivedData...
+Checking Xcode simulators...	Verificando os simuladores do Xcode...
+Checking backup volumes...	Verificando os volumes de backup...
+Checking bun cache path...	Verificando o caminho do cache do bun...
+Checking for updates...	Verificando atualizações...
+Checking local snapshots...	Verificando os snapshots locais...
+Checking login items...	Verificando os itens de login...
+Checking npm cache path...	Verificando o caminho do cache do npm...
+Checking orphaned system services...	Verificando serviços de sistema órfãos...
+Checking pnpm store path...	Verificando o caminho do store do pnpm...
+Checking project caches...	Verificando os caches de projetos...
+Checking recent activity...	Verificando a atividade recente...
+Checking simulator runtimes...	Verificando os runtimes de simuladores...
+Checking system folders...	Verificando as pastas do sistema...
+Checking unavailable simulators...	Verificando simuladores indisponíveis...
+Choose one:	Escolha uma opção:
+Cinema 4D cache	Cache do Cinema 4D
+CircleCI cache	Cache do CircleCI
+Claude desktop cache	Cache do Claude desktop
+Claude logs	Logs do Claude
+Clean        Free up disk space	Limpar       Liberar espaço em disco
+Clean up disk space by removing caches, logs, temporary files, and app leftovers from already-uninstalled apps.	Libera espaço em disco removendo caches, logs, arquivos temporários e restos de apps já desinstalados.
+CleanShot cache	Cache do CleanShot
+Cleaning %s %d/%d	Limpando %s %d/%d
+Cleaning %s...	Limpando %s...
+Cleaning Finder metadata...	Limpando os metadados do Finder...
+Cleaning GitHub CLI cache...	Limpando o cache do GitHub CLI...
+Cleaning memory exception reports...	Limpando os relatórios de exceção de memória...
+Cleaning old Mail attachments...	Limpando anexos antigos do Mail...
+Cleaning power logs...	Limpando os logs de energia...
+Cleaning rebuildable system service caches...	Limpando caches recriáveis de serviços do sistema...
+Cleaning system caches...	Limpando os caches do sistema...
+Cleaning system crash reports...	Limpando os relatórios de falha do sistema...
+Cleaning system diagnostic logs...	Limpando os logs de diagnóstico do sistema...
+Cleaning system logs...	Limpando os logs do sistema...
+Cleaning third-party system logs...	Limpando os logs de sistema de terceiros...
+Cleanup cancelled	Limpeza cancelada
+Cleanup complete	Limpeza concluída
+Cleanup incomplete	Limpeza incompleta
+Cleanup interrupted	Limpeza interrompida
+Cleanup preview file could not be written safely	Não foi possível gravar com segurança o arquivo de prévia da limpeza
+Clear it, then retry: sudo chmod -N %s	Remova-a e tente novamente: sudo chmod -N %s
+Cloning Space-Clean source...	Clonando o código-fonte do Space-Clean...
+Close it, then retry: sudo chmod go-w %s	Feche-o e tente novamente: sudo chmod go-w %s
+Cloud & Office	Nuvem e Office
+Cloud & Office cleanup failed with exit code %s	A limpeza de Nuvem e Office falhou com o código de saída %s
+CloudShell / AliEntSafe	CloudShell / AliEntSafe
+CodeBuddy CN	CodeBuddy CN
+Codex CLI runtimes	Runtimes do Codex CLI
+Codex Desktop stale update staging	Preparação de atualização antiga do Codex Desktop
+Collecting system info...	Coletando informações do sistema...
+Collecting...	Coletando...
+Comet cache	Cache do Comet
+Configure Touch ID for sudo	Configurar o Touch ID para sudo
+Configure Touch ID for sudo authentication.	Configura o Touch ID para a autenticação do sudo.
+Configure scan directories	Configurar as pastas de varredura
+Container storage temp	Temporários do armazenamento de contêineres
+Core%-2d %s  %5.1f%%	Núcleo%-2d %s  %5.1f%%
+CoreDevice service cache	Cache do serviço CoreDevice
+CoreSimulator started	CoreSimulator iniciado
+Corepack cache	Cache do Corepack
+Could not determine a supported macOS version (probe exit %s)	Não foi possível identificar uma versão suportada do macOS (saída do teste %s)
+Could not determine version for %s, trying local build	Não foi possível identificar a versão de %s; tentando build local
+Could not download %s binary, v%s, trying local build	Não foi possível baixar o binário %s, v%s; tentando build local
+Could not download Space-Clean %s from GitHub. Check that github.com is reachable from this network	Não foi possível baixar o Space-Clean %s do GitHub. Verifique se github.com está acessível nesta rede
+Could not find Touch ID configuration to disable	Não foi possível encontrar a configuração do Touch ID para desativar
+Could not finish the uninstall scan (%s, exit %s); nothing was removed	Não foi possível terminar a verificação da desinstalação (%s, saída %s); nada foi removido
+Could not move %s to Trash; left in place	Não foi possível mover %s para a Lixeira; mantido no lugar
+Could not prepare a temporary file to clean shell completion in %s	Não foi possível preparar um arquivo temporário para limpar o autocompletar do shell em %s
+Could not read shell completion entries from %s	Não foi possível ler as entradas de autocompletar do shell de %s
+Could not read the removal confirmation; Space-Clean was not removed.	Não foi possível ler a confirmação da remoção; o Space-Clean não foi removido.
+Could not read the uninstall confirmation; no apps were removed.	Não foi possível ler a confirmação da desinstalação; nenhum app foi removido.
+Could not remove	Não foi possível remover
+Could not remove %s	Não foi possível remover %s
+Could not remove %s/.cache/spaceclean	Não foi possível remover %s/.cache/spaceclean
+Could not remove %s: admin access is unavailable in test mode	Não foi possível remover %s: acesso de administrador indisponível no modo de teste
+Could not remove Fish completions: %s	Não foi possível remover o autocompletar do Fish: %s
+Could not remove shell completion from %s	Não foi possível remover o autocompletar do shell de %s
+Could not replace Space-Clean files in %s, an earlier sudo install may own them	Não foi possível substituir os arquivos do Space-Clean em %s; uma instalação anterior com sudo pode ser dona deles
+Could not resolve shell completion file: %s	Não foi possível localizar o arquivo de autocompletar do shell: %s
+Could not resolve the installation directory: %s	Não foi possível localizar a pasta de instalação: %s
+Could not resolve the latest release tag; installing from main (nightly source)	Não foi possível identificar a tag da última versão; instalando a partir da main (código nightly)
+Could not write install channel metadata	Não foi possível gravar os metadados do canal de instalação
+Crash reporter data	Dados do relatório de falhas
+Crashlytics data	Dados do Crashlytics
+Cursor Agent logs	Logs do Cursor Agent
+Cursor Agent worker logs	Logs dos workers do Cursor Agent
+DBeaver cache	Cache do DBeaver
+DaVinci Resolve CacheClip	CacheClip do DaVinci Resolve
+DaVinci Resolve cache	Cache do DaVinci Resolve
+Detailed file list: %s%s%s	Lista detalhada de arquivos: %s%s%s
+Detecting Space-Clean installations...	Detectando instalações do Space-Clean...
+Detecting installations...	Detectando instalações...
+Developer tools	Ferramentas de desenvolvimento
+Device backups & firmware	Backups e firmware de dispositivos
+Dia Dawn Graphite cache	Cache Dawn Graphite do Dia
+Dia Dawn WebGPU cache	Cache Dawn WebGPU do Dia
+Dia GPU cache	Cache de GPU do Dia
+Dia Graphite Dawn cache	Cache Graphite Dawn do Dia
+Dia HTTP cache	Cache HTTP do Dia
+Dia cache	Cache do Dia
+Dia code cache	Cache de código do Dia
+Dia component CRX cache	Cache de componentes CRX do Dia
+Dia extensions CRX cache	Cache de extensões CRX do Dia
+Dia running	Dia em execução
+DingTalk holmes logs	Logs holmes do DingTalk
+DingTalk iDingTalk cache	Cache iDingTalk do DingTalk
+DingTalk logs	Logs do DingTalk
+Directory does not exist: %s	A pasta não existe: %s
+Discharging	Descarregando
+Discord cache	Cache do Discord
+Disk	Disco
+Disk 	Disco
+Disk Free: %s\n	Disco livre: %s\n
+Disk I/O busy	E/S de disco ocupada
+Disk low, %s free	Disco baixo, %s livres
+Disk-image verification skipped (%s)	Verificação de imagens de disco ignorada (%s)
+Docker BuildX cache	Cache do Docker BuildX
+Douyu cache	Cache do Douyu
+Down   %s  %s	Baixa  %s  %s
+Downie cache	Cache do Downie
+Downloading %s...	Baixando %s...
+Downloading latest version...	Baixando a versão mais recente...
+Downloading nightly installer...	Baixando o instalador nightly...
+Downloading repair installer...	Baixando o instalador de reparo...
+Draw   %.1fW	Uso    %.1fW
+Dry run cancelled	Prévia cancelada
+Dry run complete - no changes made	Prévia concluída - nenhuma alteração feita
+Dry run complete; the list above is the plan and no apps were removed.	Prévia concluída; a lista acima é o plano e nenhum app foi removido.
+Dry run incomplete	Prévia incompleta
+Dry run incomplete - no changes made	Prévia incompleta - nenhuma alteração feita
+Dry run interrupted	Prévia interrompida
+Duet Expert cache	Cache do Duet Expert
+Duplicate optimize task action: %s	Ação de tarefa de otimização duplicada: %s
+Duplicate optimize task handler: %s	Rotina de tarefa de otimização duplicada: %s
+EA Origin cache	Cache do EA Origin
+ERROR: 	ERRO:
+ESLint cache	Cache do ESLint
+Each app is slimmed on a copy that must pass code signing and Gatekeeper	Cada app é enxugado em uma cópia que precisa passar pela assinatura de código e pelo Gatekeeper
+Edge cache	Cache do Edge
+Edge started	Edge iniciado
+Edge version installed on %s branch	Versão do Edge instalada no canal %s
+Electron cache	Cache do Electron
+Epic Games cache	Cache do Epic Games
+Error: Failed to create temporary file: %s	Erro: falha ao criar arquivo temporário: %s
+Error: Trash unavailable; refusing permanent delete. Use --permanent to delete immediately.\n	Erro: Lixeira indisponível; exclusão permanente recusada. Use --permanent para apagar imediatamente.\n
+Error: invalid MOLE_DELETE_MODE: %s (expected "permanent" or "trash")\n	Erro: MOLE_DELETE_MODE inválido: %s (esperado "permanent" ou "trash")\n
+Error: macOS denied Trash access. Try moving the item to Trash in Finder. Run with --debug for details.\n	Erro: o macOS negou acesso à Lixeira. Tente mover o item para a Lixeira no Finder. Execute com --debug para detalhes.\n
+Esc/Q Quit	Esc/Q Sai
+Estimated space freed: %s	Espaço liberado estimado: %s
+Eudict cache	Cache do Eudict
+Evernote cache	Cache do Evernote
+Examples:	Exemplos:
+Explore disk usage	Explorar o uso do disco
+Explore disk usage. Without PATH, scans a machine-wide overview.	Explora o uso do disco. Sem PATH, faz uma visão geral da máquina inteira.
+Expo Android APK cache	Cache de APKs Android do Expo
+Expo Go cache	Cache do Expo Go
+Expo iOS simulator app cache	Cache de apps do simulador iOS do Expo
+Expo native modules cache	Cache de módulos nativos do Expo
+Expo schema cache	Cache de schemas do Expo
+Expo template cache	Cache de templates do Expo
+Expo versions cache	Cache de versões do Expo
+Export cleanup history	Exportar o histórico de limpezas
+External cleanup only supports mounted paths directly under %s: %s	A limpeza externa só suporta caminhos montados diretamente em %s: %s
+External enterprise agent pressure detected. Space-Clean will not terminate enterprise security processes; restart or policy checks must happen outside Space-Clean.	Pressão de agente corporativo externo detectada. O Space-Clean não encerra processos de segurança corporativos; reinicializações ou verificações de política devem ser feitas fora do Space-Clean.
+External volume	Volume externo
+External volume path does not exist: %s	O caminho do volume externo não existe: %s
+External volume path must be absolute: %s	O caminho do volume externo deve ser absoluto: %s
+External volume path must be under %s: %s	O caminho do volume externo deve estar em %s: %s
+FAIL	FALHA
+Failed to build %s from source	Falha ao compilar %s a partir do código-fonte
+Failed to collect system health data	Falha ao coletar dados de saúde do sistema
+Failed to create backup	Falha ao criar backup
+Failed to create config directory: %s	Falha ao criar a pasta de configuração: %s
+Failed to create directories	Falha ao criar as pastas
+Failed to create temporary file for file list %s	Falha ao criar arquivo temporário para a lista de arquivos %s
+Failed to create temporary file for helper id list %s	Falha ao criar arquivo temporário para a lista de ids de helpers %s
+Failed to decode file list for %s	Falha ao decodificar a lista de arquivos de %s
+Failed to decode helper id list for %s	Falha ao decodificar a lista de ids de helpers de %s
+Failed to disable Touch ID	Falha ao desativar o Touch ID
+Failed to disable Touch ID from sudo_local	Falha ao desativar o Touch ID do sudo_local
+Failed to enable Touch ID	Falha ao ativar o Touch ID
+Failed to fetch source files. Ensure curl or git is available.	Falha ao obter os arquivos-fonte. Verifique se curl ou git estão disponíveis.
+Failed to install %s binary	Falha ao instalar o binário %s
+Failed to install files	Falha ao instalar os arquivos
+Failed to install sc alias to %s (admin access missing or denied)	Falha ao instalar o atalho sc em %s (acesso de administrador ausente ou negado)
+Failed to install spaceclean to %s (admin access missing or denied)	Falha ao instalar o spaceclean em %s (acesso de administrador ausente ou negado)
+Failed to modify configuration	Falha ao alterar a configuração
+Failed to move to Trash: %v	Falha ao mover para a Lixeira: %v
+Failed to point %s/spaceclean at %s	Falha ao apontar %s/spaceclean para %s
+Failed to read decoded file list for %s	Falha ao ler a lista de arquivos decodificada de %s
+Failed to read decoded helper id list for %s	Falha ao ler a lista de ids de helpers decodificada de %s
+Failed to remove %s%s%s %s	Falha ao remover %s%s%s %s
+Failed to remove, sudo: %s	Falha ao remover, sudo: %s
+Failed to remove: %s	Falha ao remover: %s
+Failed to verify installation	Falha ao verificar a instalação
+Failed to write to sudo_local	Falha ao gravar no sudo_local
+Failing	Falhando
+Feishu cache	Cache do Feishu
+Fetching Space-Clean source, %s...	Obtendo o código-fonte do Space-Clean, %s...
+Figma cache	Cache do Figma
+File list for %s contains null bytes, rejecting	A lista de arquivos de %s contém bytes nulos; rejeitada
+File: %s, %s	Arquivo: %s, %s
+Filo cache	Cache do Filo
+Filter %q, %d matches	Filtro %q, %d resultados
+Final Cut Pro cache	Cache do Final Cut Pro
+Find and remove installer files	Encontrar e remover arquivos de instalação
+Find and remove installer files (.dmg, .pkg, .iso, .xip, .zip).	Encontra e remove arquivos de instalação (.dmg, .pkg, .iso, .xip, .zip).
+Fix the owner of the files this lists, then run sc update: find %s ! -user %s	Corrija o dono dos arquivos listados por este comando e execute sc update: find %s ! -user %s
+Flomo cache	Cache do Flomo
+Folo cache	Cache do Folo
+Folx cache	Cache do Folx
+For example, add it to ~/.zshrc or ~/.bash_profile	Por exemplo, adicione em ~/.zshrc ou ~/.bash_profile
+For leftovers from apps that are already gone, use sc clean.	Para restos de apps que já foram removidos, use sc clean.
+Force reinstall latest stable version	Forçar a reinstalação da última versão estável
+Free   %s  %5.1f%%	Livre  %s  %5.1f%%
+Free space: %s	Espaço livre: %s
+Free space: %s%s\n	Espaço livre: %s%s\n
+Free space: Unknown\n	Espaço livre: desconhecido\n
+Free up disk space	Liberar espaço em disco
+Free up space and keep your Mac fast.	Libere espaço e mantenha seu Mac rápido.
+GOG Galaxy cache	Cache do GOG Galaxy
+Gatekeeper and code-signature assessment activity is elevated.	A atividade de avaliação do Gatekeeper e de assinaturas de código está elevada.
+Gatekeeper check failed	A verificação do Gatekeeper falhou
+Geod temp files	Arquivos temporários do Geod
+Ghostty cache	Cache do Ghostty
+GitHub Actions cache	Cache do GitHub Actions
+GitHub Desktop cache	Cache do GitHub Desktop
+GitLab Runner cache	Cache do GitLab Runner
+Google Cloud logs	Logs do Google Cloud
+GoogleUpdater CRX cache	Cache CRX do GoogleUpdater
+GoogleUpdater old files	Arquivos antigos do GoogleUpdater
+Grafana cache	Cache do Grafana
+Health 	Saúde
+Health %s  %6s	Saúde  %s  %6s
+Health %s  %s	Saúde  %s  %s
+Helium Dawn cache	Cache Dawn do Helium
+Helium GPU cache	Cache de GPU do Helium
+Helium app cache	Cache do app Helium
+Helium cache	Cache do Helium
+Helium component cache	Cache de componentes do Helium
+Helium extensions cache	Cache de extensões do Helium
+Helium shader cache	Cache de shaders do Helium
+Helper id list for %s contains null bytes, rejecting	A lista de ids de helpers de %s contém bytes nulos; rejeitada
+Hex cache	Cache do Hex
+Homebrew cache	Cache do Homebrew
+Homebrew command not found. Please ensure Homebrew is installed and in your PATH.	Comando do Homebrew não encontrado. Verifique se o Homebrew está instalado e no seu PATH.
+Homebrew itself failed: %s; fix Homebrew, then retry sc uninstall	O próprio Homebrew falhou: %s; corrija o Homebrew e tente sc uninstall novamente
+Homebrew uninstallation failed:	A desinstalação pelo Homebrew falhou:
+Homebrew upgrade failed	A atualização pelo Homebrew falhou
+Huya cache	Cache do Huya
+IINA cache	Cache do IINA
+Icon services cache	Cache dos serviços de ícones
+Identity caches	Caches de identidade
+If no command is provided, an interactive menu is shown.	Sem nenhum comando, um menu interativo é exibido.
+Input Source Pro cache	Cache do Input Source Pro
+Insomnia cache	Cache do Insomnia
+Inspect it, then retry: sudo ls -lde %s	Inspecione-o e tente novamente: sudo ls -lde %s
+Inspect it, then retry: sudo ls -lde %s/.spaceclean-update.lock	Inspecione-o e tente novamente: sudo ls -lde %s/.spaceclean-update.lock
+Install latest unreleased main branch build	Instalar a build mais recente não lançada da branch main
+Install: %s\n	Instalação: %s\n
+Installation verification failed	A verificação da instalação falhou
+Installed %s from %s · v%s not yet published	%s instalado a partir de %s · v%s ainda não publicada
+Installed Space-Clean did not answer the bounded help probe	O Space-Clean instalado não respondeu ao teste de ajuda
+Installed local %s binary	Binário local %s instalado
+Installed spaceclean reports %s but %s was expected	O spaceclean instalado informa %s, mas era esperado %s
+Installed to %s	Instalado em %s
+Installer cleanup incomplete	Limpeza de instaladores incompleta
+Installers cleaned	Instaladores limpos
+Installing nightly update...	Instalando a atualização nightly...
+Installing update...	Instalando a atualização...
+Interactively remove applications and their leftover files.	Remove aplicativos e seus arquivos restantes de forma interativa.
+Invalid age: %s, must be a non-negative integer of days	Idade inválida: %s; deve ser um número inteiro de dias não negativo
+Invalid cleanup deadline: %s	Prazo de limpeza inválido: %s
+Invalid key	Tecla inválida
+Invalid max depth: %s, must be between 1 and 5	Profundidade máxima inválida: %s; deve estar entre 1 e 5
+Invalid optimize task action: %s	Ação de tarefa de otimização inválida: %s
+Invalid optimize task count: %s	Contagem de tarefa de otimização inválida: %s
+Invalid optimize task identity: %s|%s	Identidade de tarefa de otimização inválida: %s|%s
+Invalid optimize task outcome: %s	Resultado de tarefa de otimização inválido: %s
+Invalid path in file list for %s: %s	Caminho inválido na lista de arquivos de %s: %s
+Invalid pinned source commit	Commit de origem fixado inválido
+Invalid system health data format	Formato de dados de saúde do sistema inválido
+Invalid type filter: %s, must be 'f' or 'd'	Filtro de tipo inválido: %s; deve ser 'f' ou 'd'
+Invalid value for --limit: %s	Valor inválido para --limit: %s
+Invalid version response: %s	Resposta de versão inválida: %s
+Its release download from github.com did not complete, so %s stays unavailable; run sc update again once github.com is reachable	O download da versão em github.com não terminou, então %s continua indisponível; execute sc update novamente quando github.com estiver acessível
+Jenkins workspace cache	Cache de workspace do Jenkins
+JetBrains IDE logs	Logs das IDEs JetBrains
+JetBrains Toolbox old IDE version	Versão antiga de IDE do JetBrains Toolbox
+JianyingPro generated cache	Cache gerado do JianyingPro
+JianyingPro running	JianyingPro em execução
+K Cat	K Cat
+KSCrash reports	Relatórios do KSCrash
+Kaku cache	Cache do Kaku
+Kept %s: %s\n	Mantido %s: %s\n
+Kept (agent ownership unverified; review the plist)	Mantido (dono do agente não verificado; revise o plist)
+Kept (app may be active)	Mantido (o app pode estar ativo)
+Kept (other copies of the app could not be checked)	Mantido (outras cópias do app não puderam ser verificadas)
+Kept (protected by Space-Clean)	Mantido (protegido pelo Space-Clean)
+Kept (selected app path exists again; select the app again)	Mantido (o caminho do app selecionado existe de novo; selecione o app novamente)
+Kept (shared with another installed app)	Mantido (compartilhado com outro app instalado)
+Kernel: %s\n	Kernel: %s\n
+Kite logs	Logs do Kite
+Klee cache	Cache do Klee
+Klee desktop cache	Cache do Klee desktop
+Kubernetes cache	Cache do Kubernetes
+Kugou Music cache	Cache do Kugou Music
+Kuwo Music cache	Cache do Kuwo Music
+LAST ALERT	ÚLTIMO ALERTA
+LM Studio cache	Cache do LM Studio
+Large files	Arquivos grandes
+Launcher still points at a removed Homebrew version	O launcher ainda aponta para uma versão removida do Homebrew
+Leaked browser profiles	Perfis de navegador esquecidos
+Leaving the Homebrew install untouched; this run installs the manual copy beside it	A instalação do Homebrew não será alterada; esta execução instala a cópia manual ao lado dela
+Legcord cache	Cache do Legcord
+Level  %s  %6s	Nível  %s  %6s
+Level  %s  %s	Nível  %s  %s
+Lima download cache	Cache de downloads do Lima
+Live sort: %s	Ordem ao vivo: %s
+Load   %.2f / %.2f / %.2f, %d cores	Carga  %.2f / %.2f / %.2f, %d núcleos
+Load   %.2f / %.2f / %.2f, %dP+%dE	Carga  %.2f / %.2f / %.2f, %dP+%dE
+Loaded cached data for %s, refreshing...	Dados em cache de %s carregados, atualizando...
+Logseq cache	Cache do Logseq
+Look at it, then retry: sudo ls -lde %s	Verifique-o e tente novamente: sudo ls -lde %s
+Lunar Client game cache	Cache de jogo do Lunar Client
+Lunar Client launcher cache	Cache do launcher do Lunar Client
+Lunar Client logs	Logs do Lunar Client
+Lunar Client offline file logs	Logs de arquivos offline do Lunar Client
+Lunar Client offline logs	Logs offline do Lunar Client
+MPV cache	Cache do MPV
+Main menu	Menu principal
+Manage protected caches	Gerenciar caches protegidos
+Manage protected items	Gerenciar itens protegidos
+Manual step: %sbrew uninstall --force spaceclean%s	Passo manual: %sbrew uninstall --force spaceclean%s
+Manual step: brew uninstall --force spaceclean	Passo manual: brew uninstall --force spaceclean
+Maps geo tile cache	Cache de blocos de mapa do Mapas
+Measuring Trash...	Medindo a Lixeira...
+Measuring Xcode DerivedData, %s/%s...	Medindo o Xcode DerivedData, %s/%s...
+Measuring Xcode DerivedData, 0/%s...	Medindo o Xcode DerivedData, 0/%s...
+Media analysis cache	Cache de análise de mídia
+Media analysis temp files	Arquivos temporários de análise de mídia
+Memoji picker cache	Cache do seletor de Memoji
+Memory	Memória
+Memory exception reports	Relatórios de exceção de memória
+Memory pressure high	Pressão de memória alta
+Messages preview attachment cache	Cache de prévias de anexos do Mensagens
+Messages preview sticker cache	Cache de prévias de figurinhas do Mensagens
+Messages sticker cache	Cache de figurinhas do Mensagens
+Metadata indexing or import work is consuming CPU.	Indexação ou importação de metadados está consumindo CPU.
+MiaoYan cache	Cache do MiaoYan
+Microsoft Excel cache	Cache do Microsoft Excel
+Microsoft Excel container cache	Cache do contêiner do Microsoft Excel
+Microsoft Excel container logs	Logs do contêiner do Microsoft Excel
+Microsoft Excel temp files	Arquivos temporários do Microsoft Excel
+Microsoft Outlook cache	Cache do Microsoft Outlook
+Microsoft PowerPoint cache	Cache do Microsoft PowerPoint
+Microsoft Teams	Microsoft Teams
+Microsoft Teams cache	Cache do Microsoft Teams
+Microsoft Word cache	Cache do Microsoft Word
+Microsoft Word container cache	Cache do contêiner do Microsoft Word
+Microsoft Word container logs	Logs do contêiner do Microsoft Word
+Microsoft Word temp files	Arquivos temporários do Microsoft Word
+MindNode cache	Cache do MindNode
+Minecraft crash reports	Relatórios de falha do Minecraft
+Minecraft logs	Logs do Minecraft
+Minecraft web cache	Cache web do Minecraft
+Minecraft web cache 2	Cache web 2 do Minecraft
+Missing app/helper target	Alvo de app/helper ausente
+Missing external volume path	Caminho do volume externo ausente
+Missing path for --external	Caminho ausente para --external
+Missing value for --config	Valor ausente para --config
+Missing value for --limit	Valor ausente para --limit
+Missing value for --prefix	Valor ausente para --prefix
+MongoDB Compass cache	Cache do MongoDB Compass
+Monitor system health	Monitorar a saúde do sistema
+Monitor system health. Without options it opens the interactive dashboard, and	Monitora a saúde do sistema. Sem opções, abre o painel interativo, e
+Move it to Trash in Finder; Space-Clean left protected containers and app data untouched	Mova-o para a Lixeira no Finder; o Space-Clean não mexeu nos contêineres protegidos nem nos dados dos apps
+Move the app to Trash in Finder; Space-Clean will leave protected containers and app data untouched	Mova o app para a Lixeira no Finder; o Space-Clean não vai mexer nos contêineres protegidos nem nos dados do app
+Moved %d items to Trash	%d itens movidos para a Lixeira
+Moved %d items to Trash, some failed: %v	%d itens movidos para a Lixeira, alguns falharam: %v
+Moving %d items to Trash...	Movendo %d itens para a Lixeira...
+Moving %s to Trash...	Movendo %s para a Lixeira...
+Moving to Trash... %s items	Movendo para a Lixeira... %s itens
+Music album art cache	Cache de capas de álbuns do Música
+MyPy cache	Cache do MyPy
+N/A (Steam-managed)	N/D (gerenciado pelo Steam)
+Navicat cache	Cache do Navicat
+Neither /usr/bin/lockf nor /bin/mkdir is usable, so concurrent installs cannot be kept apart	Nem /usr/bin/lockf nem /bin/mkdir podem ser usados, então instalações simultâneas não podem ser separadas
+NetEase Music cache	Cache do NetEase Music
+NetNewsWire cache	Cache do NetNewsWire
+Network	Rede
+New nightly commit %s available, run sc update --nightly	Novo commit nightly %s disponível, execute sc update --nightly
+Nightly update failed	A atualização nightly falhou
+Nightly update is only available for script installations. Homebrew installs follow stable releases.	A atualização nightly só está disponível para instalações por script. Instalações pelo Homebrew seguem as versões estáveis.
+No additional reclaimable space detected.	Nenhum espaço recuperável adicional detectado.
+No additional space freed.	Nenhum espaço adicional liberado.
+No applications available for uninstallation	Nenhum aplicativo disponível para desinstalação
+No applications found for uninstallation	Nenhum aplicativo encontrado para desinstalação
+No applications found to uninstall	Nenhum aplicativo encontrado para desinstalar
+No applications found to uninstall.	Nenhum aplicativo encontrado para desinstalar.
+No applications found.	Nenhum aplicativo encontrado.
+No applications selected for uninstallation	Nenhum aplicativo selecionado para desinstalação
+No applications were uninstalled.	Nenhum aplicativo foi desinstalado.
+No apps selected	Nenhum app selecionado
+No apps were slimmed	Nenhum app foi enxugado
+No artifacts were removed.	Nenhum artefato foi removido.
+No battery	Sem bateria
+No disks detected	Nenhum disco detectado
+No installers were removed	Nenhum instalador foi removido
+No items provided	Nenhum item informado
+No match: %s	Nenhum resultado: %s
+No matching applications found.	Nenhum aplicativo correspondente encontrado.
+No process activity	Nenhuma atividade de processos
+No process rows · active alert above	Nenhum processo listado · alerta ativo acima
+No significant reclaimable space detected, system already clean.	Nenhum espaço recuperável significativo detectado; o sistema já está limpo.
+Nothing was removed.	Nada foi removido.
+Notion cache	Cache do Notion
+OLD	ANTIGO
+OPTIONS	OPÇÕES
+Obsidian cache	Cache do Obsidian
+Obsolete %s extension	Extensão %s obsoleta
+Oh My Zsh cache	Cache do Oh My Zsh
+Only one touchid command is supported per run	Apenas um comando touchid é suportado por execução
+Opam cache	Cache do Opam
+OpenCode cache	Cache do OpenCode
+Opening %d items...	Abrindo %d itens...
+Opening %s...	Abrindo %s...
+Opening in %s%s%s...	Abrindo em %s%s%s...
+Opera cache	Cache do Opera
+Optimization pass complete	Otimização concluída
+Optimize	Otimizar
+Optimize     Refresh caches and services	Otimizar     Atualizar caches e serviços
+Optimize task catalog fields are misaligned	Os campos do catálogo de tarefas de otimização estão desalinhados
+Optimize task catalog is empty	O catálogo de tarefas de otimização está vazio
+Optimize task did not report an outcome: %s	A tarefa de otimização não informou um resultado: %s
+Optimize task is not safe for automatic execution: %s	A tarefa de otimização não é segura para execução automática: %s
+Optimize task metadata is incomplete: %s	Os metadados da tarefa de otimização estão incompletos: %s
+Optimize task outcome is already recorded: %s	O resultado da tarefa de otimização já foi registrado: %s
+Optimize task outcome is already set: %s	O resultado da tarefa de otimização já foi definido: %s
+Optimize task outcomes are incomplete	Os resultados das tarefas de otimização estão incompletos
+Optimize task was not started	A tarefa de otimização não foi iniciada
+Optimize task was not started: %s	A tarefa de otimização não foi iniciada: %s
+Optionally specify one or more app names to uninstall directly.	Opcionalmente, informe um ou mais nomes de apps para desinstalar diretamente.
+Options:	Opções:
+Ora browser cache	Cache do navegador Ora
+Orion cache	Cache do Orion
+PCSX2 cache	Cache do PCSX2
+PCSX2 logs	Logs do PCSX2
+PCSX2 shader cache	Cache de shaders do PCSX2
+PHP Composer cache	Cache do PHP Composer
+PHP Composer cache (legacy)	Cache do PHP Composer (antigo)
+Pacifist cache	Cache do Pacifist
+Parallels cache	Cache do Parallels
+Parcel cache	Cache do Parcel
+Parent directory %s does not exist	A pasta pai %s não existe
+Parsecd cache	Cache do Parsecd
+Partially measured	Medido parcialmente
+Path validation failed for sudo remove: %s	Falha na validação do caminho para remoção com sudo: %s
+Path validation failed: contains control characters: %s	Falha na validação do caminho: contém caracteres de controle: %s
+Path validation failed: critical system path: %s	Falha na validação do caminho: caminho crítico do sistema: %s
+Path validation failed: empty path	Falha na validação do caminho: caminho vazio
+Path validation failed: path must be absolute: %s	Falha na validação do caminho: o caminho deve ser absoluto: %s
+Path validation failed: path traversal not allowed: %s	Falha na validação do caminho: travessia de caminho não permitida: %s
+Path validation failed: protection rules not loaded: %s	Falha na validação do caminho: regras de proteção não carregadas: %s
+Path validation: endpoint-security agent cache skipped: %s	Validação de caminho: cache de agente de segurança ignorado: %s
+Path validation: protected path skipped: %s	Validação de caminho: caminho protegido ignorado: %s
+Paw API cache	Cache de API do Paw
+Per-core data unavailable, using averaged load	Dados por núcleo indisponíveis; usando a carga média
+Photo analysis cache	Cache de análise de fotos
+Please update via Homebrew:	Atualize via Homebrew:
+Plex cache	Cache do Plex
+Podcasts artwork cache	Cache de artes do Podcasts
+Podcasts download temp	Temporários de download do Podcasts
+Podcasts image cache	Cache de imagens do Podcasts
+Podcasts streamed media	Mídia transmitida do Podcasts
+Poetry artifacts cache	Cache de artefatos do Poetry
+Poetry cache	Cache do Poetry
+Poetry package cache	Cache de pacotes do Poetry
+Postman cache	Cache do Postman
+Potential space: %s	Espaço potencial: %s
+Power	Energia
+Power logs	Logs de energia
+Premiere Pro cache	Cache do Premiere Pro
+Preparing artifacts...	Preparando artefatos...
+Preparing scan...	Preparando a varredura...
+Preparing summary...	Preparando o resumo...
+Prettier cache	Cache do Prettier
+Preview Intel code removal	Prévia da remoção do código Intel
+Preview Space-Clean removal	Prévia da remoção do Space-Clean
+Preview Touch ID setup	Prévia da configuração do Touch ID
+Preview app uninstall	Prévia da desinstalação de apps
+Preview cleanup	Prévia da limpeza
+Preview installer cleanup	Prévia da limpeza de instaladores
+Preview optimization	Prévia da otimização
+Preview project purge	Prévia da remoção de artefatos de projetos
+Preview shell completion edits	Prévia das alterações do autocompletar do shell
+Previewing %s...	Gerando prévia de %s...
+Previous optimize task was not finished	A tarefa de otimização anterior não terminou
+Prisma cache	Cache do Prisma
+Processes	Processos
+Program target is not executable	O programa alvo não é executável
+Project artifacts	Artefatos de projetos
+Proxy 	Proxy
+Proxyman cache	Cache do Proxyman
+Pruning Docker build cache...	Limpando o cache de build do Docker...
+Pruning Tart caches...	Limpando os caches do Tart...
+Purge complete	Purge concluído
+Purge incomplete	Purge incompleto
+Purge requires confirmation. Run sc purge in a terminal, or use --dry-run to preview and --yes to confirm unattended cleanup.	O purge requer confirmação. Execute sc purge em um terminal, ou use --dry-run para ver a prévia e --yes para confirmar a limpeza automática.
+Pytest cache	Cache do Pytest
+Q Quit	Q Sai
+QQ Browser Dawn cache	Cache Dawn do QQ Browser
+QQ Browser GPU cache	Cache de GPU do QQ Browser
+QQ Browser GR shader cache	Cache de shaders GR do QQ Browser
+QQ Browser cache	Cache do QQ Browser
+QQ Browser code cache	Cache de código do QQ Browser
+QQ Browser component cache	Cache de componentes do QQ Browser
+QQ Browser crash reports	Relatórios de falha do QQ Browser
+QQ Browser shader cache	Cache de shaders do QQ Browser
+QQ Music Mac cache	Cache do QQ Music Mac
+QQ Music cache	Cache do QQ Music
+QQ Music container cache	Cache do contêiner do QQ Music
+QQ Music logs	Logs do QQ Music
+QQ Music streaming cache	Cache de streaming do QQ Music
+QQ Music temp files	Arquivos temporários do QQ Music
+QQ cache	Cache do QQ
+Quark video cache	Cache de vídeos do Quark
+QuickLook cache	Cache do QuickLook
+QuickLook thumbnails	Miniaturas do QuickLook
+RPCS3 cache	Cache do RPCS3
+RPCS3 logs	Logs do RPCS3
+Ready	Pronto
+Rebuildable system caches, %s %s	Caches de sistema recriáveis, %s %s
+Recent items list	Lista de itens recentes
+Recent items preferences	Preferências de itens recentes
+Recent sessions\n	Sessões recentes\n
+Redis Desktop Manager cache	Cache do Redis Desktop Manager
+Redis Insight cache	Cache do Redis Insight
+Refresh caches and services	Atualizar caches e serviços
+Refresh system caches and services, repair safe maintenance issues.	Atualiza caches e serviços do sistema e corrige problemas de manutenção seguros.
+Refusing to clean a volume diskutil could not describe: %s	Recusando limpar um volume que o diskutil não conseguiu descrever: %s
+Refusing to clean an internal volume: %s	Recusando limpar um volume interno: %s
+Refusing to clean network volume protocol %s: %s	Recusando limpar volume de rede com protocolo %s: %s
+Refusing to clean symlinked volume path: %s	Recusando limpar caminho de volume que é link simbólico: %s
+Refusing to clean the volumes root directly: %s	Recusando limpar diretamente a raiz de volumes: %s
+Refusing to search symlinked directory: %s	Recusando buscar em pasta que é link simbólico: %s
+Refusing to sudo remove symlink: %s	Recusando remover link simbólico com sudo: %s
+Release attestation verification failed for %s	Falha na verificação de atestado da versão de %s
+Removal confirmation needs an interactive terminal; Space-Clean was not removed.	A confirmação da remoção precisa de um terminal interativo; o Space-Clean não foi removido.
+Remove Intel code from universal apps	Remover o código Intel de apps universais
+Remove Space-Clean from system	Remover o Space-Clean do sistema
+Remove Space-Clean from this Mac. Operation logs in ~/Library/Logs/spaceclean are kept.	Remove o Space-Clean deste Mac. Os logs de operação em ~/Library/Logs/spaceclean são mantidos.
+Remove apps completely	Remover apps por completo
+Remove it, then retry: sudo rm -f %s/.spaceclean-update.lock/kernel.lock	Remova-o e tente novamente: sudo rm -f %s/.spaceclean-update.lock/kernel.lock
+Remove old project artifacts	Remover artefatos antigos de projetos
+Remove the Intel code from universal apps on Apple Silicon.	Remove o código Intel de apps universais em Macs Apple Silicon.
+Removed %s%s%s installers, freed %s%s%s	%s%s%s instaladores removidos, %s%s%s liberados
+Removed Fish completions: %s	Autocompletar do Fish removido: %s
+Removed shell completion from %s	Autocompletar do shell removido de %s
+Removing Xcode DerivedData, %s/%s...	Removendo o Xcode DerivedData, %s/%s...
+Removing Xcode DerivedData, 0/%s...	Removendo o Xcode DerivedData, 0/%s...
+Removing installers...	Removendo instaladores...
+Repairing Space-Clean installation...	Reparando a instalação do Space-Clean...
+Repairing disk permissions...	Reparando as permissões do disco...
+Resize to 30 columns, 13 rows	Redimensione para 30 colunas, 13 linhas
+Restore ownership, then retry: sudo chown root:wheel %s	Restaure o dono e tente novamente: sudo chown root:wheel %s
+Retry when it is, or confirm the tag exists on the releases page if the network is fine	Tente novamente quando estiver, ou confirme se a tag existe na página de versões se a rede estiver ok
+Retrying %s from %s...	Tentando novamente %s a partir de %s...
+Retrying with a direct reinstall from GitHub...	Tentando novamente com uma reinstalação direta do GitHub...
+Review cleanup activity	Revisar a atividade de limpeza
+Review recent Space-Clean operation and deletion activity.	Revisa a atividade recente de operações e exclusões do Space-Clean.
+Review the warnings above	Revise os avisos acima
+Riot Games cache	Cache do Riot Games
+Rosetta 2 cache	Cache do Rosetta 2
+Rosetta 2 user cache	Cache de usuário do Rosetta 2
+Ruby Bundler cache	Cache do Ruby Bundler
+Ruff cache	Cache do Ruff
+Run 'sc clean --help' for usage.	Execute 'sc clean --help' para ver o uso.
+Run 'sc history --help' for usage.	Execute 'sc history --help' para ver o uso.
+Run Space-Clean without sudo; it requests administrator access when needed.	Execute o Space-Clean sem sudo; ele pede acesso de administrador quando necessário.
+Run brew uninstall --cask %s	Execute brew uninstall --cask %s
+Run sc installer in a terminal to choose files.\n	Execute sc installer em um terminal para escolher os arquivos.\n
+Run sc remove from an interactive terminal, or use sc remove --dry-run to preview	Execute sc remove em um terminal interativo, ou use sc remove --dry-run para ver a prévia
+Run sc remove from an interactive terminal; nothing was changed	Execute sc remove em um terminal interativo; nada foi alterado
+Run sc slim in a terminal to choose apps.\n	Execute sc slim em um terminal para escolher os apps.\n
+Run sc uninstall --debug to see which scan failed	Execute sc uninstall --debug para ver qual verificação falhou
+Run sc uninstall --debug to see which step failed	Execute sc uninstall --debug para ver qual etapa falhou
+Run sc uninstall from an interactive terminal, or use sc uninstall --list to inspect apps	Execute sc uninstall em um terminal interativo, ou use sc uninstall --list para inspecionar os apps
+Run sc uninstall from an interactive terminal; nothing was changed	Execute sc uninstall em um terminal interativo; nada foi alterado
+Run the Homebrew update without sudo.	Execute a atualização do Homebrew sem sudo.
+Run without %s--dry-run%s to apply these changes	Execute sem %s--dry-run%s para aplicar estas alterações
+Run: brew link --overwrite spaceclean\n	Execute: brew link --overwrite spaceclean\n
+Running in non-interactive mode	Executando no modo não interativo
+Rustup downloads cache	Cache de downloads do Rustup
+SIP: %s\n	SIP: %s\n
+SMART failing, back up now	SMART falhando, faça backup agora
+STALE	DEFASADO
+Safari cache	Cache do Safari
+Saved application states	Estados salvos de aplicativos
+Scan failed: %v	A varredura falhou: %v
+Scanning %d directories..., %d left	Verificando %d pastas..., faltam %d
+Scanning %s, %s/%s...	Verificando %s, %s/%s...
+Scanning %s...	Verificando %s...
+Scanning %s..., %d left	Verificando %s..., faltam %d
+Scanning Application Support...	Verificando Application Support...
+Scanning Application Support... %s/%s [%s, %s items]	Verificando Application Support... %s/%s [%s, %s itens]
+Scanning Application Support... %s/%s [%s, bulk clean]	Verificando Application Support... %s/%s [%s, limpeza em massa]
+Scanning Application Support... group [%s, %s items]	Verificando Application Support... grupo [%s, %s itens]
+Scanning Application Support... group [%s, bulk clean]	Verificando Application Support... grupo [%s, limpeza em massa]
+Scanning Gradle caches...	Verificando os caches do Gradle...
+Scanning Group Containers...	Verificando Group Containers...
+Scanning accessible rebuildable GPU caches...	Verificando caches de GPU acessíveis e recriáveis...
+Scanning app caches...	Verificando os caches de apps...
+Scanning applications...	Verificando aplicativos...
+Scanning apps...	Verificando apps...
+Scanning backup volumes...	Verificando volumes de backup...
+Scanning browser code signature caches...	Verificando caches de assinatura de código de navegadores...
+Scanning caches...	Verificando caches...
+Scanning external volume...	Verificando o volume externo...
+Scanning files...	Verificando arquivos...
+Scanning for installers...	Procurando instaladores...
+Scanning installed apps...	Verificando os apps instalados...
+Scanning items... %s/%s	Verificando itens... %s/%s
+Scanning large files...	Procurando arquivos grandes...
+Scanning macOS installer files...	Procurando instaladores do macOS...
+Scanning orphaned app resources...	Procurando recursos de apps órfãos...
+Scanning orphaned containers...	Procurando contêineres órfãos...
+Scanning orphaned system services...	Procurando serviços de sistema órfãos...
+Scanning project artifacts...	Procurando artefatos de projetos...
+Scanning projects · %s	Verificando projetos · %s
+Scanning sandboxed apps...	Verificando apps em sandbox...
+Scanning stale wallpaper downloads...	Procurando downloads antigos de papéis de parede...
+ScreenFlow cache	Cache do ScreenFlow
+Searching project caches...	Procurando caches de projetos...
+See where it points, install under a real directory, then retry: ls -ld %s	Veja para onde aponta, instale em uma pasta real e tente novamente: ls -ld %s
+Select Artifacts to Purge	Selecione os Artefatos a Remover
+Select a location to explore:	Selecione um local para explorar:
+Select the app again and review the new removal plan	Selecione o app novamente e revise o novo plano de remoção
+SenPlayer video cache	Cache de vídeos do SenPlayer
+Sentry crash reports	Relatórios de falha do Sentry
+Sequel Ace cache	Cache do Sequel Ace
+Sequel Pro cache	Cache do Sequel Pro
+Setup shell tab completion	Configurar o autocompletar do shell
+Shell: %s, %s	Shell: %s, %s
+Shell: %s\n\n	Shell: %s\n\n
+Show detailed operation logs	Mostrar logs detalhados das operações
+Show help	Mostrar a ajuda
+Show version	Mostrar a versão
+Showing %d items in Finder...	Mostrando %d itens no Finder...
+Showing %s in Finder...	Mostrando %s no Finder...
+Siri suggestions cache	Cache de sugestões da Siri
+Sketch app cache	Cache do app Sketch
+Sketch cache	Cache do Sketch
+SketchUp cache	Cache do SketchUp
+Skipped in this preview · %s	Ignorado nesta prévia · %s
+Skype cache	Cache do Skype
+Slack cache	Cache do Slack
+Slim complete	Enxugamento concluído
+Slim incomplete	Enxugamento incompleto
+Some artifacts were skipped or could not be processed.	Alguns artefatos foram ignorados ou não puderam ser processados.
+SonarQube cache	Cache do SonarQube
+Space-Clean Debug Session, %s	Sessão de depuração do Space-Clean, %s
+Space-Clean cannot safely use elevated deletion below a user-writable parent	O Space-Clean não pode usar exclusão elevada com segurança abaixo de uma pasta pai gravável pelo usuário
+Space-Clean installation needs repair: %s	A instalação do Space-Clean precisa de reparo: %s
+Space-Clean is not currently installed in %s. Running fresh installation.	O Space-Clean não está instalado em %s. Fazendo uma instalação nova.
+Space-Clean requires macOS %s or newer; found %s	O Space-Clean requer macOS %s ou mais recente; encontrado %s
+Space-Clean uninstalled via Homebrew.	Space-Clean desinstalado via Homebrew.
+Space-Clean was installed via Nix. Self-removal is disabled.	O Space-Clean foi instalado via Nix. A autorremoção está desativada.
+Space-Clean was installed via Nix. Self-update is disabled.	O Space-Clean foi instalado via Nix. A autoatualização está desativada.
+Spacedrive thumbnail cache	Cache de miniaturas do Spacedrive
+Spark cache	Cache do Spark
+Spotlight indexing	Indexação do Spotlight
+Stale wallpaper downloads	Downloads antigos de papéis de parede
+Stash cache	Cache do Stash
+Status	Status
+Status       Monitor system health	Status       Monitorar a saúde do sistema
+Status critical	Status crítico
+Status warn	Status de alerta
+Steam app cache	Cache do app Steam
+Steam cache	Cache do Steam
+Steam depot cache	Cache de depots do Steam
+Steam logs	Logs do Steam
+Steam shader cache	Cache de shaders do Steam
+Steam web cache	Cache web do Steam
+Stocks cache	Cache do Bolsa
+Stremio cache	Cache do Stremio
+Stremio server cache	Cache do servidor do Stremio
+Sublime Text cache	Cache do Sublime Text
+Sudo Access: Active	Acesso sudo: ativo
+Sudo Access: Required	Acesso sudo: necessário
+Sudo Access: Skipped (test mode)	Acesso sudo: ignorado (modo de teste)
+Sunlogin cache	Cache do Sunlogin
+Swap   %s  %5.1f%%	Swap   %s  %5.1f%%
+Swift package manager cache	Cache do Swift Package Manager
+Swift package manager library cache	Cache de bibliotecas do Swift Package Manager
+Switching to stable channel...	Mudando para o canal estável...
+System caches	Caches do sistema
+System crash reports	Relatórios de falha do sistema
+System diagnostic logs	Logs de diagnóstico do sistema
+System logs	Logs do sistema
+System was already clean; no additional space freed.	O sistema já estava limpo; nenhum espaço adicional liberado.
+TablePlus cache	Cache do TablePlus
+Take ownership, then retry: sudo chown %s %s	Assuma a propriedade e tente novamente: sudo chown %s %s
+Take ownership, then retry: sudo chown -R %s %s && sc update	Assuma a propriedade e tente novamente: sudo chown -R %s %s && sc update
+TeamViewer cache	Cache do TeamViewer
+Telegram cache	Cache do Telegram
+Tencent Meeting cache	Cache do Tencent Meeting
+Tencent Video cache	Cache do Tencent Video
+Tencent Video document cache	Cache de documentos do Tencent Video
+Tencent Video native cache	Cache nativo do Tencent Video
+Tencent Video old installer	Instalador antigo do Tencent Video
+Terminal too small. Enlarge the window to view status.	Terminal pequeno demais. Aumente a janela para ver o status.
+Terraform cache	Cache do Terraform
+Test mode - no actual cleanup performed	Modo de teste - nenhuma limpeza real realizada
+Test mode complete	Modo de teste concluído
+The Unarchiver cache	Cache do The Unarchiver
+The entry script at %s/spaceclean was not replaced; retry with: sudo -v && sc update	O script de entrada em %s/spaceclean não foi substituído; tente novamente com: sudo -v && sc update
+The uninstall scan timed out before finishing; nothing was removed	A verificação da desinstalação excedeu o tempo antes de terminar; nada foi removido
+Third-party system logs	Logs de sistema de terceiros
+This Mac may not support Touch ID	Este Mac pode não suportar Touch ID
+This is a library file. Source it from other scripts.	Este é um arquivo de biblioteca. Carregue-o a partir de outros scripts.
+This is a testing version; use 'sc update' to switch to stable	Esta é uma versão de teste; use 'sc update' para voltar à estável
+This tool is designed for macOS only	Esta ferramenta foi feita apenas para macOS
+Thunderbird cache	Cache do Thunderbird
+Time Machine	Time Machine
+To remove the Homebrew copy instead: brew uninstall --force spaceclean	Para remover a cópia do Homebrew: brew uninstall --force spaceclean
+To use spaceclean from anywhere, add this line to your shell profile:	Para usar o spaceclean de qualquer lugar, adicione esta linha ao perfil do seu shell:
+ToDesk cache	Cache do ToDesk
+Todoist cache	Cache do Todoist
+Too many items to open, max %d, selected %d	Itens demais para abrir, máx. %d, selecionados %d
+Too many items to reveal, max %d, selected %d	Itens demais para mostrar, máx. %d, selecionados %d
+Total	Total
+Total  %s	Total  %s
+Total  %s  %s	Total  %s  %s
+Total  %s / %s	Total  %s / %s
+Touch ID enabled, try: sudo ls	Touch ID ativado, teste com: sudo ls
+Touch ID enabled, via sudo_local, try: sudo ls	Touch ID ativado via sudo_local, teste com: sudo ls
+Touch ID migrated to sudo_local	Touch ID migrado para o sudo_local
+Transmission cache	Cache do Transmission
+Trash move failed; item preserved for recovery at: %s	Falha ao mover para a Lixeira; item preservado para recuperação em: %s
+Trash move interrupted; item preserved for recovery at: %s	Mudança para a Lixeira interrompida; item preservado para recuperação em: %s
+Try 'spaceclean touchid' or check with 'ls -l'	Tente 'spaceclean touchid' ou verifique com 'ls -l'
+Try 'spaceclean touchid' to enable fingerprint auth	Tente 'spaceclean touchid' para ativar a autenticação por digital
+Try moving the item to Trash in Finder. Run with --debug for details	Tente mover o item para a Lixeira no Finder. Execute com --debug para detalhes
+Try running again or check file ownership	Tente novamente ou verifique o dono do arquivo
+Tunnel	Túnel
+Turbo cache	Cache do Turbo
+TypeScript cache	Cache do TypeScript
+UNINSTALL NAME	NOME PARA DESINSTALAR
+UNKNOWN	DESCONHECIDO
+UNKNOWN · process sample unavailable	DESCONHECIDO · amostra de processos indisponível
+UTM app cache	Cache do app UTM
+UTM sandbox cache	Cache da sandbox do UTM
+UTM temporary files	Arquivos temporários do UTM
+Unable to check for updates. Check network connection.	Não foi possível verificar atualizações. Verifique a conexão de rede.
+Unable to determine the latest Space-Clean version.	Não foi possível identificar a versão mais recente do Space-Clean.
+Unable to resolve current Space-Clean install directory	Não foi possível localizar a pasta de instalação atual do Space-Clean
+Unable to resolve current Space-Clean path	Não foi possível localizar o caminho atual do Space-Clean
+Unable to resolve latest nightly commit. No update was installed.	Não foi possível identificar o commit nightly mais recente. Nenhuma atualização foi instalada.
+Unexpected argument for sc clean: %s	Argumento inesperado para sc clean: %s
+Unexpected argument for sc history: %s	Argumento inesperado para sc history: %s
+Unexpected argument: %s	Argumento inesperado: %s
+Uninstall    Remove apps completely	Desinstalar  Remover apps por completo
+Uninstall aborted: %s	Desinstalação abortada: %s
+Uninstall complete	Desinstalação concluída
+Uninstall confirmation needs an interactive terminal; no apps were removed.	A confirmação da desinstalação precisa de um terminal interativo; nenhum app foi removido.
+Uninstall dry run complete	Prévia da desinstalação concluída
+Uninstall incomplete	Desinstalação incompleta
+Uninstall stopped at %s during %s (exit %s); apps after it were not touched	A desinstalação parou em %s durante %s (saída %s); os apps seguintes não foram alterados
+Uninstall stopped at %s: %s timed out; apps after it were not touched	A desinstalação parou em %s: %s excedeu o tempo; os apps seguintes não foram alterados
+Uninstalling %s%s...	Desinstalando %s%s...
+Unity cache	Cache do Unity
+Unknown	Desconhecido
+Unknown command: %s	Comando desconhecido: %s
+Unknown optimize option: %s	Opção de otimização desconhecida: %s
+Unknown option for sc clean: %s	Opção desconhecida para sc clean: %s
+Unknown option for sc history: %s	Opção desconhecida para sc history: %s
+Unknown option: %s	Opção desconhecida: %s
+Unknown purge outcome: %s	Resultado de purge desconhecido: %s
+Unknown remove option: %s	Opção de remoção desconhecida: %s
+Unknown uninstall option: %s	Opção de desinstalação desconhecida: %s
+Unknown update option: %s	Opção de atualização desconhecida: %s
+Update %s available, run sc update	Atualização %s disponível, execute sc update
+Update Space-Clean to the latest release.	Atualiza o Space-Clean para a versão mais recente.
+Update aborted, admin access denied	Atualização abortada, acesso de administrador negado
+Update failed	A atualização falhou
+Update failed, curl error: %s	A atualização falhou, erro do curl: %s
+Update failed, wget error	A atualização falhou, erro do wget
+Update package leftovers	Restos de pacotes de atualização
+Update to latest version	Atualizar para a última versão
+Updating Homebrew...	Atualizando o Homebrew...
+Upgrade macOS before installing this release	Atualize o macOS antes de instalar esta versão
+Upgrading Space-Clean...	Atualizando o Space-Clean...
+Usage: sc analyze [OPTIONS] [PATH]	Uso: sc analyze [OPÇÕES] [CAMINHO]
+Usage: sc clean [OPTIONS]	Uso: sc clean [OPÇÕES]
+Usage: sc history [OPTIONS]	Uso: sc history [OPÇÕES]
+Usage: sc installer [OPTIONS]	Uso: sc installer [OPÇÕES]
+Usage: sc optimize [OPTIONS]	Uso: sc optimize [OPÇÕES]
+Usage: sc remove [--dry-run]	Uso: sc remove [--dry-run]
+Usage: sc slim [OPTIONS]	Uso: sc slim [OPÇÕES]
+Usage: sc status [OPTIONS]	Uso: sc status [OPÇÕES]
+Usage: sc touchid [COMMAND]	Uso: sc touchid [COMANDO]
+Usage: sc uninstall [OPTIONS] [APP_NAME ...]	Uso: sc uninstall [OPÇÕES] [NOME_DO_APP ...]
+Usage: sc update [--force] [--nightly]	Uso: sc update [--force] [--nightly]
+Use 'sc analyze --help' for usage information	Use 'sc analyze --help' para ver o uso
+Use 'sc clean --dry-run' to preview cleanup and 'sc clean --whitelist' to protect paths.	Use 'sc clean --dry-run' para ver a prévia da limpeza e 'sc clean --whitelist' para proteger caminhos.
+Use 'sc optimize --help' for supported options.	Use 'sc optimize --help' para ver as opções suportadas.
+Use 'sc purge --help' for usage information	Use 'sc purge --help' para ver o uso
+Use 'sc slim --help' for supported options.	Use 'sc slim --help' para ver as opções suportadas.
+Use 'sc status --help' for usage information	Use 'sc status --help' para ver o uso
+Use 'sc uninstall --help' for supported options.	Use 'sc uninstall --help' para ver as opções suportadas.
+Use 'spaceclean --help' for usage information.	Use 'spaceclean --help' para ver o uso.
+Use 'spaceclean remove [--dry-run]' for supported options.	Use 'spaceclean remove [--dry-run]' para ver as opções suportadas.
+Use 'spaceclean update [--force] [--nightly]' for supported options.	Use 'spaceclean update [--force] [--nightly]' para ver as opções suportadas.
+Used   %s  %5.1f%%	Usado  %s  %5.1f%%
+User essentials	Essenciais do usuário
+VLC cache	Cache do VLC
+VMware Fusion cache	Cache do VMware Fusion
+Vagrant temporary files	Arquivos temporários do Vagrant
+Verification failed for %s from %s; aborting instead of falling back to an unverified build	Falha na verificação de %s a partir de %s; abortando em vez de usar uma build não verificada
+Verification failed for %s; aborting instead of falling back to an unverified build	Falha na verificação de %s; abortando em vez de usar uma build não verificada
+Verified %s · sha256 + attestation	%s verificado · sha256 + atestado
+Verify sw_vers works, then retry the installation	Verifique se o sw_vers funciona e tente a instalação novamente
+Verifying %s...	Verificando %s...
+Vim temporary files	Arquivos temporários do Vim
+VirtualBox cache	Cache do VirtualBox
+Visual Studio Code	Visual Studio Code
+Vite cache	Cache do Vite
+Vite global cache	Cache global do Vite
+Vivaldi Dawn cache	Cache Dawn do Vivaldi
+Vivaldi GPU cache	Cache de GPU do Vivaldi
+Vivaldi GR shader cache	Cache de shaders GR do Vivaldi
+Vivaldi Graphite Dawn cache	Cache Graphite Dawn do Vivaldi
+Vivaldi cache	Cache do Vivaldi
+Vivaldi code cache	Cache de código do Vivaldi
+Vivaldi crash reports	Relatórios de falha do Vivaldi
+Vivaldi shader cache	Cache de shaders do Vivaldi
+WPS Office cache	Cache do WPS Office
+WakaTime cache	Cache do WakaTime
+Wallpaper aerials temp files	Arquivos temporários das imagens aéreas de papel de parede
+Wallpaper agent cache	Cache do agente de papel de parede
+Warning: audit log unavailable (%s). Forensic trail incomplete this session.\n	Aviso: log de auditoria indisponível (%s). O rastro desta sessão ficará incompleto.\n
+Warp Sentry crash reports	Relatórios de falha do Sentry no Warp
+Warp cache	Cache do Warp
+Warp log	Log do Warp
+WeChat cache	Cache do WeChat
+WeCom cache	Cache do WeCom
+WeType dict update cache	Cache de atualização do dicionário do WeType
+WeType image cache	Cache de imagens do WeType
+WebKit network cache	Cache de rede do WebKit
+Webpack cache	Cache do Webpack
+What's new in %s\n	Novidades da versão %s\n
+WhatsApp cache	Cache do WhatsApp
+Whitelist management is currently supported by: sc clean --whitelist / sc optimize --whitelist	O gerenciamento da lista de proteção é suportado por: sc clean --whitelist / sc optimize --whitelist
+Wondershare installer payload	Pacote do instalador da Wondershare
+Would apply %s%s%s optimizations	Aplicaria %s%s%s otimizações
+Would free approximately: %s	Liberaria aproximadamente: %s
+Would remove %s %s	Removeria %s %s
+Would remove %s%s%s installers, free %s%s%s	Removeria %s%s%s instaladores, liberando %s%s%s
+Xcode or build tooling running\n	Xcode ou ferramentas de build em execução\n
+Xcode or build tools started	Xcode ou ferramentas de build iniciados
+Xnip cache	Cache do Xnip
+Yandex Dawn cache	Cache Dawn do Yandex
+Yandex GPU cache	Cache de GPU do Yandex
+Yandex GR shader cache	Cache de shaders GR do Yandex
+Yandex cache	Cache do Yandex
+Yandex shader cache	Cache de shaders do Yandex
+Yarn v1 cache	Cache do Yarn v1
+Yinxiang Note cache	Cache do Yinxiang Note
+Youdao Dictionary cache	Cache do Youdao Dictionary
+Your Mac is cleaner now!	Seu Mac está mais limpo agora!
+Zed cache	Cache do Zed
+Zed logs	Logs do Zed
+Zen cache	Cache do Zen
+Zig cache	Cache do Zig
+Zoom cache	Cache do Zoom
+Zsh completion cache	Cache de autocompletar do Zsh
+\n  %s%s%s Kept mounted, whitelist via %ssc optimize --whitelist%s%s	\n  %s%s%s Mantido montado; proteja via %ssc optimize --whitelist%s%s
+\n%d application(s)  |  Remove with: sc uninstall <UNINSTALL NAME>\n\n	\n%d aplicativo(s)  |  Remova com: sc uninstall <NOME PARA DESINSTALAR>\n\n
+\n%s apps, %s of Intel code\n	\n%s apps, %s de código Intel\n
+\n%sApps to slim:%s	\n%sApps a enxugar:%s
+\n%sFiles to be removed:%s	\n%sArquivos a remover:%s
+\n%sPersonal data kept%s%s	\n%sDados pessoais mantidos%s%s
+\n%sPersonal data kept:%s	\n%sDados pessoais mantidos:%s
+\n%sPersonal data to remove%s%s	\n%sDados pessoais a remover%s%s
+\n%sPersonal data to remove:%s	\n%sDados pessoais a remover:%s
+\n%sSpace-Clean History%s\n\n	\n%sHistórico do Space-Clean%s\n\n
+\nCheck that the scan locations are readable and responsive, then retry sc installer.\n	\nVerifique se os locais de varredura estão legíveis e respondendo e execute sc installer novamente.\n
+\nConfiguration references kept (review manually):\n%s\n	\nReferências de configuração mantidas (revise manualmente):\n%s\n
+\nDeletion audit\n	\nAuditoria de exclusões\n
+\nLogs\n	\nLogs\n
+\r%sPress Enter to return to the app list, press q to exit (%%d)%s 	\r%sPressione Enter para voltar à lista de apps, q para sair (%%d)%s
+\rPreparing %d applications...    	\rPreparando %d aplicativos...
+absent\n	absent\n
+authentication failed	falha na autenticação
+brew cleanup incomplete, manual removal failed	limpeza do brew incompleta, a remoção manual falhou
+brew uninstall failed, package state unknown	brew uninstall falhou, estado do pacote desconhecido
+brew uninstall failed, package still installed	brew uninstall falhou, pacote ainda instalado
+brew upgrade spaceclean exited with status %s\n	brew upgrade spaceclean terminou com status %s\n
+build	build
+builds	builds
+candidate replaced	candidato substituído
+checks before it replaces the original, which moves to the Trash.	verificações antes de substituir o original, que vai para a Lixeira.
+code signature check failed	falha na verificação da assinatura de código
+contains files owned by another user	contém arquivos de outro usuário
+could not be removed	não pôde ser removido
+curl cache	Cache do curl
+curl or wget required	curl ou wget é necessário
+cursor-agent-worker-*.log	cursor-agent-worker-*.log
+dev\n	dev\n
+dir	pasta
+dirs	pastas
+dry-run path validation failed	falha na validação do caminho na prévia
+error encoding JSON: %v\n	erro ao gerar JSON: %v\n
+failed to remove symlink	falha ao remover o link simbólico
+filesystem is read-only	o sistema de arquivos é somente leitura
+folder not writable	pasta sem permissão de escrita
+fstab /etc/fstab	fstab /etc/fstab
+gem package cache	Cache de pacotes do gem
+gem spec cache	Cache de specs do gem
+iQIYI cache	Cache do iQIYI
+incomplete helper install	instalação do helper incompleta
+is still running	ainda está em execução
+item	item
+items	itens
+launch agent cannot run, claims nothing: %s\n	launch agent cannot run, claims nothing: %s\n
+launch agents: %s judged, %s dead, %ss\n	launch agents: %s judged, %s dead, %ss\n
+less history	Histórico do less
+macOS Help system cache	Cache do sistema de Ajuda do macOS
+macOS curl cache	Cache do curl do macOS
+macOS denied Trash access	o macOS negou acesso à Lixeira
+macOS denied access	o macOS negou acesso
+macOS wget cache	Cache do wget do macOS
+macOS: %s, %s	macOS: %s, %s
+macOS: %s\n	macOS: %s\n
+master /etc/auto_master	master /etc/auto_master
+mise cache	Cache do mise
+nightly\n	nightly\n
+no bundle identifier	sem identificador de pacote
+no file actions	nenhuma ação de arquivo
+node-gyp build cache	Cache de build do node-gyp
+node-gyp cache	Cache do node-gyp
+not an app bundle	não é um pacote de app
+not owned by you	não pertence a você
+parent directory not writable	a pasta pai não tem permissão de escrita
+permission denied	permissão negada
+pnpm metadata cache	Cache de metadados do pnpm
+pre-commit cache	Cache do pre-commit
+process state unknown\n	process state unknown\n
+project	projeto
+projects	projetos
+protected app	app protegido
+protected by Space-Clean safety rules	protegido pelas regras de segurança do Space-Clean
+protected by macOS (SIP/MDM)	protegido pelo macOS (SIP/MDM)
+protected system symlink, cannot remove	link simbólico protegido do sistema, não pode ser removido
+pyenv cache	Cache do pyenv
+qBittorrent cache	Cache do qBittorrent
+rbenv download cache	Cache de downloads do rbenv
+recovered. Use --permanent to skip the Trash step.	recuperados. Use --permanent para pular a Lixeira.
+removal timed out	a remoção excedeu o tempo
+remove failed, check permissions	a remoção falhou, verifique as permissões
+root scan	varredura de raiz
+root scans	varreduras de raiz
+running-apps lsappinfo: %ss\n	running-apps lsappinfo: %ss\n
+running-apps osascript failed after %ss\n	running-apps osascript failed after %ss\n
+running-apps osascript: %ss\n	running-apps osascript: %ss\n
+sc analyze /Volumes	sc analyze /Volumes
+sc clean %s was removed in this release.	sc clean %s foi removido nesta versão.
+sc clean --dry-run	sc clean --dry-run
+sc clean --whitelist	sc clean --whitelist
+sc clean cannot remove files from this shell: writing to %s was refused (%s).\n	sc clean não consegue remover arquivos deste shell: a escrita em %s foi recusada (%s).\n
+sc completion --dry-run	sc completion --dry-run
+sc history --json	sc history --json
+sc installer --dry-run	sc installer --dry-run
+sc optimize --dry-run	sc optimize --dry-run
+sc optimize --whitelist	sc optimize --whitelist
+sc purge --dry-run	sc purge --dry-run
+sc purge --paths	sc purge --paths
+sc remove --dry-run	sc remove --dry-run
+sc slim --dry-run	sc slim --dry-run
+sc slim needs an Apple Silicon Mac; on an Intel Mac the Intel code is the code that runs.\n	sc slim precisa de um Mac Apple Silicon; em um Mac Intel, o código Intel é o que roda.\n
+sc touchid enable --dry-run	sc touchid enable --dry-run
+sc uninstall --dry-run	sc uninstall --dry-run
+sc update --force	sc update --force
+sc update --nightly	sc update --nightly
+scanning	verificando
+selected app changed after preview	o app selecionado mudou após a prévia
+selected app metadata changed after preview	os metadados do app selecionado mudaram após a prévia
+set to open using Rosetta	configurado para abrir com o Rosetta
+signing team changed	equipe de assinatura mudou
+simulator	simulador
+simulators	simuladores
+size probe timed out	o cálculo de tamanho excedeu o tempo
+snapshot	snapshot
+snapshots	snapshots
+spaceclean executable not found in %s	executável spaceclean não encontrado em %s
+stable\n	stable\n
+status: collect failed: %v\n	status: falha na coleta: %v\n
+status: collect failed: no metrics collected	status: falha na coleta: nenhuma métrica coletada
+still running	ainda em execução
+switches to a single JSON snapshot when stdout is not a terminal.	passa a gerar uma única captura em JSON quando a saída não é um terminal.
+the agent file changed or could not be inspected. Review the plist before retrying.	o arquivo do agente mudou ou não pôde ser inspecionado. Revise o plist antes de tentar novamente.
+the app installation set changed after preview	o conjunto de instalações do app mudou após a prévia
+the selected app path exists again. Select the app and review its removal plan.	o caminho do app selecionado existe de novo. Selecione o app e revise o plano de remoção.
+tnpm cache directory	Pasta de cache do tnpm
+tnpm logs	Logs do tnpm
+unable to verify other apps with the same bundle id	não foi possível verificar outros apps com o mesmo bundle id
+unable to verify the reviewed app installation set	não foi possível verificar o conjunto de instalações do app revisado
+verification timed out	a verificação excedeu o tempo
+wget HSTS cache	Cache HSTS do wget
+wget cache	Cache do wget
+xcrun simctl runtime delete %q	xcrun simctl runtime delete %q

@@ -2,6 +2,7 @@
 # Space-Clean - UI Components
 # Terminal UI utilities: cursor control, keyboard input, spinners, menus
 
+declare -F mole_tr > /dev/null 2>&1 || source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/i18n.sh" 2> /dev/null || { mole_tr() { printf '%s' "$1"; }; mole_t() { local f="${1//\\/\\\\}"; shift; printf -- "$f" "$@"; }; } # shellcheck disable=SC2059 # i18n: mole_tr/mole_t, English fallback when sourced without its directory
 set -euo pipefail
 
 if [[ -n "${MOLE_UI_LOADED:-}" ]]; then
@@ -756,23 +757,23 @@ format_last_used_summary() {
     esac
 
     if [[ $value =~ ^([0-9]+)[[:space:]]+days?\ ago$ ]]; then
-        echo "${BASH_REMATCH[1]}d ago"
+        echo "$(mole_t '%sd ago' "${BASH_REMATCH[1]}")"
         return 0
     fi
     if [[ $value =~ ^([0-9]+)[[:space:]]+weeks?\ ago$ ]]; then
-        echo "${BASH_REMATCH[1]}w ago"
+        echo "$(mole_t '%sw ago' "${BASH_REMATCH[1]}")"
         return 0
     fi
     if [[ $value =~ ^([0-9]+)[[:space:]]+months?\ ago$ ]]; then
-        echo "${BASH_REMATCH[1]}m ago"
+        echo "$(mole_t '%sm ago' "${BASH_REMATCH[1]}")"
         return 0
     fi
     if [[ $value =~ ^([0-9]+)[[:space:]]+month\(s\)\ ago$ ]]; then
-        echo "${BASH_REMATCH[1]}m ago"
+        echo "$(mole_t '%sm ago' "${BASH_REMATCH[1]}")"
         return 0
     fi
     if [[ $value =~ ^([0-9]+)[[:space:]]+years?\ ago$ ]]; then
-        echo "${BASH_REMATCH[1]}y ago"
+        echo "$(mole_t '%sy ago' "${BASH_REMATCH[1]}")"
         return 0
     fi
     echo "$value"

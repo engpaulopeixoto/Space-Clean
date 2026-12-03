@@ -16,6 +16,8 @@ import (
 	"time"
 
 	tea "github.com/charmbracelet/bubbletea"
+
+	"github.com/engpaulopeixoto/space-clean/internal/i18n"
 )
 
 var (
@@ -53,11 +55,11 @@ func parseArgs(args []string, stdout, stderr io.Writer) (int, bool) {
 	err := flag.CommandLine.Parse(args)
 	switch {
 	case errors.Is(err, flag.ErrHelp):
-		_, _ = fmt.Fprint(stdout, usageText)
+		_, _ = fmt.Fprint(stdout, i18n.TLines(usageText))
 		return 0, false
 	case err != nil:
 		_, _ = fmt.Fprintln(stderr, err)
-		_, _ = fmt.Fprintln(stderr, "Use 'sc analyze --help' for usage information")
+		_, _ = fmt.Fprintln(stderr, i18n.T("Use 'sc analyze --help' for usage information"))
 		return 1, false
 	}
 	return 0, true
@@ -142,7 +144,7 @@ func newModel(path string, isOverview bool) model {
 	m := model{
 		path:                path,
 		selected:            0,
-		status:              "Preparing scan...",
+		status:              i18n.T("Preparing scan..."),
 		diskFree:            diskFreeBytes,
 		scanning:            !isOverview,
 		filesScanned:        &filesScanned,
@@ -168,9 +170,9 @@ func newModel(path string, isOverview bool) model {
 		m.offset = 0
 		if nextPendingOverviewIndex(m.entries) >= 0 {
 			m.overviewScanning = true
-			m.status = "Checking system folders..."
+			m.status = i18n.T("Checking system folders...")
 		} else {
-			m.status = "Ready"
+			m.status = i18n.T("Ready")
 		}
 	}
 

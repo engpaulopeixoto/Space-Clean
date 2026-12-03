@@ -1,6 +1,7 @@
 #!/bin/bash
 # Optimization Tasks
 
+declare -F mole_tr > /dev/null 2>&1 || source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../core/i18n.sh" 2> /dev/null || { mole_tr() { printf '%s' "$1"; }; mole_t() { local f="${1//\\/\\\\}"; shift; printf -- "$f" "$@"; }; } # shellcheck disable=SC2059 # i18n: mole_tr/mole_t, English fallback when sourced without its directory
 set -euo pipefail
 
 if [[ -n "${MOLE_OPTIMIZE_TASKS_LOADED:-}" ]]; then
@@ -298,10 +299,10 @@ opt_cache_refresh() {
         opt_msg "Icon services cache rebuilt"
     fi
     if [[ $remove_failed -gt 0 ]]; then
-        echo -e "  ${YELLOW}${ICON_WARNING}${NC} Failed to remove $remove_failed Finder cache target(s)"
+        echo -e "$(mole_t '  %s%s%s Failed to remove %s Finder cache target(s)' "${YELLOW}" "${ICON_WARNING}" "${NC}" "$remove_failed")"
     fi
     if [[ $refresh_failed -gt 0 ]]; then
-        echo -e "  ${YELLOW}${ICON_WARNING}${NC} Failed to rebuild $refresh_failed Finder cache service(s)"
+        echo -e "$(mole_t '  %s%s%s Failed to rebuild %s Finder cache service(s)' "${YELLOW}" "${ICON_WARNING}" "${NC}" "$refresh_failed")"
     fi
     optimize_task_result_from_counts \
         "$((removed_count + quicklook_refreshed + icons_refreshed))" \
@@ -330,7 +331,7 @@ opt_saved_state_cleanup() {
     if [[ -d "$state_dir" ]]; then
         local scan_file=""
         if ! scan_file=$(mktemp_file "optimize-saved-states"); then
-            echo -e "  ${YELLOW}${ICON_WARNING}${NC} Failed to prepare saved state scan"
+            echo -e "$(mole_t '  %s%s%s Failed to prepare saved state scan' "${YELLOW}" "${ICON_WARNING}" "${NC}")"
             optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_FAILED"
             return 0
         fi
@@ -343,7 +344,7 @@ opt_saved_state_cleanup() {
             : > "$scan_file" || true
             # A scan timeout fails only this task; a signal still cancels.
             mole_rc_signal "$scan_rc" && return "$scan_rc"
-            echo -e "  ${YELLOW}${ICON_WARNING}${NC} Failed to scan old saved states"
+            echo -e "$(mole_t '  %s%s%s Failed to scan old saved states' "${YELLOW}" "${ICON_WARNING}" "${NC}")"
             scan_failed=1
         fi
         while IFS= read -r -d '' state_path; do
@@ -368,7 +369,7 @@ opt_saved_state_cleanup() {
         opt_msg "Removed $removed old saved state(s)"
     fi
     if [[ $remove_failed -gt 0 ]]; then
-        echo -e "  ${YELLOW}${ICON_WARNING}${NC} Failed to remove $remove_failed old saved state(s)"
+        echo -e "$(mole_t '  %s%s%s Failed to remove %s old saved state(s)' "${YELLOW}" "${ICON_WARNING}" "${NC}" "$remove_failed")"
     fi
     optimize_task_result_from_counts "$removed" "$((scan_failed + remove_failed))"
 }
@@ -409,12 +410,12 @@ opt_fix_broken_configs() {
     export OPTIMIZE_CONFIGS_REPAIRED="${broken_prefs}"
     if [[ $broken_prefs -gt 0 ]]; then
         if [[ $prefs_partial -ne 0 ]]; then
-            echo -e "  ${YELLOW}${ICON_WARNING}${NC} Preference scan hit its time budget, repaired ${broken_prefs:-0} so far"
+            echo -e "$(mole_t '  %s%s%s Preference scan hit its time budget, repaired %s so far' "${YELLOW}" "${ICON_WARNING}" "${NC}" "${broken_prefs:-0}")"
         else
             opt_msg "Repaired $broken_prefs corrupted preference files"
         fi
     elif [[ $prefs_partial -ne 0 ]]; then
-        echo -e "  ${YELLOW}${ICON_WARNING}${NC} Preference scan hit its time budget, repaired ${broken_prefs:-0} so far"
+        echo -e "$(mole_t '  %s%s%s Preference scan hit its time budget, repaired %s so far' "${YELLOW}" "${ICON_WARNING}" "${NC}" "${broken_prefs:-0}")"
     else
         opt_msg "All preference files valid"
     fi
@@ -448,7 +449,7 @@ opt_network_optimization() {
             optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_SKIPPED"
             ;;
         3)
-            echo -e "  ${YELLOW}${ICON_WARNING}${NC} Failed to inspect active VPN state"
+            echo -e "$(mole_t '  %s%s%s Failed to inspect active VPN state' "${YELLOW}" "${ICON_WARNING}" "${NC}")"
             optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_FAILED"
             ;;
         4)
@@ -456,7 +457,7 @@ opt_network_optimization() {
             optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_SKIPPED"
             ;;
         *)
-            echo -e "  ${YELLOW}${ICON_WARNING}${NC} Failed to refresh DNS cache"
+            echo -e "$(mole_t '  %s%s%s Failed to refresh DNS cache' "${YELLOW}" "${ICON_WARNING}" "${NC}")"
             optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_FAILED"
             ;;
     esac
@@ -473,7 +474,7 @@ opt_quarantine_cleanup() {
     fi
 
     if ! command -v sqlite3 > /dev/null 2>&1; then
-        echo -e "  ${GRAY}-${NC} Quarantine cleanup skipped, sqlite3 unavailable"
+        echo -e "$(mole_t '  %s-%s Quarantine cleanup skipped, sqlite3 unavailable' "${GRAY}" "${NC}")"
         optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_UNAVAILABLE"
         return 0
     fi
@@ -498,7 +499,7 @@ opt_quarantine_cleanup() {
     row_count=$(run_with_timeout "$MOLE_TIMEOUT_MEDIUM_PROBE_SEC" sqlite3 "$quarantine_db" "SELECT COUNT(*) FROM LSQuarantineEvent;" 2> /dev/null) || count_status=$?
 
     if [[ $count_status -ne 0 || ! "$row_count" =~ ^[0-9]+$ ]]; then
-        echo -e "  ${YELLOW}${ICON_WARNING}${NC} Failed to inspect quarantine database"
+        echo -e "$(mole_t '  %s%s%s Failed to inspect quarantine database' "${YELLOW}" "${ICON_WARNING}" "${NC}")"
         optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_FAILED"
         return 0
     fi
@@ -516,7 +517,7 @@ opt_quarantine_cleanup() {
             opt_msg "Quarantine history cleared ($row_count entries)"
             optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_APPLIED"
         else
-            echo -e "  ${YELLOW}${ICON_WARNING}${NC} Failed to clean quarantine database"
+            echo -e "$(mole_t '  %s%s%s Failed to clean quarantine database' "${YELLOW}" "${ICON_WARNING}" "${NC}")"
             optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_FAILED"
         fi
     else
@@ -536,7 +537,7 @@ opt_sqlite_vacuum() {
     fi
 
     if ! command -v pgrep > /dev/null 2>&1; then
-        echo -e "  ${GRAY}-${NC} Database optimization unavailable, process probe unavailable"
+        echo -e "$(mole_t '  %s-%s Database optimization unavailable, process probe unavailable' "${GRAY}" "${NC}")"
         optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_UNAVAILABLE"
         return 0
     fi
@@ -550,7 +551,7 @@ opt_sqlite_vacuum() {
         else
             probe_status=$?
             if [[ $probe_status -ne 1 ]]; then
-                echo -e "  ${YELLOW}${ICON_WARNING}${NC} Failed to inspect active apps before database optimization"
+                echo -e "$(mole_t '  %s%s%s Failed to inspect active apps before database optimization' "${YELLOW}" "${ICON_WARNING}" "${NC}")"
                 optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_FAILED"
                 return 0
             fi
@@ -558,13 +559,13 @@ opt_sqlite_vacuum() {
     done
 
     if [[ ${#busy_apps[@]} -gt 0 ]]; then
-        echo -e "  ${YELLOW}${ICON_WARNING}${NC} Close these apps before database optimization: ${busy_apps[*]}"
+        echo -e "$(mole_t '  %s%s%s Close these apps before database optimization: %s' "${YELLOW}" "${ICON_WARNING}" "${NC}" "${busy_apps[*]}")"
         optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_SKIPPED"
         return 0
     fi
 
     if ! command -v sqlite3 > /dev/null 2>&1; then
-        echo -e "  ${GRAY}-${NC} Database optimization already optimal, sqlite3 unavailable"
+        echo -e "$(mole_t '  %s-%s Database optimization already optimal, sqlite3 unavailable' "${GRAY}" "${NC}")"
         optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_UNAVAILABLE"
         return 0
     fi
@@ -674,7 +675,7 @@ opt_sqlite_vacuum() {
     if [[ $vacuumed -gt 0 ]]; then
         opt_msg "Optimized $vacuumed databases for Mail, Safari, Messages"
     elif [[ $timed_out -ne 0 || $failed -ne 0 ]]; then
-        echo -e "  ${YELLOW}${ICON_WARNING}${NC} Database optimization incomplete"
+        echo -e "$(mole_t '  %s%s%s Database optimization incomplete' "${YELLOW}" "${ICON_WARNING}" "${NC}")"
     elif [[ $policy_skipped -gt 0 ]]; then
         opt_msg "No databases compacted"
     elif [[ $already_optimal -gt 0 ]]; then
@@ -702,11 +703,11 @@ opt_sqlite_vacuum() {
     fi
 
     if [[ $timed_out -gt 0 ]]; then
-        echo -e "  ${YELLOW}${ICON_WARNING}${NC} Timed out on $timed_out databases"
+        echo -e "$(mole_t '  %s%s%s Timed out on %s databases' "${YELLOW}" "${ICON_WARNING}" "${NC}" "$timed_out")"
     fi
 
     if [[ $failed -gt 0 ]]; then
-        echo -e "  ${YELLOW}${ICON_WARNING}${NC} Failed on $failed databases"
+        echo -e "$(mole_t '  %s%s%s Failed on %s databases' "${YELLOW}" "${ICON_WARNING}" "${NC}" "$failed")"
     fi
 
     optimize_task_result_from_counts "$vacuumed" "$((timed_out + failed))" "$policy_skipped"
@@ -736,7 +737,7 @@ opt_network_stack_optimize() {
             ;;
         1) ;;
         *)
-            echo -e "  ${YELLOW}${ICON_WARNING}${NC} Failed to inspect active VPN state"
+            echo -e "$(mole_t '  %s%s%s Failed to inspect active VPN state' "${YELLOW}" "${ICON_WARNING}" "${NC}")"
             optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_FAILED"
             return 0
             ;;
@@ -759,12 +760,12 @@ opt_network_stack_optimize() {
     fi
 
     if mole_rc_timeout "$route_status" || mole_rc_timeout "$dns_status"; then
-        echo -e "  ${YELLOW}${ICON_WARNING}${NC} Network health check timed out"
+        echo -e "$(mole_t '  %s%s%s Network health check timed out' "${YELLOW}" "${ICON_WARNING}" "${NC}")"
         optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_FAILED"
         return 0
     fi
     if [[ $route_status -gt 1 || $dns_status -gt 1 ]]; then
-        echo -e "  ${YELLOW}${ICON_WARNING}${NC} Failed to inspect network health"
+        echo -e "$(mole_t '  %s%s%s Failed to inspect network health' "${YELLOW}" "${ICON_WARNING}" "${NC}")"
         optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_FAILED"
         return 0
     fi
@@ -784,7 +785,7 @@ opt_network_stack_optimize() {
 
     if [[ "${MOLE_DRY_RUN:-0}" != "1" ]]; then
         if ! optimize_sudo_available; then
-            echo -e "  ${YELLOW}${ICON_WARNING}${NC} Network stack refresh · skipped (admin access required)"
+            echo -e "$(mole_t '  %s%s%s Network stack refresh · skipped (admin access required)' "${YELLOW}" "${ICON_WARNING}" "${NC}")"
             optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_SKIPPED"
             return 0
         fi
@@ -817,7 +818,7 @@ opt_network_stack_optimize() {
     fi
 
     if [[ $failed -gt 0 ]]; then
-        echo -e "  ${YELLOW}${ICON_WARNING}${NC} Network stack refresh incomplete ($failed operation(s) failed)"
+        echo -e "$(mole_t '  %s%s%s Network stack refresh incomplete (%s operation(s) failed)' "${YELLOW}" "${ICON_WARNING}" "${NC}" "$failed")"
     fi
     optimize_task_result_from_counts "$applied" "$failed"
 }
@@ -843,13 +844,13 @@ opt_disk_permissions_repair() {
 
     if [[ "${MOLE_DRY_RUN:-0}" != "1" ]]; then
         if ! optimize_sudo_available; then
-            echo -e "  ${YELLOW}${ICON_WARNING}${NC} Disk permissions repair · skipped (admin access required)"
+            echo -e "$(mole_t '  %s%s%s Disk permissions repair · skipped (admin access required)' "${YELLOW}" "${ICON_WARNING}" "${NC}")"
             optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_SKIPPED"
             return 0
         fi
 
         if [[ -t 1 ]]; then
-            start_inline_spinner "Repairing disk permissions..."
+            start_inline_spinner "$(mole_tr 'Repairing disk permissions...')"
         fi
 
         local success=false
@@ -866,7 +867,7 @@ opt_disk_permissions_repair() {
             opt_msg "File access issues resolved"
             optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_APPLIED"
         else
-            echo -e "  ${YELLOW}${ICON_WARNING}${NC} Failed to repair permissions, may not be needed"
+            echo -e "$(mole_t '  %s%s%s Failed to repair permissions, may not be needed' "${YELLOW}" "${ICON_WARNING}" "${NC}")"
             optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_FAILED"
         fi
     else
@@ -883,13 +884,13 @@ opt_spotlight_index_optimize() {
     spotlight_status=$(run_with_timeout "$MOLE_TIMEOUT_SHORT_QUERY_SEC" mdutil -s / 2> /dev/null) || spotlight_status_code=$?
 
     if [[ $spotlight_status_code -ne 0 ]]; then
-        echo -e "  ${YELLOW}${ICON_WARNING}${NC} Failed to inspect Spotlight index (exit=$spotlight_status_code)"
+        echo -e "$(mole_t '  %s%s%s Failed to inspect Spotlight index (exit=%s)' "${YELLOW}" "${ICON_WARNING}" "${NC}" "$spotlight_status_code")"
         optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_FAILED"
         return 0
     fi
 
     if echo "$spotlight_status" | grep -qi "Indexing disabled"; then
-        echo -e "  ${GRAY}${ICON_EMPTY}${NC} Spotlight indexing is disabled"
+        echo -e "$(mole_t '  %s%s%s Spotlight indexing is disabled' "${GRAY}" "${ICON_EMPTY}" "${NC}")"
         optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_SKIPPED"
         return 0
     fi
@@ -942,7 +943,7 @@ opt_spotlight_index_optimize() {
         fi
 
         if [[ $probe_failed -gt 0 ]]; then
-            echo -e "  ${YELLOW}${ICON_WARNING}${NC} Spotlight speed check failed ($probe_failed probe(s))"
+            echo -e "$(mole_t '  %s%s%s Spotlight speed check failed (%s probe(s))' "${YELLOW}" "${ICON_WARNING}" "${NC}" "$probe_failed")"
             optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_FAILED"
             return 0
         fi
@@ -950,17 +951,17 @@ opt_spotlight_index_optimize() {
         if [[ $slow_count -ge 2 ]]; then
             if [[ "${MOLE_DRY_RUN:-0}" != "1" ]]; then
                 if ! optimize_sudo_available; then
-                    echo -e "  ${YELLOW}${ICON_WARNING}${NC} Spotlight index rebuild · skipped (admin access required)"
+                    echo -e "$(mole_t '  %s%s%s Spotlight index rebuild · skipped (admin access required)' "${YELLOW}" "${ICON_WARNING}" "${NC}")"
                     optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_SKIPPED"
                     return 0
                 fi
-                echo -e "  ${BLUE}${ICON_ADMIN}${NC} Spotlight search is slow, rebuilding index, may take 1-2 hours"
+                echo -e "$(mole_t '  %s%s%s Spotlight search is slow, rebuilding index, may take 1-2 hours' "${BLUE}" "${ICON_ADMIN}" "${NC}")"
                 if sudo mdutil -E / > /dev/null 2>&1; then
                     opt_msg "Spotlight index rebuild started"
-                    echo -e "  ${GRAY}Indexing will continue in background${NC}"
+                    echo -e "$(mole_t '  %sIndexing will continue in background%s' "${GRAY}" "${NC}")"
                     optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_APPLIED"
                 else
-                    echo -e "  ${YELLOW}${ICON_WARNING}${NC} Failed to rebuild Spotlight index"
+                    echo -e "$(mole_t '  %s%s%s Failed to rebuild Spotlight index' "${YELLOW}" "${ICON_WARNING}" "${NC}")"
                     optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_FAILED"
                 fi
             else
@@ -1002,7 +1003,7 @@ opt_prune_spotlight_orphan_rules() {
     if ! snapshot=$(/usr/bin/plutil -convert xml1 -o - "$plist" 2> /dev/null) ||
         ! count=$(printf '%s' "$snapshot" | /usr/bin/plutil -extract EnabledPreferenceRules raw -expect array -o - - 2> /dev/null) ||
         [[ ! "$count" =~ ^[0-9]+$ ]]; then
-        echo -e "  ${YELLOW}${ICON_WARNING}${NC} Failed to inspect Spotlight search rules"
+        echo -e "$(mole_t '  %s%s%s Failed to inspect Spotlight search rules' "${YELLOW}" "${ICON_WARNING}" "${NC}")"
         optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_FAILED"
         return 0
     fi
@@ -1012,7 +1013,7 @@ opt_prune_spotlight_orphan_rules() {
             printf '%s' "$snapshot" | /usr/bin/plutil -extract "EnabledPreferenceRules.$i" raw -expect string -o - - 2> /dev/null || exit $?
             printf '\001'
         ); then
-            echo -e "  ${YELLOW}${ICON_WARNING}${NC} Failed to inspect Spotlight search rules"
+            echo -e "$(mole_t '  %s%s%s Failed to inspect Spotlight search rules' "${YELLOW}" "${ICON_WARNING}" "${NC}")"
             optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_FAILED"
             return 0
         fi
@@ -1073,7 +1074,7 @@ opt_prune_spotlight_orphan_rules() {
     local current_snapshot=""
     if ! current_snapshot=$(/usr/bin/plutil -convert xml1 -o - "$plist" 2> /dev/null) ||
         [[ "$current_snapshot" != "$snapshot" ]]; then
-        echo -e "  ${YELLOW}${ICON_WARNING}${NC} Spotlight search rules changed or could not be read; kept"
+        echo -e "$(mole_t '  %s%s%s Spotlight search rules changed or could not be read; kept' "${YELLOW}" "${ICON_WARNING}" "${NC}")"
         optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_FAILED"
         return 0
     fi
@@ -1088,7 +1089,7 @@ opt_prune_spotlight_orphan_rules() {
         opt_msg "Removed ${#removed[@]} orphan Spotlight rule(s)"
         optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_APPLIED"
     else
-        echo -e "  ${YELLOW}${ICON_WARNING}${NC} Failed to remove orphan Spotlight rules"
+        echo -e "$(mole_t '  %s%s%s Failed to remove orphan Spotlight rules' "${YELLOW}" "${ICON_WARNING}" "${NC}")"
         optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_FAILED"
     fi
 }
@@ -1131,10 +1132,10 @@ opt_prevent_network_dsstore() {
     if [[ $changed -gt 0 ]]; then
         opt_msg ".DS_Store prevention enabled on network & USB volumes"
     elif [[ $failed -gt 0 ]]; then
-        echo -e "  ${YELLOW}${ICON_WARNING}${NC} Failed to enable .DS_Store prevention"
+        echo -e "$(mole_t '  %s%s%s Failed to enable .DS_Store prevention' "${YELLOW}" "${ICON_WARNING}" "${NC}")"
     fi
     if [[ $changed -gt 0 && $failed -gt 0 ]]; then
-        echo -e "  ${YELLOW}${ICON_WARNING}${NC} Failed to enable .DS_Store prevention for $failed volume type(s)"
+        echo -e "$(mole_t '  %s%s%s Failed to enable .DS_Store prevention for %s volume type(s)' "${YELLOW}" "${ICON_WARNING}" "${NC}" "$failed")"
     fi
     optimize_task_result_from_counts "$changed" "$failed"
 }
@@ -1166,7 +1167,7 @@ opt_legacy_overrides_audit() {
     local value
     value=$(defaults read -g NSAppSleepDisabled 2> /dev/null || echo "")
     if _opt_defaults_is_truthy "$value"; then
-        found_labels+=("App Nap disabled globally (NSAppSleepDisabled)")
+        found_labels+=("$(mole_tr 'App Nap disabled globally (NSAppSleepDisabled)')")
         found_domains+=("-g")
         found_keys+=("NSAppSleepDisabled")
         found_plists+=("$HOME/Library/Preferences/.GlobalPreferences.plist")
@@ -1176,7 +1177,7 @@ opt_legacy_overrides_audit() {
     for key in skip-verify skip-verify-locked skip-verify-remote; do
         value=$(defaults read com.apple.frameworks.diskimages "$key" 2> /dev/null || echo "")
         if _opt_defaults_is_truthy "$value"; then
-            found_labels+=("Disk-image verification skipped (${key})")
+            found_labels+=("$(mole_t 'Disk-image verification skipped (%s)' "${key}")")
             found_domains+=("com.apple.frameworks.diskimages")
             found_keys+=("$key")
             found_plists+=("$HOME/Library/Preferences/com.apple.frameworks.diskimages.plist")
@@ -1197,7 +1198,7 @@ opt_legacy_overrides_audit() {
             continue
         fi
         if [[ "${MOLE_DRY_RUN:-0}" == "1" ]]; then
-            echo -e "  ${YELLOW}${ICON_DRY_RUN}${NC} Would remove override: ${found_labels[$idx]}"
+            echo -e "$(mole_t '  %s%s%s Would remove override: %s' "${YELLOW}" "${ICON_DRY_RUN}" "${NC}" "${found_labels[$idx]}")"
             changed=$((changed + 1))
             continue
         fi
@@ -1205,7 +1206,7 @@ opt_legacy_overrides_audit() {
             opt_msg "Removed override: ${found_labels[$idx]}"
             changed=$((changed + 1))
         else
-            echo -e "  ${YELLOW}${ICON_WARNING}${NC} Could not remove override: ${found_labels[$idx]}"
+            echo -e "$(mole_t '  %s%s%s Could not remove override: %s' "${YELLOW}" "${ICON_WARNING}" "${NC}" "${found_labels[$idx]}")"
             failed=$((failed + 1))
         fi
     done
@@ -1300,7 +1301,7 @@ opt_launch_agents_cleanup() {
     fi
 
     if [[ $broken_count -gt 0 ]]; then
-        echo -e "  ${YELLOW}${ICON_WARNING}${NC} $broken_count Launch Agent(s) point at a missing program · left in ~/Library/LaunchAgents"
+        echo -e "$(mole_t '  %s%s%s %s Launch Agent(s) point at a missing program · left in ~/Library/LaunchAgents' "${YELLOW}" "${ICON_WARNING}" "${NC}" "$broken_count")"
     fi
     if [[ $timed_out_count -gt 0 ]]; then
         optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_FAILED"
@@ -1350,7 +1351,7 @@ opt_periodic_maintenance() {
             optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_APPLIED"
         else
             rc=$?
-            echo -e "  ${YELLOW}${ICON_WARNING}${NC} Failed to run periodic maintenance (exit=$rc)"
+            echo -e "$(mole_t '  %s%s%s Failed to run periodic maintenance (exit=%s)' "${YELLOW}" "${ICON_WARNING}" "${NC}" "$rc")"
             if [[ -n "$periodic_output" ]]; then
                 debug_log "periodic stderr: $periodic_output"
             fi
@@ -1376,7 +1377,7 @@ opt_shared_file_list_repair() {
     local remove_failed=0
     local scan_file=""
     if ! scan_file=$(mktemp_file "optimize-shared-file-lists"); then
-        echo -e "  ${YELLOW}${ICON_WARNING}${NC} Failed to prepare shared file list scan"
+        echo -e "$(mole_t '  %s%s%s Failed to prepare shared file list scan' "${YELLOW}" "${ICON_WARNING}" "${NC}")"
         optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_FAILED"
         return 0
     fi
@@ -1392,7 +1393,7 @@ opt_shared_file_list_repair() {
         # A scan timeout fails only this task; a signal still cancels.
         mole_rc_signal "$scan_rc" && return "$scan_rc"
         if mole_rc_timeout "$scan_rc"; then
-            echo -e "  ${YELLOW}${ICON_WARNING}${NC} Failed to scan shared file lists"
+            echo -e "$(mole_t '  %s%s%s Failed to scan shared file lists' "${YELLOW}" "${ICON_WARNING}" "${NC}")"
             scan_failed=1
         else
             # Permission-only errors make the scan unavailable. Mixed errors or
@@ -1409,11 +1410,11 @@ opt_shared_file_list_repair() {
                 fi
             fi
             if [[ "$permission_only" == "true" ]]; then
-                echo -e "  ${GRAY}-${NC} Shared file lists not readable (check directory permissions and Full Disk Access)"
+                echo -e "$(mole_t '  %s-%s Shared file lists not readable (check directory permissions and Full Disk Access)' "${GRAY}" "${NC}")"
                 optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_UNAVAILABLE"
                 return 0
             fi
-            echo -e "  ${YELLOW}${ICON_WARNING}${NC} Failed to scan shared file lists"
+            echo -e "$(mole_t '  %s%s%s Failed to scan shared file lists' "${YELLOW}" "${ICON_WARNING}" "${NC}")"
             scan_failed=1
         fi
     fi
@@ -1442,7 +1443,7 @@ opt_shared_file_list_repair() {
         opt_msg "Shared file lists all healthy"
     fi
     if [[ $remove_failed -gt 0 ]]; then
-        echo -e "  ${YELLOW}${ICON_WARNING}${NC} Failed to repair $remove_failed corrupted shared file list(s)"
+        echo -e "$(mole_t '  %s%s%s Failed to repair %s corrupted shared file list(s)' "${YELLOW}" "${ICON_WARNING}" "${NC}" "$remove_failed")"
     fi
     optimize_task_result_from_counts "$repaired" "$((scan_failed + remove_failed))"
 }
@@ -1476,7 +1477,7 @@ opt_notification_cleanup() {
     if ! nc_db=$(resolve_notification_center_db); then
         # Unavailable, not a healthy empty state: the success "not found" line
         # made a missed Sequoia path look like a no-op (issue #1368).
-        echo -e "  ${GRAY}-${NC} Notification Center database unavailable (no supported path)"
+        echo -e "$(mole_t '  %s-%s Notification Center database unavailable (no supported path)' "${GRAY}" "${NC}")"
         optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_UNAVAILABLE"
         return 0
     fi
@@ -1484,7 +1485,7 @@ opt_notification_cleanup() {
 
     local db_size=""
     if ! db_size=$(opt_existing_file_size_kb_strict "$nc_db"); then
-        echo -e "  ${YELLOW}${ICON_WARNING}${NC} Failed to inspect Notification Center database size"
+        echo -e "$(mole_t '  %s%s%s Failed to inspect Notification Center database size' "${YELLOW}" "${ICON_WARNING}" "${NC}")"
         optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_FAILED"
         return 0
     fi
@@ -1509,11 +1510,11 @@ opt_notification_cleanup() {
                 opt_msg "Notification Center database cleaned (was $(bytes_to_human $((db_size * 1024))))"
                 optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_APPLIED"
             else
-                echo -e "  ${YELLOW}${ICON_WARNING}${NC} Notification Center cleanup skipped (database busy or locked)"
+                echo -e "$(mole_t '  %s%s%s Notification Center cleanup skipped (database busy or locked)' "${YELLOW}" "${ICON_WARNING}" "${NC}")"
                 optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_FAILED"
             fi
         else
-            echo -e "  ${YELLOW}${ICON_WARNING}${NC} sqlite3 not available"
+            echo -e "$(mole_t '  %s%s%s sqlite3 not available' "${YELLOW}" "${ICON_WARNING}" "${NC}")"
             optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_UNAVAILABLE"
         fi
     else
@@ -1550,19 +1551,19 @@ opt_disk_verify() {
     fi
 
     if mole_rc_timeout "$verify_status"; then
-        echo -e "  ${YELLOW}${ICON_WARNING}${NC} Disk verification timed out"
+        echo -e "$(mole_t '  %s%s%s Disk verification timed out' "${YELLOW}" "${ICON_WARNING}" "${NC}")"
         optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_FAILED"
     elif [[ $verify_status -ne 0 ]]; then
-        echo -e "  ${YELLOW}${ICON_WARNING}${NC} Disk verification failed (exit=$verify_status)"
+        echo -e "$(mole_t '  %s%s%s Disk verification failed (exit=%s)' "${YELLOW}" "${ICON_WARNING}" "${NC}" "$verify_status")"
         optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_FAILED"
     elif echo "$output" | grep -qi "appears to be OK\|volume appears to be ok"; then
         opt_msg "Disk filesystem verified OK"
         optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_UNCHANGED"
     elif echo "$output" | grep -qi "error\|corrupt\|invalid"; then
-        echo -e "  ${YELLOW}${ICON_WARNING}${NC} Disk issues detected · run: sudo diskutil repairVolume /"
+        echo -e "$(mole_t '  %s%s%s Disk issues detected · run: sudo diskutil repairVolume /' "${YELLOW}" "${ICON_WARNING}" "${NC}")"
         optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_ATTENTION"
     else
-        echo -e "  ${YELLOW}${ICON_WARNING}${NC} Disk verification result was not recognized"
+        echo -e "$(mole_t '  %s%s%s Disk verification result was not recognized' "${YELLOW}" "${ICON_WARNING}" "${NC}")"
         optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_FAILED"
     fi
 }
@@ -1592,7 +1593,7 @@ opt_coreduet_cleanup() {
         local size_status=0
         total_size=$(run_with_timeout "$MOLE_TIMEOUT_DISK_VERIFY_SEC" du -skcP "${knowledge_files[@]}" 2> /dev/null | awk 'END {print $1 + 0}') || size_status=$?
         if [[ $size_status -ne 0 || ! "$total_size" =~ ^[0-9]+$ ]]; then
-            echo -e "  ${YELLOW}${ICON_WARNING}${NC} Failed to inspect Knowledge database size"
+            echo -e "$(mole_t '  %s%s%s Failed to inspect Knowledge database size' "${YELLOW}" "${ICON_WARNING}" "${NC}")"
             optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_FAILED"
             return 0
         fi
@@ -1607,7 +1608,7 @@ opt_coreduet_cleanup() {
 
     if [[ "${MOLE_DRY_RUN:-0}" != "1" ]]; then
         if ! command -v sqlite3 > /dev/null 2>&1; then
-            echo -e "  ${YELLOW}${ICON_WARNING}${NC} sqlite3 not available"
+            echo -e "$(mole_t '  %s%s%s sqlite3 not available' "${YELLOW}" "${ICON_WARNING}" "${NC}")"
             optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_UNAVAILABLE"
             return 0
         fi
@@ -1627,7 +1628,7 @@ opt_coreduet_cleanup() {
         fi
 
         if [[ $sql_failed -gt 0 ]]; then
-            echo -e "  ${YELLOW}${ICON_WARNING}${NC} Knowledge database cleanup skipped (database busy or locked)"
+            echo -e "$(mole_t '  %s%s%s Knowledge database cleanup skipped (database busy or locked)' "${YELLOW}" "${ICON_WARNING}" "${NC}")"
         else
             opt_msg "Knowledge database cleaned (was $(bytes_to_human $((total_size * 1024))))"
         fi
@@ -1998,13 +1999,13 @@ opt_login_items_audit() {
 
     if [[ $snapshot_status -ne 0 ]]; then
         if mole_rc_timeout "$snapshot_status"; then
-            echo -e "  ${GRAY}-${NC} Login items unavailable (snapshot timed out)"
+            echo -e "$(mole_t '  %s-%s Login items unavailable (snapshot timed out)' "${GRAY}" "${NC}")"
             optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_UNAVAILABLE"
             return 0
         elif [[ $snapshot_status -ge 128 ]]; then
-            echo -e "  ${YELLOW}${ICON_WARNING}${NC} Failed to inspect login items (snapshot interrupted)"
+            echo -e "$(mole_t '  %s%s%s Failed to inspect login items (snapshot interrupted)' "${YELLOW}" "${ICON_WARNING}" "${NC}")"
         else
-            echo -e "  ${YELLOW}${ICON_WARNING}${NC} Failed to inspect login items"
+            echo -e "$(mole_t '  %s%s%s Failed to inspect login items' "${YELLOW}" "${ICON_WARNING}" "${NC}")"
         fi
         optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_FAILED"
         if [[ $snapshot_status -ge 128 ]]; then
@@ -2040,7 +2041,7 @@ opt_login_items_audit() {
     done
     if [[ "$inventory_needed" == "true" ]]; then
         if ! app_inventory_file=$(mktemp_file "optimize-login-item-inventory"); then
-            echo -e "  ${YELLOW}${ICON_WARNING}${NC} Login items audit incomplete (could not prepare app inventory; no conclusions published)"
+            echo -e "$(mole_t '  %s%s%s Login items audit incomplete (could not prepare app inventory; no conclusions published)' "${YELLOW}" "${ICON_WARNING}" "${NC}")"
             optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_FAILED"
             return 0
         fi
@@ -2049,13 +2050,13 @@ opt_login_items_audit() {
             "$app_inventory_file" "$audit_deadline" || inventory_status=$?
         if [[ $inventory_status -ne 0 ]]; then
             if mole_rc_timeout "$inventory_status"; then
-                echo -e "  ${YELLOW}${ICON_WARNING}${NC} Login items audit incomplete (app inventory timed out; no conclusions published)"
+                echo -e "$(mole_t '  %s%s%s Login items audit incomplete (app inventory timed out; no conclusions published)' "${YELLOW}" "${ICON_WARNING}" "${NC}")"
                 optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_UNAVAILABLE"
                 return 0
             elif [[ $inventory_status -ge 128 ]]; then
-                echo -e "  ${YELLOW}${ICON_WARNING}${NC} Login items audit incomplete (app inventory interrupted; no conclusions published)"
+                echo -e "$(mole_t '  %s%s%s Login items audit incomplete (app inventory interrupted; no conclusions published)' "${YELLOW}" "${ICON_WARNING}" "${NC}")"
             else
-                echo -e "  ${YELLOW}${ICON_WARNING}${NC} Login items audit incomplete (app inventory unavailable; no conclusions published)"
+                echo -e "$(mole_t '  %s%s%s Login items audit incomplete (app inventory unavailable; no conclusions published)' "${YELLOW}" "${ICON_WARNING}" "${NC}")"
             fi
             optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_FAILED"
             if [[ $inventory_status -ge 128 ]]; then
@@ -2090,16 +2091,16 @@ opt_login_items_audit() {
 
     if [[ $audit_status -ne 0 ]]; then
         if mole_rc_timeout "$audit_status"; then
-            echo -e "  ${YELLOW}${ICON_WARNING}${NC} Login items audit incomplete (time limit reached; no conclusions published)"
+            echo -e "$(mole_t '  %s%s%s Login items audit incomplete (time limit reached; no conclusions published)' "${YELLOW}" "${ICON_WARNING}" "${NC}")"
             # A time ceiling is not a failed operation: the audit published no
             # conclusions either way. Reporting FAILED here turned one slow or
             # broken login item into a machine-wide failure badge on every run.
             optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_UNAVAILABLE"
             return 0
         elif [[ $audit_status -ge 128 ]]; then
-            echo -e "  ${YELLOW}${ICON_WARNING}${NC} Login items audit incomplete (probe interrupted; no conclusions published)"
+            echo -e "$(mole_t '  %s%s%s Login items audit incomplete (probe interrupted; no conclusions published)' "${YELLOW}" "${ICON_WARNING}" "${NC}")"
         else
-            echo -e "  ${YELLOW}${ICON_WARNING}${NC} Login items audit incomplete (owner state unknown; no conclusions published)"
+            echo -e "$(mole_t '  %s%s%s Login items audit incomplete (owner state unknown; no conclusions published)' "${YELLOW}" "${ICON_WARNING}" "${NC}")"
         fi
         optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_FAILED"
         if [[ $audit_status -ge 128 ]]; then
@@ -2110,7 +2111,7 @@ opt_login_items_audit() {
 
     if [[ ${#broken_items[@]} -gt 0 ]]; then
         for item in "${broken_items[@]}"; do
-            echo -e "  ${YELLOW}${ICON_WARNING}${NC} Broken login item: $item (app not found)"
+            echo -e "$(mole_t '  %s%s%s Broken login item: %s (app not found)' "${YELLOW}" "${ICON_WARNING}" "${NC}" "$item")"
             broken=$((broken + 1))
         done
     fi
@@ -2130,12 +2131,12 @@ execute_optimization() {
 
     local handler health_name
     if ! handler=$(optimize_catalog_handler_for "$action"); then
-        echo -e "${YELLOW}${ICON_ERROR}${NC} Unknown action: $action"
+        echo -e "$(mole_t '%s%s%s Unknown action: %s' "${YELLOW}" "${ICON_ERROR}" "${NC}" "$action")"
         return 1
     fi
     health_name=$(optimize_catalog_health_name_for "$action")
     if ! declare -F "$handler" > /dev/null; then
-        echo -e "${YELLOW}${ICON_ERROR}${NC} Missing optimization handler: $handler"
+        echo -e "$(mole_t '%s%s%s Missing optimization handler: %s' "${YELLOW}" "${ICON_ERROR}" "${NC}" "$handler")"
         return 1
     fi
 

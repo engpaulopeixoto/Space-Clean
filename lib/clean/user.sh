@@ -1,5 +1,6 @@
 #!/bin/bash
 # User Data Cleanup Module
+declare -F mole_tr > /dev/null 2>&1 || source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../core/i18n.sh" 2> /dev/null || { mole_tr() { printf '%s' "$1"; }; mole_t() { local f="${1//\\/\\\\}"; shift; printf -- "$f" "$@"; }; } # shellcheck disable=SC2059 # i18n: mole_tr/mole_t, English fallback when sourced without its directory
 set -euo pipefail
 
 _mole_user_module_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -49,7 +50,7 @@ clean_trash() {
     # would read zero and Trash would be skipped without a word. Listing is the
     # only reliable probe: stat and -r both succeed under that block.
     if [[ -d "$HOME/.Trash" ]] && ! command ls -A "$HOME/.Trash" > /dev/null 2>&1; then
-        echo -e "  ${GRAY}${ICON_WARNING}${NC} Trash · skipped, grant Full Disk Access to your terminal"
+        echo -e "$(mole_t '  %s%s%s Trash · skipped, grant Full Disk Access to your terminal' "${GRAY}" "${ICON_WARNING}" "${NC}")"
         note_activity
         return 0
     fi
@@ -69,7 +70,7 @@ clean_trash() {
             local preview_count=0
             local trash_item
             # Each item is measured; one large folder takes over a second.
-            start_section_spinner "Measuring Trash..."
+            start_section_spinner "$(mole_tr 'Measuring Trash...')"
             while IFS= read -r -d '' trash_item; do
                 [[ -e "$trash_item" ]] || continue
                 if is_path_whitelisted "$trash_item" 2> /dev/null ||
@@ -116,7 +117,7 @@ clean_trash() {
             done < <(command find "$HOME/.Trash" -mindepth 1 -maxdepth 1 -print0 2> /dev/null || true)
             stop_section_spinner
             if [[ $preview_count -gt 0 ]]; then
-                echo -e "  ${YELLOW}${ICON_DRY_RUN}${NC} Trash · would empty, $(mole_count_label "$preview_count" item)"
+                echo -e "$(mole_t '  %s%s%s Trash · would empty, %s' "${YELLOW}" "${ICON_DRY_RUN}" "${NC}" "$(mole_count_label "$preview_count" item)")"
                 note_activity
             fi
         fi
@@ -155,13 +156,13 @@ clean_trash() {
 
     if [[ $cleaned_count -gt 0 ]]; then
         if [[ $skipped_count -gt 0 ]]; then
-            echo -e "  ${YELLOW}${ICON_WARNING}${NC} Trash · removed $(mole_count_label "$cleaned_count" item), $skipped_count could not be removed"
+            echo -e "$(mole_t '  %s%s%s Trash · removed %s, %s could not be removed' "${YELLOW}" "${ICON_WARNING}" "${NC}" "$(mole_count_label "$cleaned_count" item)" "$skipped_count")"
         else
-            echo -e "  ${GREEN}${ICON_SUCCESS}${NC} Trash · emptied, $(mole_count_label "$cleaned_count" item)"
+            echo -e "$(mole_t '  %s%s%s Trash · emptied, %s' "${GREEN}" "${ICON_SUCCESS}" "${NC}" "$(mole_count_label "$cleaned_count" item)")"
         fi
         note_activity
     elif [[ $skipped_count -gt 0 ]]; then
-        echo -e "  ${GRAY}${ICON_WARNING}${NC} Trash · $(mole_count_label "$skipped_count" item) could not be removed"
+        echo -e "$(mole_t '  %s%s%s Trash · %s could not be removed' "${GRAY}" "${ICON_WARNING}" "${NC}" "$(mole_count_label "$skipped_count" item)")"
         note_activity
     fi
 }
@@ -319,7 +320,7 @@ _clean_user_log_directory() {
 }
 
 clean_user_essentials() {
-    start_section_spinner "Scanning caches..."
+    start_section_spinner "$(mole_tr 'Scanning caches...')"
     # Deno's default root sits inside the otherwise broad user-cache sweep,
     # but `deno clean` removes the entire DENO_DIR, including origin storage
     # and downloaded runtime payloads. Keep the effective root for review and
@@ -387,14 +388,14 @@ clean_user_essentials() {
         safe_clean_guarded _user_cache_delete_guard \
             "${user_cache_targets[@]}" "User app cache" || user_cache_rc=$?
         if [[ $user_cache_rc -eq 75 ]]; then
-            echo -e "  ${GRAY}${ICON_WARNING}${NC} User app cache · stopped (Deno root changed during cleanup)"
+            echo -e "$(mole_t '  %s%s%s User app cache · stopped (Deno root changed during cleanup)' "${GRAY}" "${ICON_WARNING}" "${NC}")"
             note_activity
         fi
     elif [[ "$deno_cache_root_valid" != "true" ]]; then
         # Refusing here is right, but staying silent about it is not: the whole
         # category would just be missing from the section. Name the cause the
         # way every other guard in this file does.
-        echo -e "  ${GRAY}${ICON_WARNING}${NC} User app cache · stopped (DENO_DIR unresolved)"
+        echo -e "$(mole_t '  %s%s%s User app cache · stopped (DENO_DIR unresolved)' "${GRAY}" "${ICON_WARNING}" "${NC}")"
         note_activity
     fi
     stop_section_spinner
@@ -426,10 +427,10 @@ _clean_recent_items() {
     )
     if [[ -d "$shared_dir" ]]; then
         for sfl_file in "${recent_lists[@]}"; do
-            [[ -e "$sfl_file" ]] && safe_clean "$sfl_file" "Recent items list" || true
+            [[ -e "$sfl_file" ]] && safe_clean "$sfl_file" "$(mole_tr 'Recent items list')" || true
         done
     fi
-    safe_clean ~/Library/Preferences/com.apple.recentitems.plist "Recent items preferences" || true
+    safe_clean ~/Library/Preferences/com.apple.recentitems.plist "$(mole_tr 'Recent items preferences')" || true
 }
 
 _incomplete_download_delete_guard_allows() {
@@ -477,12 +478,12 @@ _clean_incomplete_downloads() {
                 return 0
             fi
             if [[ $open_state -eq 0 ]]; then
-                echo -e "  ${GRAY}${ICON_WARNING}${NC} Skipping active download: $(basename "$f")"
+                echo -e "$(mole_t '  %s%s%s Skipping active download: %s' "${GRAY}" "${ICON_WARNING}" "${NC}" "$(basename "$f")")"
                 note_activity
                 continue
             fi
             if [[ $open_state -eq 2 ]]; then
-                echo -e "  ${GRAY}${ICON_WARNING}${NC} Skipping incomplete download (open-file check unavailable): $(basename "$f")"
+                echo -e "$(mole_t '  %s%s%s Skipping incomplete download (open-file check unavailable): %s' "${GRAY}" "${ICON_WARNING}" "${NC}" "$(basename "$f")")"
                 note_activity
                 continue
             fi
@@ -494,7 +495,7 @@ _clean_incomplete_downloads() {
                 return 0
             fi
             if [[ $guarded_rc -eq 75 ]]; then
-                echo -e "  ${GRAY}${ICON_WARNING}${NC} Skipping incomplete download after final open-file check: $(basename "$f")"
+                echo -e "$(mole_t '  %s%s%s Skipping incomplete download after final open-file check: %s' "${GRAY}" "${ICON_WARNING}" "${NC}" "$(basename "$f")")"
                 note_activity
             fi
         done
@@ -575,7 +576,7 @@ _clean_mail_downloads() {
     for target_path in "${mail_dirs[@]}"; do
         if [[ -d "$target_path" ]]; then
             if [[ "$spinner_active" == "false" && -t 1 ]]; then
-                start_section_spinner "Cleaning old Mail attachments..."
+                start_section_spinner "$(mole_tr 'Cleaning old Mail attachments...')"
                 spinner_active=true
             fi
             local dir_size_kb=0
@@ -591,7 +592,7 @@ _clean_mail_downloads() {
                     # signal keeps its cancellation semantics.
                     [[ "$spinner_active" == "true" ]] && stop_section_spinner
                     spinner_active=false
-                    echo -e "  ${GRAY}${ICON_WARNING}${NC} Mail Downloads · skipped (sizing unavailable)"
+                    echo -e "$(mole_t '  %s%s%s Mail Downloads · skipped (sizing unavailable)' "${GRAY}" "${ICON_WARNING}" "${NC}")"
                     note_activity
                     continue
                 fi
@@ -655,9 +656,9 @@ _clean_mail_downloads() {
         local cleaned_mb
         cleaned_mb=$(echo "$cleaned_kb" | awk '{printf "%.1f", $1/1024}' || echo "0.0")
         if [[ "$dry_run_mode" == "true" ]]; then
-            echo -e "  ${YELLOW}${ICON_DRY_RUN}${NC} Would clean $count mail attachments older than ${mail_age_days}d, about ${cleaned_mb}MB"
+            echo -e "$(mole_t '  %s%s%s Would clean %s mail attachments older than %sd, about %sMB' "${YELLOW}" "${ICON_DRY_RUN}" "${NC}" "$count" "${mail_age_days}" "${cleaned_mb}")"
         else
-            echo -e "  ${GREEN}${ICON_SUCCESS}${NC} Cleaned $count mail attachments older than ${mail_age_days}d, about ${cleaned_mb}MB"
+            echo -e "$(mole_t '  %s%s%s Cleaned %s mail attachments older than %sd, about %sMB' "${GREEN}" "${ICON_SUCCESS}" "${NC}" "$count" "${mail_age_days}" "${cleaned_mb}")"
             mole_add_cleaned_row "$count" "$cleaned_kb"
         fi
         note_activity
@@ -713,7 +714,7 @@ _clean_chromium_old_versions() {
         # Verify the Current symlink target exists. If broken, skip to avoid
         # accidentally deleting the active browser version.
         if [[ ! -d "$versions_dir/$current_version" ]]; then
-            echo -e "  ${GRAY}${ICON_WARNING}${NC} ${label} old versions · skipped (Current symlink broken)"
+            echo -e "$(mole_t '  %s%s%s %s old versions · skipped (Current symlink broken)' "${GRAY}" "${ICON_WARNING}" "${NC}" "${label}")"
             note_activity
             continue
         fi
@@ -766,7 +767,7 @@ _clean_chromium_old_versions() {
         "$running_probe" || process_state=$?
         if [[ $process_state -ne 1 ]]; then
             if [[ $process_state -eq 2 ]]; then
-                echo -e "  ${GRAY}${ICON_WARNING}${NC} ${label} old versions · skipped (process state unknown)"
+                echo -e "$(mole_t '  %s%s%s %s old versions · skipped (process state unknown)' "${GRAY}" "${ICON_WARNING}" "${NC}" "${label}")"
                 note_activity
             else
                 mole_defer_cleanup_family "$label"
@@ -828,18 +829,18 @@ _clean_chromium_old_versions() {
         local size_human
         size_human=$(bytes_to_human "$((total_size * 1024))")
         if [[ "$DRY_RUN" == "true" ]]; then
-            echo -e "  ${YELLOW}${ICON_DRY_RUN}${NC} ${label} old versions${NC} · ${YELLOW}$(mole_count_label "${cleaned_count}" dir), $(colorize_human_size "$size_human") ${YELLOW}dry${NC}"
+            echo -e "$(mole_t '  %s%s%s %s old versions%s · %s%s, %s %sdry%s' "${YELLOW}" "${ICON_DRY_RUN}" "${NC}" "${label}" "${NC}" "${YELLOW}" "$(mole_count_label "${cleaned_count}" dir)" "$(colorize_human_size "$size_human")" "${YELLOW}" "${NC}")"
         else
             local line_color
             line_color=$(cleanup_result_color_kb "$total_size")
-            echo -e "  ${line_color}${ICON_SUCCESS}${NC} ${label} old versions${NC} · ${line_color}$(mole_count_label "${cleaned_count}" dir), $(colorize_human_size "${size_human}")"
+            echo -e "$(mole_t '  %s%s%s %s old versions%s · %s%s, %s' "${line_color}" "${ICON_SUCCESS}" "${NC}" "${label}" "${NC}" "${line_color}" "$(mole_count_label "${cleaned_count}" dir)" "$(colorize_human_size "${size_human}")")"
         fi
         mole_add_cleaned_row "$cleaned_count" "$total_size"
         note_activity
     fi
     if [[ -n "$stopped_reason" ]]; then
         if [[ "$stopped_reason" == "process state unknown" ]]; then
-            echo -e "  ${GRAY}${ICON_WARNING}${NC} ${label} old versions · stopped (${stopped_reason})"
+            echo -e "$(mole_t '  %s%s%s %s old versions · stopped (%s)' "${GRAY}" "${ICON_WARNING}" "${NC}" "${label}" "${stopped_reason}")"
             note_activity
         else
             mole_defer_cleanup_family "$label"
@@ -1056,7 +1057,7 @@ clean_edge_updater_old_versions() {
     is_microsoft_edge_running || process_state=$?
     if [[ $process_state -ne 1 ]]; then
         if [[ $process_state -eq 2 ]]; then
-            echo -e "  ${GRAY}${ICON_WARNING}${NC} Edge updater old versions · skipped (process state unknown)"
+            echo -e "$(mole_t '  %s%s%s Edge updater old versions · skipped (process state unknown)' "${GRAY}" "${ICON_WARNING}" "${NC}")"
             note_activity
         else
             mole_defer_cleanup_family "Edge"
@@ -1079,7 +1080,7 @@ clean_edge_updater_old_versions() {
         process_state=0
         is_microsoft_edge_running || process_state=$?
         if [[ $process_state -ne 1 ]]; then
-            stopped_reason="Edge started"
+            stopped_reason="$(mole_tr 'Edge started')"
             [[ $process_state -eq 2 ]] && stopped_reason="process state unknown"
             break
         fi
@@ -1105,18 +1106,18 @@ clean_edge_updater_old_versions() {
         local size_human
         size_human=$(bytes_to_human "$((total_size * 1024))")
         if [[ "$DRY_RUN" == "true" ]]; then
-            echo -e "  ${YELLOW}${ICON_DRY_RUN}${NC} Edge updater old versions${NC} · ${YELLOW}$(mole_count_label "${cleaned_count}" dir), $(colorize_human_size "$size_human") ${YELLOW}dry${NC}"
+            echo -e "$(mole_t '  %s%s%s Edge updater old versions%s · %s%s, %s %sdry%s' "${YELLOW}" "${ICON_DRY_RUN}" "${NC}" "${NC}" "${YELLOW}" "$(mole_count_label "${cleaned_count}" dir)" "$(colorize_human_size "$size_human")" "${YELLOW}" "${NC}")"
         else
             local line_color
             line_color=$(cleanup_result_color_kb "$total_size")
-            echo -e "  ${line_color}${ICON_SUCCESS}${NC} Edge updater old versions${NC} · ${line_color}$(mole_count_label "${cleaned_count}" dir), $(colorize_human_size "${size_human}")"
+            echo -e "$(mole_t '  %s%s%s Edge updater old versions%s · %s%s, %s' "${line_color}" "${ICON_SUCCESS}" "${NC}" "${NC}" "${line_color}" "$(mole_count_label "${cleaned_count}" dir)" "$(colorize_human_size "${size_human}")")"
         fi
         mole_add_cleaned_row "$cleaned_count" "$total_size"
         note_activity
     fi
     if [[ -n "$stopped_reason" ]]; then
         if [[ "$stopped_reason" == "process state unknown" ]]; then
-            echo -e "  ${GRAY}${ICON_WARNING}${NC} Edge updater old versions · stopped (${stopped_reason})"
+            echo -e "$(mole_t '  %s%s%s Edge updater old versions · stopped (%s)' "${GRAY}" "${ICON_WARNING}" "${NC}" "${stopped_reason}")"
             note_activity
         else
             mole_defer_cleanup_family "Edge"
@@ -1157,7 +1158,7 @@ clean_support_app_data() {
     local crash_reporter_dir="$HOME/Library/Application Support/CrashReporter"
     if [[ -d "$crash_reporter_dir" && ! -L "$crash_reporter_dir" ]]; then
         local crash_reporter_rc=0
-        safe_find_delete "$crash_reporter_dir" "*" "$support_age_days" "f" "Crash reporter data" || crash_reporter_rc=$?
+        safe_find_delete "$crash_reporter_dir" "*" "$support_age_days" "f" "$(mole_tr 'Crash reporter data')" || crash_reporter_rc=$?
         if mole_rc_signal "$crash_reporter_rc"; then
             return "$crash_reporter_rc"
         fi
@@ -1170,9 +1171,9 @@ clean_support_app_data() {
     # protects these assets alongside com.apple.wallpaper (#1118).
 
     # Do not touch Messages attachments, only preview/sticker caches.
-    safe_clean ~/Library/Messages/StickerCache/* "Messages sticker cache"
-    safe_clean ~/Library/Messages/Caches/Previews/Attachments/* "Messages preview attachment cache"
-    safe_clean ~/Library/Messages/Caches/Previews/StickerCache/* "Messages preview sticker cache"
+    safe_clean ~/Library/Messages/StickerCache/* "$(mole_tr 'Messages sticker cache')"
+    safe_clean ~/Library/Messages/Caches/Previews/Attachments/* "$(mole_tr 'Messages preview attachment cache')"
+    safe_clean ~/Library/Messages/Caches/Previews/StickerCache/* "$(mole_tr 'Messages preview sticker cache')"
 }
 
 # Complete, NUL-delimited directory snapshots for the container cache scans.
@@ -1246,7 +1247,7 @@ _container_cache_scan_finish() {
 # Same wording as the Cloud & Office budget line in bin/clean.sh.
 _container_cache_budget_note() {
     [[ "$1" == true ]] || return 0
-    echo -e "  ${YELLOW}${ICON_WARNING}${NC} $2 · ${GRAY}time limit reached, skipped remaining items${NC}"
+    echo -e "$(mole_t '  %s%s%s %s · %stime limit reached, skipped remaining items%s' "${YELLOW}" "${ICON_WARNING}" "${NC}" "$2" "${GRAY}" "${NC}")"
     note_activity
 }
 
@@ -1343,7 +1344,7 @@ _clean_wallpaper_renders() {
         return "$wallpaper_rc"
     fi
     if [[ ${#_MOLE_WALLPAPER_RENDERS[@]} -gt 0 ]]; then
-        safe_clean "${_MOLE_WALLPAPER_RENDERS[@]}" "Wallpaper agent cache"
+        safe_clean "${_MOLE_WALLPAPER_RENDERS[@]}" "$(mole_tr 'Wallpaper agent cache')"
     fi
     return 0
 }
@@ -1352,27 +1353,27 @@ clean_app_caches() {
     # Every App Container handle probe in this section shares one wall-clock
     # budget, including the explicit Apple cache rows before the generic scan.
     local _MOLE_CONTAINER_CACHE_PROBE_DEADLINE=""
-    start_section_spinner "Scanning app caches..."
+    start_section_spinner "$(mole_tr 'Scanning app caches...')"
 
     # macOS system caches (merged from clean_macos_system_caches)
-    safe_clean ~/Library/Saved\ Application\ State/* "Saved application states" || true
-    safe_clean ~/Library/Caches/com.apple.photoanalysisd "Photo analysis cache" || true
-    safe_clean ~/Library/Caches/com.apple.akd "Apple ID cache" || true
-    safe_clean ~/Library/Caches/com.apple.WebKit.Networking/* "WebKit network cache" || true
+    safe_clean ~/Library/Saved\ Application\ State/* "$(mole_tr 'Saved application states')" || true
+    safe_clean ~/Library/Caches/com.apple.photoanalysisd "$(mole_tr 'Photo analysis cache')" || true
+    safe_clean ~/Library/Caches/com.apple.akd "$(mole_tr 'Apple ID cache')" || true
+    safe_clean ~/Library/Caches/com.apple.WebKit.Networking/* "$(mole_tr 'WebKit network cache')" || true
     _clean_user_log_directory "$HOME/Library/DiagnosticReports" "Diagnostic reports" || return $?
-    safe_clean ~/Library/Caches/com.apple.QuickLook.thumbnailcache "QuickLook thumbnails" || true
-    safe_clean ~/Library/Caches/Quick\ Look/* "QuickLook cache" || true
-    safe_clean ~/Library/Caches/com.apple.iconservices* "Icon services cache" || true
+    safe_clean ~/Library/Caches/com.apple.QuickLook.thumbnailcache "$(mole_tr 'QuickLook thumbnails')" || true
+    safe_clean ~/Library/Caches/Quick\ Look/* "$(mole_tr 'QuickLook cache')" || true
+    safe_clean ~/Library/Caches/com.apple.iconservices* "$(mole_tr 'Icon services cache')" || true
     _clean_incomplete_downloads
     # Do not clean ~/Library/Autosave Information by default: it can contain
     # recoverable user documents, not only disposable cache data.
-    safe_clean ~/Library/IdentityCaches/* "Identity caches" || true
-    safe_clean ~/Library/Suggestions/* "Siri suggestions cache" || true
+    safe_clean ~/Library/IdentityCaches/* "$(mole_tr 'Identity caches')" || true
+    safe_clean ~/Library/Suggestions/* "$(mole_tr 'Siri suggestions cache')" || true
     # Do not clean ~/Library/Calendars/Calendar Cache*: CalendarAgent keeps this
     # SQLite index open in the background. Deleting it while the daemon is
     # running can crash Calendar.app until logout/login (#1508). Apple treats
     # this as a manual troubleshooting step, not routine cache maintenance.
-    safe_clean ~/Library/Application\ Support/AddressBook/Sources/*/Photos.cache "Address Book photo cache" || true
+    safe_clean ~/Library/Application\ Support/AddressBook/Sources/*/Photos.cache "$(mole_tr 'Address Book photo cache')" || true
     local support_rc=0
     clean_support_app_data || support_rc=$?
     if mole_rc_signal "$support_rc"; then
@@ -1384,35 +1385,35 @@ clean_app_caches() {
 
     # Sandboxed app caches
     _clean_wallpaper_renders || return $?
-    safe_clean ~/Library/Containers/com.apple.mediaanalysisd/Data/Library/Caches/* "Media analysis cache"
-    safe_clean ~/Library/Containers/com.apple.mediaanalysisd/Data/tmp/* "Media analysis temp files"
-    safe_clean ~/Library/Containers/com.apple.AppStore/Data/Library/Caches/* "App Store cache"
-    safe_clean ~/Library/Containers/com.apple.configurator.xpc.InternetService/Data/tmp/* "Apple Configurator temp files"
-    safe_clean ~/Library/Containers/com.apple.wallpaper.extension.aerials/Data/tmp/* "Wallpaper aerials temp files"
-    safe_clean ~/Library/Containers/com.apple.geod/Data/tmp/* "Geod temp files"
-    safe_clean ~/Library/Containers/com.apple.stocks/Data/Library/Caches/* "Stocks cache"
+    safe_clean ~/Library/Containers/com.apple.mediaanalysisd/Data/Library/Caches/* "$(mole_tr 'Media analysis cache')"
+    safe_clean ~/Library/Containers/com.apple.mediaanalysisd/Data/tmp/* "$(mole_tr 'Media analysis temp files')"
+    safe_clean ~/Library/Containers/com.apple.AppStore/Data/Library/Caches/* "$(mole_tr 'App Store cache')"
+    safe_clean ~/Library/Containers/com.apple.configurator.xpc.InternetService/Data/tmp/* "$(mole_tr 'Apple Configurator temp files')"
+    safe_clean ~/Library/Containers/com.apple.wallpaper.extension.aerials/Data/tmp/* "$(mole_tr 'Wallpaper aerials temp files')"
+    safe_clean ~/Library/Containers/com.apple.geod/Data/tmp/* "$(mole_tr 'Geod temp files')"
+    safe_clean ~/Library/Containers/com.apple.stocks/Data/Library/Caches/* "$(mole_tr 'Stocks cache')"
     # Do NOT clean ~/Library/Application Support/com.apple.wallpaper/aerials/
     # thumbnails: those ~50KB PNGs are the wallpaper "cover" previews shown in
     # System Settings > Wallpaper. Deleting them reclaims almost nothing yet
     # blanks every cover into a cloud-download placeholder and forces a
     # re-download on the next open (issue #1118).
-    safe_clean ~/Library/Caches/com.apple.helpd/* "macOS Help system cache"
-    safe_clean ~/Library/Caches/GeoServices/* "Maps geo tile cache"
-    safe_clean ~/Library/Containers/com.apple.AvatarUI.AvatarPickerMemojiPicker/Data/Library/Caches/* "Memoji picker cache"
-    safe_clean ~/Library/Containers/com.apple.AMPArtworkAgent/Data/Library/Caches/* "Music album art cache"
-    safe_clean ~/Library/Containers/com.apple.CoreDevice.CoreDeviceService/Data/Library/Caches/* "CoreDevice service cache"
-    safe_clean ~/Library/Containers/com.apple.NeptuneOneExtension/Data/Library/Caches/* "Apple Intelligence extension cache"
-    safe_clean ~/Library/Containers/com.apple.AppleMediaServicesUI.UtilityExtension/Data/tmp/* "Apple Media Services temp files"
-    safe_clean ~/Library/Caches/com.apple.AppleMediaServices/* "Apple Media Services cache"
-    safe_clean ~/Library/Caches/com.apple.duetexpertd/* "Duet Expert cache"
-    safe_clean ~/Library/Caches/com.apple.parsecd/* "Parsecd cache"
-    safe_clean ~/Library/Caches/com.apple.python/* "Apple Python cache"
+    safe_clean ~/Library/Caches/com.apple.helpd/* "$(mole_tr 'macOS Help system cache')"
+    safe_clean ~/Library/Caches/GeoServices/* "$(mole_tr 'Maps geo tile cache')"
+    safe_clean ~/Library/Containers/com.apple.AvatarUI.AvatarPickerMemojiPicker/Data/Library/Caches/* "$(mole_tr 'Memoji picker cache')"
+    safe_clean ~/Library/Containers/com.apple.AMPArtworkAgent/Data/Library/Caches/* "$(mole_tr 'Music album art cache')"
+    safe_clean ~/Library/Containers/com.apple.CoreDevice.CoreDeviceService/Data/Library/Caches/* "$(mole_tr 'CoreDevice service cache')"
+    safe_clean ~/Library/Containers/com.apple.NeptuneOneExtension/Data/Library/Caches/* "$(mole_tr 'Apple Intelligence extension cache')"
+    safe_clean ~/Library/Containers/com.apple.AppleMediaServicesUI.UtilityExtension/Data/tmp/* "$(mole_tr 'Apple Media Services temp files')"
+    safe_clean ~/Library/Caches/com.apple.AppleMediaServices/* "$(mole_tr 'Apple Media Services cache')"
+    safe_clean ~/Library/Caches/com.apple.duetexpertd/* "$(mole_tr 'Duet Expert cache')"
+    safe_clean ~/Library/Caches/com.apple.parsecd/* "$(mole_tr 'Parsecd cache')"
+    safe_clean ~/Library/Caches/com.apple.python/* "$(mole_tr 'Apple Python cache')"
     # The E5RT bundle cache used to be cleaned here. It is now protected by
     # holds_compiled_model_cache(): wiping it under a running daemon breaks
     # recognition until that daemon restarts, for a few MB.
     local containers_dir="$HOME/Library/Containers"
     [[ ! -d "$containers_dir" ]] && return 0
-    start_section_spinner "Scanning sandboxed apps..."
+    start_section_spinner "$(mole_tr 'Scanning sandboxed apps...')"
     local total_size=0
     local total_size_partial=false
     local cleaned_count=0
@@ -1456,21 +1457,21 @@ clean_app_caches() {
     if [[ "$found_any" == "true" ]]; then
         if [[ "$DRY_RUN" == "true" ]]; then
             if [[ "$total_size_partial" == "true" ]]; then
-                echo -e "  ${YELLOW}${ICON_DRY_RUN}${NC} Sandboxed app caches${NC} · ${YELLOW}dry${NC}"
+                echo -e "$(mole_t '  %s%s%s Sandboxed app caches%s · %sdry%s' "${YELLOW}" "${ICON_DRY_RUN}" "${NC}" "${NC}" "${YELLOW}" "${NC}")"
             else
                 local size_human
                 size_human=$(bytes_to_human "$((total_size * 1024))")
-                echo -e "  ${YELLOW}${ICON_DRY_RUN}${NC} Sandboxed app caches${NC} · $(colorize_human_size "$size_human") ${YELLOW}dry${NC}"
+                echo -e "$(mole_t '  %s%s%s Sandboxed app caches%s · %s %sdry%s' "${YELLOW}" "${ICON_DRY_RUN}" "${NC}" "${NC}" "$(colorize_human_size "$size_human")" "${YELLOW}" "${NC}")"
             fi
         else
             if [[ "$total_size_partial" == "true" ]]; then
-                echo -e "  ${GREEN}${ICON_SUCCESS}${NC} Sandboxed app caches${NC} · ${GREEN}cleaned${NC}"
+                echo -e "$(mole_t '  %s%s%s Sandboxed app caches%s · %scleaned%s' "${GREEN}" "${ICON_SUCCESS}" "${NC}" "${NC}" "${GREEN}" "${NC}")"
             else
                 local size_human
                 size_human=$(bytes_to_human "$((total_size * 1024))")
                 local line_color
                 line_color=$(cleanup_result_color_kb "$total_size")
-                echo -e "  ${line_color}${ICON_SUCCESS}${NC} Sandboxed app caches${NC} · $(colorize_human_size "${size_human}")"
+                echo -e "$(mole_t '  %s%s%s Sandboxed app caches%s · %s' "${line_color}" "${ICON_SUCCESS}" "${NC}" "${NC}" "$(colorize_human_size "${size_human}")")"
             fi
         fi
         mole_add_cleaned_row "$cleaned_count" "$total_size"
@@ -1530,11 +1531,11 @@ clean_handoff_pasteboard_cache() {
     local size_human
     size_human=$(bytes_to_human "$((total_kb * 1024))")
     if [[ "$DRY_RUN" == "true" ]]; then
-        echo -e "  ${YELLOW}${ICON_DRY_RUN}${NC} Handoff clipboard cache${NC} · $(colorize_human_size "$size_human") ${YELLOW}dry${NC}"
+        echo -e "$(mole_t '  %s%s%s Handoff clipboard cache%s · %s %sdry%s' "${YELLOW}" "${ICON_DRY_RUN}" "${NC}" "${NC}" "$(colorize_human_size "$size_human")" "${YELLOW}" "${NC}")"
     else
         local line_color
         line_color=$(cleanup_result_color_kb "$total_kb")
-        echo -e "  ${line_color}${ICON_SUCCESS}${NC} Handoff clipboard cache${NC} · $(colorize_human_size "${size_human}")"
+        echo -e "$(mole_t '  %s%s%s Handoff clipboard cache%s · %s' "${line_color}" "${ICON_SUCCESS}" "${NC}" "${NC}" "$(colorize_human_size "${size_human}")")"
     fi
     mole_add_cleaned_row "$cleaned_count" "$total_kb"
     note_activity
@@ -1637,7 +1638,7 @@ process_container_cache() {
 clean_group_container_caches() {
     local group_containers_dir="$HOME/Library/Group Containers"
     [[ -d "$group_containers_dir" ]] || return 0
-    start_section_spinner "Scanning Group Containers..."
+    start_section_spinner "$(mole_tr 'Scanning Group Containers...')"
     local total_size=0
     local total_size_partial=false
     local cleaned_count=0
@@ -1836,21 +1837,21 @@ clean_group_container_caches() {
     if [[ "$found_any" == "true" ]]; then
         if [[ "$DRY_RUN" == "true" ]]; then
             if [[ "$total_size_partial" == "true" ]]; then
-                echo -e "  ${YELLOW}${ICON_DRY_RUN}${NC} Group Containers logs/caches${NC} · ${YELLOW}dry${NC}"
+                echo -e "$(mole_t '  %s%s%s Group Containers logs/caches%s · %sdry%s' "${YELLOW}" "${ICON_DRY_RUN}" "${NC}" "${NC}" "${YELLOW}" "${NC}")"
             else
                 local size_human
                 size_human=$(bytes_to_human "$((total_size * 1024))")
-                echo -e "  ${YELLOW}${ICON_DRY_RUN}${NC} Group Containers logs/caches${NC} · $(colorize_human_size "$size_human") ${YELLOW}dry${NC}"
+                echo -e "$(mole_t '  %s%s%s Group Containers logs/caches%s · %s %sdry%s' "${YELLOW}" "${ICON_DRY_RUN}" "${NC}" "${NC}" "$(colorize_human_size "$size_human")" "${YELLOW}" "${NC}")"
             fi
         else
             if [[ "$total_size_partial" == "true" ]]; then
-                echo -e "  ${GREEN}${ICON_SUCCESS}${NC} Group Containers logs/caches${NC} · ${GREEN}cleaned${NC}"
+                echo -e "$(mole_t '  %s%s%s Group Containers logs/caches%s · %scleaned%s' "${GREEN}" "${ICON_SUCCESS}" "${NC}" "${NC}" "${GREEN}" "${NC}")"
             else
                 local size_human
                 size_human=$(bytes_to_human "$((total_size * 1024))")
                 local line_color
                 line_color=$(cleanup_result_color_kb "$total_size")
-                echo -e "  ${line_color}${ICON_SUCCESS}${NC} Group Containers logs/caches${NC} · $(colorize_human_size "${size_human}")"
+                echo -e "$(mole_t '  %s%s%s Group Containers logs/caches%s · %s' "${line_color}" "${ICON_SUCCESS}" "${NC}" "${NC}" "$(colorize_human_size "${size_human}")")"
             fi
         fi
         mole_add_cleaned_row "$cleaned_count" "$total_size"
@@ -1888,36 +1889,36 @@ validate_external_volume_target() {
     resolved_root="${resolved_root%/}"
 
     if [[ -z "$target" ]]; then
-        echo "Missing external volume path" >&2
+        echo "$(mole_tr 'Missing external volume path')" >&2
         return 1
     fi
     if [[ "$target" != /* ]]; then
-        echo "External volume path must be absolute: $target" >&2
+        echo "$(mole_t 'External volume path must be absolute: %s' "$target")" >&2
         return 1
     fi
     if [[ "$target" == "$root" || "$target" == "$resolved_root" ]]; then
-        echo "Refusing to clean the volumes root directly: $resolved_root" >&2
+        echo "$(mole_t 'Refusing to clean the volumes root directly: %s' "$resolved_root")" >&2
         return 1
     fi
     if [[ -L "$target" ]]; then
-        echo "Refusing to clean symlinked volume path: $target" >&2
+        echo "$(mole_t 'Refusing to clean symlinked volume path: %s' "$target")" >&2
         return 1
     fi
 
     local resolved
     resolved=$(resolve_existing_path "$target") || {
-        echo "External volume path does not exist: $target" >&2
+        echo "$(mole_t 'External volume path does not exist: %s' "$target")" >&2
         return 1
     }
 
     if [[ "$resolved" != "$resolved_root/"* ]]; then
-        echo "External volume path must be under $resolved_root: $resolved" >&2
+        echo "$(mole_t 'External volume path must be under %s: %s' "$resolved_root" "$resolved")" >&2
         return 1
     fi
 
     local relative_path="${resolved#"$resolved_root"/}"
     if [[ -z "$relative_path" || "$relative_path" == "$resolved" || "$relative_path" == */* ]]; then
-        echo "External cleanup only supports mounted paths directly under $resolved_root: $resolved" >&2
+        echo "$(mole_t 'External cleanup only supports mounted paths directly under %s: %s' "$resolved_root" "$resolved")" >&2
         return 1
     fi
 
@@ -1930,18 +1931,18 @@ validate_external_volume_target() {
         ! internal=$(printf '%s' "$disk_info" | /usr/bin/plutil -extract Internal raw -expect bool -o - - 2> /dev/null) ||
         ! protocol=$(printf '%s' "$disk_info" | /usr/bin/plutil -extract BusProtocol raw -expect string -o - - 2> /dev/null) ||
         [[ -z "$protocol" ]]; then
-        echo "Refusing to clean a volume diskutil could not describe: $resolved" >&2
-        echo "Check that it is still mounted with diskutil info -plist \"$resolved\", then retry" >&2
+        echo "$(mole_t 'Refusing to clean a volume diskutil could not describe: %s' "$resolved")" >&2
+        echo "$(mole_t 'Check that it is still mounted with diskutil info -plist "%s", then retry' "$resolved")" >&2
         return 1
     fi
     if [[ "$internal" != "false" ]]; then
-        echo "Refusing to clean an internal volume: $resolved" >&2
+        echo "$(mole_t 'Refusing to clean an internal volume: %s' "$resolved")" >&2
         return 1
     fi
 
     case "$protocol" in
         SMB | NFS | AFP | CIFS | WebDAV)
-            echo "Refusing to clean network volume protocol $protocol: $resolved" >&2
+            echo "$(mole_t 'Refusing to clean network volume protocol %s: %s' "$protocol" "$resolved")" >&2
             return 1
             ;;
     esac
@@ -1984,10 +1985,10 @@ _report_external_metadata_failure() {
     local next_step=""
     case "$first_detail" in
         *'Permission denied'* | *'Operation not permitted'*)
-            next_step="Check this path's permissions and your terminal's disk access in System Settings."
+            next_step="$(mole_tr 'Check this path'\''s permissions and your terminal'\''s disk access in System Settings.')"
             ;;
         *'No such file or directory'* | *'Device not configured'*)
-            next_step="Check that the external volume is still connected."
+            next_step="$(mole_tr 'Check that the external volume is still connected.')"
             ;;
         *)
             _mole_escape_log_value next_step "$LOG_FILE"
@@ -2003,7 +2004,7 @@ clean_external_volume_target() {
     [[ -L "$volume" ]] && return 1
 
     if ! _mole_snapshot_path_identity "$volume"; then
-        echo -e "  ${YELLOW}${ICON_WARNING}${NC} External volume cleanup · ${GRAY}could not bind mounted volume, no changes${NC}"
+        echo -e "$(mole_t '  %s%s%s External volume cleanup · %scould not bind mounted volume, no changes%s' "${YELLOW}" "${ICON_WARNING}" "${NC}" "${GRAY}" "${NC}")"
         note_activity
         return 1
     fi
@@ -2025,7 +2026,7 @@ clean_external_volume_target() {
     local found_any=false
     local volume_name="${volume##*/}"
 
-    start_section_spinner "Scanning external volume..."
+    start_section_spinner "$(mole_tr 'Scanning external volume...')"
 
     # Materialize the complete AppleDouble inventory before any external-volume
     # mutation. A timed-out find can leave a valid-looking prefix on stdout;
@@ -2037,7 +2038,7 @@ clean_external_volume_target() {
     if ! metadata_scan_file=$(mktemp_file "external-volume-metadata") ||
         ! metadata_scan_errors=$(create_temp_file); then
         stop_section_spinner
-        echo -e "  ${YELLOW}${ICON_WARNING}${NC} External volume cleanup · ${GRAY}could not prepare scan, no changes${NC}"
+        echo -e "$(mole_t '  %s%s%s External volume cleanup · %scould not prepare scan, no changes%s' "${YELLOW}" "${ICON_WARNING}" "${NC}" "${GRAY}" "${NC}")"
         note_activity
         return 1
     fi
@@ -2067,11 +2068,11 @@ clean_external_volume_target() {
         : > "$metadata_scan_file" || true
         stop_section_spinner
         if mole_rc_timeout "$metadata_scan_rc"; then
-            echo -e "  ${YELLOW}${ICON_WARNING}${NC} External volume cleanup · ${GRAY}scan timed out, no changes${NC}"
+            echo -e "$(mole_t '  %s%s%s External volume cleanup · %sscan timed out, no changes%s' "${YELLOW}" "${ICON_WARNING}" "${NC}" "${GRAY}" "${NC}")"
         elif [[ $metadata_scan_rc -ge 128 ]]; then
-            echo -e "  ${YELLOW}${ICON_WARNING}${NC} External volume cleanup · ${GRAY}scan interrupted, no changes${NC}"
+            echo -e "$(mole_t '  %s%s%s External volume cleanup · %sscan interrupted, no changes%s' "${YELLOW}" "${ICON_WARNING}" "${NC}" "${GRAY}" "${NC}")"
         else
-            echo -e "  ${YELLOW}${ICON_WARNING}${NC} External volume cleanup · ${GRAY}scan failed, no changes${NC}"
+            echo -e "$(mole_t '  %s%s%s External volume cleanup · %sscan failed, no changes%s' "${YELLOW}" "${ICON_WARNING}" "${NC}" "${GRAY}" "${NC}")"
         fi
         _report_external_metadata_failure "$metadata_scan_errors" "$metadata_scan_rc"
         note_activity
@@ -2189,11 +2190,11 @@ clean_external_volume_target() {
         local size_human
         size_human=$(bytes_to_human "$((total_size * 1024))")
         if [[ "$DRY_RUN" == "true" ]]; then
-            echo -e "  ${YELLOW}${ICON_DRY_RUN}${NC} External volume cleanup${NC} · ${YELLOW}${volume_name}, $(colorize_human_size "$size_human") ${YELLOW}dry${NC}"
+            echo -e "$(mole_t '  %s%s%s External volume cleanup%s · %s%s, %s %sdry%s' "${YELLOW}" "${ICON_DRY_RUN}" "${NC}" "${NC}" "${YELLOW}" "${volume_name}" "$(colorize_human_size "$size_human")" "${YELLOW}" "${NC}")"
         else
             local line_color
             line_color=$(cleanup_result_color_kb "$total_size")
-            echo -e "  ${line_color}${ICON_SUCCESS}${NC} External volume cleanup${NC} · ${line_color}${volume_name}, $(colorize_human_size "${size_human}")"
+            echo -e "$(mole_t '  %s%s%s External volume cleanup%s · %s%s, %s' "${line_color}" "${ICON_SUCCESS}" "${NC}" "${NC}" "${line_color}" "${volume_name}" "$(colorize_human_size "${size_human}")")"
         fi
         mole_add_cleaned_row "$cleaned_count" "$total_size"
         note_activity
@@ -2243,7 +2244,7 @@ _clean_ardia_browser_caches() {
 clean_browsers() {
     # Refusal reason for the browser process guards below.
     local _MOLE_CLEAN_GUARD_REASON=""
-    safe_clean ~/Library/Caches/com.apple.Safari/* "Safari cache"
+    safe_clean ~/Library/Caches/com.apple.Safari/* "$(mole_tr 'Safari cache')"
     # Chrome/Chromium. The Caches root holds the live HTTP disk cache, so it
     # waits for Chrome to quit like the Application Support leaves below; an
     # empty or whitelisted root is not worth a deferral. Ask before sizing:
@@ -2288,15 +2289,15 @@ clean_browsers() {
     elif [[ $chrome_state -eq 0 && "$chrome_support_has_targets" == "true" ]]; then
         mole_defer_cleanup_family "Chrome"
     elif [[ "$chrome_support_has_targets" == "true" ]]; then
-        echo -e "  ${GRAY}${ICON_WARNING}${NC} Chrome profile caches · skipped (process state unknown)"
+        echo -e "$(mole_t '  %s%s%s Chrome profile caches · skipped (process state unknown)' "${GRAY}" "${ICON_WARNING}" "${NC}")"
         note_activity
     fi
     local _chrome_profile
     for _chrome_profile in "$HOME/Library/Application Support/Google/Chrome"/*/; do
         clean_service_worker_cache "Chrome" "${_chrome_profile%/}/Service Worker/CacheStorage"
     done
-    safe_clean ~/Library/Application\ Support/Google/GoogleUpdater/crx_cache/* "GoogleUpdater CRX cache"
-    safe_clean ~/Library/Application\ Support/Google/GoogleUpdater/*.old "GoogleUpdater old files"
+    safe_clean ~/Library/Application\ Support/Google/GoogleUpdater/crx_cache/* "$(mole_tr 'GoogleUpdater CRX cache')"
+    safe_clean ~/Library/Application\ Support/Google/GoogleUpdater/*.old "$(mole_tr 'GoogleUpdater old files')"
     # Chromium's Caches root holds its live HTTP disk cache like Chrome's.
     if mole_cleanup_targets_exist "$HOME/Library/Caches/Chromium"/*; then
         if mole_clean_process_guard is_chromium_running "Chromium started"; then
@@ -2306,33 +2307,33 @@ clean_browsers() {
             mole_report_guard_stop "Chromium cache" mole_defer_cleanup_family "Chromium"
         fi
     fi
-    safe_clean ~/Library/Caches/com.microsoft.edgemac/* "Edge cache"
+    safe_clean ~/Library/Caches/com.microsoft.edgemac/* "$(mole_tr 'Edge cache')"
     _clean_ardia_browser_caches || return $?
     # Arc Browser.
     if [[ -d ~/Library/Application\ Support/Arc ]]; then
-        safe_clean ~/Library/Caches/company.thebrowser.Browser/* "Arc cache"
+        safe_clean ~/Library/Caches/company.thebrowser.Browser/* "$(mole_tr 'Arc cache')"
         local _arc_profile
         if mole_clean_process_guard _arc_process_state "Arc started"; then
-            safe_clean ~/Library/Application\ Support/Arc/*/Code\ Cache/* "Arc code cache"
-            safe_clean ~/Library/Application\ Support/Arc/*/GPUCache/* "Arc GPU cache"
-            safe_clean ~/Library/Application\ Support/Arc/*/DawnCache/* "Arc Dawn cache"
-            safe_clean ~/Library/Application\ Support/Arc/*/GrShaderCache/* "Arc GR shader cache"
-            safe_clean ~/Library/Application\ Support/Arc/*/GraphiteDawnCache/* "Arc Graphite Dawn cache"
-            safe_clean ~/Library/Application\ Support/Arc/ShaderCache/* "Arc shader cache"
-            safe_clean ~/Library/Application\ Support/Arc/GrShaderCache/* "Arc GR shader cache"
-            safe_clean ~/Library/Application\ Support/Arc/GraphiteDawnCache/* "Arc Dawn cache"
-            safe_clean ~/Library/Application\ Support/Arc/Crashpad/completed/* "Arc crash reports"
-            safe_clean ~/Library/Application\ Support/Arc/User\ Data/*/Code\ Cache/* "Arc code cache"
-            safe_clean ~/Library/Application\ Support/Arc/User\ Data/*/GPUCache/* "Arc GPU cache"
-            safe_clean ~/Library/Application\ Support/Arc/User\ Data/*/DawnCache/* "Arc Dawn cache"
-            safe_clean ~/Library/Application\ Support/Arc/User\ Data/*/GrShaderCache/* "Arc GR shader cache"
-            safe_clean ~/Library/Application\ Support/Arc/User\ Data/*/GraphiteDawnCache/* "Arc Graphite Dawn cache"
-            safe_clean ~/Library/Application\ Support/Arc/User\ Data/ShaderCache/* "Arc shader cache"
-            safe_clean ~/Library/Application\ Support/Arc/User\ Data/GrShaderCache/* "Arc GR shader cache"
-            safe_clean ~/Library/Application\ Support/Arc/User\ Data/GraphiteDawnCache/* "Arc Dawn cache"
-            safe_clean ~/Library/Application\ Support/Arc/User\ Data/component_crx_cache/* "Arc component CRX cache"
-            safe_clean ~/Library/Application\ Support/Arc/User\ Data/extensions_crx_cache/* "Arc extensions CRX cache"
-            safe_clean ~/Library/Application\ Support/Arc/User\ Data/Crashpad/completed/* "Arc crash reports"
+            safe_clean ~/Library/Application\ Support/Arc/*/Code\ Cache/* "$(mole_tr 'Arc code cache')"
+            safe_clean ~/Library/Application\ Support/Arc/*/GPUCache/* "$(mole_tr 'Arc GPU cache')"
+            safe_clean ~/Library/Application\ Support/Arc/*/DawnCache/* "$(mole_tr 'Arc Dawn cache')"
+            safe_clean ~/Library/Application\ Support/Arc/*/GrShaderCache/* "$(mole_tr 'Arc GR shader cache')"
+            safe_clean ~/Library/Application\ Support/Arc/*/GraphiteDawnCache/* "$(mole_tr 'Arc Graphite Dawn cache')"
+            safe_clean ~/Library/Application\ Support/Arc/ShaderCache/* "$(mole_tr 'Arc shader cache')"
+            safe_clean ~/Library/Application\ Support/Arc/GrShaderCache/* "$(mole_tr 'Arc GR shader cache')"
+            safe_clean ~/Library/Application\ Support/Arc/GraphiteDawnCache/* "$(mole_tr 'Arc Dawn cache')"
+            safe_clean ~/Library/Application\ Support/Arc/Crashpad/completed/* "$(mole_tr 'Arc crash reports')"
+            safe_clean ~/Library/Application\ Support/Arc/User\ Data/*/Code\ Cache/* "$(mole_tr 'Arc code cache')"
+            safe_clean ~/Library/Application\ Support/Arc/User\ Data/*/GPUCache/* "$(mole_tr 'Arc GPU cache')"
+            safe_clean ~/Library/Application\ Support/Arc/User\ Data/*/DawnCache/* "$(mole_tr 'Arc Dawn cache')"
+            safe_clean ~/Library/Application\ Support/Arc/User\ Data/*/GrShaderCache/* "$(mole_tr 'Arc GR shader cache')"
+            safe_clean ~/Library/Application\ Support/Arc/User\ Data/*/GraphiteDawnCache/* "$(mole_tr 'Arc Graphite Dawn cache')"
+            safe_clean ~/Library/Application\ Support/Arc/User\ Data/ShaderCache/* "$(mole_tr 'Arc shader cache')"
+            safe_clean ~/Library/Application\ Support/Arc/User\ Data/GrShaderCache/* "$(mole_tr 'Arc GR shader cache')"
+            safe_clean ~/Library/Application\ Support/Arc/User\ Data/GraphiteDawnCache/* "$(mole_tr 'Arc Dawn cache')"
+            safe_clean ~/Library/Application\ Support/Arc/User\ Data/component_crx_cache/* "$(mole_tr 'Arc component CRX cache')"
+            safe_clean ~/Library/Application\ Support/Arc/User\ Data/extensions_crx_cache/* "$(mole_tr 'Arc extensions CRX cache')"
+            safe_clean ~/Library/Application\ Support/Arc/User\ Data/Crashpad/completed/* "$(mole_tr 'Arc crash reports')"
         else
             mole_report_guard_stop "Arc profile caches" debug_log "Arc is running, skipping Arc profile caches"
         fi
@@ -2349,7 +2350,7 @@ clean_browsers() {
     # Chromium caches live under ~/Library/Caches/Dia/User Data (HTTP and code)
     # and ~/Library/Application Support/Dia/User Data (GPU and CRX).
     # Only the observed cache leaves are listed below, not Arc's full layout.
-    safe_clean ~/Library/Caches/company.thebrowser.dia/* "Dia cache"
+    safe_clean ~/Library/Caches/company.thebrowser.dia/* "$(mole_tr 'Dia cache')"
     if [[ -d ~/Library/Application\ Support/Dia ]]; then
         local _dia_profile
         local _dia_process_state=2
@@ -2361,19 +2362,19 @@ clean_browsers() {
             fi
         fi
         if [[ $_dia_process_state -eq 1 ]]; then
-            safe_clean ~/Library/Caches/Dia/User\ Data/*/Cache/* "Dia HTTP cache"
-            safe_clean ~/Library/Caches/Dia/User\ Data/*/Code\ Cache/* "Dia code cache"
-            safe_clean ~/Library/Application\ Support/Dia/User\ Data/GraphiteDawnCache/* "Dia Graphite Dawn cache"
-            safe_clean ~/Library/Application\ Support/Dia/User\ Data/GPUPersistentCache/* "Dia GPU cache"
-            safe_clean ~/Library/Application\ Support/Dia/User\ Data/component_crx_cache/* "Dia component CRX cache"
-            safe_clean ~/Library/Application\ Support/Dia/User\ Data/extensions_crx_cache/* "Dia extensions CRX cache"
-            safe_clean ~/Library/Application\ Support/Dia/User\ Data/*/DawnGraphiteCache/* "Dia Dawn Graphite cache"
-            safe_clean ~/Library/Application\ Support/Dia/User\ Data/*/DawnWebGPUCache/* "Dia Dawn WebGPU cache"
-            safe_clean ~/Library/Application\ Support/Dia/User\ Data/*/GPUCache/* "Dia GPU cache"
+            safe_clean ~/Library/Caches/Dia/User\ Data/*/Cache/* "$(mole_tr 'Dia HTTP cache')"
+            safe_clean ~/Library/Caches/Dia/User\ Data/*/Code\ Cache/* "$(mole_tr 'Dia code cache')"
+            safe_clean ~/Library/Application\ Support/Dia/User\ Data/GraphiteDawnCache/* "$(mole_tr 'Dia Graphite Dawn cache')"
+            safe_clean ~/Library/Application\ Support/Dia/User\ Data/GPUPersistentCache/* "$(mole_tr 'Dia GPU cache')"
+            safe_clean ~/Library/Application\ Support/Dia/User\ Data/component_crx_cache/* "$(mole_tr 'Dia component CRX cache')"
+            safe_clean ~/Library/Application\ Support/Dia/User\ Data/extensions_crx_cache/* "$(mole_tr 'Dia extensions CRX cache')"
+            safe_clean ~/Library/Application\ Support/Dia/User\ Data/*/DawnGraphiteCache/* "$(mole_tr 'Dia Dawn Graphite cache')"
+            safe_clean ~/Library/Application\ Support/Dia/User\ Data/*/DawnWebGPUCache/* "$(mole_tr 'Dia Dawn WebGPU cache')"
+            safe_clean ~/Library/Application\ Support/Dia/User\ Data/*/GPUCache/* "$(mole_tr 'Dia GPU cache')"
         else
-            local _dia_skip_reason="Dia running"
+            local _dia_skip_reason="$(mole_tr 'Dia running')"
             [[ $_dia_process_state -gt 1 ]] && _dia_skip_reason="process state unknown"
-            echo -e "  ${GRAY}${ICON_WARNING}${NC} Dia Application Support cache · skipped ($_dia_skip_reason)"
+            echo -e "$(mole_t '  %s%s%s Dia Application Support cache · skipped (%s)' "${GRAY}" "${ICON_WARNING}" "${NC}" "$_dia_skip_reason")"
             note_activity
         fi
         for _dia_profile in "$HOME/Library/Application Support/Dia/User Data"/*/; do
@@ -2392,17 +2393,17 @@ clean_browsers() {
         fi
         local _brave_profile
         if mole_clean_process_guard is_brave_browser_running "Brave started"; then
-            safe_clean ~/Library/Application\ Support/BraveSoftware/Brave-Browser/*/Application\ Cache/* "Brave app cache"
-            safe_clean ~/Library/Application\ Support/BraveSoftware/Brave-Browser/*/Code\ Cache/* "Brave code cache"
-            safe_clean ~/Library/Application\ Support/BraveSoftware/Brave-Browser/*/GPUCache/* "Brave GPU cache"
-            safe_clean ~/Library/Application\ Support/BraveSoftware/Brave-Browser/*/DawnCache/* "Brave Dawn cache"
-            safe_clean ~/Library/Application\ Support/BraveSoftware/Brave-Browser/*/GrShaderCache/* "Brave GR shader cache"
-            safe_clean ~/Library/Application\ Support/BraveSoftware/Brave-Browser/*/GraphiteDawnCache/* "Brave Graphite Dawn cache"
-            safe_clean ~/Library/Application\ Support/BraveSoftware/Brave-Browser/component_crx_cache/* "Brave component CRX cache"
-            safe_clean ~/Library/Application\ Support/BraveSoftware/Brave-Browser/ShaderCache/* "Brave shader cache"
-            safe_clean ~/Library/Application\ Support/BraveSoftware/Brave-Browser/GrShaderCache/* "Brave GR shader cache"
-            safe_clean ~/Library/Application\ Support/BraveSoftware/Brave-Browser/GraphiteDawnCache/* "Brave Dawn cache"
-            safe_clean ~/Library/Application\ Support/BraveSoftware/Brave-Browser/Crashpad/completed/* "Brave crash reports"
+            safe_clean ~/Library/Application\ Support/BraveSoftware/Brave-Browser/*/Application\ Cache/* "$(mole_tr 'Brave app cache')"
+            safe_clean ~/Library/Application\ Support/BraveSoftware/Brave-Browser/*/Code\ Cache/* "$(mole_tr 'Brave code cache')"
+            safe_clean ~/Library/Application\ Support/BraveSoftware/Brave-Browser/*/GPUCache/* "$(mole_tr 'Brave GPU cache')"
+            safe_clean ~/Library/Application\ Support/BraveSoftware/Brave-Browser/*/DawnCache/* "$(mole_tr 'Brave Dawn cache')"
+            safe_clean ~/Library/Application\ Support/BraveSoftware/Brave-Browser/*/GrShaderCache/* "$(mole_tr 'Brave GR shader cache')"
+            safe_clean ~/Library/Application\ Support/BraveSoftware/Brave-Browser/*/GraphiteDawnCache/* "$(mole_tr 'Brave Graphite Dawn cache')"
+            safe_clean ~/Library/Application\ Support/BraveSoftware/Brave-Browser/component_crx_cache/* "$(mole_tr 'Brave component CRX cache')"
+            safe_clean ~/Library/Application\ Support/BraveSoftware/Brave-Browser/ShaderCache/* "$(mole_tr 'Brave shader cache')"
+            safe_clean ~/Library/Application\ Support/BraveSoftware/Brave-Browser/GrShaderCache/* "$(mole_tr 'Brave GR shader cache')"
+            safe_clean ~/Library/Application\ Support/BraveSoftware/Brave-Browser/GraphiteDawnCache/* "$(mole_tr 'Brave Dawn cache')"
+            safe_clean ~/Library/Application\ Support/BraveSoftware/Brave-Browser/Crashpad/completed/* "$(mole_tr 'Brave crash reports')"
         else
             mole_report_guard_stop "Brave profile caches" debug_log "Brave is running, skipping Brave profile caches"
         fi
@@ -2412,22 +2413,22 @@ clean_browsers() {
     fi
     # Helium Browser.
     if [[ -d ~/Library/Application\ Support/net.imput.helium ]]; then
-        safe_clean ~/Library/Caches/net.imput.helium/* "Helium cache"
-        safe_clean ~/Library/Application\ Support/net.imput.helium/*/GPUCache/* "Helium GPU cache"
-        safe_clean ~/Library/Application\ Support/net.imput.helium/component_crx_cache/* "Helium component cache"
-        safe_clean ~/Library/Application\ Support/net.imput.helium/extensions_crx_cache/* "Helium extensions cache"
-        safe_clean ~/Library/Application\ Support/net.imput.helium/GrShaderCache/* "Helium shader cache"
-        safe_clean ~/Library/Application\ Support/net.imput.helium/GraphiteDawnCache/* "Helium Dawn cache"
-        safe_clean ~/Library/Application\ Support/net.imput.helium/ShaderCache/* "Helium shader cache"
-        safe_clean ~/Library/Application\ Support/net.imput.helium/*/Application\ Cache/* "Helium app cache"
+        safe_clean ~/Library/Caches/net.imput.helium/* "$(mole_tr 'Helium cache')"
+        safe_clean ~/Library/Application\ Support/net.imput.helium/*/GPUCache/* "$(mole_tr 'Helium GPU cache')"
+        safe_clean ~/Library/Application\ Support/net.imput.helium/component_crx_cache/* "$(mole_tr 'Helium component cache')"
+        safe_clean ~/Library/Application\ Support/net.imput.helium/extensions_crx_cache/* "$(mole_tr 'Helium extensions cache')"
+        safe_clean ~/Library/Application\ Support/net.imput.helium/GrShaderCache/* "$(mole_tr 'Helium shader cache')"
+        safe_clean ~/Library/Application\ Support/net.imput.helium/GraphiteDawnCache/* "$(mole_tr 'Helium Dawn cache')"
+        safe_clean ~/Library/Application\ Support/net.imput.helium/ShaderCache/* "$(mole_tr 'Helium shader cache')"
+        safe_clean ~/Library/Application\ Support/net.imput.helium/*/Application\ Cache/* "$(mole_tr 'Helium app cache')"
     fi
     # Yandex Browser.
     if [[ -d ~/Library/Application\ Support/Yandex ]]; then
-        safe_clean ~/Library/Caches/Yandex/YandexBrowser/* "Yandex cache"
-        safe_clean ~/Library/Application\ Support/Yandex/YandexBrowser/ShaderCache/* "Yandex shader cache"
-        safe_clean ~/Library/Application\ Support/Yandex/YandexBrowser/GrShaderCache/* "Yandex GR shader cache"
-        safe_clean ~/Library/Application\ Support/Yandex/YandexBrowser/GraphiteDawnCache/* "Yandex Dawn cache"
-        safe_clean ~/Library/Application\ Support/Yandex/YandexBrowser/*/GPUCache/* "Yandex GPU cache"
+        safe_clean ~/Library/Caches/Yandex/YandexBrowser/* "$(mole_tr 'Yandex cache')"
+        safe_clean ~/Library/Application\ Support/Yandex/YandexBrowser/ShaderCache/* "$(mole_tr 'Yandex shader cache')"
+        safe_clean ~/Library/Application\ Support/Yandex/YandexBrowser/GrShaderCache/* "$(mole_tr 'Yandex GR shader cache')"
+        safe_clean ~/Library/Application\ Support/Yandex/YandexBrowser/GraphiteDawnCache/* "$(mole_tr 'Yandex Dawn cache')"
+        safe_clean ~/Library/Application\ Support/Yandex/YandexBrowser/*/GPUCache/* "$(mole_tr 'Yandex GPU cache')"
     fi
     local firefox_state=0
     _firefox_process_state || firefox_state=$?
@@ -2442,24 +2443,24 @@ clean_browsers() {
     elif [[ $firefox_state -eq 1 ]]; then
         _clean_firefox_caches_guarded || true
     elif [[ "$firefox_cache_targets" == "true" || "$firefox_profile_cache_targets" == "true" ]]; then
-        echo -e "  ${GRAY}${ICON_WARNING}${NC} Firefox caches · skipped (process state unknown)"
+        echo -e "$(mole_t '  %s%s%s Firefox caches · skipped (process state unknown)' "${GRAY}" "${ICON_WARNING}" "${NC}")"
         note_activity
     fi
-    safe_clean ~/Library/Caches/com.operasoftware.Opera/* "Opera cache"
+    safe_clean ~/Library/Caches/com.operasoftware.Opera/* "$(mole_tr 'Opera cache')"
     # Vivaldi Browser.
     if [[ -d ~/Library/Application\ Support/Vivaldi ]]; then
-        safe_clean ~/Library/Caches/com.vivaldi.Vivaldi/* "Vivaldi cache"
+        safe_clean ~/Library/Caches/com.vivaldi.Vivaldi/* "$(mole_tr 'Vivaldi cache')"
         local _vivaldi_profile
         if mole_clean_process_guard _vivaldi_process_state "Vivaldi started"; then
-            safe_clean ~/Library/Application\ Support/Vivaldi/*/Code\ Cache/* "Vivaldi code cache"
-            safe_clean ~/Library/Application\ Support/Vivaldi/*/GPUCache/* "Vivaldi GPU cache"
-            safe_clean ~/Library/Application\ Support/Vivaldi/*/DawnCache/* "Vivaldi Dawn cache"
-            safe_clean ~/Library/Application\ Support/Vivaldi/*/GrShaderCache/* "Vivaldi GR shader cache"
-            safe_clean ~/Library/Application\ Support/Vivaldi/*/GraphiteDawnCache/* "Vivaldi Graphite Dawn cache"
-            safe_clean ~/Library/Application\ Support/Vivaldi/ShaderCache/* "Vivaldi shader cache"
-            safe_clean ~/Library/Application\ Support/Vivaldi/GrShaderCache/* "Vivaldi GR shader cache"
-            safe_clean ~/Library/Application\ Support/Vivaldi/GraphiteDawnCache/* "Vivaldi Dawn cache"
-            safe_clean ~/Library/Application\ Support/Vivaldi/Crashpad/completed/* "Vivaldi crash reports"
+            safe_clean ~/Library/Application\ Support/Vivaldi/*/Code\ Cache/* "$(mole_tr 'Vivaldi code cache')"
+            safe_clean ~/Library/Application\ Support/Vivaldi/*/GPUCache/* "$(mole_tr 'Vivaldi GPU cache')"
+            safe_clean ~/Library/Application\ Support/Vivaldi/*/DawnCache/* "$(mole_tr 'Vivaldi Dawn cache')"
+            safe_clean ~/Library/Application\ Support/Vivaldi/*/GrShaderCache/* "$(mole_tr 'Vivaldi GR shader cache')"
+            safe_clean ~/Library/Application\ Support/Vivaldi/*/GraphiteDawnCache/* "$(mole_tr 'Vivaldi Graphite Dawn cache')"
+            safe_clean ~/Library/Application\ Support/Vivaldi/ShaderCache/* "$(mole_tr 'Vivaldi shader cache')"
+            safe_clean ~/Library/Application\ Support/Vivaldi/GrShaderCache/* "$(mole_tr 'Vivaldi GR shader cache')"
+            safe_clean ~/Library/Application\ Support/Vivaldi/GraphiteDawnCache/* "$(mole_tr 'Vivaldi Dawn cache')"
+            safe_clean ~/Library/Application\ Support/Vivaldi/Crashpad/completed/* "$(mole_tr 'Vivaldi crash reports')"
         else
             mole_report_guard_stop "Vivaldi profile caches" debug_log "Vivaldi is running, skipping Vivaldi profile caches"
         fi
@@ -2467,24 +2468,24 @@ clean_browsers() {
             clean_service_worker_cache "Vivaldi" "${_vivaldi_profile%/}/Service Worker/CacheStorage"
         done
     fi
-    safe_clean ~/Library/Caches/Comet/* "Comet cache"
-    safe_clean ~/Library/Caches/com.kagi.kagimacOS/* "Orion cache"
-    safe_clean ~/Library/Caches/zen/* "Zen cache"
+    safe_clean ~/Library/Caches/Comet/* "$(mole_tr 'Comet cache')"
+    safe_clean ~/Library/Caches/com.kagi.kagimacOS/* "$(mole_tr 'Orion cache')"
+    safe_clean ~/Library/Caches/zen/* "$(mole_tr 'Zen cache')"
     clean_chrome_old_versions || return $?
     clean_edge_old_versions || return $?
     clean_edge_updater_old_versions || return $?
     clean_brave_old_versions || return $?
     # QQ Browser 3 (Chromium-based).
     if [[ -d ~/Library/Application\ Support/QQBrowser3 ]]; then
-        safe_clean ~/Library/Caches/com.tencent.QQBrowser3/* "QQ Browser cache"
+        safe_clean ~/Library/Caches/com.tencent.QQBrowser3/* "$(mole_tr 'QQ Browser cache')"
         if mole_clean_process_guard _qqbrowser_process_state "QQ Browser started"; then
-            safe_clean ~/Library/Application\ Support/QQBrowser3/*/Code\ Cache/* "QQ Browser code cache"
-            safe_clean ~/Library/Application\ Support/QQBrowser3/*/GPUCache/* "QQ Browser GPU cache"
-            safe_clean ~/Library/Application\ Support/QQBrowser3/ShaderCache/* "QQ Browser shader cache"
-            safe_clean ~/Library/Application\ Support/QQBrowser3/GrShaderCache/* "QQ Browser GR shader cache"
-            safe_clean ~/Library/Application\ Support/QQBrowser3/GraphiteDawnCache/* "QQ Browser Dawn cache"
-            safe_clean ~/Library/Application\ Support/QQBrowser3/component_crx_cache/* "QQ Browser component cache"
-            safe_clean ~/Library/Application\ Support/QQBrowser3/Crashpad/completed/* "QQ Browser crash reports"
+            safe_clean ~/Library/Application\ Support/QQBrowser3/*/Code\ Cache/* "$(mole_tr 'QQ Browser code cache')"
+            safe_clean ~/Library/Application\ Support/QQBrowser3/*/GPUCache/* "$(mole_tr 'QQ Browser GPU cache')"
+            safe_clean ~/Library/Application\ Support/QQBrowser3/ShaderCache/* "$(mole_tr 'QQ Browser shader cache')"
+            safe_clean ~/Library/Application\ Support/QQBrowser3/GrShaderCache/* "$(mole_tr 'QQ Browser GR shader cache')"
+            safe_clean ~/Library/Application\ Support/QQBrowser3/GraphiteDawnCache/* "$(mole_tr 'QQ Browser Dawn cache')"
+            safe_clean ~/Library/Application\ Support/QQBrowser3/component_crx_cache/* "$(mole_tr 'QQ Browser component cache')"
+            safe_clean ~/Library/Application\ Support/QQBrowser3/Crashpad/completed/* "$(mole_tr 'QQ Browser crash reports')"
         else
             mole_report_guard_stop "QQ Browser profile caches" debug_log "QQ Browser is running, skipping QQ Browser profile caches"
         fi
@@ -2492,17 +2493,17 @@ clean_browsers() {
     # BrowserOS (Chromium-based agentic browser).
     if [[ -d ~/Library/Application\ Support/BrowserOS || -d ~/Library/Caches/BrowserOS ]]; then
         if mole_clean_process_guard _browseros_process_state "BrowserOS started"; then
-            safe_clean ~/Library/Caches/BrowserOS/*/Cache/* "BrowserOS HTTP cache"
-            safe_clean ~/Library/Caches/BrowserOS/*/Code\ Cache/* "BrowserOS code cache"
-            safe_clean ~/Library/Application\ Support/BrowserOS/*/GPUCache/* "BrowserOS GPU cache"
-            safe_clean ~/Library/Application\ Support/BrowserOS/*/DawnGraphiteCache/* "BrowserOS Dawn Graphite cache"
-            safe_clean ~/Library/Application\ Support/BrowserOS/*/DawnWebGPUCache/* "BrowserOS Dawn WebGPU cache"
-            safe_clean ~/Library/Application\ Support/BrowserOS/ShaderCache/* "BrowserOS shader cache"
-            safe_clean ~/Library/Application\ Support/BrowserOS/GrShaderCache/* "BrowserOS GR shader cache"
-            safe_clean ~/Library/Application\ Support/BrowserOS/GraphiteDawnCache/* "BrowserOS Dawn cache"
-            safe_clean ~/Library/Application\ Support/BrowserOS/GPUPersistentCache/* "BrowserOS GPU persistent cache"
-            safe_clean ~/Library/Application\ Support/BrowserOS/component_crx_cache/* "BrowserOS component cache"
-            safe_clean ~/Library/Application\ Support/BrowserOS/Crashpad/completed/* "BrowserOS crash reports"
+            safe_clean ~/Library/Caches/BrowserOS/*/Cache/* "$(mole_tr 'BrowserOS HTTP cache')"
+            safe_clean ~/Library/Caches/BrowserOS/*/Code\ Cache/* "$(mole_tr 'BrowserOS code cache')"
+            safe_clean ~/Library/Application\ Support/BrowserOS/*/GPUCache/* "$(mole_tr 'BrowserOS GPU cache')"
+            safe_clean ~/Library/Application\ Support/BrowserOS/*/DawnGraphiteCache/* "$(mole_tr 'BrowserOS Dawn Graphite cache')"
+            safe_clean ~/Library/Application\ Support/BrowserOS/*/DawnWebGPUCache/* "$(mole_tr 'BrowserOS Dawn WebGPU cache')"
+            safe_clean ~/Library/Application\ Support/BrowserOS/ShaderCache/* "$(mole_tr 'BrowserOS shader cache')"
+            safe_clean ~/Library/Application\ Support/BrowserOS/GrShaderCache/* "$(mole_tr 'BrowserOS GR shader cache')"
+            safe_clean ~/Library/Application\ Support/BrowserOS/GraphiteDawnCache/* "$(mole_tr 'BrowserOS Dawn cache')"
+            safe_clean ~/Library/Application\ Support/BrowserOS/GPUPersistentCache/* "$(mole_tr 'BrowserOS GPU persistent cache')"
+            safe_clean ~/Library/Application\ Support/BrowserOS/component_crx_cache/* "$(mole_tr 'BrowserOS component cache')"
+            safe_clean ~/Library/Application\ Support/BrowserOS/Crashpad/completed/* "$(mole_tr 'BrowserOS crash reports')"
         else
             mole_report_guard_stop "BrowserOS profile caches" debug_log "BrowserOS is running, skipping BrowserOS profile caches"
         fi
@@ -2539,7 +2540,7 @@ clean_cloud_storage() {
     elif mole_cleanup_targets_exist \
         "$HOME/Library/Caches/com.getdropbox.dropbox" \
         "$HOME/Library/Caches"/com.dropbox.*; then
-        echo -e "  ${GRAY}${ICON_WARNING}${NC} Dropbox cache · skipped (process state unknown)"
+        echo -e "$(mole_t '  %s%s%s Dropbox cache · skipped (process state unknown)' "${GRAY}" "${ICON_WARNING}" "${NC}")"
         note_activity
     fi
     local google_drive_state=0
@@ -2556,10 +2557,10 @@ clean_cloud_storage() {
             ~/Library/Caches/com.google.GoogleDrive \
             "Google Drive cache" || true
     elif mole_cleanup_targets_exist "$HOME/Library/Caches/com.google.GoogleDrive"; then
-        echo -e "  ${GRAY}${ICON_WARNING}${NC} Google Drive cache · skipped (process state unknown)"
+        echo -e "$(mole_t '  %s%s%s Google Drive cache · skipped (process state unknown)' "${GRAY}" "${ICON_WARNING}" "${NC}")"
         note_activity
     fi
-    safe_clean ~/Library/Caches/com.baidu.netdisk "Baidu Netdisk cache"
+    safe_clean ~/Library/Caches/com.baidu.netdisk "$(mole_tr 'Baidu Netdisk cache')"
     local baidu_code="$HOME/Library/Containers/com.baidu.netdisk/Data/Library/Application Support/baidunetdisk/Code Cache"
     if has_full_disk_access && [[ -d "$baidu_code/js" || -d "$baidu_code/wasm" ]]; then
         local _MOLE_DEV_PROCESS_GUARD_UNKNOWN_REASON="process or cache path state unknown"
@@ -2571,8 +2572,8 @@ clean_cloud_storage() {
             "$baidu_code/js" "$baidu_code/wasm" "Baidu Netdisk code cache" || baidu_rc=$?
         [[ $baidu_rc -le 1 ]] || return "$baidu_rc"
     fi
-    safe_clean ~/Library/Caches/com.alibaba.teambitiondisk "Alibaba Cloud cache"
-    safe_clean ~/Library/Caches/com.box.desktop "Box cache"
+    safe_clean ~/Library/Caches/com.alibaba.teambitiondisk "$(mole_tr 'Alibaba Cloud cache')"
+    safe_clean ~/Library/Caches/com.box.desktop "$(mole_tr 'Box cache')"
     local onedrive_state=0
     _onedrive_process_state || onedrive_state=$?
     if [[ $onedrive_state -eq 0 ]]; then
@@ -2587,7 +2588,7 @@ clean_cloud_storage() {
             ~/Library/Caches/com.microsoft.OneDrive \
             "OneDrive cache" || true
     elif mole_cleanup_targets_exist "$HOME/Library/Caches/com.microsoft.OneDrive"; then
-        echo -e "  ${GRAY}${ICON_WARNING}${NC} OneDrive cache · skipped (process state unknown)"
+        echo -e "$(mole_t '  %s%s%s OneDrive cache · skipped (process state unknown)' "${GRAY}" "${ICON_WARNING}" "${NC}")"
         note_activity
     fi
 }
@@ -2599,26 +2600,26 @@ clean_office_applications() {
     if [[ "${MO_DEBUG:-0}" == "1" ]]; then
         echo "[DEBUG] Cleaning office application caches..." >&2
     fi
-    safe_clean ~/Library/Caches/com.microsoft.Word "Microsoft Word cache"
+    safe_clean ~/Library/Caches/com.microsoft.Word "$(mole_tr 'Microsoft Word cache')"
     if [[ "${MO_DEBUG:-0}" == "1" ]]; then
         echo "[DEBUG] Cleaning Word container cache..." >&2
     fi
-    safe_clean ~/Library/Containers/com.microsoft.Word/Data/Library/Caches/* "Microsoft Word container cache"
-    safe_clean ~/Library/Containers/com.microsoft.Word/Data/tmp/* "Microsoft Word temp files"
-    safe_clean ~/Library/Containers/com.microsoft.Word/Data/Library/Logs/* "Microsoft Word container logs"
-    safe_clean ~/Library/Caches/com.microsoft.Excel "Microsoft Excel cache"
+    safe_clean ~/Library/Containers/com.microsoft.Word/Data/Library/Caches/* "$(mole_tr 'Microsoft Word container cache')"
+    safe_clean ~/Library/Containers/com.microsoft.Word/Data/tmp/* "$(mole_tr 'Microsoft Word temp files')"
+    safe_clean ~/Library/Containers/com.microsoft.Word/Data/Library/Logs/* "$(mole_tr 'Microsoft Word container logs')"
+    safe_clean ~/Library/Caches/com.microsoft.Excel "$(mole_tr 'Microsoft Excel cache')"
     if [[ "${MO_DEBUG:-0}" == "1" ]]; then
         echo "[DEBUG] Cleaning Excel container cache..." >&2
     fi
-    safe_clean ~/Library/Containers/com.microsoft.Excel/Data/Library/Caches/* "Microsoft Excel container cache"
-    safe_clean ~/Library/Containers/com.microsoft.Excel/Data/tmp/* "Microsoft Excel temp files"
-    safe_clean ~/Library/Containers/com.microsoft.Excel/Data/Library/Logs/* "Microsoft Excel container logs"
-    safe_clean ~/Library/Caches/com.microsoft.Powerpoint "Microsoft PowerPoint cache"
-    safe_clean ~/Library/Caches/com.microsoft.Outlook/* "Microsoft Outlook cache"
-    safe_clean ~/Library/Caches/com.apple.iWork.* "Apple iWork cache"
-    safe_clean ~/Library/Caches/com.kingsoft.wpsoffice.mac "WPS Office cache"
-    safe_clean ~/Library/Caches/org.mozilla.thunderbird/* "Thunderbird cache"
-    safe_clean ~/Library/Caches/com.apple.mail/* "Apple Mail cache"
+    safe_clean ~/Library/Containers/com.microsoft.Excel/Data/Library/Caches/* "$(mole_tr 'Microsoft Excel container cache')"
+    safe_clean ~/Library/Containers/com.microsoft.Excel/Data/tmp/* "$(mole_tr 'Microsoft Excel temp files')"
+    safe_clean ~/Library/Containers/com.microsoft.Excel/Data/Library/Logs/* "$(mole_tr 'Microsoft Excel container logs')"
+    safe_clean ~/Library/Caches/com.microsoft.Powerpoint "$(mole_tr 'Microsoft PowerPoint cache')"
+    safe_clean ~/Library/Caches/com.microsoft.Outlook/* "$(mole_tr 'Microsoft Outlook cache')"
+    safe_clean ~/Library/Caches/com.apple.iWork.* "$(mole_tr 'Apple iWork cache')"
+    safe_clean ~/Library/Caches/com.kingsoft.wpsoffice.mac "$(mole_tr 'WPS Office cache')"
+    safe_clean ~/Library/Caches/org.mozilla.thunderbird/* "$(mole_tr 'Thunderbird cache')"
+    safe_clean ~/Library/Caches/com.apple.mail/* "$(mole_tr 'Apple Mail cache')"
 }
 
 # Virtualization caches.
@@ -2635,9 +2636,9 @@ clean_utm_caches() {
         return 0
     fi
 
-    safe_clean ~/Library/Caches/com.utmapp.UTM/* "UTM app cache"
-    safe_clean ~/Library/Containers/com.utmapp.UTM/Data/Library/Caches/* "UTM sandbox cache"
-    safe_clean ~/Library/Containers/com.utmapp.UTM/Data/tmp/* "UTM temporary files"
+    safe_clean ~/Library/Caches/com.utmapp.UTM/* "$(mole_tr 'UTM app cache')"
+    safe_clean ~/Library/Containers/com.utmapp.UTM/Data/Library/Caches/* "$(mole_tr 'UTM sandbox cache')"
+    safe_clean ~/Library/Containers/com.utmapp.UTM/Data/tmp/* "$(mole_tr 'UTM temporary files')"
 }
 
 clean_tart_caches() {
@@ -2658,9 +2659,9 @@ clean_tart_caches() {
 
     if is_path_whitelisted "$cache_root"; then
         if [[ "${DRY_RUN:-false}" == "true" ]]; then
-            echo -e "  ${YELLOW}${ICON_DRY_RUN}${NC} Tart caches · would skip (whitelist)"
+            echo -e "$(mole_t '  %s%s%s Tart caches · would skip (whitelist)' "${YELLOW}" "${ICON_DRY_RUN}" "${NC}")"
         else
-            echo -e "  ${GREEN}${ICON_SUCCESS}${NC} Tart caches · skipped (whitelist)"
+            echo -e "$(mole_t '  %s%s%s Tart caches · skipped (whitelist)' "${GREEN}" "${ICON_SUCCESS}" "${NC}")"
         fi
         note_activity
         return 0
@@ -2670,7 +2671,7 @@ clean_tart_caches() {
     mole_pgrep_any -x "tart" || tart_state=$?
     if [[ $tart_state -ne 1 ]]; then
         if [[ $tart_state -eq 2 ]]; then
-            echo -e "  ${GRAY}${ICON_WARNING}${NC} Tart caches · skipped (process state unknown)"
+            echo -e "$(mole_t '  %s%s%s Tart caches · skipped (process state unknown)' "${GRAY}" "${ICON_WARNING}" "${NC}")"
             note_activity
         else
             mole_defer_cleanup_family "Tart"
@@ -2682,17 +2683,17 @@ clean_tart_caches() {
         if [[ -n "$cache_size_kb" ]]; then
             local cache_size_human
             cache_size_human=$(bytes_to_human "$((cache_size_kb * 1024))")
-            echo -e "  ${YELLOW}${ICON_DRY_RUN}${NC} Tart caches · would prune items older than ${MOLE_ORPHAN_AGE_DAYS} days (${cache_size_human})"
+            echo -e "$(mole_t '  %s%s%s Tart caches · would prune items older than %s days (%s)' "${YELLOW}" "${ICON_DRY_RUN}" "${NC}" "${MOLE_ORPHAN_AGE_DAYS}" "${cache_size_human}")"
         else
-            echo -e "  ${YELLOW}${ICON_DRY_RUN}${NC} Tart caches · would prune items older than ${MOLE_ORPHAN_AGE_DAYS} days"
+            echo -e "$(mole_t '  %s%s%s Tart caches · would prune items older than %s days' "${YELLOW}" "${ICON_DRY_RUN}" "${NC}" "${MOLE_ORPHAN_AGE_DAYS}")"
         fi
-        echo -e "    ${GRAY}tart prune --entries caches --older-than ${MOLE_ORPHAN_AGE_DAYS}${NC}"
+        echo -e "$(mole_t '    %start prune --entries caches --older-than %s%s' "${GRAY}" "${MOLE_ORPHAN_AGE_DAYS}" "${NC}")"
         note_activity
         return 0
     fi
 
     if [[ -t 1 ]]; then
-        start_section_spinner "Pruning Tart caches..."
+        start_section_spinner "$(mole_tr 'Pruning Tart caches...')"
     fi
     local prune_succeeded=false
     local prune_rc=0
@@ -2701,7 +2702,7 @@ clean_tart_caches() {
     if [[ $tart_state -ne 1 ]]; then
         [[ -t 1 ]] && stop_section_spinner
         if [[ $tart_state -eq 2 ]]; then
-            echo -e "  ${GRAY}${ICON_WARNING}${NC} Tart caches · stopped (process state unknown)"
+            echo -e "$(mole_t '  %s%s%s Tart caches · stopped (process state unknown)' "${GRAY}" "${ICON_WARNING}" "${NC}")"
             note_activity
         else
             mole_defer_cleanup_family "Tart"
@@ -2723,7 +2724,7 @@ clean_tart_caches() {
     fi
 
     if [[ "$prune_succeeded" != "true" ]]; then
-        echo -e "  ${GRAY}${ICON_WARNING}${NC} Tart caches · prune failed"
+        echo -e "$(mole_t '  %s%s%s Tart caches · prune failed' "${GRAY}" "${ICON_WARNING}" "${NC}")"
         debug_log "tart prune failed for cache-only ${MOLE_ORPHAN_AGE_DAYS}-day policy"
         note_activity
         return 0
@@ -2748,10 +2749,10 @@ clean_tart_caches() {
     fi
 
     if [[ "$reclaimed_known" == "true" ]]; then
-        echo -e "  ${GREEN}${ICON_SUCCESS}${NC} Tart caches · pruned, $(bytes_to_human "$((reclaimed_kb * 1024))") reclaimed"
+        echo -e "$(mole_t '  %s%s%s Tart caches · pruned, %s reclaimed' "${GREEN}" "${ICON_SUCCESS}" "${NC}" "$(bytes_to_human "$((reclaimed_kb * 1024))")")"
         mole_add_cleaned_row 0 "$reclaimed_kb"
     else
-        echo -e "  ${GREEN}${ICON_SUCCESS}${NC} Tart caches · pruned"
+        echo -e "$(mole_t '  %s%s%s Tart caches · pruned' "${GREEN}" "${ICON_SUCCESS}" "${NC}")"
     fi
     note_activity
     if [[ $post_rc -ne 0 ]]; then
@@ -2761,12 +2762,12 @@ clean_tart_caches() {
 
 clean_virtualization_tools() {
     stop_section_spinner
-    safe_clean ~/Library/Caches/com.vmware.fusion "VMware Fusion cache"
-    safe_clean ~/Library/Caches/com.parallels.* "Parallels cache"
+    safe_clean ~/Library/Caches/com.vmware.fusion "$(mole_tr 'VMware Fusion cache')"
+    safe_clean ~/Library/Caches/com.parallels.* "$(mole_tr 'Parallels cache')"
     clean_utm_caches
-    safe_clean ~/VirtualBox\ VMs/.cache "VirtualBox cache"
-    safe_clean ~/Library/Caches/lima/download/by-url-sha256/* "Lima download cache"
-    safe_clean ~/.vagrant.d/tmp/* "Vagrant temporary files"
+    safe_clean ~/VirtualBox\ VMs/.cache "$(mole_tr 'VirtualBox cache')"
+    safe_clean ~/Library/Caches/lima/download/by-url-sha256/* "$(mole_tr 'Lima download cache')"
+    safe_clean ~/.vagrant.d/tmp/* "$(mole_tr 'Vagrant temporary files')"
     clean_tart_caches
 }
 
@@ -2849,10 +2850,10 @@ app_support_dir_has_regenerable_cache_markers() {
 clean_application_support_logs() {
     if [[ ! -d "$HOME/Library/Application Support" ]] || ! ls "$HOME/Library/Application Support" > /dev/null 2>&1; then
         note_activity
-        echo -e "  ${GRAY}${ICON_WARNING}${NC} Skipped: No permission to access Application Support"
+        echo -e "$(mole_t '  %s%s%s Skipped: No permission to access Application Support' "${GRAY}" "${ICON_WARNING}" "${NC}")"
         return 0
     fi
-    start_section_spinner "Scanning Application Support..."
+    start_section_spinner "$(mole_tr 'Scanning Application Support...')"
     local total_size_bytes=0
     local total_size_partial=false
     local cleaned_count=0
@@ -2945,7 +2946,7 @@ clean_application_support_logs() {
                         app_label="${app_label:0:21}..."
                     fi
                     stop_section_spinner
-                    start_section_spinner "Scanning Application Support... $app_count/$total_apps [$app_label, bulk clean]"
+                    start_section_spinner "$(mole_t 'Scanning Application Support... %s/%s [%s, bulk clean]' "$app_count" "$total_apps" "$app_label")"
                     if [[ "$DRY_RUN" == "true" ]]; then
                         if declare -f record_dry_run_cleanup_target > /dev/null 2>&1; then
                             mole_record_user_sink_dry_run_target "$candidate" 0 1 false || continue
@@ -3001,7 +3002,7 @@ clean_application_support_logs() {
                                 app_label="${app_label:0:21}..."
                             fi
                             stop_section_spinner
-                            start_section_spinner "Scanning Application Support... $app_count/$total_apps [$app_label, $candidate_item_count items]"
+                            start_section_spinner "$(mole_t 'Scanning Application Support... %s/%s [%s, %s items]' "$app_count" "$total_apps" "$app_label" "$candidate_item_count")"
                             last_progress_update=$current_time
                         fi
                     fi
@@ -3040,7 +3041,7 @@ clean_application_support_logs() {
                         container_label="${container_label:0:21}..."
                     fi
                     stop_section_spinner
-                    start_section_spinner "Scanning Application Support... group [$container_label, bulk clean]"
+                    start_section_spinner "$(mole_t 'Scanning Application Support... group [%s, bulk clean]' "$container_label")"
                     if [[ "$DRY_RUN" == "true" ]]; then
                         if declare -f record_dry_run_cleanup_target > /dev/null 2>&1; then
                             mole_record_user_sink_dry_run_target "$candidate" 0 1 false || continue
@@ -3092,7 +3093,7 @@ clean_application_support_logs() {
                                 container_label="${container_label:0:21}..."
                             fi
                             stop_section_spinner
-                            start_section_spinner "Scanning Application Support... group [$container_label, $candidate_item_count items]"
+                            start_section_spinner "$(mole_t 'Scanning Application Support... group [%s, %s items]' "$container_label" "$candidate_item_count")"
                             last_progress_update=$current_time
                         fi
                     fi
@@ -3126,17 +3127,17 @@ clean_application_support_logs() {
         local total_size_kb=$(((total_size_bytes + 1023) / 1024))
         if [[ "$DRY_RUN" == "true" ]]; then
             if [[ "$total_size_partial" == "true" ]]; then
-                echo -e "  ${YELLOW}${ICON_DRY_RUN}${NC} Application Support logs/caches${NC} · ${YELLOW}at least $(colorize_human_size "$size_human") ${YELLOW}dry${NC}"
+                echo -e "$(mole_t '  %s%s%s Application Support logs/caches%s · %sat least %s %sdry%s' "${YELLOW}" "${ICON_DRY_RUN}" "${NC}" "${NC}" "${YELLOW}" "$(colorize_human_size "$size_human")" "${YELLOW}" "${NC}")"
             else
-                echo -e "  ${YELLOW}${ICON_DRY_RUN}${NC} Application Support logs/caches${NC} · $(colorize_human_size "$size_human") ${YELLOW}dry${NC}"
+                echo -e "$(mole_t '  %s%s%s Application Support logs/caches%s · %s %sdry%s' "${YELLOW}" "${ICON_DRY_RUN}" "${NC}" "${NC}" "$(colorize_human_size "$size_human")" "${YELLOW}" "${NC}")"
             fi
         else
             local line_color
             line_color=$(cleanup_result_color_kb "$total_size_kb")
             if [[ "$total_size_partial" == "true" ]]; then
-                echo -e "  ${line_color}${ICON_SUCCESS}${NC} Application Support logs/caches${NC} · ${line_color}at least $(colorize_human_size "${size_human}")"
+                echo -e "$(mole_t '  %s%s%s Application Support logs/caches%s · %sat least %s' "${line_color}" "${ICON_SUCCESS}" "${NC}" "${NC}" "${line_color}" "$(colorize_human_size "${size_human}")")"
             else
-                echo -e "  ${line_color}${ICON_SUCCESS}${NC} Application Support logs/caches${NC} · $(colorize_human_size "${size_human}")"
+                echo -e "$(mole_t '  %s%s%s Application Support logs/caches%s · %s' "${line_color}" "${ICON_SUCCESS}" "${NC}" "${NC}" "$(colorize_human_size "${size_human}")")"
             fi
         fi
         mole_add_cleaned_row "$cleaned_count" "$total_size_kb"
@@ -3273,11 +3274,11 @@ clean_cached_device_firmware() {
         local size_human
         size_human=$(bytes_to_human "$((total_size_kb * 1024))")
         if [[ "$DRY_RUN" == "true" ]]; then
-            echo -e "  ${YELLOW}${ICON_DRY_RUN}${NC} Cached device firmware${NC} · ${YELLOW}${cleaned_count} files, $(colorize_human_size "$size_human") ${YELLOW}dry${NC}"
+            echo -e "$(mole_t '  %s%s%s Cached device firmware%s · %s%s files, %s %sdry%s' "${YELLOW}" "${ICON_DRY_RUN}" "${NC}" "${NC}" "${YELLOW}" "${cleaned_count}" "$(colorize_human_size "$size_human")" "${YELLOW}" "${NC}")"
         else
             local line_color
             line_color=$(cleanup_result_color_kb "$total_size_kb")
-            echo -e "  ${line_color}${ICON_SUCCESS}${NC} Cached device firmware${NC} · ${line_color}${cleaned_count} files, $(colorize_human_size "${size_human}")"
+            echo -e "$(mole_t '  %s%s%s Cached device firmware%s · %s%s files, %s' "${line_color}" "${ICON_SUCCESS}" "${NC}" "${NC}" "${line_color}" "${cleaned_count}" "$(colorize_human_size "${size_human}")")"
         fi
         mole_add_cleaned_row "$cleaned_count" "$total_size_kb"
         note_activity
@@ -3670,7 +3671,7 @@ report_agent_worktree_candidates() {
         [[ "$container" == */.t3/worktrees ]] && owner="T3 Code"
         mole_review_row "AI agent worktrees" "$container" "$(bytes_to_human "$((size_kb * 1024))")" "$owner"
         note_activity
-        start_section_spinner "Scanning large files..."
+        start_section_spinner "$(mole_tr 'Scanning large files...')"
     }
 
     local container rc=0
@@ -3716,7 +3717,7 @@ docker_df_review_segment() {
         "Local Volumes") label="Volumes" ;;
     esac
     if [[ "$contradicts" == "true" ]]; then
-        printf '%s %s, %s/%s in use\n' "$label" "$size" "$active" "$total"
+        printf "$(mole_tr '%s %s, %s/%s in use\n')" "$label" "$size" "$active" "$total"
         return 0
     fi
     local amount="${reclaimable%% (*}"
@@ -3941,7 +3942,7 @@ check_large_file_candidates() {
         _lp_dir=""
     fi
 
-    start_section_spinner "Scanning large files..."
+    start_section_spinner "$(mole_tr 'Scanning large files...')"
     local body_rc=0
     if [[ -n "$_lp_dir" && ${#_lp_paths[@]} -gt 0 ]]; then
         _large_prefetch_run || body_rc=$?
@@ -4099,7 +4100,7 @@ _check_large_file_candidates_body() {
         stop_section_spinner
         mole_review_row "$label" "$path" "$size_human" "$fact"
         found_any=true
-        start_section_spinner "Scanning large files..."
+        start_section_spinner "$(mole_tr 'Scanning large files...')"
     }
 
     # Pass a _large_dir_fact kind as $4 ("date" on rows where staleness
@@ -4165,7 +4166,7 @@ _check_large_file_candidates_body() {
 
     # The du probes below (Mail, backups, package stores) take seconds in
     # total; keep loading feedback on screen between rows.
-    start_section_spinner "Scanning large files..."
+    start_section_spinner "$(mole_tr 'Scanning large files...')"
 
     _report_large_or_stop "Mail data" "$HOME/Library/Mail" || return $?
     _report_large_or_stop "Mail downloads" "$HOME/Library/Mail Downloads" || return $?
@@ -4229,7 +4230,7 @@ _check_large_file_candidates_body() {
             stop_section_spinner
             printf '%s\n' "$snapshot_rows"
             found_any=true
-            start_section_spinner "Scanning large files..."
+            start_section_spinner "$(mole_tr 'Scanning large files...')"
         fi
     fi
 
@@ -4268,7 +4269,7 @@ _check_large_file_candidates_body() {
                 mole_review_row "Docker storage" "" "" "$docker_detail"
                 found_any=true
                 docker_reported=true
-                start_section_spinner "Scanning large files..."
+                start_section_spinner "$(mole_tr 'Scanning large files...')"
             fi
         fi
     fi
@@ -4432,9 +4433,9 @@ clean_apple_silicon_caches() {
     if [[ "${IS_M_SERIES:-false}" != "true" ]]; then
         return 0
     fi
-    start_section "Apple Silicon updates"
-    safe_clean /Library/Apple/usr/share/rosetta/rosetta_update_bundle "Rosetta 2 cache"
-    safe_clean ~/Library/Caches/com.apple.rosetta.update "Rosetta 2 user cache"
-    safe_clean ~/Library/Caches/com.apple.amp.mediasevicesd "Apple Silicon media service cache"
+    start_section "$(mole_tr 'Apple Silicon updates')"
+    safe_clean /Library/Apple/usr/share/rosetta/rosetta_update_bundle "$(mole_tr 'Rosetta 2 cache')"
+    safe_clean ~/Library/Caches/com.apple.rosetta.update "$(mole_tr 'Rosetta 2 user cache')"
+    safe_clean ~/Library/Caches/com.apple.amp.mediasevicesd "$(mole_tr 'Apple Silicon media service cache')"
     end_section
 }

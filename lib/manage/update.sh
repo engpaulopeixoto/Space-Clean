@@ -6,6 +6,7 @@
 # VERSION lives in `spaceclean` (install.sh reads it from there); these functions
 # read it at call time, so this file must be sourced after it is set.
 
+declare -F mole_tr > /dev/null 2>&1 || source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../core/i18n.sh" 2> /dev/null || { mole_tr() { printf '%s' "$1"; }; mole_t() { local f="${1//\\/\\\\}"; shift; printf -- "$f" "$@"; }; } # shellcheck disable=SC2059 # i18n: mole_tr/mole_t, English fallback when sourced without its directory
 set -euo pipefail
 
 # The `spaceclean` dispatcher assigns VERSION before sourcing this file, so the
@@ -451,11 +452,11 @@ _update_print_verified_success() {
     log_operation "update" "REBUILT" "${mole_path:-spaceclean}" \
         "updated to ${_MOLE_UPDATE_VERIFIED_VERSION:-${_MOLE_UPDATE_VERIFIED_COMMIT:-$update_ref}}"
     if [[ "$update_ref" == "main" && -n "$_MOLE_UPDATE_VERIFIED_COMMIT" ]]; then
-        printf '\n%s\n\n' "${GREEN}${ICON_SUCCESS}${NC} Updated to ${success_label}, ${_MOLE_UPDATE_VERIFIED_COMMIT}"
+        printf '\n%s\n\n' "$(mole_t '%s%s%s Updated to %s, %s' "${GREEN}" "${ICON_SUCCESS}" "${NC}" "${success_label}" "${_MOLE_UPDATE_VERIFIED_COMMIT}")"
     elif [[ "$update_ref" == "main" ]]; then
-        printf '\n%s\n\n' "${GREEN}${ICON_SUCCESS}${NC} Updated to ${success_label}"
+        printf '\n%s\n\n' "$(mole_t '%s%s%s Updated to %s' "${GREEN}" "${ICON_SUCCESS}" "${NC}" "${success_label}")"
     else
-        printf '\n%s\n\n' "${GREEN}${ICON_SUCCESS}${NC} Updated to ${success_label}, ${_MOLE_UPDATE_VERIFIED_VERSION}"
+        printf '\n%s\n\n' "$(mole_t '%s%s%s Updated to %s, %s' "${GREEN}" "${ICON_SUCCESS}" "${NC}" "${success_label}" "${_MOLE_UPDATE_VERIFIED_VERSION}")"
         mole_print_release_highlights "${_MOLE_UPDATE_VERIFIED_VERSION:-}"
     fi
 }
@@ -483,7 +484,7 @@ _update_self_heal_reinstall() {
         install_commit="$expected_commit"
     fi
 
-    echo "Retrying with a direct reinstall from GitHub..."
+    echo "$(mole_tr 'Retrying with a direct reinstall from GitHub...')"
 
     local heal_output=""
     if command -v curl > /dev/null 2>&1; then
@@ -730,7 +731,7 @@ manual_install_repair_reason() {
     local helper
 
     if [[ -f "$config_root/.helper_install_incomplete" ]]; then
-        reason="incomplete helper install"
+        reason="$(mole_tr 'incomplete helper install')"
     fi
 
     for helper in analyze status; do
@@ -820,7 +821,7 @@ get_install_channel() {
     fi
     case "$channel" in
         nightly | dev | stable) printf '%s\n' "$channel" ;;
-        *) printf 'stable\n' ;;
+        *) printf "$(mole_tr 'stable\n')" ;;
     esac
 }
 
@@ -1004,7 +1005,7 @@ check_for_updates() {
                 latest=$(get_latest_commit_from_github api-only)
                 [[ -n "$installed" && -n "$latest" ]] || exit 0
                 if [[ "${installed:0:7}" != "${latest:0:7}" ]]; then
-                    message="New nightly commit ${latest:0:7} available, run sc update --nightly"
+                    message="$(mole_t 'New nightly commit %s available, run sc update --nightly' "${latest:0:7}")"
                 fi
             else
                 if is_homebrew_install; then
@@ -1015,7 +1016,7 @@ check_for_updates() {
                 fi
                 [[ "$latest" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 0
                 if [[ "$installed" != "$latest" && "$(printf '%s\n' "$installed" "$latest" | sort -V | head -1)" == "$installed" ]]; then
-                    message="Update $latest available, run sc update"
+                    message="$(mole_t 'Update %s available, run sc update' "$latest")"
                 fi
             fi
             _mole_write_update_cache "$cache_dir/update_message" "$message" || exit 0
@@ -1131,7 +1132,7 @@ ${GREEN}/ ___| _ __   __ _  ___ ___  / ___| | ___  __ _ _ __  ${NC}
 ${GREEN}\\___ \\| '_ \\ / _\` |/ __/ _ \\| |   | |/ _ \\/ _\` | '_ \\ ${NC}
 ${GREEN} ___) | |_) | (_| | (_|  __/| |___| |  __/ (_| | | | |${NC}
 ${GREEN}|____/| .__/ \\__,_|\\___\\___| \\____|_|\\___|\\__,_|_| |_|${NC}
-${GREEN}      |_|${NC} ${GREEN}${MOLE_TAGLINE}${NC}
+${GREEN}      |_|${NC} ${GREEN}$(mole_tr "$MOLE_TAGLINE")${NC}
 
 EOF
 }
@@ -1186,54 +1187,54 @@ show_version() {
         local commit
         commit=$(get_install_commit)
         if [[ -n "$commit" ]]; then
-            printf 'Channel: Nightly (%s)\n' "$commit" 2> /dev/null || return 0
+            printf "$(mole_tr 'Channel: Nightly (%s)\n')" "$commit" 2> /dev/null || return 0
         else
-            printf 'Channel: Nightly\n' 2> /dev/null || return 0
+            printf "$(mole_tr 'Channel: Nightly\n')" 2> /dev/null || return 0
         fi
     fi
-    printf 'macOS: %s\n' "$os_ver" 2> /dev/null || return 0
-    printf 'Architecture: %s\n' "$arch" 2> /dev/null || return 0
-    printf 'Kernel: %s\n' "$kernel" 2> /dev/null || return 0
-    printf 'SIP: %s\n' "$sip_status" 2> /dev/null || return 0
-    printf 'Disk Free: %s\n' "$disk_free" 2> /dev/null || return 0
-    printf 'Install: %s\n' "$install_method" 2> /dev/null || return 0
-    printf 'Shell: %s\n\n' "${SHELL:-Unknown}" 2> /dev/null || return 0
+    printf "$(mole_tr 'macOS: %s\n')" "$os_ver" 2> /dev/null || return 0
+    printf "$(mole_tr 'Architecture: %s\n')" "$arch" 2> /dev/null || return 0
+    printf "$(mole_tr 'Kernel: %s\n')" "$kernel" 2> /dev/null || return 0
+    printf "$(mole_tr 'SIP: %s\n')" "$sip_status" 2> /dev/null || return 0
+    printf "$(mole_tr 'Disk Free: %s\n')" "$disk_free" 2> /dev/null || return 0
+    printf "$(mole_tr 'Install: %s\n')" "$install_method" 2> /dev/null || return 0
+    printf "$(mole_tr 'Shell: %s\n\n')" "${SHELL:-Unknown}" 2> /dev/null || return 0
 }
 
 show_help() {
     show_brand_banner
     echo
-    printf "%s%s%s\n" "$BLUE" "COMMANDS" "$NC"
-    printf "  %s%-28s%s %s\n" "$GREEN" "sc" "$NC" "Main menu"
+    printf "%s%s%s\n" "$BLUE" "$(mole_tr 'COMMANDS')" "$NC"
+    printf "  %s%-28s%s %s\n" "$GREEN" "sc" "$NC" "$(mole_tr 'Main menu')"
     for entry in "${MOLE_COMMANDS[@]}"; do
         local name="${entry%%:*}"
         local desc="${entry#*:}"
         local display="sc $name"
         [[ "$name" == "help" ]] && display="sc --help"
         [[ "$name" == "version" ]] && display="sc --version"
-        printf "  %s%-28s%s %s\n" "$GREEN" "$display" "$NC" "$desc"
+        printf "  %s%-28s%s %s\n" "$GREEN" "$display" "$NC" "$(mole_tr "$desc")"
     done
     echo
-    printf "  %s%-28s%s %s\n" "$GREEN" "sc clean --dry-run" "$NC" "Preview cleanup"
-    printf "  %s%-28s%s %s\n" "$GREEN" "sc clean --whitelist" "$NC" "Manage protected caches"
+    printf "  %s%-28s%s %s\n" "$GREEN" "$(mole_tr 'sc clean --dry-run')" "$NC" "$(mole_tr 'Preview cleanup')"
+    printf "  %s%-28s%s %s\n" "$GREEN" "$(mole_tr 'sc clean --whitelist')" "$NC" "$(mole_tr 'Manage protected caches')"
 
-    printf "  %s%-28s%s %s\n" "$GREEN" "sc optimize --dry-run" "$NC" "Preview optimization"
-    printf "  %s%-28s%s %s\n" "$GREEN" "sc optimize --whitelist" "$NC" "Manage protected items"
-    printf "  %s%-28s%s %s\n" "$GREEN" "sc uninstall --dry-run" "$NC" "Preview app uninstall"
-    printf "  %s%-28s%s %s\n" "$GREEN" "sc history --json" "$NC" "Export cleanup history"
-    printf "  %s%-28s%s %s\n" "$GREEN" "sc purge --dry-run" "$NC" "Preview project purge"
-    printf "  %s%-28s%s %s\n" "$GREEN" "sc installer --dry-run" "$NC" "Preview installer cleanup"
-    printf "  %s%-28s%s %s\n" "$GREEN" "sc slim --dry-run" "$NC" "Preview Intel code removal"
-    printf "  %s%-28s%s %s\n" "$GREEN" "sc touchid enable --dry-run" "$NC" "Preview Touch ID setup"
-    printf "  %s%-28s%s %s\n" "$GREEN" "sc completion --dry-run" "$NC" "Preview shell completion edits"
-    printf "  %s%-28s%s %s\n" "$GREEN" "sc purge --paths" "$NC" "Configure scan directories"
-    printf "  %s%-28s%s %s\n" "$GREEN" "sc analyze /Volumes" "$NC" "Analyze external drives only"
-    printf "  %s%-28s%s %s\n" "$GREEN" "sc update --force" "$NC" "Force reinstall latest stable version"
-    printf "  %s%-28s%s %s\n" "$GREEN" "sc update --nightly" "$NC" "Install latest unreleased main branch build"
-    printf "  %s%-28s%s %s\n" "$GREEN" "sc remove --dry-run" "$NC" "Preview Space-Clean removal"
+    printf "  %s%-28s%s %s\n" "$GREEN" "$(mole_tr 'sc optimize --dry-run')" "$NC" "$(mole_tr 'Preview optimization')"
+    printf "  %s%-28s%s %s\n" "$GREEN" "$(mole_tr 'sc optimize --whitelist')" "$NC" "$(mole_tr 'Manage protected items')"
+    printf "  %s%-28s%s %s\n" "$GREEN" "$(mole_tr 'sc uninstall --dry-run')" "$NC" "$(mole_tr 'Preview app uninstall')"
+    printf "  %s%-28s%s %s\n" "$GREEN" "$(mole_tr 'sc history --json')" "$NC" "$(mole_tr 'Export cleanup history')"
+    printf "  %s%-28s%s %s\n" "$GREEN" "$(mole_tr 'sc purge --dry-run')" "$NC" "$(mole_tr 'Preview project purge')"
+    printf "  %s%-28s%s %s\n" "$GREEN" "$(mole_tr 'sc installer --dry-run')" "$NC" "$(mole_tr 'Preview installer cleanup')"
+    printf "  %s%-28s%s %s\n" "$GREEN" "$(mole_tr 'sc slim --dry-run')" "$NC" "$(mole_tr 'Preview Intel code removal')"
+    printf "  %s%-28s%s %s\n" "$GREEN" "$(mole_tr 'sc touchid enable --dry-run')" "$NC" "$(mole_tr 'Preview Touch ID setup')"
+    printf "  %s%-28s%s %s\n" "$GREEN" "$(mole_tr 'sc completion --dry-run')" "$NC" "$(mole_tr 'Preview shell completion edits')"
+    printf "  %s%-28s%s %s\n" "$GREEN" "$(mole_tr 'sc purge --paths')" "$NC" "$(mole_tr 'Configure scan directories')"
+    printf "  %s%-28s%s %s\n" "$GREEN" "$(mole_tr 'sc analyze /Volumes')" "$NC" "$(mole_tr 'Analyze external drives only')"
+    printf "  %s%-28s%s %s\n" "$GREEN" "$(mole_tr 'sc update --force')" "$NC" "$(mole_tr 'Force reinstall latest stable version')"
+    printf "  %s%-28s%s %s\n" "$GREEN" "$(mole_tr 'sc update --nightly')" "$NC" "$(mole_tr 'Install latest unreleased main branch build')"
+    printf "  %s%-28s%s %s\n" "$GREEN" "$(mole_tr 'sc remove --dry-run')" "$NC" "$(mole_tr 'Preview Space-Clean removal')"
     echo
-    printf "%s%s%s\n" "$BLUE" "OPTIONS" "$NC"
-    printf "  %s%-28s%s %s\n" "$GREEN" "--debug" "$NC" "Show detailed operation logs"
+    printf "%s%s%s\n" "$BLUE" "$(mole_tr 'OPTIONS')" "$NC"
+    printf "  %s%-28s%s %s\n" "$GREEN" "--debug" "$NC" "$(mole_tr 'Show detailed operation logs')"
     echo
 }
 
@@ -1259,18 +1260,18 @@ update_mole() (
 
     if is_nix_install; then
         local review_icon="${ICON_REVIEW:-⊙}"
-        log_error "Space-Clean was installed via Nix. Self-update is disabled."
-        printf '%s To update Space-Clean: nix profile upgrade spaceclean, or update the Space-Clean input in your Nix configuration\n' "$review_icon"
+        log_error "$(mole_tr 'Space-Clean was installed via Nix. Self-update is disabled.')"
+        printf "$(mole_tr '%s To update Space-Clean: nix profile upgrade spaceclean, or update the Space-Clean input in your Nix configuration\n')" "$review_icon"
         exit 1
     fi
 
     if is_homebrew_install; then
         if [[ "$nightly_update" == "true" ]]; then
             local review_icon="${ICON_REVIEW:-⊙}"
-            log_error "Nightly update is only available for script installations. Homebrew installs follow stable releases."
+            log_error "$(mole_tr 'Nightly update is only available for script installations. Homebrew installs follow stable releases.')"
             # install.sh exits while Homebrew owns spaceclean; the formula's head
             # builds main, so stay on Homebrew to try it.
-            printf '%s To try main: brew uninstall spaceclean && brew install --HEAD spaceclean\n' "$review_icon"
+            printf "$(mole_tr '%s To try main: brew uninstall spaceclean && brew install --HEAD spaceclean\n')" "$review_icon"
             exit 1
         fi
         update_via_homebrew "$VERSION"
@@ -1281,18 +1282,18 @@ update_mole() (
     # install, not another spaceclean earlier in PATH. Fail before any download.
     local mole_path
     if ! mole_path=$(resolve_mole_source_path); then
-        log_error "Unable to resolve current Space-Clean path"
+        log_error "$(mole_tr 'Unable to resolve current Space-Clean path')"
         exit 1
     fi
     local install_dir
     if ! install_dir="$(cd "$(dirname "$mole_path")" && pwd)"; then
-        log_error "Unable to resolve current Space-Clean install directory"
+        log_error "$(mole_tr 'Unable to resolve current Space-Clean install directory')"
         exit 1
     fi
     local latest=""
     local latest_commit=""
-    local download_label="Downloading latest version..."
-    local install_label="Installing update..."
+    local download_label="$(mole_tr 'Downloading latest version...')"
+    local install_label="$(mole_tr 'Installing update...')"
     local final_success_label="latest version"
     local switch_to_stable_channel=false
     local repair_install=false
@@ -1300,16 +1301,16 @@ update_mole() (
 
     if [[ "$nightly_update" == "true" ]]; then
         latest="main"
-        download_label="Downloading nightly installer..."
-        install_label="Installing nightly update..."
+        download_label="$(mole_tr 'Downloading nightly installer...')"
+        install_label="$(mole_tr 'Installing nightly update...')"
         final_success_label="nightly build"
 
         latest_commit=$(get_latest_commit_from_github)
         if [[ "$force_update" != "true" ]]; then
             if [[ ! "$latest_commit" =~ ^[0-9a-f]{40}$ ]]; then
-                log_error "Unable to resolve latest nightly commit. No update was installed."
-                echo -e "${ICON_REVIEW} Check GitHub access and try again."
-                echo -e "${ICON_REVIEW} To explicitly reinstall anyway: ${GRAY}sc update --nightly --force${NC}"
+                log_error "$(mole_tr 'Unable to resolve latest nightly commit. No update was installed.')"
+                echo -e "$(mole_t '%s Check GitHub access and try again.' "${ICON_REVIEW}")"
+                echo -e "$(mole_t '%s To explicitly reinstall anyway: %ssc update --nightly --force%s' "${ICON_REVIEW}" "${GRAY}" "${NC}")"
                 exit 1
             fi
 
@@ -1323,7 +1324,7 @@ update_mole() (
                     repair_install=true
                 else
                     echo ""
-                    echo -e "${GREEN}${ICON_SUCCESS}${NC} Already on latest nightly, ${latest_commit:0:7}"
+                    echo -e "$(mole_t '%s%s%s Already on latest nightly, %s' "${GREEN}" "${ICON_SUCCESS}" "${NC}" "${latest_commit:0:7}")"
                     echo ""
                     exit 0
                 fi
@@ -1333,7 +1334,7 @@ update_mole() (
         # Announce before resolving, never after. The bounded retry can spend
         # ~20s across three rounds on a flaky proxy, and an unannounced wait that
         # long reads as a hang, which is the report this retry was added for.
-        local check_label="Checking for updates..."
+        local check_label="$(mole_tr 'Checking for updates...')"
         if [[ -t 1 ]]; then
             start_inline_spinner "$check_label"
         else
@@ -1343,14 +1344,14 @@ update_mole() (
         if [[ -t 1 ]]; then stop_inline_spinner; fi
 
         if [[ -z "$latest" ]]; then
-            log_error "Unable to check for updates. Check network connection."
-            echo -e "${ICON_REVIEW} Check if you can access GitHub, https://github.com"
-            echo -e "${ICON_REVIEW} Try again with: ${GRAY}sc update${NC}"
+            log_error "$(mole_tr 'Unable to check for updates. Check network connection.')"
+            echo -e "$(mole_t '%s Check if you can access GitHub, https://github.com' "${ICON_REVIEW}")"
+            echo -e "$(mole_t '%s Try again with: %ssc update%s' "${ICON_REVIEW}" "${GRAY}" "${NC}")"
             exit 1
         fi
         if [[ ! "$latest" =~ ^[Vv]?[0-9]+(\.[0-9]+)*$ ]]; then
-            log_error "Invalid version response: $latest"
-            echo -e "${ICON_REVIEW} Try again later or use: ${GRAY}sc update --nightly${NC}"
+            log_error "$(mole_t 'Invalid version response: %s' "$latest")"
+            echo -e "$(mole_t '%s Try again later or use: %ssc update --nightly%s' "${ICON_REVIEW}" "${GRAY}" "${NC}")"
             exit 1
         fi
 
@@ -1361,14 +1362,14 @@ update_mole() (
         fi
 
         if [[ "$switch_to_stable_channel" == "true" ]]; then
-            install_label="Switching to stable channel..."
+            install_label="$(mole_tr 'Switching to stable channel...')"
         elif [[ "$VERSION" == "$latest" && "$force_update" != "true" ]]; then
             repair_reason=$(manual_install_repair_reason || true)
             if [[ -n "$repair_reason" ]]; then
                 repair_install=true
             else
                 echo ""
-                echo -e "${GREEN}${ICON_SUCCESS}${NC} Already on latest version, ${VERSION}"
+                echo -e "$(mole_t '%s%s%s Already on latest version, %s' "${GREEN}" "${ICON_SUCCESS}" "${NC}" "${VERSION}")"
                 echo ""
                 exit 0
             fi
@@ -1376,9 +1377,9 @@ update_mole() (
     fi
 
     if [[ "$repair_install" == "true" ]]; then
-        download_label="Downloading repair installer..."
-        install_label="Repairing Space-Clean installation..."
-        log_warning "Space-Clean installation needs repair: $repair_reason"
+        download_label="$(mole_tr 'Downloading repair installer...')"
+        install_label="$(mole_tr 'Repairing Space-Clean installation...')"
+        log_warning "$(mole_t 'Space-Clean installation needs repair: %s' "$repair_reason")"
     fi
 
     if [[ -t 1 ]]; then
@@ -1394,7 +1395,7 @@ update_mole() (
     local installer_url="https://raw.githubusercontent.com/engpaulopeixoto/Space-Clean/${installer_ref}/install.sh"
     local tmp_installer
     tmp_installer="$(mktemp_file)" || {
-        log_error "Update failed"
+        log_error "$(mole_tr 'Update failed')"
         exit 1
     }
 
@@ -1404,15 +1405,15 @@ update_mole() (
             local curl_exit=$?
             if [[ -t 1 ]]; then stop_inline_spinner; fi
             rm -f "$tmp_installer"
-            log_error "Update failed, curl error: $curl_exit"
+            log_error "$(mole_t 'Update failed, curl error: %s' "$curl_exit")"
 
             case $curl_exit in
-                6) echo -e "${ICON_REVIEW} Could not resolve host. Check DNS or network connection." ;;
-                7) echo -e "${ICON_REVIEW} Failed to connect. Check network or proxy settings." ;;
-                22) echo -e "${ICON_REVIEW} HTTP 404 Not Found. The installer may have moved." ;;
-                28) echo -e "${ICON_REVIEW} Connection timed out. Try again or check firewall." ;;
+                6) echo -e "$(mole_t '%s Could not resolve host. Check DNS or network connection.' "${ICON_REVIEW}")" ;;
+                7) echo -e "$(mole_t '%s Failed to connect. Check network or proxy settings.' "${ICON_REVIEW}")" ;;
+                22) echo -e "$(mole_t '%s HTTP 404 Not Found. The installer may have moved.' "${ICON_REVIEW}")" ;;
+                28) echo -e "$(mole_t '%s Connection timed out. Try again or check firewall.' "${ICON_REVIEW}")" ;;
                 35 | 56) echo -e "${ICON_REVIEW} TLS connection reset. A local proxy or VPN is likely blocking GitHub." ;;
-                *) echo -e "${ICON_REVIEW} Check network connection and try again." ;;
+                *) echo -e "$(mole_t '%s Check network connection and try again.' "${ICON_REVIEW}")" ;;
             esac
             echo -e "${ICON_REVIEW} URL: $installer_url"
             exit 1
@@ -1421,16 +1422,16 @@ update_mole() (
         download_error=$(wget --timeout=10 --tries=3 -qO "$tmp_installer" "$installer_url" 2>&1) || {
             if [[ -t 1 ]]; then stop_inline_spinner; fi
             rm -f "$tmp_installer"
-            log_error "Update failed, wget error"
-            echo -e "${ICON_REVIEW} Check network connection and try again."
+            log_error "$(mole_tr 'Update failed, wget error')"
+            echo -e "$(mole_t '%s Check network connection and try again.' "${ICON_REVIEW}")"
             echo -e "${ICON_REVIEW} URL: $installer_url"
             exit 1
         }
     else
         if [[ -t 1 ]]; then stop_inline_spinner; fi
         rm -f "$tmp_installer"
-        log_error "curl or wget required"
-        echo -e "${ICON_REVIEW} Install curl with: ${GRAY}brew install curl${NC}"
+        log_error "$(mole_tr 'curl or wget required')"
+        echo -e "$(mole_t '%s Install curl with: %sbrew install curl%s' "${ICON_REVIEW}" "${GRAY}" "${NC}")"
         exit 1
     fi
 
@@ -1444,7 +1445,7 @@ update_mole() (
 
     if [[ "$requires_sudo" == "true" ]]; then
         if ! request_sudo_access "Space-Clean update requires admin access"; then
-            log_error "Update aborted, admin access denied"
+            log_error "$(mole_tr 'Update aborted, admin access denied')"
             rm -f "$tmp_installer"
             exit 1
         fi
@@ -1461,8 +1462,8 @@ update_mole() (
         if ! _update_sudo_reaches_subprocess; then
             _update_cleanup
             rm -f "$tmp_installer"
-            log_error "Admin access cannot be handed to the installer in this environment"
-            echo -e "${ICON_REVIEW} Run ${GRAY}sc update${NC} from a terminal, or cache credentials first: ${GRAY}sudo -v && sc update${NC}"
+            log_error "$(mole_tr 'Admin access cannot be handed to the installer in this environment')"
+            echo -e "$(mole_t '%s Run %ssc update%s from a terminal, or cache credentials first: %ssudo -v && sc update%s' "${ICON_REVIEW}" "${GRAY}" "${NC}" "${GRAY}" "${NC}")"
             exit 1
         fi
     fi
@@ -1507,7 +1508,7 @@ update_mole() (
             if [[ -z "$new_version" ]]; then
                 new_version="$fallback_version"
             fi
-            printf '%s\n\n' "${GREEN}${ICON_SUCCESS}${NC} Updated to ${success_label}, ${new_version:-unknown}"
+            printf '%s\n\n' "$(mole_t '%s%s%s Updated to %s, %s' "${GREEN}" "${ICON_SUCCESS}" "${NC}" "${success_label}" "${new_version:-unknown}")"
             log_operation "update" "REBUILT" "${mole_path:-spaceclean}" "updated to ${new_version:-unknown}"
             [[ "$nightly_update" == "true" ]] || mole_print_release_highlights "${new_version:-}"
         else
@@ -1559,7 +1560,7 @@ update_mole() (
             if ! _update_self_heal_reinstall "$installer_assume_sudo_auth" "main" "$install_dir" "$config_dir" "$mole_path" "$final_success_label" "$latest_commit"; then
                 rm -f "$tmp_installer"
                 _update_cleanup
-                log_error "Nightly update failed"
+                log_error "$(mole_tr 'Nightly update failed')"
                 _print_failed_installer_output
                 _update_print_manual_reinstall "main" "$install_dir" "$config_dir"
                 exit 1
@@ -1573,7 +1574,7 @@ update_mole() (
             if ! _update_self_heal_reinstall "$installer_assume_sudo_auth" "$update_tag" "$install_dir" "$config_dir" "$mole_path" "$final_success_label"; then
                 rm -f "$tmp_installer"
                 _update_cleanup
-                log_error "Update failed"
+                log_error "$(mole_tr 'Update failed')"
                 _print_failed_installer_output
                 _update_print_manual_reinstall "$update_tag" "$install_dir" "$config_dir"
                 exit 1
@@ -1590,7 +1591,7 @@ update_mole() (
                 if ! _update_self_heal_reinstall "$installer_assume_sudo_auth" "$update_tag" "$install_dir" "$config_dir" "$mole_path" "$final_success_label"; then
                     rm -f "$tmp_installer"
                     _update_cleanup
-                    log_error "Update failed"
+                    log_error "$(mole_tr 'Update failed')"
                     _print_failed_installer_output
                     _update_print_manual_reinstall "$update_tag" "$install_dir" "$config_dir"
                     exit 1

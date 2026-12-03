@@ -1,6 +1,7 @@
 #!/bin/bash
 # Canonical optimization task metadata and handler ownership.
 
+declare -F mole_tr > /dev/null 2>&1 || source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../core/i18n.sh" 2> /dev/null || { mole_tr() { printf '%s' "$1"; }; mole_t() { local f="${1//\\/\\\\}"; shift; printf -- "$f" "$@"; }; } # shellcheck disable=SC2059 # i18n: mole_tr/mole_t, English fallback when sourced without its directory
 set -euo pipefail
 
 if [[ -n "${MOLE_OPTIMIZE_CATALOG_LOADED:-}" ]]; then
@@ -113,7 +114,7 @@ optimize_catalog_health_name_for() {
 optimize_catalog_validate() {
     local count=${#MOLE_OPTIMIZE_ACTIONS[@]}
     if [[ $count -eq 0 ]]; then
-        echo "Optimize task catalog is empty" >&2
+        echo "$(mole_tr 'Optimize task catalog is empty')" >&2
         return 1
     fi
     if [[ ${#MOLE_OPTIMIZE_HANDLERS[@]} -ne $count ||
@@ -121,7 +122,7 @@ optimize_catalog_validate() {
         ${#MOLE_OPTIMIZE_WHITELIST_NAMES[@]} -ne $count ||
         ${#MOLE_OPTIMIZE_DESCRIPTIONS[@]} -ne $count ||
         ${#MOLE_OPTIMIZE_SAFE_VALUES[@]} -ne $count ]]; then
-        echo "Optimize task catalog fields are misaligned" >&2
+        echo "$(mole_tr 'Optimize task catalog fields are misaligned')" >&2
         return 1
     fi
 
@@ -132,25 +133,25 @@ optimize_catalog_validate() {
         action=${MOLE_OPTIMIZE_ACTIONS[$index]}
         handler=${MOLE_OPTIMIZE_HANDLERS[$index]}
         if [[ ! "$action" =~ ^[a-z0-9_]+$ || ! "$handler" =~ ^opt_[a-z0-9_]+$ ]]; then
-            echo "Invalid optimize task identity: $action|$handler" >&2
+            echo "$(mole_t 'Invalid optimize task identity: %s|%s' "$action" "$handler")" >&2
             return 1
         fi
         if [[ -z "${MOLE_OPTIMIZE_HEALTH_NAMES[$index]}" ||
             -z "${MOLE_OPTIMIZE_WHITELIST_NAMES[$index]}" ||
             -z "${MOLE_OPTIMIZE_DESCRIPTIONS[$index]}" ]]; then
-            echo "Optimize task metadata is incomplete: $action" >&2
+            echo "$(mole_t 'Optimize task metadata is incomplete: %s' "$action")" >&2
             return 1
         fi
         if [[ "${MOLE_OPTIMIZE_SAFE_VALUES[$index]}" != "true" ]]; then
-            echo "Optimize task is not safe for automatic execution: $action" >&2
+            echo "$(mole_t 'Optimize task is not safe for automatic execution: %s' "$action")" >&2
             return 1
         fi
         if [[ "$seen_actions" == *"|$action|"* ]]; then
-            echo "Duplicate optimize task action: $action" >&2
+            echo "$(mole_t 'Duplicate optimize task action: %s' "$action")" >&2
             return 1
         fi
         if [[ "$seen_handlers" == *"|$handler|"* ]]; then
-            echo "Duplicate optimize task handler: $handler" >&2
+            echo "$(mole_t 'Duplicate optimize task handler: %s' "$handler")" >&2
             return 1
         fi
         seen_actions+="$action|"

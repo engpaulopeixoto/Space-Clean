@@ -1,6 +1,7 @@
 #!/bin/bash
 # Project Purge Module (sc purge).
 # Removes heavy project build artifacts and dependencies.
+declare -F mole_tr > /dev/null 2>&1 || source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../core/i18n.sh" 2> /dev/null || { mole_tr() { printf '%s' "$1"; }; mole_t() { local f="${1//\\/\\\\}"; shift; printf -- "$f" "$@"; }; } # shellcheck disable=SC2059 # i18n: mole_tr/mole_t, English fallback when sourced without its directory
 set -euo pipefail
 
 PROJECT_LIB_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -191,7 +192,7 @@ write_purge_config() {
 warn_purge_config_write_failure() {
     [[ -t 1 ]] || return 0
     [[ -z "${_PURGE_DISCOVERY_SILENT:-}" ]] || return 0
-    echo -e "${YELLOW}${ICON_WARNING}${NC} Could not save purge paths to $(mole_tilde_path "$PURGE_CONFIG_FILE"), using discovered paths for this run" >&2
+    echo -e "$(mole_t '%s%s%s Could not save purge paths to %s, using discovered paths for this run' "${YELLOW}" "${ICON_WARNING}" "${NC}" "$(mole_tilde_path "$PURGE_CONFIG_FILE")")" >&2
 }
 
 # Save discovered paths to config.
@@ -249,7 +250,7 @@ load_purge_config() {
         fi
 
         if [[ -t 1 ]] && [[ -z "${_PURGE_DISCOVERY_SILENT:-}" ]]; then
-            echo -e "${GRAY}First run: discovering project directories...${NC}" >&2
+            echo -e "$(mole_t '%sFirst run: discovering project directories...%s' "${GRAY}" "${NC}")" >&2
         fi
 
         local -a discovered=()
@@ -260,7 +261,7 @@ load_purge_config() {
             [[ -n "$path" ]] && discovered+=("$path")
         done <<< "$discovery_output"
         if [[ $PURGE_DISCOVERY_STATUS -ne 0 && -z "${_PURGE_DISCOVERY_SILENT:-}" ]]; then
-            echo -e "${YELLOW}${ICON_WARNING}${NC} Project discovery was incomplete; using completed roots without saving them. Run sc purge --paths to review search paths." >&2
+            echo -e "$(mole_t '%s%s%s Project discovery was incomplete; using completed roots without saving them. Run sc purge --paths to review search paths.' "${YELLOW}" "${ICON_WARNING}" "${NC}")" >&2
         fi
 
         if [[ ${#discovered[@]} -gt 0 ]]; then
@@ -988,7 +989,7 @@ _purge_launch_agent_fingerprint() {
     local deadline="${1:-}"
     local launch_agents_dir="${_MOLE_PURGE_LAUNCH_AGENTS_DIR:-$HOME/Library/LaunchAgents}"
     if [[ ! -e "$launch_agents_dir" && ! -L "$launch_agents_dir" ]]; then
-        printf 'absent\n'
+        printf "$(mole_tr 'absent\n')"
         return 0
     fi
     local probe_timeout=""
@@ -2513,7 +2514,7 @@ select_purge_categories() {
         menu_ready=true
         if [[ $_term_w -lt 30 || $items_per_page -eq 0 ]]; then
             menu_ready=false
-            printf '\033[H%s%s\n%s%s\n\033[J' "$clear_line" "$(truncate_by_display_width "Resize to 30 columns, 13 rows" "$_term_w")" "$clear_line" "$(truncate_by_display_width "Q Quit" "$_term_w")"
+            printf '\033[H%s%s\n%s%s\n\033[J' "$clear_line" "$(truncate_by_display_width "$(mole_tr 'Resize to 30 columns, 13 rows')" "$_term_w")" "$clear_line" "$(truncate_by_display_width "$(mole_tr 'Q Quit')" "$_term_w")"
             return 0
         fi
         if [[ $rendered_width -ne $_term_w ]]; then
@@ -2550,7 +2551,7 @@ select_purge_categories() {
             scroll_indicator=" [${current_pos}/${total_items}]"
         fi
 
-        printf "%s${PURPLE_BOLD}%s${NC}\n" "$clear_line" "$(truncate_by_display_width "Select Artifacts to Purge${scroll_indicator}" "$_term_w")"
+        printf "%s${PURPLE_BOLD}%s${NC}\n" "$clear_line" "$(truncate_by_display_width "$(mole_tr 'Select Artifacts to Purge')${scroll_indicator}" "$_term_w")"
         local subtitle="${selected_size_human}, ${selected_count} selected"
         if [[ -n "$search_message" ]]; then
             subtitle="$subtitle · $search_message"
@@ -2648,7 +2649,7 @@ select_purge_categories() {
             current_full_path="${PURGE_CATEGORY_FULL_PATHS_ARRAY[current_index]}"
         fi
         if [[ -n "$current_full_path" ]]; then
-            printf "%s${GRAY}Path:${NC} %s\n" "$clear_line" "$(compact_purge_menu_path "$current_full_path" "$((_term_w - 6))")"
+            printf "$(mole_t '%%s%sPath:%s %%s\n' "${GRAY}" "${NC}")" "$clear_line" "$(compact_purge_menu_path "$current_full_path" "$((_term_w - 6))")"
             printf "%s\n" "$clear_line"
         fi
 
@@ -2681,7 +2682,7 @@ select_purge_categories() {
                     printf "%s${_l2}${NC}\n" "$clear_line"
                 else
                     # Level 3 (minimal): ↑↓ | Enter | X Skip | Q
-                    printf "%s${GRAY}${ICON_NAV_UP}${ICON_NAV_DOWN}${NC}${_sep}${GRAY}Enter${NC}${_sep}${GRAY}X Skip${NC}${_sep}${GRAY}Q${NC}\n" "$clear_line"
+                    printf "$(mole_t '%%s%s%s%s%s%s%sEnter%s%s%sX Skip%s%s%sQ%s\n' "${GRAY}" "${ICON_NAV_UP}" "${ICON_NAV_DOWN}" "${NC}" "${_sep}" "${GRAY}" "${NC}" "${_sep}" "${GRAY}" "${NC}" "${_sep}" "${GRAY}" "${NC}")" "$clear_line"
                 fi
             fi
         fi
@@ -2724,7 +2725,7 @@ select_purge_categories() {
             focus_item "$match"
             search_message="n: next match"
         else
-            search_message="No match: $search_query"
+            search_message="$(mole_t 'No match: %s' "$search_query")"
         fi
     }
     trap restore_terminal EXIT
@@ -2848,7 +2849,7 @@ confirm_purge_cleanup() {
 
     if [[ ${#selected_paths[@]} -gt 0 ]]; then
         echo ""
-        echo -e "${GRAY}Selected paths:${NC}"
+        echo -e "$(mole_t '%sSelected paths:%s' "${GRAY}" "${NC}")"
         local selected_path=""
         for selected_path in "${selected_paths[@]}"; do
             echo "  $selected_path"
@@ -2857,11 +2858,11 @@ confirm_purge_cleanup() {
 
     if [[ $cloud_count -gt 0 ]]; then
         echo ""
-        echo -e "${YELLOW}${ICON_WARNING}${NC} Cloud-synced artifacts may also be removed from other devices."
-        echo -e "${GRAY}Use 'sc purge --paths' to exclude cloud storage roots.${NC}"
+        echo -e "$(mole_t '%s%s%s Cloud-synced artifacts may also be removed from other devices.' "${YELLOW}" "${ICON_WARNING}" "${NC}")"
+        echo -e "$(mole_t '%sUse '\''sc purge --paths'\'' to exclude cloud storage roots.%s' "${GRAY}" "${NC}")"
     fi
 
-    echo -ne "${PURPLE}${ICON_ARROW}${NC} Remove ${item_count} ${item_text}, ${size_display}${unknown_hint}  ${GREEN}Enter${NC} confirm, ${GRAY}ESC${NC} cancel: "
+    echo -ne "$(mole_t '%s%s%s Remove %s %s, %s%s  %sEnter%s confirm, %sESC%s cancel: ' "${PURPLE}" "${ICON_ARROW}" "${NC}" "${item_count}" "${item_text}" "${size_display}" "${unknown_hint}" "${GREEN}" "${NC}" "${GRAY}" "${NC}")"
     drain_pending_input
     local key=""
     if ! IFS= read -r -s -n1 key; then
@@ -2889,7 +2890,7 @@ confirm_purge_cleanup() {
 clean_project_artifacts() {
     if [[ ! -t 0 && "${MOLE_DRY_RUN:-0}" != "1" && "${MOLE_PURGE_YES:-0}" != "1" ]]; then
         PURGE_RUN_OUTCOME="cancelled"
-        echo "Purge requires confirmation. Run sc purge in a terminal, or use --dry-run to preview and --yes to confirm unattended cleanup." >&2
+        echo "$(mole_tr 'Purge requires confirmation. Run sc purge in a terminal, or use --dry-run to preview and --yes to confirm unattended cleanup.')" >&2
         return 1
     fi
     PURGE_RUN_OUTCOME="completed"
@@ -3268,19 +3269,19 @@ clean_project_artifacts() {
         local root_text="root"
         [[ $failed_scan_count -ne 1 ]] && root_text="roots"
         echo ""
-        echo -e "${YELLOW}${ICON_WARNING}${NC} Skipped ${failed_scan_count} project scan ${root_text} because scanning did not complete:"
+        echo -e "$(mole_t '%s%s%s Skipped %s project scan %s because scanning did not complete:' "${YELLOW}" "${ICON_WARNING}" "${NC}" "${failed_scan_count}" "${root_text}")"
         # A root with thousands of children must not flood the screen; the
         # heading keeps the full count.
         local failed_shown_limit=10
         for ((scan_index = 0; scan_index < ${#failed_scan_roots[@]} && scan_index < failed_shown_limit; scan_index++)); do
             local display_root
             display_root=$(mole_tilde_path "${failed_scan_roots[$scan_index]}")
-            echo -e "  ${GRAY}${display_root}${NC} (status ${failed_scan_statuses[$scan_index]:-1})"
+            echo -e "$(mole_t '  %s%s%s (status %s)' "${GRAY}" "${display_root}" "${NC}" "${failed_scan_statuses[$scan_index]:-1}")"
         done
         if [[ ${#failed_scan_roots[@]} -gt $failed_shown_limit ]]; then
             echo -e "  ${GRAY}and $((${#failed_scan_roots[@]} - failed_shown_limit)) more${NC}"
         fi
-        echo -e "${GRAY}Re-run with 'sc purge --debug' to inspect the scan failure.${NC}"
+        echo -e "$(mole_t '%sRe-run with '\''sc purge --debug'\'' to inspect the scan failure.%s' "${GRAY}" "${NC}")"
         if [[ $completed_scan_count -eq 0 ]]; then
             printf '\n'
             PURGE_RUN_OUTCOME="scan_failed"
@@ -3290,9 +3291,9 @@ clean_project_artifacts() {
     if [[ ${#all_found_items[@]} -eq 0 ]]; then
         echo ""
         if [[ "$PURGE_RUN_OUTCOME" == "incomplete" ]]; then
-            echo -e "${GRAY}No artifacts found in the completed project scans${NC}"
+            echo -e "$(mole_t '%sNo artifacts found in the completed project scans%s' "${GRAY}" "${NC}")"
         else
-            echo -e "${GREEN}${ICON_SUCCESS}${NC} No old project artifacts to clean"
+            echo -e "$(mole_t '%s%s%s No old project artifacts to clean' "${GREEN}" "${ICON_SUCCESS}" "${NC}")"
         fi
         printf '\n'
         [[ "$PURGE_RUN_OUTCOME" != "incomplete" ]] && PURGE_RUN_OUTCOME="no_candidates"
@@ -3300,7 +3301,7 @@ clean_project_artifacts() {
     fi
     # Bind candidates before starting the activity evidence budget.
     if [[ -t 1 ]]; then
-        start_inline_spinner "Preparing artifacts..."
+        start_inline_spinner "$(mole_tr 'Preparing artifacts...')"
     fi
     local candidate_index
     for ((candidate_index = 0; candidate_index < ${#all_found_items[@]}; candidate_index++)); do
@@ -3431,15 +3432,15 @@ clean_project_artifacts() {
         safe_scan_root_indexes=("${kept_root_indexes[@]+"${kept_root_indexes[@]}"}")
     fi
     for item in "${uninspected_paths[@]+"${uninspected_paths[@]}"}"; do
-        echo -e "${YELLOW}${ICON_WARNING}${NC} Could not inspect $(mole_tilde_path "$item"); kept" >&2
+        echo -e "$(mole_t '%s%s%s Could not inspect %s; kept' "${YELLOW}" "${ICON_WARNING}" "${NC}" "$(mole_tilde_path "$item")")" >&2
     done
     if [[ ${#safe_to_clean[@]} -eq 0 ]]; then
-        echo -e "${GRAY}No eligible project artifacts to purge${NC}"
+        echo -e "$(mole_t '%sNo eligible project artifacts to purge%s' "${GRAY}" "${NC}")"
         [[ "$PURGE_RUN_OUTCOME" != "incomplete" ]] && PURGE_RUN_OUTCOME="no_candidates"
         return 0
     fi
     if [[ -t 1 ]]; then
-        start_inline_spinner "Checking recent activity..."
+        start_inline_spinner "$(mole_tr 'Checking recent activity...')"
     fi
     local _now_epoch
     _now_epoch=$(get_epoch_seconds)
@@ -3565,7 +3566,7 @@ clean_project_artifacts() {
     fi
     # Build menu options - one per artifact
     if [[ -t 1 ]]; then
-        start_inline_spinner "Calculating sizes..."
+        start_inline_spinner "$(mole_tr 'Calculating sizes...')"
     fi
 
     # Pre-compute sizes in parallel with sliding-window throttle.
@@ -3940,16 +3941,16 @@ clean_project_artifacts() {
         stop_inline_spinner
     fi
     for item in "${size_failed_paths[@]+"${size_failed_paths[@]}"}"; do
-        echo -e "${YELLOW}${ICON_WARNING}${NC} Could not measure $(mole_tilde_path "$item"); skipped" >&2
+        echo -e "$(mole_t '%s%s%s Could not measure %s; skipped' "${YELLOW}" "${ICON_WARNING}" "${NC}" "$(mole_tilde_path "$item")")" >&2
     done
     # Exit early if no artifacts were found to avoid unbound variable errors
     # when expanding empty arrays with set -u active.
     if [[ ${#menu_options[@]} -eq 0 ]]; then
         echo ""
         if [[ "$PURGE_RUN_OUTCOME" == "incomplete" ]]; then
-            echo -e "${YELLOW}No artifacts could be prepared for review${NC}"
+            echo -e "$(mole_t '%sNo artifacts could be prepared for review%s' "${YELLOW}" "${NC}")"
         else
-            echo -e "${GRAY}No artifacts found to purge${NC}"
+            echo -e "$(mole_t '%sNo artifacts found to purge%s' "${GRAY}" "${NC}")"
             PURGE_RUN_OUTCOME="no_candidates"
         fi
         printf '\n'
@@ -4001,12 +4002,12 @@ clean_project_artifacts() {
             local skipped_cloud_text="artifact"
             [[ $skipped_cloud_count -ne 1 ]] && skipped_cloud_text="artifacts"
             echo ""
-            echo -e "${YELLOW}${ICON_WARNING}${NC} Skipped ${skipped_cloud_count} cloud-synced ${skipped_cloud_text} in non-interactive mode (confirmation required)"
+            echo -e "$(mole_t '%s%s%s Skipped %s cloud-synced %s in non-interactive mode (confirmation required)' "${YELLOW}" "${ICON_WARNING}" "${NC}" "${skipped_cloud_count}" "${skipped_cloud_text}")"
         fi
     fi
     if [[ -z "$PURGE_SELECTION_RESULT" ]]; then
         echo ""
-        echo -e "${GRAY}No items selected${NC}"
+        echo -e "$(mole_t '%sNo items selected%s' "${GRAY}" "${NC}")"
         printf '\n'
         PURGE_CATEGORY_FULL_PATHS_ARRAY=()
         PURGE_CATEGORY_PROJECT_IDS_ARRAY=()
@@ -4036,7 +4037,7 @@ clean_project_artifacts() {
 
     if [[ -t 0 ]]; then
         if ! confirm_purge_cleanup "${#selected_indices[@]}" "$selected_total_kb" "$selected_unknown_count" "$selected_cloud_count" "${selected_display_paths[@]}"; then
-            echo -e "${GRAY}Purge cancelled${NC}"
+            echo -e "$(mole_t '%sPurge cancelled%s' "${GRAY}" "${NC}")"
             printf '\n'
             PURGE_CATEGORY_FULL_PATHS_ARRAY=()
             PURGE_CATEGORY_PROJECT_IDS_ARRAY=()
@@ -4080,7 +4081,7 @@ clean_project_artifacts() {
             "${scan_root_parents[$expected_scan_root_index]}" \
             "${scan_root_parent_ids[$expected_scan_root_index]}" \
             "${scan_root_target_ids[$expected_scan_root_index]}"; then
-            echo -e "${YELLOW}${ICON_WARNING}${NC} Skipped $display_item_path (scan root changed after review)"
+            echo -e "$(mole_t '%s%s%s Skipped %s (scan root changed after review)' "${YELLOW}" "${ICON_WARNING}" "${NC}" "$display_item_path")"
             continue
         fi
         if ! _mole_path_matches_identity \
@@ -4088,12 +4089,12 @@ clean_project_artifacts() {
             "${scan_root_physical_parents[$expected_scan_root_index]}" \
             "${scan_root_physical_parent_ids[$expected_scan_root_index]}" \
             "${scan_root_physical_target_ids[$expected_scan_root_index]}"; then
-            echo -e "${YELLOW}${ICON_WARNING}${NC} Skipped $display_item_path (scan root target changed after review)"
+            echo -e "$(mole_t '%s%s%s Skipped %s (scan root target changed after review)' "${YELLOW}" "${ICON_WARNING}" "${NC}" "$display_item_path")"
             continue
         fi
         if ! _mole_path_matches_identity \
             "$item_path" "$expected_parent" "$expected_parent_id" "$expected_target_id"; then
-            echo -e "${YELLOW}${ICON_WARNING}${NC} Skipped $display_item_path (path changed after review)"
+            echo -e "$(mole_t '%s%s%s Skipped %s (path changed after review)' "${YELLOW}" "${ICON_WARNING}" "${NC}" "$display_item_path")"
             continue
         fi
         local current_item_physical_path="${_MOLE_PATH_SNAPSHOT_PARENT%/}/${item_path##*/}"
@@ -4111,11 +4112,11 @@ clean_project_artifacts() {
         fi
         if [[ $protection_rc -eq 0 ]]; then
             if [[ "$PURGE_PROTECTION_UNVERIFIED" == "true" ]]; then
-                echo -e "${YELLOW}${ICON_WARNING}${NC} Skipped $display_item_path (could not inspect contents; re-run sc purge to review it again)"
+                echo -e "$(mole_t '%s%s%s Skipped %s (could not inspect contents; re-run sc purge to review it again)' "${YELLOW}" "${ICON_WARNING}" "${NC}" "$display_item_path")"
             elif [[ "${PURGE_PROTECTION_REASON:-}" == "in_use" ]]; then
-                echo -e "${YELLOW}${ICON_WARNING}${NC} Skipped $display_item_path (in use; stop what has it open, then run sc purge again)"
+                echo -e "$(mole_t '%s%s%s Skipped %s (in use; stop what has it open, then run sc purge again)' "${YELLOW}" "${ICON_WARNING}" "${NC}" "$display_item_path")"
             elif [[ "${PURGE_PROTECTION_REASON:-}" == "launch_agent" ]]; then
-                echo -e "${YELLOW}${ICON_WARNING}${NC} Skipped $display_item_path (referenced by a LaunchAgent; unload or update the plist, then run sc purge again)"
+                echo -e "$(mole_t '%s%s%s Skipped %s (referenced by a LaunchAgent; unload or update the plist, then run sc purge again)' "${YELLOW}" "${ICON_WARNING}" "${NC}" "$display_item_path")"
             else
                 debug_log "Skipping purge target that became protected after review: $item_path"
             fi
@@ -4129,11 +4130,11 @@ clean_project_artifacts() {
             return "$activity_status"
         fi
         if [[ $activity_status -ne 0 ]]; then
-            echo -e "${YELLOW}${ICON_WARNING}${NC} Skipped $display_item_path (activity changed after review)"
+            echo -e "$(mole_t '%s%s%s Skipped %s (activity changed after review)' "${YELLOW}" "${ICON_WARNING}" "${NC}" "$display_item_path")"
             continue
         fi
         if [[ -t 1 ]]; then
-            start_inline_spinner "Cleaning $display_item_path..."
+            start_inline_spinner "$(mole_t 'Cleaning %s...' "$display_item_path")"
         fi
         local removal_recorded=false
         if [[ -e "$item_path" ]]; then
@@ -4173,11 +4174,11 @@ clean_project_artifacts() {
                     return "$removal_status"
                 fi
                 if [[ "${PURGE_PROTECTION_REASON:-}" == "in_use" ]]; then
-                    echo -e "${YELLOW}${ICON_WARNING}${NC} Skipped $display_item_path (in use; stop what has it open, then run sc purge again)"
+                    echo -e "$(mole_t '%s%s%s Skipped %s (in use; stop what has it open, then run sc purge again)' "${YELLOW}" "${ICON_WARNING}" "${NC}" "$display_item_path")"
                 elif [[ "${PURGE_PROTECTION_REASON:-}" == "launch_agent" ]]; then
-                    echo -e "${YELLOW}${ICON_WARNING}${NC} Skipped $display_item_path (referenced by a LaunchAgent; unload or update the plist, then run sc purge again)"
+                    echo -e "$(mole_t '%s%s%s Skipped %s (referenced by a LaunchAgent; unload or update the plist, then run sc purge again)' "${YELLOW}" "${ICON_WARNING}" "${NC}" "$display_item_path")"
                 else
-                    echo -e "${YELLOW}${ICON_WARNING}${NC} Skipped $display_item_path (final removal check failed; re-run sc purge to review it again)"
+                    echo -e "$(mole_t '%s%s%s Skipped %s (final removal check failed; re-run sc purge to review it again)' "${YELLOW}" "${ICON_WARNING}" "${NC}" "$display_item_path")"
                 fi
             fi
         fi

@@ -1,6 +1,7 @@
 #!/bin/bash
 # Paginated menu with arrow key navigation
 
+declare -F mole_tr > /dev/null 2>&1 || source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../core/i18n.sh" 2> /dev/null || { mole_tr() { printf '%s' "$1"; }; mole_t() { local f="${1//\\/\\\\}"; shift; printf -- "$f" "$@"; }; } # shellcheck disable=SC2059 # i18n: mole_tr/mole_t, English fallback when sourced without its directory
 set -euo pipefail
 
 # Terminal control functions
@@ -83,7 +84,7 @@ paginated_multi_select() {
 
     # Validation
     if [[ ${#items[@]} -eq 0 ]]; then
-        echo "No items provided" >&2
+        echo "$(mole_tr 'No items provided')" >&2
         return 1
     fi
 
@@ -667,7 +668,7 @@ paginated_multi_select() {
         local items_shown=$((end_idx - start_idx + 1))
         [[ $items_shown -lt 0 ]] && items_shown=0
         if [[ $visible_total -eq 0 ]]; then
-            printf '%b' "${clear_line}No matches\n" >&2
+            printf '%b' "$(mole_t '%sNo matches\n' "${clear_line}")" >&2
             items_shown=1
         fi
         for ((i = items_shown; i < items_per_page; i++)); do
@@ -1115,6 +1116,6 @@ paginated_multi_select() {
 
 # Export function for external use
 if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
-    echo "This is a library file. Source it from other scripts." >&2
+    echo "$(mole_tr 'This is a library file. Source it from other scripts.')" >&2
     exit 1
 fi

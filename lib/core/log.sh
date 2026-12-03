@@ -2,6 +2,7 @@
 # Space-Clean - Logging System
 # Centralized logging with rotation support
 
+declare -F mole_tr > /dev/null 2>&1 || source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/i18n.sh" 2> /dev/null || { mole_tr() { printf '%s' "$1"; }; mole_t() { local f="${1//\\/\\\\}"; shift; printf -- "$f" "$@"; }; } # shellcheck disable=SC2059 # i18n: mole_tr/mole_t, English fallback when sourced without its directory
 set -euo pipefail
 
 # Prevent multiple sourcing
@@ -55,7 +56,7 @@ _mole_warn_log_broken() {
     [[ -n "${_MOLE_DELETE_LOG_WARNED:-}" ]] && return 0
     _MOLE_DELETE_LOG_WARNED=1
     export _MOLE_DELETE_LOG_WARNED
-    printf 'Warning: audit log unavailable (%s). Forensic trail incomplete this session.\n' "$1" >&2
+    printf "$(mole_tr 'Warning: audit log unavailable (%s). Forensic trail incomplete this session.\n')" "$1" >&2
 }
 
 append_log_line() {
@@ -477,30 +478,30 @@ log_system_info() {
     # Reset debug log file for this new session
     ensure_user_file "$DEBUG_LOG_FILE"
     if ! : > "$DEBUG_LOG_FILE" 2> /dev/null; then
-        echo -e "${YELLOW}${ICON_WARNING}${NC} Debug log not writable: $DEBUG_LOG_FILE" >&2
+        echo -e "$(mole_t '%s%s%s Debug log not writable: %s' "${YELLOW}" "${ICON_WARNING}" "${NC}" "$DEBUG_LOG_FILE")" >&2
     fi
 
     # Start block in debug log file
     {
         echo "----------------------------------------------------------------------"
-        echo "Space-Clean Debug Session, $(date '+%Y-%m-%d %H:%M:%S')"
+        echo "$(mole_t 'Space-Clean Debug Session, %s' "$(date '+%Y-%m-%d %H:%M:%S')")"
         echo "----------------------------------------------------------------------"
         echo "User: $USER"
         echo "Hostname: $(hostname)"
         echo "Architecture: $(uname -m)"
         echo "Kernel: $(uname -r)"
         if command -v sw_vers > /dev/null; then
-            echo "macOS: $(sw_vers -productVersion), $(sw_vers -buildVersion)"
+            echo "$(mole_t 'macOS: %s, %s' "$(sw_vers -productVersion)" "$(sw_vers -buildVersion)")"
         fi
-        echo "Shell: ${SHELL:-unknown}, ${TERM:-unknown}"
+        echo "$(mole_t 'Shell: %s, %s' "${SHELL:-unknown}" "${TERM:-unknown}")"
 
         # Check sudo status non-interactively (skip in test mode)
         if [[ "${MOLE_TEST_MODE:-0}" == "1" || "${MOLE_TEST_NO_AUTH:-0}" == "1" ]]; then
-            echo "Sudo Access: Skipped (test mode)"
+            echo "$(mole_tr 'Sudo Access: Skipped (test mode)')"
         elif sudo -n true 2> /dev/null; then
-            echo "Sudo Access: Active"
+            echo "$(mole_tr 'Sudo Access: Active')"
         else
-            echo "Sudo Access: Required"
+            echo "$(mole_tr 'Sudo Access: Required')"
         fi
         echo "----------------------------------------------------------------------"
     } >> "$DEBUG_LOG_FILE" 2> /dev/null || true
@@ -552,7 +553,7 @@ print_summary_block() {
 
     # If debug mode is on, remind user about the log file location
     if [[ "${MO_DEBUG:-}" == "1" ]]; then
-        echo -e "${GRAY}Debug session log saved to:${NC} ${DEBUG_LOG_FILE}"
+        echo -e "$(mole_t '%sDebug session log saved to:%s %s' "${GRAY}" "${NC}" "${DEBUG_LOG_FILE}")"
     fi
 }
 

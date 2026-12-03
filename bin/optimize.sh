@@ -31,7 +31,7 @@ source "$SCRIPT_DIR/lib/manage/whitelist.sh"
 
 print_header() {
     printf '\n'
-    echo -e "${PURPLE_BOLD}Optimize${NC}"
+    echo -e "${PURPLE_BOLD}$(mole_tr 'Optimize')${NC}"
 }
 
 # Extract a simple numeric value from JSON by key without a jq dependency.
@@ -87,9 +87,9 @@ show_optimization_summary() {
 
     if [[ "${MOLE_DRY_RUN:-0}" == "1" ]]; then
         summary_title="Dry Run Complete, No Changes Made"
-        summary_details+=("Would apply ${YELLOW}${applied}${NC} optimizations")
+        summary_details+=("$(mole_t 'Would apply %s%s%s optimizations' "${YELLOW}" "${applied}" "${NC}")")
         [[ -n "$outcome_line" ]] && summary_details+=("$outcome_line")
-        summary_details+=("Run without ${YELLOW}--dry-run${NC} to apply these changes")
+        summary_details+=("$(mole_t 'Run without %s--dry-run%s to apply these changes' "${YELLOW}" "${NC}")")
     else
         summary_title="Optimization Complete"
 
@@ -109,16 +109,16 @@ show_optimization_summary() {
         fi
 
         if [[ -n "$key_stat" ]]; then
-            summary_details+=("Applied ${GREEN}${applied}${NC} optimizations, ${key_stat}")
+            summary_details+=("$(mole_t 'Applied %s%s%s optimizations, %s' "${GREEN}" "${applied}" "${NC}" "${key_stat}")")
         else
-            summary_details+=("Applied ${GREEN}${applied}${NC} optimizations")
+            summary_details+=("$(mole_t 'Applied %s%s%s optimizations' "${GREEN}" "${applied}" "${NC}")")
         fi
 
         [[ -n "$outcome_line" ]] && summary_details+=("$outcome_line")
         if [[ $attention -gt 0 || $failed -gt 0 ]]; then
-            summary_details+=("Review the warnings above")
+            summary_details+=("$(mole_tr 'Review the warnings above')")
         else
-            summary_details+=("Optimization pass complete")
+            summary_details+=("$(mole_tr 'Optimization pass complete')")
         fi
     fi
 
@@ -150,7 +150,7 @@ show_system_health() {
         'BEGIN { printf "%.0f %.0f %.0f %.0f %.0f", mu, mt, du, dt, ut }' 2> /dev/null || echo "0 0 0 0 0")
     read -r mem_used mem_total disk_used disk_total uptime <<< "$rounded"
 
-    printf "${ICON_ADMIN} System  %s/%s GB RAM | %s/%s GB Disk | Uptime %sd\n" \
+    printf "$(mole_t '%s System  %%s/%%s GB RAM | %%s/%%s GB Disk | Uptime %%sd\n' "${ICON_ADMIN}")" \
         "$mem_used" "$mem_total" "$disk_used" "$disk_total" "$uptime"
 }
 
@@ -227,8 +227,8 @@ main() {
                 exit 0
                 ;;
             *)
-                echo "Unknown optimize option: $arg" >&2
-                echo "Use 'sc optimize --help' for supported options." >&2
+                echo "$(mole_t 'Unknown optimize option: %s' "$arg")" >&2
+                echo "$(mole_tr 'Use '\''sc optimize --help'\'' for supported options.')" >&2
                 exit 1
                 ;;
         esac
@@ -246,17 +246,17 @@ main() {
 
     # Dry-run indicator.
     if [[ "${MOLE_DRY_RUN:-0}" == "1" ]]; then
-        echo -e "${YELLOW}${ICON_DRY_RUN} DRY RUN MODE${NC}, No files will be modified\n"
+        echo -e "$(mole_t '%s%s DRY RUN MODE%s, No files will be modified\n' "${YELLOW}" "${ICON_DRY_RUN}" "${NC}")"
     fi
 
     if ! command -v bc > /dev/null 2>&1; then
-        echo -e "${YELLOW}${ICON_ERROR}${NC} Missing dependency: bc"
-        echo -e "${GRAY}Install with: ${GREEN}brew install bc${NC}"
+        echo -e "$(mole_t '%s%s%s Missing dependency: bc' "${YELLOW}" "${ICON_ERROR}" "${NC}")"
+        echo -e "$(mole_t '%sInstall with: %sbrew install bc%s' "${GRAY}" "${GREEN}" "${NC}")"
         exit 1
     fi
 
     if [[ -t 1 ]]; then
-        start_inline_spinner "Collecting system info..."
+        start_inline_spinner "$(mole_tr 'Collecting system info...')"
     fi
 
     if ! health_json=$(generate_health_json 2> /dev/null); then
@@ -264,7 +264,7 @@ main() {
             stop_inline_spinner
         fi
         echo ""
-        log_error "Failed to collect system health data"
+        log_error "$(mole_tr 'Failed to collect system health data')"
         exit 1
     fi
 
@@ -273,8 +273,8 @@ main() {
             stop_inline_spinner
         fi
         echo ""
-        log_error "Invalid system health data format"
-        echo -e "${GRAY}${ICON_REVIEW}${NC} Check if awk, sysctl, and df commands are available"
+        log_error "$(mole_tr 'Invalid system health data format')"
+        echo -e "$(mole_t '%s%s%s Check if awk, sysctl, and df commands are available' "${GRAY}" "${ICON_REVIEW}" "${NC}")"
         exit 1
     fi
 
@@ -290,7 +290,7 @@ main() {
                 IFS=', '
                 echo "${CURRENT_WHITELIST_PATTERNS[*]}"
             )
-            echo -e "${ICON_ADMIN} Active Whitelist: ${patterns_list}"
+            echo -e "$(mole_t '%s Active Whitelist: %s' "${ICON_ADMIN}" "${patterns_list}")"
         fi
     fi
 
@@ -325,7 +325,7 @@ main() {
     done
 
     if [[ "$(optimize_outcome_total)" -ne ${#MOLE_OPTIMIZE_ACTIONS[@]} ]]; then
-        log_error "Optimize task outcomes are incomplete"
+        log_error "$(mole_tr 'Optimize task outcomes are incomplete')"
         return 1
     fi
 

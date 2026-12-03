@@ -2,6 +2,7 @@
 # Space-Clean self-removal: Homebrew formula, manual binaries, config and cache.
 # Extracted from the `spaceclean` dispatcher, which now only routes.
 
+declare -F mole_tr > /dev/null 2>&1 || source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../core/i18n.sh" 2> /dev/null || { mole_tr() { printf '%s' "$1"; }; mole_t() { local f="${1//\\/\\\\}"; shift; printf -- "$f" "$@"; }; } # shellcheck disable=SC2059 # i18n: mole_tr/mole_t, English fallback when sourced without its directory
 set -euo pipefail
 
 if [[ -n "${MOLE_MANAGE_REMOVE_LOADED:-}" ]]; then
@@ -77,20 +78,20 @@ _remove_completion_integration() {
     while IFS= read -r rc_file; do
         [[ -n "$rc_file" ]] || continue
         if ! target=$(mole_resolve_link_chain "$rc_file"); then
-            log_warning "Could not resolve shell completion file: $rc_file"
+            log_warning "$(mole_t 'Could not resolve shell completion file: %s' "$rc_file")"
             helper_rc=1
             continue
         fi
         original_mode=$("$STAT_BSD" -f '%Mp%Lp' "$target" 2> /dev/null || true)
         temp_file=$(mktemp "${TMPDIR:-/tmp}/spaceclean-completion-clean.XXXXXX") || {
-            log_warning "Could not prepare a temporary file to clean shell completion in $rc_file"
+            log_warning "$(mole_t 'Could not prepare a temporary file to clean shell completion in %s' "$rc_file")"
             helper_rc=1
             continue
         }
         grep_rc=0
         grep -Ev "$MOLE_COMPLETION_LINE_PATTERN" "$target" > "$temp_file" || grep_rc=$?
         if [[ "$grep_rc" -gt 1 ]]; then
-            log_warning "Could not read shell completion entries from $target"
+            log_warning "$(mole_t 'Could not read shell completion entries from %s' "$target")"
             rm -f "$temp_file" || true # SAFE: exact mktemp-created scratch file
             helper_rc=1
             continue
@@ -99,7 +100,7 @@ _remove_completion_integration() {
         # symlink in the chain pointing at the same file. Resolving only one
         # link used to replace an intermediate link with a plain file.
         if ! mv -f "$temp_file" "$target"; then
-            log_warning "Could not remove shell completion from $rc_file"
+            log_warning "$(mole_t 'Could not remove shell completion from %s' "$rc_file")"
             rm -f "$temp_file" || true # SAFE: exact mktemp-created scratch file
             helper_rc=1
             continue
@@ -108,7 +109,7 @@ _remove_completion_integration() {
             chmod "$original_mode" "$target" 2> /dev/null || true
         fi
         _remove_log_removed "$rc_file" "shell completion"
-        log_success "Removed shell completion from $rc_file"
+        log_success "$(mole_t 'Removed shell completion from %s' "$rc_file")"
     done < <(_remove_completion_rc_files)
 
     local fish_file
@@ -116,9 +117,9 @@ _remove_completion_integration() {
         [[ -n "$fish_file" ]] || continue
         if rm -f "$fish_file"; then # SAFE: exact Fish completion files written by sc completion
             _remove_log_removed "$fish_file" "fish completion"
-            log_success "Removed Fish completions: $fish_file"
+            log_success "$(mole_t 'Removed Fish completions: %s' "$fish_file")"
         else
-            log_warning "Could not remove Fish completions: $fish_file"
+            log_warning "$(mole_t 'Could not remove Fish completions: %s' "$fish_file")"
             helper_rc=1
         fi
     done < <(_remove_completion_fish_files)
@@ -151,8 +152,8 @@ remove_mole() {
     # The router loads update.sh before remove.sh; isolated helper tests may not.
     if declare -f is_nix_install > /dev/null 2>&1 && is_nix_install; then
         local review_icon="${ICON_REVIEW:-⊙}"
-        log_error "Space-Clean was installed via Nix. Self-removal is disabled."
-        printf '%s To remove Space-Clean: nix profile remove spaceclean or remove from your Nix configuration\n' "$review_icon"
+        log_error "$(mole_tr 'Space-Clean was installed via Nix. Self-removal is disabled.')"
+        printf "$(mole_tr '%s To remove Space-Clean: nix profile remove spaceclean or remove from your Nix configuration\n')" "$review_icon"
         exit 1
     fi
 
@@ -163,9 +164,9 @@ remove_mole() {
     fi
 
     if [[ -t 1 ]]; then
-        start_inline_spinner "Detecting Space-Clean installations..."
+        start_inline_spinner "$(mole_tr 'Detecting Space-Clean installations...')"
     else
-        echo "Detecting installations..."
+        echo "$(mole_tr 'Detecting installations...')"
     fi
 
     local is_homebrew=false
@@ -265,55 +266,55 @@ remove_mole() {
     local manual_count=${#manual_installs[@]}
     local alias_count=${#alias_installs[@]}
     if [[ "$is_homebrew" == "false" && ${manual_count:-0} -eq 0 && ${alias_count:-0} -eq 0 ]]; then
-        printf '%s\n\n' "${YELLOW}No Space-Clean installation detected${NC}"
+        printf '%s\n\n' "$(mole_t '%sNo Space-Clean installation detected%s' "${YELLOW}" "${NC}")"
         exit 0
     fi
 
     # Dry-run mode: show preview and exit without confirmation
     if [[ "$dry_run_mode" == "true" ]]; then
-        echo -e "${YELLOW}${ICON_DRY_RUN} DRY RUN MODE${NC}, no files will be removed"
+        echo -e "$(mole_t '%s%s DRY RUN MODE%s, no files will be removed' "${YELLOW}" "${ICON_DRY_RUN}" "${NC}")"
         echo ""
-        echo -e "${YELLOW}Remove Space-Clean${NC}, would delete the following:"
+        echo -e "$(mole_t '%sRemove Space-Clean%s, would delete the following:' "${YELLOW}" "${NC}")"
         if [[ "$is_homebrew" == "true" ]]; then
-            echo -e "  ${GRAY}${ICON_LIST} Would run: brew uninstall --force spaceclean${NC}"
+            echo -e "$(mole_t '  %s%s Would run: brew uninstall --force spaceclean%s' "${GRAY}" "${ICON_LIST}" "${NC}")"
         fi
         if [[ ${manual_count:-0} -gt 0 ]]; then
             for install in "${manual_installs[@]}"; do
-                [[ -f "$install" ]] && echo -e "  ${GRAY}${ICON_LIST} Would remove: ${install}${NC}"
+                [[ -f "$install" ]] && echo -e "$(mole_t '  %s%s Would remove: %s%s' "${GRAY}" "${ICON_LIST}" "${install}" "${NC}")"
             done
         fi
         if [[ ${alias_count:-0} -gt 0 ]]; then
             for alias in "${alias_installs[@]}"; do
-                [[ -f "$alias" ]] && echo -e "  ${GRAY}${ICON_LIST} Would remove: ${alias}${NC}"
+                [[ -f "$alias" ]] && echo -e "$(mole_t '  %s%s Would remove: %s%s' "${GRAY}" "${ICON_LIST}" "${alias}" "${NC}")"
             done
         fi
         local completion_rc
         while IFS= read -r completion_rc; do
             [[ -n "$completion_rc" ]] || continue
-            echo -e "  ${GRAY}${ICON_LIST} Would remove: Space-Clean shell completion from $completion_rc${NC}"
+            echo -e "$(mole_t '  %s%s Would remove: Space-Clean shell completion from %s%s' "${GRAY}" "${ICON_LIST}" "$completion_rc" "${NC}")"
         done < <(_remove_completion_rc_files)
         local completion_fish
         while IFS= read -r completion_fish; do
             [[ -n "$completion_fish" ]] || continue
-            echo -e "  ${GRAY}${ICON_LIST} Would remove: $completion_fish${NC}"
+            echo -e "$(mole_t '  %s%s Would remove: %s%s' "${GRAY}" "${ICON_LIST}" "$completion_fish" "${NC}")"
         done < <(_remove_completion_fish_files)
-        [[ -d "$HOME/.cache/spaceclean" ]] && echo -e "  ${GRAY}${ICON_LIST} Would remove: $HOME/.cache/spaceclean${NC}"
+        [[ -d "$HOME/.cache/spaceclean" ]] && echo -e "$(mole_t '  %s%s Would remove: %s/.cache/spaceclean%s' "${GRAY}" "${ICON_LIST}" "$HOME" "${NC}")"
         if [[ -d "$remove_config_dir" ]]; then
             if [[ "$remove_config_dir" == "${HOME%/}/.config/spaceclean" ]]; then
-                echo -e "  ${GRAY}${ICON_LIST} Would move to Trash: $remove_config_dir${NC}"
+                echo -e "$(mole_t '  %s%s Would move to Trash: %s%s' "${GRAY}" "${ICON_LIST}" "$remove_config_dir" "${NC}")"
             else
-                echo "  ${ICON_LIST} $remove_config_dir (kept for manual review)"
+                echo "$(mole_t '  %s %s (kept for manual review)' "${ICON_LIST}" "$remove_config_dir")"
             fi
         fi
         [[ -d "$HOME/Library/Logs/spaceclean" ]] && echo "  ${ICON_LIST} $HOME/Library/Logs/spaceclean (kept, operation history)"
 
-        printf '\n%s\n\n' "${GREEN}${ICON_SUCCESS}${NC} Dry run complete, no changes made"
+        printf '\n%s\n\n' "$(mole_t '%s%s%s Dry run complete, no changes made' "${GREEN}" "${ICON_SUCCESS}" "${NC}")"
         exit 0
     fi
 
-    echo -e "${YELLOW}Remove Space-Clean${NC}, will delete the following:"
+    echo -e "$(mole_t '%sRemove Space-Clean%s, will delete the following:' "${YELLOW}" "${NC}")"
     if [[ "$is_homebrew" == "true" ]]; then
-        echo "  ${ICON_LIST} Space-Clean via Homebrew"
+        echo "$(mole_t '  %s Space-Clean via Homebrew' "${ICON_LIST}")"
     fi
     for install in ${manual_installs[@]+"${manual_installs[@]}"} ${alias_installs[@]+"${alias_installs[@]}"}; do
         echo "  ${ICON_LIST} $install"
@@ -321,7 +322,7 @@ remove_mole() {
     local completion_rc
     while IFS= read -r completion_rc; do
         [[ -n "$completion_rc" ]] || continue
-        echo "  ${ICON_LIST} Space-Clean shell completion in $completion_rc"
+        echo "$(mole_t '  %s Space-Clean shell completion in %s' "${ICON_LIST}" "$completion_rc")"
     done < <(_remove_completion_rc_files)
     local completion_fish
     while IFS= read -r completion_fish; do
@@ -331,7 +332,7 @@ remove_mole() {
     if [[ "$remove_config_dir" == "${HOME%/}/.config/spaceclean" ]]; then
         echo "  ${ICON_LIST} ~/.config/spaceclean (to Trash)"
     elif [[ -d "$remove_config_dir" ]]; then
-        echo "  ${ICON_LIST} $remove_config_dir (kept for manual review)"
+        echo "$(mole_t '  %s %s (kept for manual review)' "${ICON_LIST}" "$remove_config_dir")"
     fi
     echo "  ${ICON_LIST} ~/.cache/spaceclean"
     [[ -d "$HOME/Library/Logs/spaceclean" ]] && echo "  ${ICON_LIST} ~/Library/Logs/spaceclean (kept, operation history)"
@@ -341,12 +342,12 @@ remove_mole() {
     # opt in through MOLE_TEST_MODE and drive the prompt explicitly.
     if [[ ! -t 0 && "${MOLE_TEST_MODE:-0}" != "1" ]]; then
         echo ""
-        log_error "Removal confirmation needs an interactive terminal; Space-Clean was not removed."
-        log_info "Run sc remove from an interactive terminal, or use sc remove --dry-run to preview"
+        log_error "$(mole_tr 'Removal confirmation needs an interactive terminal; Space-Clean was not removed.')"
+        log_info "$(mole_tr 'Run sc remove from an interactive terminal, or use sc remove --dry-run to preview')"
         exit 1
     fi
 
-    echo -ne "${PURPLE}${ICON_ARROW}${NC} Press ${GREEN}Enter${NC} to confirm, ${GRAY}ESC${NC} to cancel: "
+    echo -ne "$(mole_t '%s%s%s Press %sEnter%s to confirm, %sESC%s to cancel: ' "${PURPLE}" "${ICON_ARROW}" "${NC}" "${GREEN}" "${NC}" "${GRAY}" "${NC}")"
 
     drain_pending_input # Clean up any pending input before confirmation
     local key="" key_rc=0
@@ -359,8 +360,8 @@ remove_mole() {
             key=""
         else
             echo ""
-            log_error "Could not read the removal confirmation; Space-Clean was not removed."
-            log_info "Run sc remove from an interactive terminal; nothing was changed"
+            log_error "$(mole_tr 'Could not read the removal confirmation; Space-Clean was not removed.')"
+            log_info "$(mole_tr 'Run sc remove from an interactive terminal; nothing was changed')"
             exit 1
         fi
     fi
@@ -380,21 +381,21 @@ remove_mole() {
     local has_error=false
     if [[ "$is_homebrew" == "true" ]]; then
         if [[ -z "$brew_cmd" ]]; then
-            log_error "Homebrew command not found. Please ensure Homebrew is installed and in your PATH."
-            log_warning "Manual step: brew uninstall --force spaceclean"
+            log_error "$(mole_tr 'Homebrew command not found. Please ensure Homebrew is installed and in your PATH.')"
+            log_warning "$(mole_tr 'Manual step: brew uninstall --force spaceclean')"
             exit 1
         fi
 
-        log_info "Attempting to uninstall Space-Clean via Homebrew..."
+        log_info "$(mole_tr 'Attempting to uninstall Space-Clean via Homebrew...')"
         local brew_uninstall_output
         if ! brew_uninstall_output=$("$brew_cmd" uninstall --force spaceclean 2>&1); then
             has_error=true
-            log_error "Homebrew uninstallation failed:"
+            log_error "$(mole_tr 'Homebrew uninstallation failed:')"
             printf "%s\n" "$brew_uninstall_output" | sed "s/^/${RED}  | ${NC}/" >&2
-            log_warning "Manual step: ${YELLOW}brew uninstall --force spaceclean${NC}"
+            log_warning "$(mole_t 'Manual step: %sbrew uninstall --force spaceclean%s' "${YELLOW}" "${NC}")"
             echo "" # Add a blank line for readability
         else
-            log_success "Space-Clean uninstalled via Homebrew."
+            log_success "$(mole_tr 'Space-Clean uninstalled via Homebrew.')"
         fi
     fi
     # Aliases can be links to spaceclean, so remove them while their target can
@@ -406,16 +407,16 @@ remove_mole() {
         fi
         if [[ ! -w "$(dirname "$install")" ]]; then
             if [[ "${MOLE_TEST_MODE:-0}" == "1" || "${MOLE_TEST_NO_AUTH:-0}" == "1" ]]; then
-                log_warning "Could not remove $install: admin access is unavailable in test mode"
+                log_warning "$(mole_t 'Could not remove %s: admin access is unavailable in test mode' "$install")"
                 has_error=true
             elif ! sudo rm -f "$install"; then
-                log_warning "Could not remove $install"
+                log_warning "$(mole_t 'Could not remove %s' "$install")"
                 has_error=true
             else
                 _remove_log_removed "$install" "launcher"
             fi
         elif ! rm -f "$install"; then
-            log_warning "Could not remove $install"
+            log_warning "$(mole_t 'Could not remove %s' "$install")"
             has_error=true
         else
             _remove_log_removed "$install" "launcher"
@@ -428,7 +429,7 @@ remove_mole() {
     fi
     if [[ -d "$HOME/.cache/spaceclean" ]]; then
         if ! rm -rf "$HOME/.cache/spaceclean"; then # SAFE: hardcoded Space-Clean-owned dir, -d guarded
-            log_warning "Could not remove $HOME/.cache/spaceclean"
+            log_warning "$(mole_t 'Could not remove %s/.cache/spaceclean' "$HOME")"
             has_error=true
         else
             _remove_log_removed "$HOME/.cache/spaceclean" "cache"
@@ -452,7 +453,7 @@ remove_mole() {
         if ! mkdir -p "$HOME/.Trash" 2> /dev/null ||
             ! mv -f "$remove_config_dir" "$config_trash" 2> /dev/null; then
             has_error=true
-            log_warning "Could not move $remove_config_dir to Trash; left in place"
+            log_warning "$(mole_t 'Could not move %s to Trash; left in place' "$remove_config_dir")"
         fi
     fi
     # ~/Library/Logs/spaceclean stays. operations.log and deletions.log are the

@@ -12,14 +12,14 @@ HISTORY_JSON=false
 HISTORY_LIMIT="$MOLE_HISTORY_DEFAULT_LIMIT"
 
 show_history_help() {
-    echo "Usage: sc history [OPTIONS]"
+    echo "$(mole_tr 'Usage: sc history [OPTIONS]')"
     echo ""
-    echo "Review recent Space-Clean operation and deletion activity."
+    echo "$(mole_tr 'Review recent Space-Clean operation and deletion activity.')"
     echo ""
-    echo "Options:"
-    echo "  --json           Output history as JSON"
-    echo "  --limit N        Show the most recent N entries, 1-200"
-    echo "  -h, --help       Show this help message"
+    echo "$(mole_tr 'Options:')"
+    echo "$(mole_tr '  --json           Output history as JSON')"
+    echo "$(mole_tr '  --limit N        Show the most recent N entries, 1-200')"
+    echo "$(mole_tr '  -h, --help       Show this help message')"
 }
 
 main() {
@@ -31,11 +31,11 @@ main() {
             "--limit")
                 shift
                 if [[ $# -eq 0 ]]; then
-                    echo "Missing value for --limit" >&2
+                    echo "$(mole_tr 'Missing value for --limit')" >&2
                     exit 1
                 fi
                 if ! HISTORY_LIMIT=$(history_parse_limit "$1"); then
-                    echo "Invalid value for --limit: $1" >&2
+                    echo "$(mole_t 'Invalid value for --limit: %s' "$1")" >&2
                     exit 1
                 fi
                 ;;
@@ -44,13 +44,13 @@ main() {
                 exit 0
                 ;;
             -*)
-                echo "Unknown option for sc history: $1" >&2
-                echo "Run 'sc history --help' for usage." >&2
+                echo "$(mole_t 'Unknown option for sc history: %s' "$1")" >&2
+                echo "$(mole_tr 'Run '\''sc history --help'\'' for usage.')" >&2
                 exit 1
                 ;;
             *)
-                echo "Unexpected argument for sc history: $1" >&2
-                echo "Run 'sc history --help' for usage." >&2
+                echo "$(mole_t 'Unexpected argument for sc history: %s' "$1")" >&2
+                echo "$(mole_tr 'Run '\''sc history --help'\'' for usage.')" >&2
                 exit 1
                 ;;
         esac

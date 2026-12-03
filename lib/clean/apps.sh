@@ -1,5 +1,6 @@
 #!/bin/bash
 # Application Data Cleanup Module
+declare -F mole_tr > /dev/null 2>&1 || source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../core/i18n.sh" 2> /dev/null || { mole_tr() { printf '%s' "$1"; }; mole_t() { local f="${1//\\/\\\\}"; shift; printf -- "$f" "$@"; }; } # shellcheck disable=SC2059 # i18n: mole_tr/mole_t, English fallback when sourced without its directory
 set -euo pipefail
 
 readonly ORPHAN_AGE_THRESHOLD=${MOLE_ORPHAN_AGE_DAYS:-30}
@@ -22,7 +23,7 @@ clean_ds_store_tree() {
     local spinner_active="false"
     if [[ -t 1 ]]; then
         MOLE_SPINNER_PREFIX="  "
-        start_inline_spinner "Cleaning Finder metadata..."
+        start_inline_spinner "$(mole_tr 'Cleaning Finder metadata...')"
         spinner_active="true"
     fi
     local -a exclude_paths=(
@@ -102,11 +103,11 @@ clean_ds_store_tree() {
         size_human=$(bytes_to_human "$total_bytes")
         local size_kb=$(((total_bytes + 1023) / 1024))
         if [[ "$DRY_RUN" == "true" ]]; then
-            echo -e "  ${YELLOW}${ICON_DRY_RUN}${NC} $label${NC} · ${YELLOW}$file_count files, $size_human dry${NC}"
+            echo -e "$(mole_t '  %s%s%s %s%s · %s%s files, %s dry%s' "${YELLOW}" "${ICON_DRY_RUN}" "${NC}" "$label" "${NC}" "${YELLOW}" "$file_count" "$size_human" "${NC}")"
         else
             local line_color
             line_color=$(cleanup_result_color_kb "$size_kb")
-            echo -e "  ${line_color}${ICON_SUCCESS}${NC} $label${NC} · ${line_color}$file_count files, $(colorize_human_size "${size_human}")"
+            echo -e "$(mole_t '  %s%s%s %s%s · %s%s files, %s' "${line_color}" "${ICON_SUCCESS}" "${NC}" "$label" "${NC}" "${line_color}" "$file_count" "$(colorize_human_size "${size_human}")")"
         fi
         mole_add_cleaned_row "$file_count" "$size_kb"
         note_activity
@@ -360,7 +361,7 @@ _mole_launch_agent_fold_path() {
 # Prints "<format> <file>" for each file whose mount points keep a claim, since
 # a disk mounted there reads as gone while unplugged. Tests override it.
 _mole_launch_agent_mount_config_files() {
-    printf '%s\n' "fstab /etc/fstab" "master /etc/auto_master"
+    printf '%s\n' "$(mole_tr 'fstab /etc/fstab')" "$(mole_tr 'master /etc/auto_master')"
 }
 
 # Adds the folded mount points one file names to _MOLE_LAUNCH_AGENT_MOUNT_POINTS.
@@ -699,10 +700,10 @@ scan_installed_apps() {
                 printf '%s\n' "$running_apps" | tr ',' '\n' |
                     sed -e 's/^ *//;s/ *$//' -e '/^$/d' -e '/^missing value$/d' > "$scan_tmp_dir/running.txt"
                 running_probe_succeeded=1
-                printf 'running-apps osascript: %ss\n' "$((SECONDS - osascript_started_at))" \
+                printf "$(mole_tr 'running-apps osascript: %ss\n')" "$((SECONDS - osascript_started_at))" \
                     >> "$scan_tmp_dir/perf.list"
             else
-                printf 'running-apps osascript failed after %ss\n' "$((SECONDS - osascript_started_at))" \
+                printf "$(mole_tr 'running-apps osascript failed after %ss\n')" "$((SECONDS - osascript_started_at))" \
                     >> "$scan_tmp_dir/perf.list"
             fi
         else
@@ -716,7 +717,7 @@ scan_installed_apps() {
                 printf '%s\n' "$lsappinfo_output" |
                     sed -n 's/.*"CFBundleIdentifier"="\([^"]*\)".*/\1/p' >> "$scan_tmp_dir/running.txt"
                 running_probe_succeeded=1
-                printf 'running-apps lsappinfo: %ss\n' "$((SECONDS - lsappinfo_started_at))" \
+                printf "$(mole_tr 'running-apps lsappinfo: %ss\n')" "$((SECONDS - lsappinfo_started_at))" \
                     >> "$scan_tmp_dir/perf.list"
             fi
         fi
@@ -745,14 +746,14 @@ scan_installed_apps() {
                 agents_judged=$((agents_judged + 1))
                 if ! _mole_launch_agent_job_can_run "$agent_path"; then
                     agents_dead=$((agents_dead + 1))
-                    printf 'launch agent cannot run, claims nothing: %s\n' "$agent_path" \
+                    printf "$(mole_tr 'launch agent cannot run, claims nothing: %s\n')" "$agent_path" \
                         >> "$scan_tmp_dir/perf.list"
                     continue
                 fi
             fi
             basename "$agent_path" .plist
         done < "$agent_paths_file" > "$scan_tmp_dir/agents.txt"
-        printf 'launch agents: %s judged, %s dead, %ss\n' "$agents_judged" "$agents_dead" \
+        printf "$(mole_tr 'launch agents: %s judged, %s dead, %ss\n')" "$agents_judged" "$agents_dead" \
             "$((SECONDS - agents_started_at))" >> "$scan_tmp_dir/perf.list"
     ) < /dev/null &
     auxiliary_pids+=($!)
@@ -1084,11 +1085,11 @@ orphan_cleanup_candidate_still_eligible() {
 clean_orphaned_app_data() {
     if ! ls "$HOME/Library/Caches" > /dev/null 2>&1; then
         stop_section_spinner
-        echo -e "  ${GRAY}${ICON_WARNING}${NC} Skipped: No permission to access Library folders"
+        echo -e "$(mole_t '  %s%s%s Skipped: No permission to access Library folders' "${GRAY}" "${ICON_WARNING}" "${NC}")"
         note_activity
         return 0
     fi
-    start_section_spinner "Scanning installed apps..."
+    start_section_spinner "$(mole_tr 'Scanning installed apps...')"
     local installed_bundles=""
     local scan_status=0
     # Explicit if-not capture keeps the graceful skip below reachable even for
@@ -1106,10 +1107,10 @@ clean_orphaned_app_data() {
         stop_section_spinner
         local scan_detail="${MOLE_APP_SCAN_FAILURE_DETAIL:-}"
         if [[ -n "$scan_detail" ]]; then
-            printf '  %b Skipped: Unable to scan installed applications (%s)\n' \
+            printf "$(mole_tr '  %b Skipped: Unable to scan installed applications (%s)\n')" \
                 "${GRAY}${ICON_WARNING}${NC}" "$scan_detail"
         else
-            echo -e "  ${GRAY}${ICON_WARNING}${NC} Skipped: Unable to scan installed applications"
+            echo -e "$(mole_t '  %s%s%s Skipped: Unable to scan installed applications' "${GRAY}" "${ICON_WARNING}" "${NC}")"
         fi
         note_activity
         return 0
@@ -1120,7 +1121,7 @@ clean_orphaned_app_data() {
     local orphaned_count=0
     local total_orphaned_kb=0
     local _ORPHAN_AGE_WALK_BUDGET_LEFT="$ORPHAN_AGE_WALK_BUDGET_SEC"
-    start_section_spinner "Scanning orphaned app resources..."
+    start_section_spinner "$(mole_tr 'Scanning orphaned app resources...')"
 
     # The bundle name may vary across versions; only vm_bundles holds the VM.
     local claude_vm_root="$HOME/Library/Application Support/Claude/vm_bundles"
@@ -1318,9 +1319,9 @@ clean_orphaned_app_data() {
         local orphaned_human
         orphaned_human=$(bytes_to_human_kb "$total_orphaned_kb")
         if [[ "${DRY_RUN:-false}" == "true" ]]; then
-            echo -e "  ${YELLOW}${ICON_DRY_RUN}${NC} Would clean $(mole_count_label "$orphaned_count" item), about ${orphaned_human}"
+            echo -e "$(mole_t '  %s%s%s Would clean %s, about %s' "${YELLOW}" "${ICON_DRY_RUN}" "${NC}" "$(mole_count_label "$orphaned_count" item)" "${orphaned_human}")"
         else
-            echo -e "  ${GREEN}${ICON_SUCCESS}${NC} Cleaned $(mole_count_label "$orphaned_count" item), about ${orphaned_human}"
+            echo -e "$(mole_t '  %s%s%s Cleaned %s, about %s' "${GREEN}" "${ICON_SUCCESS}" "${NC}" "$(mole_count_label "$orphaned_count" item)" "${orphaned_human}")"
         fi
         note_activity
     fi
@@ -1439,7 +1440,7 @@ clean_orphaned_system_services() {
             -n true < /dev/null 2> /dev/null || service_auth_rc=$?
     fi
     if mole_rc_timeout "$service_auth_rc"; then
-        echo -e "  ${YELLOW}${ICON_WARNING}${NC} Orphaned system services · ${GRAY}authorization check timed out, skipped cleanup${NC}"
+        echo -e "$(mole_t '  %s%s%s Orphaned system services · %sauthorization check timed out, skipped cleanup%s' "${YELLOW}" "${ICON_WARNING}" "${NC}" "${GRAY}" "${NC}")"
         note_activity
         return 0
     elif [[ $service_auth_rc -ge 128 ]]; then
@@ -1447,7 +1448,7 @@ clean_orphaned_system_services() {
     fi
     [[ $service_auth_rc -eq 0 ]] || return 0
 
-    start_section_spinner "Scanning orphaned system services..."
+    start_section_spinner "$(mole_tr 'Scanning orphaned system services...')"
 
     local orphaned_count=0
     local orphan_spotlight_answers=""
@@ -2330,7 +2331,7 @@ clean_orphaned_system_services() {
         if [[ $service_scan_status -ge 128 ]]; then
             return "$service_scan_status"
         fi
-        echo -e "  ${YELLOW}${ICON_WARNING}${NC} Orphaned system services · ${GRAY}scan incomplete, skipped cleanup${NC}"
+        echo -e "$(mole_t '  %s%s%s Orphaned system services · %sscan incomplete, skipped cleanup%s' "${YELLOW}" "${ICON_WARNING}" "${NC}" "${GRAY}" "${NC}")"
         note_activity
         return 0
     fi
@@ -2380,7 +2381,7 @@ clean_orphaned_system_services() {
     if [[ $orphaned_count -eq 0 ]]; then
         stop_section_spinner
     else
-        start_section_spinner "Checking orphaned system services..."
+        start_section_spinner "$(mole_tr 'Checking orphaned system services...')"
         debug_log "Found $orphaned_count orphaned system services"
 
         local removed_count=0
@@ -2399,7 +2400,7 @@ clean_orphaned_system_services() {
             _orphan_service_candidate_still_eligible "$orphan_file" "$expected_identity" || eligibility_rc=$?
             if mole_rc_timeout "$eligibility_rc"; then
                 stop_section_spinner
-                echo -e "  ${YELLOW}${ICON_WARNING}${NC} Orphaned system services · ${GRAY}time limit reached, stopped cleanup${NC}"
+                echo -e "$(mole_t '  %s%s%s Orphaned system services · %stime limit reached, stopped cleanup%s' "${YELLOW}" "${ICON_WARNING}" "${NC}" "${GRAY}" "${NC}")"
                 debug_log "Orphaned services stopped by deadline at stage: eligibility recheck"
                 note_activity
                 return 0
@@ -2446,7 +2447,7 @@ clean_orphaned_system_services() {
                 fi
                 if mole_rc_timeout "$orphan_size_rc"; then
                     stop_section_spinner
-                    echo -e "  ${YELLOW}${ICON_WARNING}${NC} Orphaned system services · ${GRAY}time limit reached, stopped cleanup${NC}"
+                    echo -e "$(mole_t '  %s%s%s Orphaned system services · %stime limit reached, stopped cleanup%s' "${YELLOW}" "${ICON_WARNING}" "${NC}" "${GRAY}" "${NC}")"
                     debug_log "Orphaned services stopped by deadline at stage: dry-run sizing"
                     note_activity
                     return 0
@@ -2474,7 +2475,7 @@ clean_orphaned_system_services() {
                 fi
                 if mole_rc_timeout "$file_size_rc"; then
                     stop_section_spinner
-                    echo -e "  ${YELLOW}${ICON_WARNING}${NC} Orphaned system services · ${GRAY}time limit reached, stopped cleanup${NC}"
+                    echo -e "$(mole_t '  %s%s%s Orphaned system services · %stime limit reached, stopped cleanup%s' "${YELLOW}" "${ICON_WARNING}" "${NC}" "${GRAY}" "${NC}")"
                     debug_log "Orphaned services stopped by deadline at stage: plist removal"
                     note_activity
                     return 0
@@ -2496,7 +2497,7 @@ clean_orphaned_system_services() {
                     "$expected_identity" || final_eligibility_rc=$?
                 if mole_rc_timeout "$final_eligibility_rc"; then
                     stop_section_spinner
-                    echo -e "  ${YELLOW}${ICON_WARNING}${NC} Orphaned system services · ${GRAY}time limit reached, stopped cleanup${NC}"
+                    echo -e "$(mole_t '  %s%s%s Orphaned system services · %stime limit reached, stopped cleanup%s' "${YELLOW}" "${ICON_WARNING}" "${NC}" "${GRAY}" "${NC}")"
                     debug_log "Orphaned services stopped by deadline at stage: helper binary removal"
                     note_activity
                     return 0
@@ -2519,7 +2520,7 @@ clean_orphaned_system_services() {
                     skipped_protected_count=$((skipped_protected_count + 1))
                 elif mole_rc_timeout "$remove_rc"; then
                     stop_section_spinner
-                    echo -e "  ${YELLOW}${ICON_WARNING}${NC} Orphaned system services · ${GRAY}removal timed out, stopped cleanup${NC}"
+                    echo -e "$(mole_t '  %s%s%s Orphaned system services · %sremoval timed out, stopped cleanup%s' "${YELLOW}" "${ICON_WARNING}" "${NC}" "${GRAY}" "${NC}")"
                     note_activity
                     return 0
                 elif [[ $remove_rc -ge 128 ]]; then
@@ -2534,12 +2535,12 @@ clean_orphaned_system_services() {
         stop_section_spinner
 
         if [[ "${DRY_RUN:-false}" == "true" ]]; then
-            echo -e "  ${YELLOW}${ICON_DRY_RUN}${NC} Orphaned services · ${YELLOW}${orphaned_count} found dry${NC}"
+            echo -e "$(mole_t '  %s%s%s Orphaned services · %s%s found dry%s' "${YELLOW}" "${ICON_DRY_RUN}" "${NC}" "${YELLOW}" "${orphaned_count}" "${NC}")"
             note_activity
         elif [[ $removed_count -gt 0 ]]; then
             local orphaned_kb_display
             orphaned_kb_display=$(bytes_to_human "$((removed_kb * 1024))")
-            echo -e "  ${GREEN}${ICON_SUCCESS}${NC} Orphaned services · cleaned ${removed_count}, ${orphaned_kb_display}"
+            echo -e "$(mole_t '  %s%s%s Orphaned services · cleaned %s, %s' "${GREEN}" "${ICON_SUCCESS}" "${NC}" "${removed_count}" "${orphaned_kb_display}")"
             mole_add_cleaned_row "$removed_count" "$removed_kb"
             note_activity
         fi
@@ -2556,7 +2557,7 @@ clean_orphaned_system_services() {
             if [[ $failed_count -gt 0 ]]; then
                 issue_note+="${issue_note:+, }${failed_count} failed"
             fi
-            echo -e "  ${GRAY}${ICON_WARNING}${NC} Orphaned services · ${issue_note}"
+            echo -e "$(mole_t '  %s%s%s Orphaned services · %s' "${GRAY}" "${ICON_WARNING}" "${NC}" "${issue_note}")"
             note_activity
         fi
     fi
@@ -2652,7 +2653,7 @@ clean_orphaned_container_stubs() {
     # Keep the section spinner alive: the mdfind probes below can take
     # seconds, and without a spinner the section looks hung after the
     # previous step's output (per-step loading feedback).
-    start_section_spinner "Scanning orphaned containers..."
+    start_section_spinner "$(mole_tr 'Scanning orphaned containers...')"
 
     # Format: "bundle_id_glob:app_path_to_check"
     # The app_path_to_check is the canonical .app location; the stub is removed
@@ -2768,15 +2769,15 @@ clean_orphaned_container_stubs() {
     stop_section_spinner
     if [[ $removed_count -gt 0 ]]; then
         if [[ "$DRY_RUN" == "true" ]]; then
-            echo -e "  ${YELLOW}${ICON_DRY_RUN}${NC} Orphaned app container stubs, ${YELLOW}${removed_count} stubs dry${NC}"
+            echo -e "$(mole_t '  %s%s%s Orphaned app container stubs, %s%s stubs dry%s' "${YELLOW}" "${ICON_DRY_RUN}" "${NC}" "${YELLOW}" "${removed_count}" "${NC}")"
         else
-            echo -e "  ${GREEN}${ICON_SUCCESS}${NC} Orphaned app container stubs, ${GREEN}${removed_count} removed${NC}"
+            echo -e "$(mole_t '  %s%s%s Orphaned app container stubs, %s%s removed%s' "${GREEN}" "${ICON_SUCCESS}" "${NC}" "${GREEN}" "${removed_count}" "${NC}")"
             note_activity
         fi
         mole_add_cleaned_row "$removed_count" 0
     fi
     if [[ $failed_count -gt 0 ]]; then
-        echo -e "  ${GRAY}${ICON_WARNING}${NC} Orphaned container stubs: $failed_count could not be removed"
+        echo -e "$(mole_t '  %s%s%s Orphaned container stubs: %s could not be removed' "${GRAY}" "${ICON_WARNING}" "${NC}" "$failed_count")"
         # Keep the warning visible past the idle-section erase.
         note_activity
     fi

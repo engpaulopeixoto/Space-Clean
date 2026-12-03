@@ -1748,7 +1748,7 @@ EOF2
 @test "a failed source archive download blames the network before the tag" {
 	run awk '
 		/^[[:space:]]*#/ { next }
-		/Could not download Space-Clean \$\{branch\} from GitHub/ { net = NR }
+		/Could not download Space-Clean (\$\{branch\}|%s) from GitHub/ { net = NR }
 		/confirm the tag exists/ { tag = NR }
 		/Check if tag exists/ { stale = 1 }
 		END { exit (!net || !tag || tag <= net || stale) }

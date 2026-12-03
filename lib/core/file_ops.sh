@@ -2,6 +2,7 @@
 # Space-Clean - File Operations
 # Safe file and directory manipulation with validation
 
+declare -F mole_tr > /dev/null 2>&1 || source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/i18n.sh" 2> /dev/null || { mole_tr() { printf '%s' "$1"; }; mole_t() { local f="${1//\\/\\\\}"; shift; printf -- "$f" "$@"; }; } # shellcheck disable=SC2059 # i18n: mole_tr/mole_t, English fallback when sourced without its directory
 set -euo pipefail
 
 # Prevent multiple sourcing
@@ -95,18 +96,18 @@ format_duration_human() {
     if [[ $days -eq 0 ]]; then
         echo "today"
     elif [[ $days -eq 1 ]]; then
-        echo "1 day"
+        echo "$(mole_tr '1 day')"
     elif [[ $days -lt 7 ]]; then
         echo "${days} days"
     elif [[ $days -lt 30 ]]; then
         local weeks=$((days / 7))
-        [[ $weeks -eq 1 ]] && echo "1 week" || echo "${weeks} weeks"
+        [[ $weeks -eq 1 ]] && echo "$(mole_tr '1 week')" || echo "${weeks} weeks"
     elif [[ $days -lt 365 ]]; then
         local months=$((days / 30))
-        [[ $months -eq 1 ]] && echo "1 month" || echo "${months} months"
+        [[ $months -eq 1 ]] && echo "$(mole_tr '1 month')" || echo "${months} months"
     else
         local years=$((days / 365))
-        [[ $years -eq 1 ]] && echo "1 year" || echo "${years} years"
+        [[ $years -eq 1 ]] && echo "$(mole_tr '1 year')" || echo "${years} years"
     fi
 }
 
@@ -1205,13 +1206,13 @@ validate_path_for_deletion() {
 
     # Check path is not empty
     if [[ -z "$path" ]]; then
-        log_error "Path validation failed: empty path"
+        log_error "$(mole_tr 'Path validation failed: empty path')"
         return 1
     fi
 
     # Check path is absolute
     if [[ "$path" != /* ]]; then
-        log_error "Path validation failed: path must be absolute: $path"
+        log_error "$(mole_t 'Path validation failed: path must be absolute: %s' "$path")"
         return 1
     fi
 
@@ -1219,13 +1220,13 @@ validate_path_for_deletion() {
     # Only reject .. when it appears as a complete path component (/../ or /.. or ../)
     # This allows legitimate directory names containing .. (e.g., Firefox's "name..files")
     if [[ "$path" =~ (^|/)\.\.(\/|$) ]]; then
-        log_error "Path validation failed: path traversal not allowed: $path"
+        log_error "$(mole_t 'Path validation failed: path traversal not allowed: %s' "$path")"
         return 1
     fi
 
     # Check path doesn't contain dangerous characters
     if [[ "$path" =~ [[:cntrl:]] ]] || [[ "$path" =~ $'\n' ]]; then
-        log_error "Path validation failed: contains control characters: $path"
+        log_error "$(mole_t 'Path validation failed: contains control characters: %s' "$path")"
         return 1
     fi
 
@@ -1236,7 +1237,7 @@ validate_path_for_deletion() {
     # Without the protection rules no path can be shown to be unprotected, so
     # a caller that loaded file_ops.sh alone gets a refusal, never a skipped check.
     if ! declare -F should_protect_path > /dev/null 2>&1; then
-        log_error "Path validation failed: protection rules not loaded: $path"
+        log_error "$(mole_t 'Path validation failed: protection rules not loaded: %s' "$path")"
         return 1
     fi
 
@@ -1244,7 +1245,7 @@ validate_path_for_deletion() {
     if [[ -L "$path" ]]; then
         local link_target
         link_target=$(readlink "$path" 2> /dev/null) || {
-            log_error "Cannot read symlink: $path"
+            log_error "$(mole_t 'Cannot read symlink: %s' "$path")"
             return 1
         }
 
@@ -1385,7 +1386,7 @@ validate_path_for_deletion() {
     # not only the cleanup sweeps that pre-check the predicate.
     if declare -f is_endpoint_security_cache_path > /dev/null 2>&1 && is_endpoint_security_cache_path "$policy_path"; then
         if [[ "${MO_DEBUG:-0}" == "1" ]]; then
-            log_warning "Path validation: endpoint-security agent cache skipped: $policy_path"
+            log_warning "$(mole_t 'Path validation: endpoint-security agent cache skipped: %s' "$policy_path")"
         fi
         return 1
     fi
@@ -1407,7 +1408,7 @@ validate_path_for_deletion() {
 
     # Check path isn't critical system directory
     if _mole_is_critical_deletion_path "$policy_path"; then
-        log_error "Path validation failed: critical system path: $path"
+        log_error "$(mole_t 'Path validation failed: critical system path: %s' "$path")"
         return 1
     fi
 
@@ -1417,7 +1418,7 @@ validate_path_for_deletion() {
     elif should_protect_path "$policy_path"; then
         _mole_record_uninstall_refusal "$path" protected
         if [[ "${MO_DEBUG:-0}" == "1" ]]; then
-            log_warning "Path validation: protected path skipped: $policy_path"
+            log_warning "$(mole_t 'Path validation: protected path skipped: %s' "$policy_path")"
         fi
         return 1
     fi
@@ -1942,7 +1943,7 @@ safe_remove() {
             debug_log "Permission denied: $path, may need Full Disk Access"
             log_operation "${MOLE_CURRENT_COMMAND:-clean}" "FAILED" "$path" "permission denied"
         else
-            [[ "$silent" != "true" ]] && log_error "Failed to remove: $path"
+            [[ "$silent" != "true" ]] && log_error "$(mole_t 'Failed to remove: %s' "$path")"
             log_operation "${MOLE_CURRENT_COMMAND:-clean}" "FAILED" "$path" "error"
         fi
         return 1
@@ -2112,7 +2113,7 @@ safe_sudo_remove() {
             debug_log "Skipped sudo remove for protected path: $path"
             return "$MOLE_ERR_PROTECTED_PATH"
         else
-            log_error "Path validation failed for sudo remove: $path"
+            log_error "$(mole_t 'Path validation failed for sudo remove: %s' "$path")"
         fi
         return 1
     fi
@@ -2122,7 +2123,7 @@ safe_sudo_remove() {
     fi
 
     if [[ -L "$path" ]]; then
-        log_error "Refusing to sudo remove symlink: $path"
+        log_error "$(mole_t 'Refusing to sudo remove symlink: %s' "$path")"
         return 1
     fi
 
@@ -2370,7 +2371,7 @@ safe_sudo_remove() {
             return "$MOLE_ERR_AUTH_FAILED"
             ;;
         *)
-            log_error "Failed to remove, sudo: $path"
+            log_error "$(mole_t 'Failed to remove, sudo: %s' "$path")"
             log_operation "${MOLE_CURRENT_COMMAND:-clean}" "FAILED" "$path" "sudo error"
             return 1
             ;;
@@ -2448,17 +2449,17 @@ _mole_report_unverified_delete() {
     local reason="${4:-$MOLE_ERR_OWNER_UNVERIFIED}"
     local refusal_reason="ownership-unverified"
     local detail="agent ownership unverified"
-    local explanation="the agent file changed or could not be inspected. Review the plist before retrying."
+    local explanation="$(mole_tr 'the agent file changed or could not be inspected. Review the plist before retrying.')"
     if [[ $reason -eq $MOLE_ERR_APP_REAPPEARED ]]; then
         refusal_reason="app-reappeared"
         detail="selected app path reappeared"
-        explanation="the selected app path exists again. Select the app and review its removal plan."
+        explanation="$(mole_tr 'the selected app path exists again. Select the app and review its removal plan.')"
     fi
     _mole_delete_log "$mode" "$size_kb" "$refusal_reason" "$path"
     log_operation "${MOLE_CURRENT_COMMAND:-uninstall}" "SKIPPED" "$path" "$detail"
     _mole_record_uninstall_refusal "$path" "$refusal_reason"
     if [[ "${_MOLE_UNINSTALL_REFUSALS_ACTIVE:-0}" != 1 ]]; then
-        printf 'Kept %s: %s\n' "$path" "$explanation" >&2
+        printf "$(mole_tr 'Kept %s: %s\n')" "$path" "$explanation" >&2
     fi
 }
 
@@ -2501,7 +2502,7 @@ mole_delete() {
             if [[ -z "${_MOLE_INVALID_MODE_WARNED:-}" ]]; then
                 _MOLE_INVALID_MODE_WARNED=1
                 export _MOLE_INVALID_MODE_WARNED
-                printf 'Error: invalid MOLE_DELETE_MODE: %s (expected "permanent" or "trash")\n' "$mode" >&2
+                printf "$(mole_tr 'Error: invalid MOLE_DELETE_MODE: %s (expected "permanent" or "trash")\n')" "$mode" >&2
             fi
             return 1
             ;;
@@ -2696,7 +2697,7 @@ mole_delete() {
                 _MOLE_PRIVACY_DENIED_WARNED=1
                 export _MOLE_PRIVACY_DENIED_WARNED
                 declare -F stop_inline_spinner > /dev/null && stop_inline_spinner
-                printf 'Error: macOS denied Trash access. Try moving the item to Trash in Finder. Run with --debug for details.\n' >&2
+                printf "$(mole_tr 'Error: macOS denied Trash access. Try moving the item to Trash in Finder. Run with --debug for details.\n')" >&2
             fi
             debug_log "macOS privacy permission denied while moving to Trash: $path"
             return "$MOLE_ERR_PRIVACY_DENIED"
@@ -2724,7 +2725,7 @@ mole_delete() {
             _MOLE_TRASH_UNAVAILABLE_WARNED=1
             export _MOLE_TRASH_UNAVAILABLE_WARNED
             declare -F stop_inline_spinner > /dev/null && stop_inline_spinner
-            printf 'Error: Trash unavailable; refusing permanent delete. Use --permanent to delete immediately.\n' >&2
+            printf "$(mole_tr 'Error: Trash unavailable; refusing permanent delete. Use --permanent to delete immediately.\n')" >&2
         fi
         debug_log "Trash move failed, refusing permanent delete: $path"
         return 1
@@ -3248,7 +3249,7 @@ _mole_move_path_to_user_trash() {
         if [[ $stage_move_rc -ne 0 ]]; then
             if mole_rc_timeout_or_signal "$stage_move_rc"; then
                 if [[ -e "$stage_path" || -L "$stage_path" ]]; then
-                    log_error "Trash move interrupted; item preserved for recovery at: $stage_path"
+                    log_error "$(mole_t 'Trash move interrupted; item preserved for recovery at: %s' "$stage_path")"
                 fi
                 return "$stage_move_rc"
             fi
@@ -3279,10 +3280,10 @@ _mole_move_path_to_user_trash() {
         fi
         if [[ $handoff_rc -ne 0 ]]; then
             if mole_rc_timeout_or_signal "$handoff_rc"; then
-                log_error "Trash move interrupted; item preserved for recovery at: $stage_path"
+                log_error "$(mole_t 'Trash move interrupted; item preserved for recovery at: %s' "$stage_path")"
                 return "$handoff_rc"
             fi
-            log_error "Trash move failed; item preserved for recovery at: $stage_path"
+            log_error "$(mole_t 'Trash move failed; item preserved for recovery at: %s' "$stage_path")"
             debug_log "Failed to hand Trash staging directory to invoking user"
             return 1
         fi
@@ -3298,7 +3299,7 @@ _mole_move_path_to_user_trash() {
         if [[ $move_rc -ne 0 || -e "$stage_path" || -L "$stage_path" ]]; then
             if mole_rc_timeout_or_signal "$move_rc"; then
                 if [[ -e "$stage_path" || -L "$stage_path" ]]; then
-                    log_error "Trash move interrupted; item preserved for recovery at: $stage_path"
+                    log_error "$(mole_t 'Trash move interrupted; item preserved for recovery at: %s' "$stage_path")"
                 elif [[ -e "$dest" || -L "$dest" ]]; then
                     debug_log "Trash move completed before interruption was observed: $dest"
                 fi
@@ -3309,7 +3310,7 @@ _mole_move_path_to_user_trash() {
             # Never let root resolve stage_path again: it may have been replaced
             # between the failed user move and this branch. Preserve the item
             # in staging and report the exact recovery location instead.
-            log_error "Trash move failed; item preserved for recovery at: $stage_path"
+            log_error "$(mole_t 'Trash move failed; item preserved for recovery at: %s' "$stage_path")"
         else
             # The invoking user owns stage_dir but has no write bit on the
             # root-owned 0711 parent, so only a privileged rmdir can unlink it.
@@ -3569,25 +3570,25 @@ safe_find_delete() {
 
     # Validate base directory exists and is not a symlink
     if [[ ! -d "$base_dir" ]]; then
-        log_error "Directory does not exist: $base_dir"
+        log_error "$(mole_t 'Directory does not exist: %s' "$base_dir")"
         return 1
     fi
 
     if [[ -L "$base_dir" ]]; then
-        log_error "Refusing to search symlinked directory: $base_dir"
+        log_error "$(mole_t 'Refusing to search symlinked directory: %s' "$base_dir")"
         return 1
     fi
 
     # Validate type filter
     if [[ "$type_filter" != "f" && "$type_filter" != "d" ]]; then
-        log_error "Invalid type filter: $type_filter, must be 'f' or 'd'"
+        log_error "$(mole_t 'Invalid type filter: %s, must be '\''f'\'' or '\''d'\''' "$type_filter")"
         return 1
     fi
 
     # Whole days only, without a leading zero, before `[[ -gt ]]` evaluates it
     # as arithmetic.
     if [[ ! "$age_days" =~ ^(0|[1-9][0-9]*)$ ]]; then
-        log_error "Invalid age: $age_days, must be a non-negative integer of days"
+        log_error "$(mole_t 'Invalid age: %s, must be a non-negative integer of days' "$age_days")"
         return 1
     fi
 
@@ -3732,7 +3733,7 @@ safe_sudo_find_delete() {
     fi
 
     if [[ "$type_filter" != "f" && "$type_filter" != "d" ]]; then
-        log_error "Invalid type filter: $type_filter, must be 'f' or 'd'"
+        log_error "$(mole_t 'Invalid type filter: %s, must be '\''f'\'' or '\''d'\''' "$type_filter")"
         return 1
     fi
     # Age is whole days, or whole minutes written as `<N>m` for a target whose
@@ -3750,11 +3751,11 @@ safe_sudo_find_delete() {
         return 1
     fi
     if [[ ! "$max_depth" =~ ^[1-5]$ ]]; then
-        log_error "Invalid max depth: $max_depth, must be between 1 and 5"
+        log_error "$(mole_t 'Invalid max depth: %s, must be between 1 and 5' "$max_depth")"
         return 1
     fi
     if [[ -n "$deadline_seconds" && ! "$deadline_seconds" =~ ^[0-9]+$ ]]; then
-        log_error "Invalid cleanup deadline: $deadline_seconds"
+        log_error "$(mole_t 'Invalid cleanup deadline: %s' "$deadline_seconds")"
         return 1
     fi
 
@@ -3839,7 +3840,7 @@ safe_sudo_find_delete() {
     _mole_bounded_sudo_until "$deadline_seconds" "$MOLE_TIMEOUT_QUICK_DETECT_SEC" \
         -n test -L "$base_dir" < /dev/null 2> /dev/null || link_rc=$?
     if [[ $link_rc -eq 0 ]]; then
-        log_error "Refusing to search symlinked directory: $base_dir"
+        log_error "$(mole_t 'Refusing to search symlinked directory: %s' "$base_dir")"
         [[ $restore_errexit -eq 1 ]] && set -e
         return 1
     fi
@@ -4400,37 +4401,37 @@ diagnose_removal_failure() {
 
     case "$exit_code" in
         "$MOLE_ERR_SIP_PROTECTED")
-            reason="protected by macOS (SIP/MDM)"
+            reason="$(mole_tr 'protected by macOS (SIP/MDM)')"
             ;;
         "$MOLE_ERR_AUTH_FAILED")
-            reason="authentication failed"
+            reason="$(mole_tr 'authentication failed')"
             if declare -F check_touchid_support > /dev/null 2>&1 && check_touchid_support > /dev/null 2>&1; then
-                suggestion="Check your credentials or restart Terminal"
+                suggestion="$(mole_tr 'Check your credentials or restart Terminal')"
             else
-                suggestion="Try 'spaceclean touchid' to enable fingerprint auth"
+                suggestion="$(mole_tr 'Try '\''spaceclean touchid'\'' to enable fingerprint auth')"
             fi
             ;;
         "$MOLE_ERR_READONLY_FS")
-            reason="filesystem is read-only"
-            suggestion="Check if disk needs repair"
+            reason="$(mole_tr 'filesystem is read-only')"
+            suggestion="$(mole_tr 'Check if disk needs repair')"
             ;;
         "$MOLE_ERR_PROTECTED_PATH")
-            reason="protected by Space-Clean safety rules"
+            reason="$(mole_tr 'protected by Space-Clean safety rules')"
             ;;
         "$MOLE_ERR_PRIVACY_DENIED")
-            reason="macOS denied Trash access"
-            suggestion="Try moving the item to Trash in Finder. Run with --debug for details"
+            reason="$(mole_tr 'macOS denied Trash access')"
+            suggestion="$(mole_tr 'Try moving the item to Trash in Finder. Run with --debug for details')"
             ;;
         "$MOLE_ERR_MUTABLE_PARENT")
-            reason="Space-Clean cannot safely use elevated deletion below a user-writable parent"
-            suggestion="Move the app to Trash in Finder; Space-Clean will leave protected containers and app data untouched"
+            reason="$(mole_tr 'Space-Clean cannot safely use elevated deletion below a user-writable parent')"
+            suggestion="$(mole_tr 'Move the app to Trash in Finder; Space-Clean will leave protected containers and app data untouched')"
             ;;
         *)
-            reason="permission denied"
+            reason="$(mole_tr 'permission denied')"
             if declare -F check_touchid_support > /dev/null 2>&1 && check_touchid_support > /dev/null 2>&1; then
-                suggestion="Try running again or check file ownership"
+                suggestion="$(mole_tr 'Try running again or check file ownership')"
             else
-                suggestion="Try 'spaceclean touchid' or check with 'ls -l'"
+                suggestion="$(mole_tr 'Try '\''spaceclean touchid'\'' or check with '\''ls -l'\''')"
             fi
             ;;
     esac
