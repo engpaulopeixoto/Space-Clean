@@ -5,6 +5,15 @@ struct SpaceCleanApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @State private var engine = SCEngine()
 
+    init() {
+        // `SpaceClean --export-icon <file.png>` renders the app icon and quits;
+        // build_app.sh uses it so the icon has one source, the drawing code.
+        let args = CommandLine.arguments
+        if let i = args.firstIndex(of: "--export-icon"), i + 1 < args.count {
+            exit(AppIconView.exportPNG(to: URL(fileURLWithPath: args[i + 1])) ? 0 : 1)
+        }
+    }
+
     var body: some Scene {
         WindowGroup("Space-Clean") {
             ContentView()
@@ -23,6 +32,10 @@ struct SpaceCleanApp: App {
 final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.regular)
+        // Run outside an app bundle (swift run) there is no .icns to show.
+        if Bundle.main.bundleIdentifier == nil, let icon = AppIconView.image() {
+            NSApp.applicationIconImage = icon
+        }
         NSApp.activate(ignoringOtherApps: true)
         WindowSnapshot.scheduleIfRequested()
     }
