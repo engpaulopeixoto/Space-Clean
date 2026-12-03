@@ -6,8 +6,7 @@ struct ContentView: View {
     // Screen state lives here so results survive switching tabs.
     @State private var clean = ScanModel()
     @State private var cleanRun = CleanRunModel()
-    @State private var optimize = ScanModel()
-    @State private var optimizeRun = CleanRunModel()
+    @State private var optimize = OptimizeModel()
     @State private var apps = AppsModel()
     @State private var analyze = AnalyzeModel()
     /// Set by the menu bar panel ("Limpar") to bring a section forward.
@@ -31,7 +30,7 @@ struct ContentView: View {
                         switch section {
                         case .clean: CleanView(model: clean, run: cleanRun)
                         case .apps: AppsView(model: apps)
-                        case .optimize: OptimizeView(model: optimize, run: optimizeRun)
+                        case .optimize: OptimizeView(model: optimize)
                         case .analyze: AnalyzeView(model: analyze)
                         case .status: StatusView()
                         }
