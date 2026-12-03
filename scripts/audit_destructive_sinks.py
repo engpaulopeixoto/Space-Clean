@@ -14,6 +14,9 @@ SAFE_MARKER = re.compile(r"\s#\s*SAFE:\s+\S")
 RM_COMMAND = re.compile(r"(?<![A-Za-z0-9_])(?:(?:/usr)?/bin/)?r\\?m(?=\s)")
 FIND_DELETE = re.compile(r"(?:^|\s)-delete(?=\s|[;&|)]|$)")
 OUTPUT_ONLY_PREFIXES = ("echo ", "echo\t", "printf ", "printf\t", "log_")
+# A single-quoted literal is message text, not a command, when it is the
+# argument of a translation lookup or a value in the generated pt.sh catalog.
+MESSAGE_LITERAL_PREFIX = re.compile(r"(?:\bmole_tr?\s+|\b_MOLE_T=)$")
 
 
 def default_sources() -> list[Path]:
@@ -44,9 +47,59 @@ def is_output_only_reference(command: str, match_start: int) -> bool:
     return re.search(r"(?:;|&&|\|\||\||\$\()", prefix) is None
 
 
+def single_quoted_spans(command: str) -> list[tuple[int, int]]:
+    """Start and end offsets of single-quoted literals outside double quotes.
+
+    `$(` inside double quotes opens a fresh quoting context, as in bash.
+    """
+    spans: list[tuple[int, int]] = []
+    stack: list[str] = []  # '"' for double quotes, "(" for $( ... )
+    index = 0
+    while index < len(command):
+        char = command[index]
+        in_double = bool(stack) and stack[-1] == '"'
+        if char == "\\":
+            index += 2
+            continue
+        if char == "'" and not in_double:
+            end = command.find("'", index + 1)
+            if end == -1:
+                break
+            spans.append((index, end))
+            index = end + 1
+            continue
+        if char == '"':
+            if in_double:
+                stack.pop()
+            else:
+                stack.append('"')
+        elif command.startswith("$(", index):
+            stack.append("(")
+            index += 2
+            continue
+        elif char == ")" and stack and stack[-1] == "(":
+            stack.pop()
+        index += 1
+    return spans
+
+
+def is_message_literal(command: str, match_start: int) -> bool:
+    for start, end in single_quoted_spans(command):
+        if not start < match_start < end:
+            continue
+        before = command[:start]
+        if MESSAGE_LITERAL_PREFIX.search(before):
+            return True
+        # A case pattern in the generated catalog: '<English text>') ...
+        return before.strip() == "" and command[end + 1 : end + 2] == ")"
+    return False
+
+
 def has_recursive_force_rm(command: str) -> bool:
     for match in RM_COMMAND.finditer(command):
         if is_output_only_reference(command, match.start()):
+            continue
+        if is_message_literal(command, match.start()):
             continue
         flags: set[str] = set()
         for token in shell_words(command[match.end() :]):
@@ -78,6 +131,7 @@ def has_recursive_force_rm(command: str) -> bool:
 def has_find_delete(command: str) -> bool:
     return any(
         not is_output_only_reference(command, match.start())
+        and not is_message_literal(command, match.start())
         for match in FIND_DELETE.finditer(command)
     )
 

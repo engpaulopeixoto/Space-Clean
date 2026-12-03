@@ -116,6 +116,9 @@ rm -rf "$scratch" # SAFE: exact test scratch directory
 find "$scratch" -delete # SAFE: exact test scratch directory
 echo "rm -rf appears only in guidance"
 printf '%s\n' 'find example -delete'
+echo "$(mole_tr '  --permanent       Bypass macOS Trash and rm -rf immediately')"
+log_info "$(mole_t 'Run find %s -delete to clear it' "$dir")"
+                '  --permanent  rm -rf now') _MOLE_T='  --permanent  apaga com rm -rf agora'; return 0 ;;
 EOF
     cat > "$unsafe_fixture" <<'EOF'
 command rm -fr "$target"
@@ -131,6 +134,8 @@ echo "$(rm -rf "$target")"
 command r\m -rf "$target"
 # A comment ending in a backslash does not continue onto the next shell line. \
 rm -rf "$target"
+bash -c 'rm -rf "$1"' _ "$target"
+msg=$(mole_tr 'Removing'); rm -rf "$target"
 EOF
 
     run python3 "$audit" "$safe_fixture"
@@ -151,6 +156,8 @@ EOF
     [[ "$output" == *"$unsafe_fixture:10:"* ]] || return 1
     [[ "$output" == *"$unsafe_fixture:11:"* ]] || return 1
     [[ "$output" == *"$unsafe_fixture:13:"* ]] || return 1
+    [[ "$output" == *"$unsafe_fixture:14:"* ]] || return 1
+    [[ "$output" == *"$unsafe_fixture:15:"* ]] || return 1
     [[ "$output" == *"# SAFE:"* ]] || return 1
 }
 

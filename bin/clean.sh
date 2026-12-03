@@ -909,6 +909,7 @@ _safe_clean_spinner_label() {
     local path="$4"
     local item_name="${path%/}"
     item_name="${item_name##*/}"
+    # shellcheck disable=SC2059 # the format is a translated message
     printf -v _MOLE_SAFE_CLEAN_LABEL "$(mole_tr 'Cleaning %s %d/%d')" "$description" "$index" "$total"
     [[ -n "$item_name" ]] || return 0
     if [[ "$item_name" == *[[:cntrl:]]* ]]; then
@@ -1688,8 +1689,11 @@ refuse_cleanup_without_write_access() {
     done
     [[ -n "$refused_target" ]] || return 0
 
+    # shellcheck disable=SC2059 # the format is a translated message
     printf "$(mole_tr 'sc clean cannot remove files from this shell: writing to %s was refused (%s).\n')" "$(mole_tilde_path "$refused_target")" "$refused_reason" >&2
+    # shellcheck disable=SC2059 # the format is a translated message
     printf "$(mole_tr 'Nothing was removed.')" >&2
+    # shellcheck disable=SC2059 # the format is a translated message
     [[ "$refused_reason" == "Read-only file system" ]] || printf "$(mole_tr ' If this shell runs in a sandbox, run sc clean in your own terminal.')" >&2
     printf '\n' >&2
     return 1
@@ -2178,6 +2182,7 @@ perform_cleanup() {
         # Refuse it (or a replacement volume) instead of reporting that disk.
         if [[ -n "$target" ]] && ! _mole_path_matches_identity \
             "$target" "$free_space_parent" "$free_space_parent_id" "$free_space_volume_id"; then
+            # shellcheck disable=SC2059 # the format is a translated message
             printf "$(mole_tr 'Free space: Unknown\n')"
             return 0
         fi
@@ -2193,6 +2198,7 @@ perform_cleanup() {
         if [[ "$DRY_RUN" != "true" && "$initial_kb" =~ ^[0-9]+$ && "$final_kb" =~ ^[0-9]+$ && "$initial_kb" -ne "$final_kb" ]]; then
             delta_note=" ($(format_free_space_delta_kb "$((final_kb - initial_kb))"))"
         fi
+        # shellcheck disable=SC2059 # the format is a translated message
         printf "$(mole_tr 'Free space: %s%s\n')" "$(format_free_space_kb "$final_kb")" "$delta_note"
     }
 

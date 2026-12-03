@@ -158,13 +158,19 @@ def render_shell(entries):
         "# shellcheck disable=SC2034  # _MOLE_T is read by lib/core/i18n.sh",
         "",
         "_mole_i18n_lookup() {",
-        '    case "${#1}" in',
+        # The L prefix keeps a 124-byte bucket from reading as a timeout status
+        # comparison to scripts/audit_timeout_status.py.
+        '    case "L${#1}" in',
     ]
     for n in sorted(buckets):
-        out.append(f"        {n})")
+        out.append(f"        L{n})")
         out.append('            case "$1" in')
         for key in buckets[n]:
-            out.append(f"                {sh_quote(key)}) _MOLE_T={sh_quote(entries[key])}; return 0 ;;")
+            # One statement per line, the layout shfmt keeps (CI runs shfmt -d).
+            out.append(f"                {sh_quote(key)})")
+            out.append(f"                    _MOLE_T={sh_quote(entries[key])}")
+            out.append("                    return 0")
+            out.append("                    ;;")
         out.append("            esac")
         out.append("            ;;")
     out.append("    esac")

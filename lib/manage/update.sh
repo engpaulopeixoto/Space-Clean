@@ -6,7 +6,16 @@
 # VERSION lives in `spaceclean` (install.sh reads it from there); these functions
 # read it at call time, so this file must be sourced after it is set.
 
-declare -F mole_tr > /dev/null 2>&1 || source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../core/i18n.sh" 2> /dev/null || { mole_tr() { printf '%s' "$1"; }; mole_t() { local f="${1//\\/\\\\}"; shift; printf -- "$f" "$@"; }; } # shellcheck disable=SC2059 # i18n: mole_tr/mole_t, English fallback when sourced without its directory
+# i18n: mole_tr/mole_t, with an English fallback when sourced without its directory
+declare -F mole_tr > /dev/null 2>&1 || source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../core/i18n.sh" 2> /dev/null || {
+    mole_tr() { printf '%s' "$1"; }
+    mole_t() {
+        local f="${1//\\/\\\\}"
+        shift
+        # shellcheck disable=SC2059 # the format is the translated message
+        printf -- "$f" "$@"
+    }
+}
 set -euo pipefail
 
 # The `spaceclean` dispatcher assigns VERSION before sourcing this file, so the
@@ -821,7 +830,7 @@ get_install_channel() {
     fi
     case "$channel" in
         nightly | dev | stable) printf '%s\n' "$channel" ;;
-        *) printf "$(mole_tr 'stable\n')" ;;
+        *) printf 'stable\n' ;;
     esac
 }
 
@@ -1187,17 +1196,26 @@ show_version() {
         local commit
         commit=$(get_install_commit)
         if [[ -n "$commit" ]]; then
+            # shellcheck disable=SC2059 # the format is a translated message
             printf "$(mole_tr 'Channel: Nightly (%s)\n')" "$commit" 2> /dev/null || return 0
         else
+            # shellcheck disable=SC2059 # the format is a translated message
             printf "$(mole_tr 'Channel: Nightly\n')" 2> /dev/null || return 0
         fi
     fi
+    # shellcheck disable=SC2059 # the format is a translated message
     printf "$(mole_tr 'macOS: %s\n')" "$os_ver" 2> /dev/null || return 0
+    # shellcheck disable=SC2059 # the format is a translated message
     printf "$(mole_tr 'Architecture: %s\n')" "$arch" 2> /dev/null || return 0
+    # shellcheck disable=SC2059 # the format is a translated message
     printf "$(mole_tr 'Kernel: %s\n')" "$kernel" 2> /dev/null || return 0
+    # shellcheck disable=SC2059 # the format is a translated message
     printf "$(mole_tr 'SIP: %s\n')" "$sip_status" 2> /dev/null || return 0
+    # shellcheck disable=SC2059 # the format is a translated message
     printf "$(mole_tr 'Disk Free: %s\n')" "$disk_free" 2> /dev/null || return 0
+    # shellcheck disable=SC2059 # the format is a translated message
     printf "$(mole_tr 'Install: %s\n')" "$install_method" 2> /dev/null || return 0
+    # shellcheck disable=SC2059 # the format is a translated message
     printf "$(mole_tr 'Shell: %s\n\n')" "${SHELL:-Unknown}" 2> /dev/null || return 0
 }
 
@@ -1261,6 +1279,7 @@ update_mole() (
     if is_nix_install; then
         local review_icon="${ICON_REVIEW:-⊙}"
         log_error "$(mole_tr 'Space-Clean was installed via Nix. Self-update is disabled.')"
+        # shellcheck disable=SC2059 # the format is a translated message
         printf "$(mole_tr '%s To update Space-Clean: nix profile upgrade spaceclean, or update the Space-Clean input in your Nix configuration\n')" "$review_icon"
         exit 1
     fi
@@ -1271,6 +1290,7 @@ update_mole() (
             log_error "$(mole_tr 'Nightly update is only available for script installations. Homebrew installs follow stable releases.')"
             # install.sh exits while Homebrew owns spaceclean; the formula's head
             # builds main, so stay on Homebrew to try it.
+            # shellcheck disable=SC2059 # the format is a translated message
             printf "$(mole_tr '%s To try main: brew uninstall spaceclean && brew install --HEAD spaceclean\n')" "$review_icon"
             exit 1
         fi

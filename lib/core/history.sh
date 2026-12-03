@@ -1,7 +1,16 @@
 #!/bin/bash
 # Space-Clean - History parsing and rendering.
 
-declare -F mole_tr > /dev/null 2>&1 || source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/i18n.sh" 2> /dev/null || { mole_tr() { printf '%s' "$1"; }; mole_t() { local f="${1//\\/\\\\}"; shift; printf -- "$f" "$@"; }; } # shellcheck disable=SC2059 # i18n: mole_tr/mole_t, English fallback when sourced without its directory
+# i18n: mole_tr/mole_t, with an English fallback when sourced without its directory
+declare -F mole_tr > /dev/null 2>&1 || source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/i18n.sh" 2> /dev/null || {
+    mole_tr() { printf '%s' "$1"; }
+    mole_t() {
+        local f="${1//\\/\\\\}"
+        shift
+        # shellcheck disable=SC2059 # the format is the translated message
+        printf -- "$f" "$@"
+    }
+}
 set -euo pipefail
 
 if [[ -n "${MOLE_HISTORY_LOADED:-}" ]]; then
@@ -664,6 +673,7 @@ history_join_counts() {
     [[ "$other" -gt 0 ]] && parts+=("other $other")
 
     if [[ ${#parts[@]} -eq 0 ]]; then
+        # shellcheck disable=SC2059 # the format is a translated message
         printf -v "$result_var" "$(mole_tr 'no file actions')"
         return 0
     fi
@@ -798,12 +808,16 @@ history_render_text() {
 
     # Logs from V1.58.0 and earlier can still hold raw control bytes. Every
     # field read from them is printed escaped; --json keeps the stored value.
+    # shellcheck disable=SC2059 # the format is a translated message
     printf "$(mole_tr '\n%sSpace-Clean History%s\n\n')" "$BLUE" "$NC"
 
     if [[ "$session_count" -eq 0 ]]; then
+        # shellcheck disable=SC2059 # the format is a translated message
         printf "$(mole_tr 'Recent sessions\n')"
+        # shellcheck disable=SC2059 # the format is a translated message
         printf "$(mole_tr '  No operation history yet.\n')"
     else
+        # shellcheck disable=SC2059 # the format is a translated message
         printf "$(mole_tr 'Recent sessions\n')"
         local start=$((session_count - limit))
         [[ "$start" -lt 0 ]] && start=0
@@ -834,14 +848,18 @@ history_render_text() {
                 count_text+=", legacy run attribution uncertain"
             fi
             [[ -z "$ended" ]] && ended="not ended"
+            # shellcheck disable=SC2059 # the format is a translated message
             printf "$(mole_tr '  %-10s %s, %s items, %s\n')" "$command" "$started" "$items" "$size"
+            # shellcheck disable=SC2059 # the format is a translated message
             printf "$(mole_tr '             %s, ended %s\n')" "$count_text" "$ended"
             idx=$((idx - 1))
         done
     fi
 
+    # shellcheck disable=SC2059 # the format is a translated message
     printf "$(mole_tr '\nDeletion audit\n')"
     if [[ "$deletion_count" -eq 0 ]]; then
+        # shellcheck disable=SC2059 # the format is a translated message
         printf "$(mole_tr '  No deletion audit entries yet.\n')"
     else
         local start=$((deletion_count - limit))
@@ -864,6 +882,7 @@ history_render_text() {
         done
     fi
 
+    # shellcheck disable=SC2059 # the format is a translated message
     printf "$(mole_tr '\nLogs\n')"
     printf '  operations: %s\n' "$operations_log"
     printf '  deletions:  %s\n\n' "$deletions_log"

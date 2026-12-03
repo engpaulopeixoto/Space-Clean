@@ -531,6 +531,7 @@ select_installers() {
             scroll_indicator=" ${GRAY}[${current_pos}/${total_items}]${NC}"
         fi
 
+        # shellcheck disable=SC2059 # the format is a translated message
         printf "$(mole_t '%sSelect Installers to Remove%s%%s %s· %s, %s selected%s\n' "${PURPLE_BOLD}" "${NC}" "${GRAY}" "${selected_human}" "${selected_count}" "${NC}")" "$scroll_indicator"
         printf "%s\n" "$clear_line"
 
@@ -556,6 +557,7 @@ select_installers() {
         done
 
         printf "%s\n" "$clear_line"
+        # shellcheck disable=SC2059 # the format is a translated message
         printf "$(mole_t '%%s%s%s%s  |  Space Select  |  Enter Confirm  |  A All  |  I Invert  |  Q Quit%s\n' "${GRAY}" "${ICON_NAV_UP}" "${ICON_NAV_DOWN}" "${NC}")" "$clear_line"
     }
 
@@ -906,10 +908,12 @@ perform_installers() {
             elif mole_rc_timeout_or_signal "$collect_status"; then
                 scan_reason="interrupted"
             fi
+            # shellcheck disable=SC2059 # the format is a translated message
             printf "$(mole_tr '%sInstaller scan %s%s; no files selected')" "$YELLOW" "$scan_reason" "$NC" >&2
             if [[ -n "$INSTALLER_SCAN_FAILURE_PATH" ]]; then
                 printf ' (%s)' "$(installer_display_text "$INSTALLER_SCAN_FAILURE_PATH")" >&2
             fi
+            # shellcheck disable=SC2059 # the format is a translated message
             printf "$(mole_tr '\nCheck that the scan locations are readable and responsive, then retry sc installer.\n')" >&2
             return "$collect_status"
         fi
@@ -930,6 +934,7 @@ perform_installers() {
         done
         printf '\n'
         if [[ "${MOLE_DRY_RUN:-0}" != "1" ]]; then
+            # shellcheck disable=SC2059 # the format is a translated message
             printf "$(mole_tr 'Run sc installer in a terminal to choose files.\n')"
         fi
         return 2

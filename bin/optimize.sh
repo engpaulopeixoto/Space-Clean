@@ -150,6 +150,7 @@ show_system_health() {
         'BEGIN { printf "%.0f %.0f %.0f %.0f %.0f", mu, mt, du, dt, ut }' 2> /dev/null || echo "0 0 0 0 0")
     read -r mem_used mem_total disk_used disk_total uptime <<< "$rounded"
 
+    # shellcheck disable=SC2059 # the format is a translated message
     printf "$(mole_t '%s System  %%s/%%s GB RAM | %%s/%%s GB Disk | Uptime %%sd\n' "${ICON_ADMIN}")" \
         "$mem_used" "$mem_total" "$disk_used" "$disk_total" "$uptime"
 }

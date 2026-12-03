@@ -2118,6 +2118,7 @@ uninstall_list_apps() {
             "$size_display"
     done
 
+    # shellcheck disable=SC2059 # the format is a translated message
     printf "$(mole_tr '\n%d application(s)  |  Remove with: sc uninstall <UNINSTALL NAME>\n\n')" "$total"
     [[ -z "$brew_inventory_dir" ]] || rm -rf -- "$brew_inventory_dir" # SAFE: private read-only Homebrew inventory directory created above
     return 0
@@ -2237,6 +2238,7 @@ main() {
             size_display=$(uninstall_normalize_size_display "$size" "$app_path")
             local last_display
             last_display=$(uninstall_normalize_last_used_display "$last_used")
+            # shellcheck disable=SC2059 # the format is a translated message
             printf "$(mole_tr '%d. %s  %s  |  Last: %s\n')" "$index" "$safe_name" "$size_display" "$last_display"
             ((index++))
         done
@@ -2443,6 +2445,7 @@ main() {
             local padding_needed=$((max_name_display_width - name_display_width))
             local printf_name_width=$((name_byte_count + padding_needed))
 
+            # shellcheck disable=SC2059 # the format is a translated message
             printf "$(mole_tr '%d. %-*s  %*s  |  Last: %s\n')" "$index" "$printf_name_width" "$name_cell" "$max_size_width" "$size_cell" "$last_cell"
             ((index++))
         done
@@ -2463,6 +2466,7 @@ main() {
         local _key=""
         local _pressed=false
         while [[ $_countdown -gt 0 ]]; do
+            # shellcheck disable=SC2059 # the format is a translated message
             printf "$(mole_t '\r%sPress Enter to return to the app list, press q to exit (%%d)%s ' "${GRAY}" "${NC}")" "$_countdown"
             if IFS= read -r -s -n1 -t 1 _key 2> /dev/null; then
                 _pressed=true

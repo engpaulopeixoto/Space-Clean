@@ -2,7 +2,16 @@
 # Space-Clean - File Operations
 # Safe file and directory manipulation with validation
 
-declare -F mole_tr > /dev/null 2>&1 || source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/i18n.sh" 2> /dev/null || { mole_tr() { printf '%s' "$1"; }; mole_t() { local f="${1//\\/\\\\}"; shift; printf -- "$f" "$@"; }; } # shellcheck disable=SC2059 # i18n: mole_tr/mole_t, English fallback when sourced without its directory
+# i18n: mole_tr/mole_t, with an English fallback when sourced without its directory
+declare -F mole_tr > /dev/null 2>&1 || source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/i18n.sh" 2> /dev/null || {
+    mole_tr() { printf '%s' "$1"; }
+    mole_t() {
+        local f="${1//\\/\\\\}"
+        shift
+        # shellcheck disable=SC2059 # the format is the translated message
+        printf -- "$f" "$@"
+    }
+}
 set -euo pipefail
 
 # Prevent multiple sourcing
@@ -2459,6 +2468,7 @@ _mole_report_unverified_delete() {
     log_operation "${MOLE_CURRENT_COMMAND:-uninstall}" "SKIPPED" "$path" "$detail"
     _mole_record_uninstall_refusal "$path" "$refusal_reason"
     if [[ "${_MOLE_UNINSTALL_REFUSALS_ACTIVE:-0}" != 1 ]]; then
+        # shellcheck disable=SC2059 # the format is a translated message
         printf "$(mole_tr 'Kept %s: %s\n')" "$path" "$explanation" >&2
     fi
 }
@@ -2502,6 +2512,7 @@ mole_delete() {
             if [[ -z "${_MOLE_INVALID_MODE_WARNED:-}" ]]; then
                 _MOLE_INVALID_MODE_WARNED=1
                 export _MOLE_INVALID_MODE_WARNED
+                # shellcheck disable=SC2059 # the format is a translated message
                 printf "$(mole_tr 'Error: invalid MOLE_DELETE_MODE: %s (expected "permanent" or "trash")\n')" "$mode" >&2
             fi
             return 1
@@ -2697,6 +2708,7 @@ mole_delete() {
                 _MOLE_PRIVACY_DENIED_WARNED=1
                 export _MOLE_PRIVACY_DENIED_WARNED
                 declare -F stop_inline_spinner > /dev/null && stop_inline_spinner
+                # shellcheck disable=SC2059 # the format is a translated message
                 printf "$(mole_tr 'Error: macOS denied Trash access. Try moving the item to Trash in Finder. Run with --debug for details.\n')" >&2
             fi
             debug_log "macOS privacy permission denied while moving to Trash: $path"
@@ -2725,6 +2737,7 @@ mole_delete() {
             _MOLE_TRASH_UNAVAILABLE_WARNED=1
             export _MOLE_TRASH_UNAVAILABLE_WARNED
             declare -F stop_inline_spinner > /dev/null && stop_inline_spinner
+            # shellcheck disable=SC2059 # the format is a translated message
             printf "$(mole_tr 'Error: Trash unavailable; refusing permanent delete. Use --permanent to delete immediately.\n')" >&2
         fi
         debug_log "Trash move failed, refusing permanent delete: $path"

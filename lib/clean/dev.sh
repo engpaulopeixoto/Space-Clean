@@ -1,6 +1,15 @@
 #!/bin/bash
 # Developer Tools Cleanup Module
-declare -F mole_tr > /dev/null 2>&1 || source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../core/i18n.sh" 2> /dev/null || { mole_tr() { printf '%s' "$1"; }; mole_t() { local f="${1//\\/\\\\}"; shift; printf -- "$f" "$@"; }; } # shellcheck disable=SC2059 # i18n: mole_tr/mole_t, English fallback when sourced without its directory
+# i18n: mole_tr/mole_t, with an English fallback when sourced without its directory
+declare -F mole_tr > /dev/null 2>&1 || source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../core/i18n.sh" 2> /dev/null || {
+    mole_tr() { printf '%s' "$1"; }
+    mole_t() {
+        local f="${1//\\/\\\\}"
+        shift
+        # shellcheck disable=SC2059 # the format is the translated message
+        printf -- "$f" "$@"
+    }
+}
 set -euo pipefail
 
 # Owner commands follow configured roots, so lexical policy alone cannot
@@ -3226,8 +3235,10 @@ check_orphaned_simulator_runtimes() {
         if [[ "${_MOLE_SIMCTL_NEEDS_DEVELOPER_DIR:-false}" == "true" && -n "${_MOLE_SIMCTL_DEVELOPER_DIR:-}" ]]; then
             printf -v command_hint 'env DEVELOPER_DIR=%q xcrun simctl runtime delete %q' "$_MOLE_SIMCTL_DEVELOPER_DIR" "$id"
         else
+            # shellcheck disable=SC2059 # the format is a translated message
             printf -v command_hint "$(mole_tr 'xcrun simctl runtime delete %q')" "$id"
         fi
+        # shellcheck disable=SC2059 # the format is a translated message
         printf "$(mole_tr '  %s%s%s Orphaned simulator runtime · %s %s%s%s · no devices · remove with %s%s%s\n')" "$GRAY" "$ICON_REVIEW" "$NC" "$platform" "$version" "$build_note" "$size_note" "$GRAY" "$command_hint" "$NC"
         note_activity
     done < <(_simctl_orphan_runtime_rows "$device_json" "$runtime_json")

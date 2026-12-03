@@ -2,7 +2,16 @@
 # Space-Clean self-removal: Homebrew formula, manual binaries, config and cache.
 # Extracted from the `spaceclean` dispatcher, which now only routes.
 
-declare -F mole_tr > /dev/null 2>&1 || source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../core/i18n.sh" 2> /dev/null || { mole_tr() { printf '%s' "$1"; }; mole_t() { local f="${1//\\/\\\\}"; shift; printf -- "$f" "$@"; }; } # shellcheck disable=SC2059 # i18n: mole_tr/mole_t, English fallback when sourced without its directory
+# i18n: mole_tr/mole_t, with an English fallback when sourced without its directory
+declare -F mole_tr > /dev/null 2>&1 || source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../core/i18n.sh" 2> /dev/null || {
+    mole_tr() { printf '%s' "$1"; }
+    mole_t() {
+        local f="${1//\\/\\\\}"
+        shift
+        # shellcheck disable=SC2059 # the format is the translated message
+        printf -- "$f" "$@"
+    }
+}
 set -euo pipefail
 
 if [[ -n "${MOLE_MANAGE_REMOVE_LOADED:-}" ]]; then
@@ -153,6 +162,7 @@ remove_mole() {
     if declare -f is_nix_install > /dev/null 2>&1 && is_nix_install; then
         local review_icon="${ICON_REVIEW:-⊙}"
         log_error "$(mole_tr 'Space-Clean was installed via Nix. Self-removal is disabled.')"
+        # shellcheck disable=SC2059 # the format is a translated message
         printf "$(mole_tr '%s To remove Space-Clean: nix profile remove spaceclean or remove from your Nix configuration\n')" "$review_icon"
         exit 1
     fi

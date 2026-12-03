@@ -513,6 +513,7 @@ print_slim_list() {
         printf '  %s\n' "$(slim_display_row "${SLIM_APP_NAMES[i]}" "${SLIM_APP_BYTES[i]}" "$name_width")"
         total=$((total + SLIM_APP_BYTES[i]))
     done
+    # shellcheck disable=SC2059 # the format is a translated message
     printf "$(mole_tr '\n%s apps, %s of Intel code\n')" "${#SLIM_APP_PATHS[@]}" "$(bytes_to_human "$total")"
 }
 
@@ -831,6 +832,7 @@ show_slim_summary() {
 
 slim_preflight() {
     if ! slim_host_is_apple_silicon; then
+        # shellcheck disable=SC2059 # the format is a translated message
         printf "$(mole_tr 'sc slim needs an Apple Silicon Mac; on an Intel Mac the Intel code is the code that runs.\n')" >&2
         return "$SLIM_EXIT_UNSUPPORTED"
     fi
@@ -880,6 +882,7 @@ main() {
     if [[ "${MOLE_DRY_RUN:-0}" == "1" || ! -t 0 || ! -t 1 ]]; then
         print_slim_list
         if [[ "${MOLE_DRY_RUN:-0}" != "1" ]]; then
+            # shellcheck disable=SC2059 # the format is a translated message
             printf "$(mole_tr 'Run sc slim in a terminal to choose apps.\n')"
         fi
         return 0

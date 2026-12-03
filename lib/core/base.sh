@@ -2,7 +2,16 @@
 # Space-Clean - Base Definitions and Utilities
 # Core definitions, constants, and basic utility functions used by all modules
 
-declare -F mole_tr > /dev/null 2>&1 || source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/i18n.sh" 2> /dev/null || { mole_tr() { printf '%s' "$1"; }; mole_t() { local f="${1//\\/\\\\}"; shift; printf -- "$f" "$@"; }; } # shellcheck disable=SC2059 # i18n: mole_tr/mole_t, English fallback when sourced without its directory
+# i18n: mole_tr/mole_t, with an English fallback when sourced without its directory
+declare -F mole_tr > /dev/null 2>&1 || source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/i18n.sh" 2> /dev/null || {
+    mole_tr() { printf '%s' "$1"; }
+    mole_t() {
+        local f="${1//\\/\\\\}"
+        shift
+        # shellcheck disable=SC2059 # the format is the translated message
+        printf -- "$f" "$@"
+    }
+}
 set -euo pipefail
 
 # Prevent multiple sourcing
@@ -405,19 +414,27 @@ mole_report_unreadable_whitelist() {
     local file="$1" label="${2:-whitelist}" reason="${3:-file}"
     case "$reason" in
         directory)
+            # shellcheck disable=SC2059 # the format is a translated message
             printf "$(mole_tr 'Cannot access your %s directory: %s\n')" "$label" "${file//[[:cntrl:]]/?}" >&2
+            # shellcheck disable=SC2059 # the format is a translated message
             printf "$(mole_tr '  Space-Clean stops so nothing you protected is cleaned by mistake. Run: chmod u+rx %q\n')" "$file" >&2
             ;;
         invalid)
+            # shellcheck disable=SC2059 # the format is a translated message
             printf "$(mole_tr 'Cannot read your %s: invalid path or broken link: %s\n')" "$label" "${file//[[:cntrl:]]/?}" >&2
+            # shellcheck disable=SC2059 # the format is a translated message
             printf "$(mole_tr '  Space-Clean stops so nothing you protected is cleaned by mistake. Restore this path or its link target before retrying.\n')" >&2
             ;;
         unknown)
+            # shellcheck disable=SC2059 # the format is a translated message
             printf "$(mole_tr 'Cannot inspect your %s path: %s\n')" "$label" "${file//[[:cntrl:]]/?}" >&2
+            # shellcheck disable=SC2059 # the format is a translated message
             printf "$(mole_tr '  Space-Clean stops because absence could not be verified. Check access to this path before retrying.\n')" >&2
             ;;
         *)
+            # shellcheck disable=SC2059 # the format is a translated message
             printf "$(mole_tr 'Cannot read your %s: %s\n')" "$label" "${file//[[:cntrl:]]/?}" >&2
+            # shellcheck disable=SC2059 # the format is a translated message
             printf "$(mole_tr '  Space-Clean stops so nothing you protected is cleaned by mistake. Run: chmod u+r %q\n')" "$file" >&2
             ;;
     esac
@@ -431,7 +448,9 @@ mole_report_unreadable_whitelist() {
 mole_whitelist_file_state() {
     local file="$1" label="${2:-whitelist}" problem="" probe_rc=0
     if [[ ! -x /usr/bin/perl ]]; then
+        # shellcheck disable=SC2059 # the format is a translated message
         printf "$(mole_tr 'Cannot inspect your %s: the system Perl runtime is unavailable.\n')" "$label" >&2
+        # shellcheck disable=SC2059 # the format is a translated message
         printf "$(mole_tr '  Space-Clean stops so nothing you protected is cleaned by mistake. Restore /usr/bin/perl before retrying.\n')" >&2
         return 2
     fi
@@ -1298,6 +1317,7 @@ mole_join_names() {
     local count=$#
     [[ $count -gt 0 ]] || return 0
     if [[ $count -gt 4 ]]; then
+        # shellcheck disable=SC2059 # the format is a translated message
         printf "$(mole_tr '%s, %s, %s and %s more')" "$1" "$2" "$3" "$((count - 3))"
         return 0
     fi

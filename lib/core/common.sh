@@ -2,7 +2,16 @@
 # Space-Clean - Common Functions Library
 # Main entry point that loads all core modules
 
-declare -F mole_tr > /dev/null 2>&1 || source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/i18n.sh" 2> /dev/null || { mole_tr() { printf '%s' "$1"; }; mole_t() { local f="${1//\\/\\\\}"; shift; printf -- "$f" "$@"; }; } # shellcheck disable=SC2059 # i18n: mole_tr/mole_t, English fallback when sourced without its directory
+# i18n: mole_tr/mole_t, with an English fallback when sourced without its directory
+declare -F mole_tr > /dev/null 2>&1 || source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/i18n.sh" 2> /dev/null || {
+    mole_tr() { printf '%s' "$1"; }
+    mole_t() {
+        local f="${1//\\/\\\\}"
+        shift
+        # shellcheck disable=SC2059 # the format is the translated message
+        printf -- "$f" "$@"
+    }
+}
 set -euo pipefail
 
 # Prevent multiple sourcing
@@ -139,6 +148,7 @@ _mole_repair_stale_brew_entries() {
         echo -e "$(mole_t '%s%s%s Repaired stale launcher, now pointing at the current Homebrew install' "${GREEN}" "${ICON_SUCCESS}" "${NC}")"
     else
         log_warning "$(mole_tr 'Launcher still points at a removed Homebrew version')"
+        # shellcheck disable=SC2059 # the format is a translated message
         printf "$(mole_tr 'Run: brew link --overwrite spaceclean\n')" >&2
     fi
 }
@@ -178,6 +188,7 @@ mole_print_release_highlights() {
         /usr/bin/plutil -extract body raw -o - - 2> /dev/null) || return 0
     titles=$(mole_release_highlight_titles "$body" 4)
     [[ -n "$titles" ]] || return 0
+    # shellcheck disable=SC2059 # the format is a translated message
     printf "$(mole_tr 'What'\''s new in %s\n')" "$version"
     while IFS= read -r title; do
         printf '  %s %s\n' "$ICON_LIST" "$title"
@@ -253,6 +264,7 @@ update_via_homebrew() {
         if [[ -n "$upgrade_output" ]]; then
             printf '%s\n' "$upgrade_output" >&2
         else
+            # shellcheck disable=SC2059 # the format is a translated message
             printf "$(mole_tr 'brew upgrade spaceclean exited with status %s\n')" "$upgrade_status" >&2
         fi
         return 1

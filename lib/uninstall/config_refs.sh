@@ -1,7 +1,16 @@
 #!/bin/bash
 # Read-only hints for configuration paths that refer to this completed removal.
 # Never print configuration contents: they can contain credentials on the same line.
-declare -F mole_tr > /dev/null 2>&1 || source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../core/i18n.sh" 2> /dev/null || { mole_tr() { printf '%s' "$1"; }; mole_t() { local f="${1//\\/\\\\}"; shift; printf -- "$f" "$@"; }; } # shellcheck disable=SC2059 # i18n: mole_tr/mole_t, English fallback when sourced without its directory
+# i18n: mole_tr/mole_t, with an English fallback when sourced without its directory
+declare -F mole_tr > /dev/null 2>&1 || source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../core/i18n.sh" 2> /dev/null || {
+    mole_tr() { printf '%s' "$1"; }
+    mole_t() {
+        local f="${1//\\/\\\\}"
+        shift
+        # shellcheck disable=SC2059 # the format is the translated message
+        printf -- "$f" "$@"
+    }
+}
 _uninstall_scan_configuration_references() {
     run_with_timeout "$MOLE_TIMEOUT_SHORT_QUERY_SEC" /usr/bin/perl - "$HOME" "$@" << 'PERL'
 use strict;
@@ -64,6 +73,7 @@ uninstall_configuration_references() {
     mentions=$(_uninstall_scan_configuration_references "$@") || rc=$?
     mole_rc_signal "$rc" && return "$rc"
     [[ $rc -eq 0 && -n "$mentions" ]] || return 0
+    # shellcheck disable=SC2059 # the format is a translated message
     printf "$(mole_tr '\nConfiguration references kept (review manually):\n%s\n')" "$mentions"
 }
 

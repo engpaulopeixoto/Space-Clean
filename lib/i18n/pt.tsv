@@ -1726,7 +1726,6 @@ macOS: %s, %s	macOS: %s, %s
 macOS: %s\n	macOS: %s\n
 master /etc/auto_master	master /etc/auto_master
 mise cache	Cache do mise
-nightly\n	nightly\n
 no bundle identifier	sem identificador de pacote
 no file actions	nenhuma ação de arquivo
 node-gyp build cache	Cache de build do node-gyp
@@ -1785,7 +1784,6 @@ size probe timed out	o cálculo de tamanho excedeu o tempo
 snapshot	snapshot
 snapshots	snapshots
 spaceclean executable not found in %s	executável spaceclean não encontrado em %s
-stable\n	stable\n
 status: collect failed: %v\n	status: falha na coleta: %v\n
 status: collect failed: no metrics collected	status: falha na coleta: nenhuma métrica coletada
 still running	ainda em execução

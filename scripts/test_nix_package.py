@@ -85,8 +85,10 @@ def main():
             stub = stubs / command
             stub.write_text('#!/bin/bash\nprintf "%s\\n" "$0" >> "$MOLE_SMOKE_FORBIDDEN"\nexit 97\n')
             stub.chmod(0o755)
+        # The interface defaults to Portuguese; the assertions below read the
+        # English text, so the smoke test pins the language.
         env = dict(os.environ, HOME=str(home), TERM="xterm-256color",
-                   MOLE_TEST_NO_AUTH="1", MOLE_SMOKE_FORBIDDEN=str(forbidden),
+                   SPACECLEAN_LANG="en", MOLE_TEST_NO_AUTH="1", MOLE_SMOKE_FORBIDDEN=str(forbidden),
                    PATH=f"{stubs}:/usr/bin:/bin:/usr/sbin:/sbin")
         for key in ("MOLE_TEST_MODE", "MOLE_SKIP_MAIN", "MOLE_NIX_INSTALL"):
             env.pop(key, None)
