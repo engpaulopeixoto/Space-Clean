@@ -99,10 +99,12 @@ struct StatusSnapshot: Decodable {
 
     struct Thermal: Decodable {
         let cpuTemp: Double?
+        let batteryTemp: Double?
         let systemPower: Double?
         let adapterPower: Double?
         enum CodingKeys: String, CodingKey {
             case cpuTemp = "cpu_temp"
+            case batteryTemp = "battery_temp"
             case systemPower = "system_power"
             case adapterPower = "adapter_power"
         }
@@ -420,7 +422,7 @@ private struct BigNumber: View {
     }
 }
 
-private struct CoreBars: View {
+struct CoreBars: View {
     let values: [Double]
 
     var body: some View {
@@ -437,7 +439,7 @@ private struct CoreBars: View {
     }
 }
 
-private struct ProgressBar: View {
+struct ProgressBar: View {
     let fraction: Double
     let color: Color
 
@@ -456,7 +458,7 @@ private struct ProgressBar: View {
     }
 }
 
-private struct Sparkline: View {
+struct Sparkline: View {
     let values: [Double]
     let maxValue: Double?
     let color: Color

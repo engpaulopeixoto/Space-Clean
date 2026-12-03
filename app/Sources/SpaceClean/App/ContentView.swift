@@ -8,6 +8,8 @@ struct ContentView: View {
     @State private var optimize = ScanModel()
     @State private var apps = AppsModel()
     @State private var analyze = AnalyzeModel()
+    /// Set by the menu bar panel ("Limpar") to bring a section forward.
+    @AppStorage("requestedSection") private var requestedSection = ""
 
     var body: some View {
         ZStack(alignment: .top) {
@@ -43,6 +45,16 @@ struct ContentView: View {
         }
         .preferredColorScheme(.dark)
         .animation(.easeInOut(duration: 0.25), value: section)
+        .onAppear(perform: takeRequestedSection)
+        .onChange(of: requestedSection) { takeRequestedSection() }
+    }
+}
+
+extension ContentView {
+    fileprivate func takeRequestedSection() {
+        guard let wanted = AppSection(rawValue: requestedSection) else { return }
+        section = wanted
+        requestedSection = ""
     }
 }
 

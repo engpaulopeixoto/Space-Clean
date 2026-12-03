@@ -16,16 +16,33 @@ struct SpaceCleanApp: App {
     }
 
     var body: some Scene {
-        WindowGroup("Space-Clean") {
-            ContentView()
-                .environment(engine)
-                .environment(permissions)
-                .frame(minWidth: 1040, minHeight: 680)
+        WindowGroup("Space-Clean", id: "main") {
+            Group {
+                // Development: SPACECLEAN_SECTION=menubar shows the menu bar
+                // panel in a window, so it can be captured with SPACECLEAN_SNAPSHOT.
+                if ProcessInfo.processInfo.environment["SPACECLEAN_SECTION"] == "menubar" {
+                    MenuBarPanel().fixedSize()
+                } else {
+                    ContentView().frame(minWidth: 1040, minHeight: 680)
+                }
+            }
+            .environment(engine)
+            .environment(permissions)
         }
         .windowStyle(.hiddenTitleBar)
         .commands {
             CommandGroup(replacing: .newItem) {}
         }
+
+        // Live status in the menu bar; the app stays there when the window closes.
+        MenuBarExtra {
+            MenuBarPanel()
+                .environment(engine)
+                .environment(permissions)
+        } label: {
+            Image(nsImage: MenuBarIcon.image)
+        }
+        .menuBarExtraStyle(.window)
     }
 }
 
@@ -43,7 +60,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
-        true
+        false
     }
 }
 
