@@ -493,33 +493,44 @@ private struct Caption: View {
     }
 }
 
-/// Menu bar glyph: the logo's planet and ring as a template image, so macOS
-/// tints it for light and dark menu bars.
+/// Menu bar glyph ("Disco livre"): a disk gauge, most of its ring filled,
+/// with a four-point sparkle inside. Drawn as a template image, so macOS tints
+/// it to match the menu bar in light and dark mode.
 enum MenuBarIcon {
     @MainActor static let image: NSImage = {
-        let size = NSSize(width: 20, height: 16)
-        let image = NSImage(size: size, flipped: false) { rect in
+        let image = NSImage(size: NSSize(width: 18, height: 18), flipped: false) { rect in
             let center = NSPoint(x: rect.midX, y: rect.midY)
+            // Faint full track, then the bold arc over most of it.
+            let track = NSBezierPath()
+            track.appendArc(withCenter: center, radius: 7, startAngle: 0, endAngle: 360)
+            track.lineWidth = 1.2
+            NSColor.black.withAlphaComponent(0.35).setStroke()
+            track.stroke()
+            let arc = NSBezierPath()
+            arc.appendArc(withCenter: center, radius: 7, startAngle: 90, endAngle: -150, clockwise: true)
+            arc.lineWidth = 2.2
+            arc.lineCapStyle = .round
             NSColor.black.setStroke()
+            arc.stroke()
             NSColor.black.setFill()
-            NSBezierPath(ovalIn: NSRect(x: center.x - 5, y: center.y - 5, width: 10, height: 10)).fill()
-            let ring = NSBezierPath(ovalIn: NSRect(x: center.x - 9, y: center.y - 2.6, width: 18, height: 5.2))
-            var transform = AffineTransform()
-            transform.translate(x: center.x, y: center.y)
-            transform.rotate(byDegrees: 18)
-            transform.translate(x: -center.x, y: -center.y)
-            ring.transform(using: transform)
-            ring.lineWidth = 1.6
-            // Cut a gap around the ring so it reads apart from the planet.
-            NSGraphicsContext.current?.compositingOperation = .clear
-            let gap = ring.copy() as! NSBezierPath
-            gap.lineWidth = 3.6
-            gap.stroke()
-            NSGraphicsContext.current?.compositingOperation = .sourceOver
-            ring.stroke()
+            sparkle(center: center, radius: 4.2).fill()
             return true
         }
         image.isTemplate = true
+        image.accessibilityDescription = "Space-Clean"
         return image
     }()
+
+    /// Four-point star with curved sides.
+    private static func sparkle(center c: NSPoint, radius r: CGFloat) -> NSBezierPath {
+        let k = r * 0.28
+        let path = NSBezierPath()
+        path.move(to: NSPoint(x: c.x, y: c.y + r))
+        path.curve(to: NSPoint(x: c.x + r, y: c.y), controlPoint1: NSPoint(x: c.x + k, y: c.y + k), controlPoint2: NSPoint(x: c.x + k, y: c.y + k))
+        path.curve(to: NSPoint(x: c.x, y: c.y - r), controlPoint1: NSPoint(x: c.x + k, y: c.y - k), controlPoint2: NSPoint(x: c.x + k, y: c.y - k))
+        path.curve(to: NSPoint(x: c.x - r, y: c.y), controlPoint1: NSPoint(x: c.x - k, y: c.y - k), controlPoint2: NSPoint(x: c.x - k, y: c.y - k))
+        path.curve(to: NSPoint(x: c.x, y: c.y + r), controlPoint1: NSPoint(x: c.x - k, y: c.y + k), controlPoint2: NSPoint(x: c.x - k, y: c.y + k))
+        path.close()
+        return path
+    }
 }
