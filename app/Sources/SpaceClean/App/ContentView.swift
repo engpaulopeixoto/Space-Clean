@@ -5,6 +5,11 @@ enum AppSection: String, CaseIterable, Identifiable {
 
     var id: String { rawValue }
 
+    /// SPACECLEAN_SECTION=status (etc.) opens on that screen; a development aid.
+    static var initial: AppSection {
+        ProcessInfo.processInfo.environment["SPACECLEAN_SECTION"].flatMap(AppSection.init(rawValue:)) ?? .clean
+    }
+
     var title: String {
         switch self {
         case .clean: "Limpar"
@@ -48,7 +53,7 @@ enum AppSection: String, CaseIterable, Identifiable {
 
 struct ContentView: View {
     @Environment(SCEngine.self) private var engine
-    @State private var selection: AppSection? = .clean
+    @State private var selection: AppSection? = AppSection.initial
 
     var body: some View {
         NavigationSplitView {
@@ -68,8 +73,12 @@ struct ContentView: View {
                     }
                 }
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            // minHeight 0 matters: without it the split view takes the detail's
+            // minimum height (wrapped text at its narrowest width, ~2800 pt),
+            // grows taller than the window and shows only a blank middle.
+            .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
             .background(Brand.background)
+            .navigationSplitViewColumnWidth(min: 560, ideal: 700)
         }
     }
 }

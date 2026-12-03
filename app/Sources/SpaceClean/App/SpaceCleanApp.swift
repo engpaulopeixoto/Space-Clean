@@ -56,7 +56,8 @@ enum WindowSnapshot {
         let bounds = view.bounds
         guard let rep = view.bitmapImageRepForCachingDisplay(in: bounds) else { return }
         view.cacheDisplay(in: bounds, to: rep)
-        let info = "snapshot: windows=\(NSApp.windows.count) frame=\(window.frame) content=\(String(describing: window.contentView))\n"
+        let subviews = window.contentView?.subviews.map { "\(type(of: $0)) \($0.frame)" } ?? []
+        let info = "snapshot: window=\(window.frame) layout=\(window.contentLayoutRect) subviews=\(subviews)\n"
         FileHandle.standardError.write(Data(info.utf8))
         try? rep.representation(using: .png, properties: [:])?.write(to: url)
     }
