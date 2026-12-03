@@ -47,7 +47,7 @@ enum LogoArtwork {
 
         let ring = ringPath()
         let ringStyle = StrokeStyle(lineWidth: 30, lineCap: .round)
-        context.stroke(ring, with: .color(.white.opacity(0.45)), style: ringStyle)
+        context.stroke(ring, with: .color(.white), style: ringStyle)
 
         let planet = Path(ellipseIn: CGRect(x: center.x - 180, y: center.y - 180, width: 360, height: 360))
         context.fill(planet, with: .radialGradient(
@@ -61,9 +61,11 @@ enum LogoArtwork {
             endRadius: 288
         ))
 
-        // The half of the ring below the planet's center passes in front of it.
+        // The near half of the ring passes in front of the planet. Splitting it
+        // along the ring's own tilted axis puts the seam at the ring's tips,
+        // outside the planet, so the stroke never shows a step.
         var front = context
-        front.clip(to: Path(CGRect(x: 0, y: center.y, width: tile, height: tile - center.y)))
+        front.clip(to: Path(CGRect(x: -tile, y: 0, width: tile * 2, height: tile)).applying(ringTransform))
         front.stroke(ring, with: .color(.white), style: ringStyle)
 
         context.fill(sparkle(at: CGPoint(x: 635, y: 220), arm: 70), with: .color(.white))
@@ -72,10 +74,12 @@ enum LogoArtwork {
         context.fill(Path(ellipseIn: CGRect(x: 651, y: 651, width: 18, height: 18)), with: .color(.white.opacity(0.6)))
     }
 
+    /// Ring space (origin at the planet's center, x along the ring) to tile space.
+    private static let ringTransform = CGAffineTransform(rotationAngle: -18 * .pi / 180)
+        .concatenating(CGAffineTransform(translationX: center.x, y: center.y))
+
     private static func ringPath() -> Path {
-        Path(ellipseIn: CGRect(x: -300, y: -92, width: 600, height: 184))
-            .applying(CGAffineTransform(rotationAngle: -18 * .pi / 180))
-            .applying(CGAffineTransform(translationX: center.x, y: center.y))
+        Path(ellipseIn: CGRect(x: -300, y: -92, width: 600, height: 184)).applying(ringTransform)
     }
 
     /// Four-pointed star whose curved sides bend through points near its center.
