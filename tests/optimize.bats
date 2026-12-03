@@ -2017,6 +2017,8 @@ EOF
 
 	run env LC_ALL="$comma_locale" LANG="$comma_locale" PROJECT_ROOT="$PROJECT_ROOT" /bin/bash --noprofile --norc <<'EOF'
 set -euo pipefail
+# The extracted function prints through mole_t, so load the i18n helpers too.
+source "$PROJECT_ROOT/lib/core/i18n.sh"
 eval "$(sed -n '/^json_get_value()/,/^}$/p' "$PROJECT_ROOT/bin/optimize.sh")"
 eval "$(sed -n '/^show_system_health()/,/^}$/p' "$PROJECT_ROOT/bin/optimize.sh")"
 ICON_ADMIN="*"
