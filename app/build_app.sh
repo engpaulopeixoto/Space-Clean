@@ -1,6 +1,7 @@
 #!/bin/bash
 # Builds "Space-Clean.app" from this Swift package.
 # usage: app/build_app.sh            -> app/build/Space-Clean.app
+#        app/build_app.sh --install  -> also copies it to /Applications
 set -euo pipefail
 
 APP_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -70,3 +71,11 @@ rm -rf "$OUT" # SAFE: build output this script owns
 mkdir -p "$(dirname "$OUT")"
 ditto "$APP" "$OUT"
 echo "Pronto: $OUT"
+
+if [[ "${1:-}" == "--install" ]]; then
+    DEST="/Applications/Space-Clean.app"
+    osascript -e 'quit app "Space-Clean"' > /dev/null 2>&1 || true
+    rm -rf "$DEST" # SAFE: the copy of this app that --install put there
+    ditto "$APP" "$DEST"
+    echo "Instalado: $DEST"
+fi

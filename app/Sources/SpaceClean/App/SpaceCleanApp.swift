@@ -5,6 +5,7 @@ struct SpaceCleanApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @State private var engine = SCEngine()
     @State private var permissions = Permissions()
+    @State private var toggles = SystemToggles()
 
     init() {
         // `SpaceClean --export-icon <file.png>` renders the app icon and quits;
@@ -28,6 +29,7 @@ struct SpaceCleanApp: App {
             }
             .environment(engine)
             .environment(permissions)
+            .environment(toggles)
         }
         .windowStyle(.hiddenTitleBar)
         .commands {
@@ -39,6 +41,7 @@ struct SpaceCleanApp: App {
             MenuBarPanel()
                 .environment(engine)
                 .environment(permissions)
+                .environment(toggles)
         } label: {
             Image(nsImage: MenuBarIcon.image)
         }

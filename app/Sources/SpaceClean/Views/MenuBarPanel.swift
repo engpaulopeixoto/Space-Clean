@@ -75,6 +75,7 @@ final class MenuBarModel {
 struct MenuBarPanel: View {
     @Environment(SCEngine.self) private var engine
     @Environment(\.openWindow) private var openWindow
+    @Environment(SystemToggles.self) private var toggles
     @State private var model = MenuBarModel()
 
     private let columns = [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)]
@@ -109,7 +110,7 @@ struct MenuBarPanel: View {
         }
         .foregroundStyle(.white)
         .environment(\.colorScheme, .dark)
-        .onAppear { model.start(engine: engine) }
+        .onAppear { model.start(engine: engine); toggles.refresh() }
         .onDisappear { model.stop() }
     }
 
@@ -282,6 +283,23 @@ struct MenuBarPanel: View {
             .padding(.vertical, 8)
             .background(.white.opacity(0.05), in: RoundedRectangle(cornerRadius: 10))
             HStack(spacing: 8) {
+                Button { toggles.setKeepAwake(!toggles.keepAwake) } label: {
+                    Label("Tela ligada", systemImage: toggles.keepAwake ? "sun.max.fill" : "sun.max")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(PanelButtonStyle(active: toggles.keepAwake))
+                .help("Impede a tela e o Mac de dormir até você desligar")
+                Button { toggles.setOpenAtLogin(!toggles.openAtLogin) } label: {
+                    Label("Abrir ao iniciar", systemImage: toggles.openAtLogin ? "checkmark.circle.fill" : "power.circle")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(PanelButtonStyle(active: toggles.openAtLogin))
+                .help("Abre o Space-Clean na barra de menus quando você entra no Mac")
+            }
+            if let error = toggles.loginError {
+                Caption(error)
+            }
+            HStack(spacing: 8) {
                 Button { show(nil) } label: {
                     Label("Abrir o Space-Clean", systemImage: "macwindow")
                 }
@@ -374,14 +392,20 @@ struct MenuBarPanel: View {
 
 private struct PanelButtonStyle: ButtonStyle {
     var prominent = false
+    var active = false
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.system(size: 11.5, weight: .semibold))
             .padding(.horizontal, 10)
             .padding(.vertical, 6)
-            .foregroundStyle(prominent ? Color(hex: 0x0B0D22) : .white.opacity(0.85))
-            .background(prominent ? AnyShapeStyle(.white) : AnyShapeStyle(.white.opacity(0.1)), in: Capsule())
+            .foregroundStyle(prominent ? Color(hex: 0x0B0D22) : active ? Color(hex: 0xF5C26B) : .white.opacity(0.85))
+            .background(
+                prominent ? AnyShapeStyle(.white)
+                    : active ? AnyShapeStyle(Color(hex: 0xF5C26B).opacity(0.18)) : AnyShapeStyle(.white.opacity(0.1)),
+                in: Capsule()
+            )
+            .overlay(Capsule().strokeBorder(active ? Color(hex: 0xF5C26B).opacity(0.5) : .clear))
             .opacity(configuration.isPressed ? 0.7 : 1)
             .contentShape(Capsule())
     }
