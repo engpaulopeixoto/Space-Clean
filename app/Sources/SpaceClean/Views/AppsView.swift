@@ -97,6 +97,9 @@ final class AppsModel {
 struct AppsView: View {
     @Bindable var model: AppsModel
     @Environment(SCEngine.self) private var engine
+    @State private var uninstall = UninstallRunModel()
+    @State private var pendingUninstall: [String] = []
+    @State private var authorizing = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -120,6 +123,16 @@ struct AppsView: View {
         .animation(.spring(duration: 0.3), value: model.selection.isEmpty)
         .task {
             if !model.loaded { await model.load(engine: engine) }
+        }
+        .sheet(isPresented: Binding(get: { uninstall.isActive }, set: { if !$0 { uninstall.close() } })) {
+            UninstallSheet(run: uninstall) {
+                model.selection.removeAll()
+                Task { await model.load(engine: engine) }
+            }
+            .interactiveDismissDisabled()
+        }
+        .sheet(isPresented: $authorizing) {
+            AdminAuthSheet { uninstall.start(engine: engine, apps: pendingUninstall) }
         }
     }
 
@@ -204,6 +217,20 @@ struct AppsView: View {
         }
     }
 
+    /// The CLI may need sudo, and on the app's terminal its password prompt
+    /// would be invisible, so the app asks first when sudo has no session.
+    private func startUninstall(_ names: [String]) {
+        pendingUninstall = names
+        Task {
+            let ready = await Task.detached { AdminAuthSheet.sudoReady() }.value
+            if ready {
+                uninstall.start(engine: engine, apps: names)
+            } else {
+                authorizing = true
+            }
+        }
+    }
+
     private var selectionBar: some View {
         let chosen = model.selected
         let bytes = chosen.reduce(Int64(0)) { $0 + $1.bytes }
@@ -219,7 +246,7 @@ struct AppsView: View {
             Button("Limpar seleção") { model.selection.removeAll() }
                 .buttonStyle(ChipButtonStyle())
             Button {
-                engine.openInTerminal(["uninstall"] + chosen.map(\.app.uninstallName))
+                startUninstall(chosen.map(\.app.uninstallName))
             } label: {
                 Label("Desinstalar", systemImage: "trash")
             }

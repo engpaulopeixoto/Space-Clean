@@ -63,16 +63,38 @@ struct CleanView: View {
 
 struct OptimizeView: View {
     @Bindable var model: ScanModel
+    let run: CleanRunModel
     @Environment(SCEngine.self) private var engine
 
     var body: some View {
+        switch run.phase {
+        case .running:
+            CleanRunningView(run: run, planet: .moon, ring: false, verb: "Otimizando")
+        case .finished:
+            Hero(planet: .moon, ring: false,
+                 title: "Otimização concluída",
+                 message: run.itemsDone > 0 ? "\(run.itemsDone) tarefas feitas. Algumas mudanças aparecem por completo depois de reiniciar os apps." : "As tarefas terminaram.") {
+                Button("Concluir") { run.reset(); model.reset() }
+                    .buttonStyle(PillButtonStyle())
+                    .keyboardShortcut(.defaultAction)
+            }
+        case let .failed(message):
+            FailureView(message: message) { run.reset() }
+        case .idle:
+            preview
+        }
+    }
+
+    private func optimize() { run.start(engine: engine, arguments: ["optimize"]) }
+
+    @ViewBuilder private var preview: some View {
         switch model.phase {
         case .idle:
             Hero(planet: .moon, ring: false,
                  title: "Seu Mac afinado, sem mistério",
                  message: "Atualiza caches do sistema, repara preferências quebradas e reorganiza índices. Tarefas seguras, que você vê antes de rodar.") {
                 VStack(spacing: 10) {
-                    Button("Otimizar") { engine.openInTerminal(["optimize"]) }
+                    Button("Otimizar", action: optimize)
                         .buttonStyle(PillButtonStyle())
                         .keyboardShortcut(.defaultAction)
                     Button("Ver o que será feito") { model.start(engine: engine, command: "optimize") }
@@ -89,13 +111,13 @@ struct OptimizeView: View {
                 Text("em \(model.filledSections.count) grupos")
                     .foregroundStyle(.white.opacity(0.65))
                 VStack(spacing: 10) {
-                    Button("Otimizar agora") { engine.openInTerminal(["optimize"]) }
+                    Button("Otimizar agora", action: optimize)
                         .buttonStyle(PillButtonStyle())
                     Button("Voltar") { model.reset() }
                         .buttonStyle(PillButtonStyle(prominent: false))
                 }
                 .padding(.top, 10)
-                Text("A otimização abre no Terminal, onde o Space-Clean pede a senha de administrador quando precisa.")
+                Text("Roda aqui mesmo. Se alguma tarefa precisar da senha de administrador, o macOS pede numa janela.")
                     .font(.caption)
                     .foregroundStyle(.white.opacity(0.45))
                     .multilineTextAlignment(.center)
@@ -280,37 +302,6 @@ private struct SectionCard: View {
                         .padding(.vertical, 7)
                     }
                     .padding(.bottom, 6)
-                }
-            }
-        }
-    }
-}
-
-/// Shown when the preview skipped the system caches for lack of sudo.
-private struct AdminPreviewCard: View {
-    @Environment(SCEngine.self) private var engine
-    @Environment(Permissions.self) private var permissions
-
-    var body: some View {
-        GlassCard(padding: 14) {
-            VStack(alignment: .leading, spacing: 10) {
-                Label("Caches do sistema ficaram de fora", systemImage: "lock.fill")
-                    .font(.system(size: 13, weight: .semibold))
-                    .foregroundStyle(Color(hex: 0xF5C26B))
-                Text("Eles só podem ser lidos com a senha de administrador. A prévia completa abre no Terminal, pede a senha uma vez e não apaga nada.")
-                    .font(.system(size: 11.5))
-                    .foregroundStyle(.white.opacity(0.65))
-                    .fixedSize(horizontal: false, vertical: true)
-                HStack(spacing: 8) {
-                    Button("Prévia completa") {
-                        engine.openInTerminal(["clean", "--dry-run"], authenticateFirst: true)
-                    }
-                    .buttonStyle(ChipButtonStyle(active: true))
-                    if !permissions.touchIDForSudo {
-                        Button("Usar Touch ID") { engine.openInTerminal(["touchid"]) }
-                            .buttonStyle(ChipButtonStyle())
-                            .help("Troca a senha do sudo pela digital, neste Mac")
-                    }
                 }
             }
         }

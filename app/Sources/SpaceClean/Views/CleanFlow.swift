@@ -88,6 +88,12 @@ final class CleanRunModel {
     }
 
     func start(engine: SCEngine, skip: [String]) {
+        let env = skip.isEmpty ? [:] : ["SPACECLEAN_CLEAN_SKIP": skip.joined(separator: ",")]
+        start(engine: engine, arguments: ["clean"], environment: env)
+    }
+
+    /// Any command that runs on its own once started (`clean`, `optimize`).
+    func start(engine: SCEngine, arguments: [String], environment env: [String: String] = [:]) {
         phase = .running
         section = nil
         lastItem = nil
@@ -95,10 +101,9 @@ final class CleanRunModel {
         removedBytes = nil
         freeBefore = DiskSpace.free()
         freeAfter = nil
-        let env = skip.isEmpty ? [:] : ["SPACECLEAN_CLEAN_SKIP": skip.joined(separator: ",")]
         task = Task {
             do {
-                for try await line in engine.stream(["clean"], environment: env) {
+                for try await line in engine.stream(arguments, environment: env) {
                     consume(line)
                 }
                 freeAfter = DiskSpace.free()
@@ -444,6 +449,19 @@ struct AdminAuthSheet: View {
         }
     }
 
+    /// True when sudo already has a session (no password needed now).
+    nonisolated static func sudoReady() -> Bool {
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: "/usr/bin/sudo")
+        process.arguments = ["-n", "true"]
+        process.standardInput = FileHandle.nullDevice
+        process.standardOutput = FileHandle.nullDevice
+        process.standardError = FileHandle.nullDevice
+        guard (try? process.run()) != nil else { return false }
+        process.waitUntilExit()
+        return process.terminationStatus == 0
+    }
+
     nonisolated static func sudoValidate(_ secret: String) -> Bool {
         let process = Process()
         process.executableURL = URL(fileURLWithPath: "/usr/bin/sudo")
@@ -467,16 +485,19 @@ struct AdminAuthSheet: View {
 /// The run in progress: the planet turns and the current step shows below.
 struct CleanRunningView: View {
     let run: CleanRunModel
+    var planet: PlanetStyle = .ocean
+    var ring = true
+    var verb = "Limpando"
 
     var body: some View {
         VStack(spacing: 0) {
             Spacer()
             ZStack {
-                PlanetView(style: .ocean, size: 380, ring: true)
-                OrbitingMoon(radius: 170)
+                PlanetView(style: planet, size: ring ? 380 : 280, ring: ring)
+                OrbitingMoon(radius: ring ? 170 : 150)
             }
             .frame(height: 300)
-            Text("Limpando" + (run.section.map { " · \($0)" } ?? "..."))
+            Text(verb + (run.section.map { " · \($0)" } ?? "..."))
                 .font(.system(size: 24, weight: .bold))
                 .padding(.top, 10)
                 .contentTransition(.opacity)
