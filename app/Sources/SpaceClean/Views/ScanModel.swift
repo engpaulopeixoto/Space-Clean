@@ -41,6 +41,8 @@ final class ScanModel {
     private var task: Task<Void, Never>?
 
     var current: String? { sections.last?.name }
+    /// The CLI said part of the preview needs sudo (the system caches).
+    var needsAdmin: Bool { notes.contains { $0.contains("sudo") } }
     var filledSections: [ScanSection] { sections.filter { !$0.items.isEmpty } }
     var totalBytes: Int64 { sections.reduce(0) { $0 + $1.bytes } }
     var itemCount: Int { sections.reduce(0) { $0 + $1.items.count } }
@@ -121,7 +123,7 @@ final class ScanModel {
         if let regex = ByteParse.regex {
             s = regex.stringByReplacingMatches(in: s, range: NSRange(s.startIndex..., in: s), withTemplate: "")
         }
-        for (from, to) in [("prévia", ""), ("liberaria", ""), (" items", " itens"), ("seria limpo", "será limpo")] {
+        for (from, to) in [("prévia", ""), ("liberaria", ""), (" items", " itens"), ("seria limpo", "será limpo"), ("seria esvaziada", "será esvaziada")] {
             s = s.replacingOccurrences(of: from, with: to)
         }
         return s.trimmingCharacters(in: CharacterSet(charactersIn: " ,"))

@@ -95,6 +95,7 @@ private struct LogoMenu: View {
         Menu {
             Button("Histórico de limpezas") { engine.openInTerminal(["history"]) }
             Button("Abrir o Space-Clean no Terminal") { engine.openInTerminal([]) }
+            Button("Usar Touch ID no lugar da senha") { engine.openInTerminal(["touchid"]) }
             Divider()
             Button("Buscar atualizações") { engine.openInTerminal(["update"]) }
             Button("Sobre o Space-Clean") {

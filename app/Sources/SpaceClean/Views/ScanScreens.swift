@@ -47,6 +47,10 @@ struct CleanView: View {
                     .foregroundStyle(.white.opacity(0.45))
                     .multilineTextAlignment(.center)
                     .padding(.top, 4)
+                if model.needsAdmin {
+                    AdminPreviewCard()
+                        .padding(.top, 14)
+                }
             }
         case let .failed(message):
             FailureView(message: message) { model.start(engine: engine, command: "clean") }
@@ -195,14 +199,6 @@ private struct ResultsLayout<Summary: View>: View {
         HStack(alignment: .top, spacing: 26) {
             VStack(spacing: 6) {
                 summary
-                if !model.notes.isEmpty {
-                    ForEach(model.notes, id: \.self) { note in
-                        Label(note, systemImage: "info.circle")
-                            .font(.caption)
-                            .foregroundStyle(Color(hex: 0xF5C26B))
-                            .padding(.top, 8)
-                    }
-                }
                 Spacer(minLength: 0)
             }
             .frame(width: 300)
@@ -283,6 +279,34 @@ private struct SectionCard: View {
                         .padding(.vertical, 7)
                     }
                     .padding(.bottom, 6)
+                }
+            }
+        }
+    }
+}
+
+/// Shown when the preview skipped the system caches for lack of sudo.
+private struct AdminPreviewCard: View {
+    @Environment(SCEngine.self) private var engine
+
+    var body: some View {
+        GlassCard(padding: 14) {
+            VStack(alignment: .leading, spacing: 10) {
+                Label("Caches do sistema ficaram de fora", systemImage: "lock.fill")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(Color(hex: 0xF5C26B))
+                Text("Eles só podem ser lidos com a senha de administrador. A prévia completa abre no Terminal, pede a senha uma vez e não apaga nada.")
+                    .font(.system(size: 11.5))
+                    .foregroundStyle(.white.opacity(0.65))
+                    .fixedSize(horizontal: false, vertical: true)
+                HStack(spacing: 8) {
+                    Button("Prévia completa") {
+                        engine.openInTerminal(["clean", "--dry-run"], authenticateFirst: true)
+                    }
+                    .buttonStyle(ChipButtonStyle(active: true))
+                    Button("Usar Touch ID") { engine.openInTerminal(["touchid"]) }
+                        .buttonStyle(ChipButtonStyle())
+                        .help("Troca a senha do sudo pela digital, neste Mac")
                 }
             }
         }

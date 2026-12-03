@@ -136,14 +136,20 @@ final class SCEngine {
     }
 
     /// Opens Terminal with the command, so the CLI can ask for confirmation
-    /// and for the password itself.
-    func openInTerminal(_ arguments: [String]) {
+    /// and for the password itself. With `authenticateFirst`, sudo asks for the
+    /// password (or Touch ID) up front, and the command then reuses that
+    /// session in the same Terminal window, as the CLI suggests for a full
+    /// preview. Nothing is granted beyond sudo's usual few minutes.
+    func openInTerminal(_ arguments: [String], authenticateFirst: Bool = false) {
         guard let url = executableURL else { return }
         let quoted = ([url.path] + arguments).map(Self.shellQuote).joined(separator: " ")
+        let run = authenticateFirst
+            ? "echo 'O Space-Clean precisa da senha de administrador para ver os caches do sistema.'\nsudo -v && \(quoted)"
+            : quoted
         let script = """
         #!/bin/bash
         clear
-        \(quoted)
+        \(run)
         echo
         read -r -p "Pressione Enter para fechar esta janela... " _
         """
