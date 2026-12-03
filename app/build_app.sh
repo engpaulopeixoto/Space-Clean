@@ -46,6 +46,9 @@ cat > "$OUT/Contents/Info.plist" << 'PLIST'
 </dict>
 </plist>
 PLIST
-# Ad-hoc signature so macOS runs the local build.
+# Ad-hoc signature so macOS runs the local build. Extended attributes first:
+# a folder synced by iCloud Drive (Documents, Desktop) tags every file, and
+# codesign refuses a bundle that carries "resource fork, Finder information".
+xattr -cr "$OUT"
 codesign --force --sign - "$OUT" > /dev/null
 echo "Pronto: $OUT"
