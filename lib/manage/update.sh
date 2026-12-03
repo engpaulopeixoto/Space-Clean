@@ -587,7 +587,7 @@ get_latest_version() {
     location=$(curl -fsSLI --connect-timeout "${MOLE_LOOKUP_CONNECT_TIMEOUT:-2}" --max-time "${MOLE_LOOKUP_MAX_TIME:-3}" -o /dev/null -w '%{url_effective}' \
         "https://github.com/engpaulopeixoto/Space-Clean/releases/latest" 2> /dev/null || true)
     case "$location" in
-        https://github.com/tw93/[Mm]ole/releases/tag/[Vv]*) version="${location##*/}" ;;
+        https://github.com/engpaulopeixoto/[Ss]pace-[Cc]lean/releases/tag/[Vv]*) version="${location##*/}" ;;
         *) return 0 ;;
     esac
     version="${version#[Vv]}"
