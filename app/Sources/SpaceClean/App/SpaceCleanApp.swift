@@ -24,9 +24,40 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.regular)
         NSApp.activate(ignoringOtherApps: true)
+        WindowSnapshot.scheduleIfRequested()
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
         true
+    }
+}
+
+/// Development aid: SPACECLEAN_SNAPSHOT=/path/shot.png saves a picture of the
+/// app's own window a few seconds after launch (no screen-recording permission
+/// is needed for an app's own window). SPACECLEAN_SNAPSHOT_QUIT=1 then quits.
+enum WindowSnapshot {
+    static func scheduleIfRequested() {
+        let env = ProcessInfo.processInfo.environment
+        guard let path = env["SPACECLEAN_SNAPSHOT"], !path.isEmpty else { return }
+        let delay = Double(env["SPACECLEAN_SNAPSHOT_DELAY"] ?? "") ?? 4
+        DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
+            save(to: URL(fileURLWithPath: path))
+            if env["SPACECLEAN_SNAPSHOT_QUIT"] == "1" { NSApp.terminate(nil) }
+        }
+    }
+
+    static func save(to url: URL) {
+        guard let window = NSApp.windows.first(where: { $0.isVisible }),
+              let view = window.contentView?.superview ?? window.contentView
+        else {
+            FileHandle.standardError.write(Data("snapshot: no visible window\n".utf8))
+            return
+        }
+        let bounds = view.bounds
+        guard let rep = view.bitmapImageRepForCachingDisplay(in: bounds) else { return }
+        view.cacheDisplay(in: bounds, to: rep)
+        let info = "snapshot: windows=\(NSApp.windows.count) frame=\(window.frame) content=\(String(describing: window.contentView))\n"
+        FileHandle.standardError.write(Data(info.utf8))
+        try? rep.representation(using: .png, properties: [:])?.write(to: url)
     }
 }
