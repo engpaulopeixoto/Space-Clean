@@ -106,7 +106,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 try? await Task.sleep(for: .seconds(1))
                 FileHandle.standardError.write(Data((organizer.debugDescription() + "\n").utf8))
                 organizer.collapse()
-                try? await Task.sleep(for: .seconds(4))
+                try? await Task.sleep(for: .seconds(6))
                 FileHandle.standardError.write(Data((organizer.debugDescription() + "\n").utf8))
                 organizer.expand()
                 try? await Task.sleep(for: .seconds(1))

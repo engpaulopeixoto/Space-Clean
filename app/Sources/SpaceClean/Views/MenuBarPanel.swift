@@ -345,8 +345,8 @@ struct MenuBarPanel: View {
             }
             if organizer.enabled {
                 Text(organizer.misplaced
-                    ? "O separador está à direita da seta. Segure ⌘ e arraste-o para a esquerda dela."
-                    : "Segure ⌘ e arraste para a esquerda do separador ⏐ os ícones que quer esconder. A seta mostra e oculta.")
+                    ? "O separador estava à direita da seta; os dois voltaram ao lugar. Clique na seta de novo."
+                    : "Ao ocultar, somem os ícones à esquerda do separador ⏐. Segure ⌘ e arraste para a direita dele os que devem ficar sempre à vista. A seta mostra e oculta.")
                     .font(.system(size: 10.5))
                     .foregroundStyle(organizer.misplaced ? Color(hex: 0xF5C26B) : .white.opacity(0.55))
                     .fixedSize(horizontal: false, vertical: true)
