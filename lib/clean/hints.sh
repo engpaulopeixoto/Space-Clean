@@ -1,7 +1,16 @@
 #!/bin/bash
 # Hint notices used by `sc clean` (non-destructive guidance only).
 
-declare -F mole_tr > /dev/null 2>&1 || source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../core/i18n.sh" 2> /dev/null || { mole_tr() { printf '%s' "$1"; }; mole_t() { local f="${1//\\/\\\\}"; shift; printf -- "$f" "$@"; }; } # shellcheck disable=SC2059 # i18n: mole_tr/mole_t, English fallback when sourced without its directory
+# i18n: mole_tr/mole_t, with an English fallback when sourced without its directory
+declare -F mole_tr > /dev/null 2>&1 || source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../core/i18n.sh" 2> /dev/null || {
+    mole_tr() { printf '%s' "$1"; }
+    mole_t() {
+        local f="${1//\\/\\\\}"
+        shift
+        # shellcheck disable=SC2059 # the format is the translated message
+        printf -- "$f" "$@"
+    }
+}
 set -euo pipefail
 
 mole_hints_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

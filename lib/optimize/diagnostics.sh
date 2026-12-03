@@ -1,7 +1,16 @@
 #!/bin/bash
 # Optimize performance diagnosis helpers.
 
-declare -F mole_tr > /dev/null 2>&1 || source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../core/i18n.sh" 2> /dev/null || { mole_tr() { printf '%s' "$1"; }; mole_t() { local f="${1//\\/\\\\}"; shift; printf -- "$f" "$@"; }; } # shellcheck disable=SC2059 # i18n: mole_tr/mole_t, English fallback when sourced without its directory
+# i18n: mole_tr/mole_t, with an English fallback when sourced without its directory
+declare -F mole_tr > /dev/null 2>&1 || source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../core/i18n.sh" 2> /dev/null || {
+    mole_tr() { printf '%s' "$1"; }
+    mole_t() {
+        local f="${1//\\/\\\\}"
+        shift
+        # shellcheck disable=SC2059 # the format is the translated message
+        printf -- "$f" "$@"
+    }
+}
 set -euo pipefail
 
 readonly MOLE_OPTIMIZE_DIAG_CPU_THRESHOLD_DEFAULT=25
@@ -264,9 +273,11 @@ opt_diag_detach_candidates() {
         safe_mount_path=$(mole_terminal_safe_text "$mount_path")
         if run_with_timeout 15 hdiutil detach "$mount_path" > /dev/null 2>&1; then # 15s: hdiutil detach, see lib/core/timeouts.sh
             detached=$((detached + 1))
+            # shellcheck disable=SC2059 # the format is a translated message
             printf "$(mole_tr '  %b Detached %s\n')" "${GREEN}${ICON_SUCCESS}${NC}" "$safe_mount_path"
         else
             failed=$((failed + 1))
+            # shellcheck disable=SC2059 # the format is a translated message
             printf "$(mole_tr '  %b Failed to detach %s\n')" "${YELLOW}${ICON_WARNING}${NC}" "$safe_mount_path"
         fi
     done <<< "$candidates"

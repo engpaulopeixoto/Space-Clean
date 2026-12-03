@@ -3,2529 +3,8641 @@
 # shellcheck disable=SC2034  # _MOLE_T is read by lib/core/i18n.sh
 
 _mole_i18n_lookup() {
-    case "${#1}" in
-        3)
-            case "$1" in
-                'CPU') _MOLE_T='CPU'; return 0 ;;
-                'OLD') _MOLE_T='ANTIGO'; return 0 ;;
-                'dir') _MOLE_T='pasta'; return 0 ;;
-            esac
-            ;;
-        4)
-            case "$1" in
-                'Disk') _MOLE_T='Disco'; return 0 ;;
-                'FAIL') _MOLE_T='FALHA'; return 0 ;;
-                'dirs') _MOLE_T='pastas'; return 0 ;;
-                'item') _MOLE_T='item'; return 0 ;;
-            esac
-            ;;
-        5)
-            case "$1" in
-                '1 day') _MOLE_T='1 dia'; return 0 ;;
-                'ALERT') _MOLE_T='ALERTA'; return 0 ;;
-                'Cache') _MOLE_T='Cache'; return 0 ;;
-                'Disk ') _MOLE_T='Disco'; return 0 ;;
-                'K Cat') _MOLE_T='K Cat'; return 0 ;;
-                'Power') _MOLE_T='Energia'; return 0 ;;
-                'Ready') _MOLE_T='Pronto'; return 0 ;;
-                'STALE') _MOLE_T='DEFASADO'; return 0 ;;
-                'Total') _MOLE_T='Total'; return 0 ;;
-                'build') _MOLE_T='build'; return 0 ;;
-                'dev\n') _MOLE_T='dev\n'; return 0 ;;
-                'items') _MOLE_T='itens'; return 0 ;;
-            esac
-            ;;
-        6)
-            case "$1" in
-                '%d RPM') _MOLE_T='%d RPM'; return 0 ;;
-                '1 week') _MOLE_T='1 semana'; return 0 ;;
-                '1 year') _MOLE_T='1 ano'; return 0 ;;
-                'Memory') _MOLE_T='Memória'; return 0 ;;
-                'Proxy ') _MOLE_T='Proxy'; return 0 ;;
-                'Q Quit') _MOLE_T='Q Sai'; return 0 ;;
-                'Status') _MOLE_T='Status'; return 0 ;;
-                'Tunnel') _MOLE_T='Túnel'; return 0 ;;
-                'builds') _MOLE_T='builds'; return 0 ;;
-            esac
-            ;;
-        7)
-            case "$1" in
-                '%sd ago') _MOLE_T='%sd atrás'; return 0 ;;
-                '%sm ago') _MOLE_T='%sm atrás'; return 0 ;;
-                '%sw ago') _MOLE_T='%ssem atrás'; return 0 ;;
-                '%sy ago') _MOLE_T='%sa atrás'; return 0 ;;
-                ', %dGPU') _MOLE_T=', %dGPU'; return 0 ;;
-                '1 month') _MOLE_T='1 mês'; return 0 ;;
-                'C Cores') _MOLE_T='C Núcleos'; return 0 ;;
-                'Charged') _MOLE_T='Carregada'; return 0 ;;
-                'ERROR: ') _MOLE_T='ERRO:'; return 0 ;;
-                'Failing') _MOLE_T='Falhando'; return 0 ;;
-                'Health ') _MOLE_T='Saúde'; return 0 ;;
-                'Network') _MOLE_T='Rede'; return 0 ;;
-                'OPTIONS') _MOLE_T='OPÇÕES'; return 0 ;;
-                'UNKNOWN') _MOLE_T='DESCONHECIDO'; return 0 ;;
-                'Unknown') _MOLE_T='Desconhecido'; return 0 ;;
-                'project') _MOLE_T='projeto'; return 0 ;;
-            esac
-            ;;
-        8)
-            case "$1" in
-                'COMMANDS') _MOLE_T='COMANDOS'; return 0 ;;
-                'Charging') _MOLE_T='Carregando'; return 0 ;;
-                'Optimize') _MOLE_T='Otimizar'; return 0 ;;
-                'Options:') _MOLE_T='Opções:'; return 0 ;;
-                'QQ cache') _MOLE_T='Cache do QQ'; return 0 ;;
-                'Warp log') _MOLE_T='Log do Warp'; return 0 ;;
-                'Zed logs') _MOLE_T='Logs do Zed'; return 0 ;;
-                '\nLogs\n') _MOLE_T='\nLogs\n'; return 0 ;;
-                'absent\n') _MOLE_T='absent\n'; return 0 ;;
-                'projects') _MOLE_T='projetos'; return 0 ;;
-                'scanning') _MOLE_T='verificando'; return 0 ;;
-                'snapshot') _MOLE_T='snapshot'; return 0 ;;
-                'stable\n') _MOLE_T='stable\n'; return 0 ;;
-            esac
-            ;;
-        9)
-            case "$1" in
-                '# Summary') _MOLE_T='# Resumo'; return 0 ;;
-                '%.0fW max') _MOLE_T='%.0fW máx'; return 0 ;;
-                '%d cycles') _MOLE_T='%d ciclos'; return 0 ;;
-                'All clear') _MOLE_T='Tudo certo'; return 0 ;;
-                'Apple app') _MOLE_T='App da Apple'; return 0 ;;
-                'Arc cache') _MOLE_T='Cache do Arc'; return 0 ;;
-                'Avail  %s') _MOLE_T='Livre  %s'; return 0 ;;
-                'BUNDLE ID') _MOLE_T='ID DO PACOTE'; return 0 ;;
-                'Box cache') _MOLE_T='Cache do Box'; return 0 ;;
-                'Cancelled') _MOLE_T='Cancelado'; return 0 ;;
-                'Dia cache') _MOLE_T='Cache do Dia'; return 0 ;;
-                'Examples:') _MOLE_T='Exemplos:'; return 0 ;;
-                'Hex cache') _MOLE_T='Cache do Hex'; return 0 ;;
-                'Kite logs') _MOLE_T='Logs do Kite'; return 0 ;;
-                'MPV cache') _MOLE_T='Cache do MPV'; return 0 ;;
-                'Main menu') _MOLE_T='Menu principal'; return 0 ;;
-                'Processes') _MOLE_T='Processos'; return 0 ;;
-                'SIP: %s\n') _MOLE_T='SIP: %s\n'; return 0 ;;
-                'Show help') _MOLE_T='Mostrar a ajuda'; return 0 ;;
-                'Total  %s') _MOLE_T='Total  %s'; return 0 ;;
-                'VLC cache') _MOLE_T='Cache do VLC'; return 0 ;;
-                'Zed cache') _MOLE_T='Cache do Zed'; return 0 ;;
-                'Zen cache') _MOLE_T='Cache do Zen'; return 0 ;;
-                'Zig cache') _MOLE_T='Cache do Zig'; return 0 ;;
-                'nightly\n') _MOLE_T='nightly\n'; return 0 ;;
-                'root scan') _MOLE_T='varredura de raiz'; return 0 ;;
-                'simulator') _MOLE_T='simulador'; return 0 ;;
-                'snapshots') _MOLE_T='snapshots'; return 0 ;;
-                'tnpm logs') _MOLE_T='Logs do tnpm'; return 0 ;;
-            esac
-            ;;
-        10)
-            case "$1" in
-                ' purgeable') _MOLE_T=' recuperável'; return 0 ;;
-                'App caches') _MOLE_T='Caches de apps'; return 0 ;;
-                'Bear cache') _MOLE_T='Cache do Bear'; return 0 ;;
-                'Camo cache') _MOLE_T='Cache do Camo'; return 0 ;;
-                'Edge cache') _MOLE_T='Cache do Edge'; return 0 ;;
-                'Esc/Q Quit') _MOLE_T='Esc/Q Sai'; return 0 ;;
-                'Filo cache') _MOLE_T='Cache do Filo'; return 0 ;;
-                'Folo cache') _MOLE_T='Cache do Folo'; return 0 ;;
-                'Folx cache') _MOLE_T='Cache do Folx'; return 0 ;;
-                'Huya cache') _MOLE_T='Cache do Huya'; return 0 ;;
-                'IINA cache') _MOLE_T='Cache do IINA'; return 0 ;;
-                'Kaku cache') _MOLE_T='Cache do Kaku'; return 0 ;;
-                'Klee cache') _MOLE_T='Cache do Klee'; return 0 ;;
-                'LAST ALERT') _MOLE_T='ÚLTIMO ALERTA'; return 0 ;;
-                'MyPy cache') _MOLE_T='Cache do MyPy'; return 0 ;;
-                'No battery') _MOLE_T='Sem bateria'; return 0 ;;
-                'Opam cache') _MOLE_T='Cache do Opam'; return 0 ;;
-                'PCSX2 logs') _MOLE_T='Logs do PCSX2'; return 0 ;;
-                'Plex cache') _MOLE_T='Cache do Plex'; return 0 ;;
-                'Power logs') _MOLE_T='Logs de energia'; return 0 ;;
-                'RPCS3 logs') _MOLE_T='Logs do RPCS3'; return 0 ;;
-                'Ruff cache') _MOLE_T='Cache do Ruff'; return 0 ;;
-                'Steam logs') _MOLE_T='Logs do Steam'; return 0 ;;
-                'Vite cache') _MOLE_T='Cache do Vite'; return 0 ;;
-                'Warp cache') _MOLE_T='Cache do Warp'; return 0 ;;
-                'Xnip cache') _MOLE_T='Cache do Xnip'; return 0 ;;
-                'Zoom cache') _MOLE_T='Cache do Zoom'; return 0 ;;
-                'curl cache') _MOLE_T='Cache do curl'; return 0 ;;
-                'mise cache') _MOLE_T='Cache do mise'; return 0 ;;
-                'root scans') _MOLE_T='varreduras de raiz'; return 0 ;;
-                'simulators') _MOLE_T='simuladores'; return 0 ;;
-                'wget cache') _MOLE_T='Cache do wget'; return 0 ;;
-            esac
-            ;;
-        11)
-            case "$1" in
-                ' · +%d more') _MOLE_T=' · +%d mais'; return 0 ;;
-                '# Items: %s') _MOLE_T='# Itens: %s'; return 0 ;;
-                '%s high CPU') _MOLE_T='%s com CPU alta'; return 0 ;;
-                '%s scanning') _MOLE_T='%s verificando'; return 0 ;;
-                'Aria2 cache') _MOLE_T='Cache do Aria2'; return 0 ;;
-                'Back up now') _MOLE_T='Faça backup agora'; return 0 ;;
-                'Bazel cache') _MOLE_T='Cache do Bazel'; return 0 ;;
-                'Cacher logs') _MOLE_T='Logs do Cacher'; return 0 ;;
-                'Choose one:') _MOLE_T='Escolha uma opção:'; return 0 ;;
-                'Claude logs') _MOLE_T='Logs do Claude'; return 0 ;;
-                'Comet cache') _MOLE_T='Cache do Comet'; return 0 ;;
-                'Dia running') _MOLE_T='Dia em execução'; return 0 ;;
-                'Discharging') _MOLE_T='Descarregando'; return 0 ;;
-                'Douyu cache') _MOLE_T='Cache do Douyu'; return 0 ;;
-                'Figma cache') _MOLE_T='Cache do Figma'; return 0 ;;
-                'Flomo cache') _MOLE_T='Cache do Flomo'; return 0 ;;
-                'Invalid key') _MOLE_T='Tecla inválida'; return 0 ;;
-                'Large files') _MOLE_T='Arquivos grandes'; return 0 ;;
-                'Opera cache') _MOLE_T='Cache do Opera'; return 0 ;;
-                'Orion cache') _MOLE_T='Cache do Orion'; return 0 ;;
-                'PCSX2 cache') _MOLE_T='Cache do PCSX2'; return 0 ;;
-                'RPCS3 cache') _MOLE_T='Cache do RPCS3'; return 0 ;;
-                'Skype cache') _MOLE_T='Cache do Skype'; return 0 ;;
-                'Slack cache') _MOLE_T='Cache do Slack'; return 0 ;;
-                'Spark cache') _MOLE_T='Cache do Spark'; return 0 ;;
-                'Stash cache') _MOLE_T='Cache do Stash'; return 0 ;;
-                'Status warn') _MOLE_T='Status de alerta'; return 0 ;;
-                'Steam cache') _MOLE_T='Cache do Steam'; return 0 ;;
-                'System logs') _MOLE_T='Logs do sistema'; return 0 ;;
-                'Turbo cache') _MOLE_T='Cache do Turbo'; return 0 ;;
-                'Unity cache') _MOLE_T='Cache do Unity'; return 0 ;;
-                'WeCom cache') _MOLE_T='Cache do WeCom'; return 0 ;;
-                'iQIYI cache') _MOLE_T='Cache do iQIYI'; return 0 ;;
-                'macOS: %s\n') _MOLE_T='macOS: %s\n'; return 0 ;;
-                'pyenv cache') _MOLE_T='Cache do pyenv'; return 0 ;;
-            esac
-            ;;
-        12)
-            case "$1" in
-                ' · +%d more') _MOLE_T=' · +%d mais'; return 0 ;;
-                '%s GPU cache') _MOLE_T='%s cache de GPU'; return 0 ;;
-                'Alfred cache') _MOLE_T='Cache do Alfred'; return 0 ;;
-                'Any.do cache') _MOLE_T='Cache do Any.do'; return 0 ;;
-                'CodeBuddy CN') _MOLE_T='CodeBuddy CN'; return 0 ;;
-                'Downie cache') _MOLE_T='Cache do Downie'; return 0 ;;
-                'Draw   %.1fW') _MOLE_T='Uso    %.1fW'; return 0 ;;
-                'ESLint cache') _MOLE_T='Cache do ESLint'; return 0 ;;
-                'Edge started') _MOLE_T='Edge iniciado'; return 0 ;;
-                'Eudict cache') _MOLE_T='Cache do Eudict'; return 0 ;;
-                'Feishu cache') _MOLE_T='Cache do Feishu'; return 0 ;;
-                'File: %s, %s') _MOLE_T='Arquivo: %s, %s'; return 0 ;;
-                'Helium cache') _MOLE_T='Cache do Helium'; return 0 ;;
-                'Kernel: %s\n') _MOLE_T='Kernel: %s\n'; return 0 ;;
-                'Logseq cache') _MOLE_T='Cache do Logseq'; return 0 ;;
-                'No match: %s') _MOLE_T='Nenhum resultado: %s'; return 0 ;;
-                'Notion cache') _MOLE_T='Cache do Notion'; return 0 ;;
-                'Parcel cache') _MOLE_T='Cache do Parcel'; return 0 ;;
-                'Poetry cache') _MOLE_T='Cache do Poetry'; return 0 ;;
-                'Prisma cache') _MOLE_T='Cache do Prisma'; return 0 ;;
-                'Pytest cache') _MOLE_T='Cache do Pytest'; return 0 ;;
-                'Safari cache') _MOLE_T='Cache do Safari'; return 0 ;;
-                'Show version') _MOLE_T='Mostrar a versão'; return 0 ;;
-                'Sketch cache') _MOLE_T='Cache do Sketch'; return 0 ;;
-                'Stocks cache') _MOLE_T='Cache do Bolsa'; return 0 ;;
-                'Time Machine') _MOLE_T='Time Machine'; return 0 ;;
-                'ToDesk cache') _MOLE_T='Cache do ToDesk'; return 0 ;;
-                'WeChat cache') _MOLE_T='Cache do WeChat'; return 0 ;;
-                'Yandex cache') _MOLE_T='Cache do Yandex'; return 0 ;;
-                'less history') _MOLE_T='Histórico do less'; return 0 ;;
-            esac
-            ;;
-        13)
-            case "$1" in
-                '%s Dawn cache') _MOLE_T='%s cache do Dawn'; return 0 ;;
-                '%s code cache') _MOLE_T='%s cache de código'; return 0 ;;
-                'Airmail cache') _MOLE_T='Cache do Airmail'; return 0 ;;
-                'AnyDesk cache') _MOLE_T='Cache do AnyDesk'; return 0 ;;
-                'App Store app') _MOLE_T='App da App Store'; return 0 ;;
-                'App leftovers') _MOLE_T='Restos de apps'; return 0 ;;
-                'Arc GPU cache') _MOLE_T='Cache de GPU do Arc'; return 0 ;;
-                'Blender cache') _MOLE_T='Cache do Blender'; return 0 ;;
-                'CPU load high') _MOLE_T='Carga de CPU alta'; return 0 ;;
-                'ChatGPT cache') _MOLE_T='Cache do ChatGPT'; return 0 ;;
-                'Collecting...') _MOLE_T='Coletando...'; return 0 ;;
-                'DBeaver cache') _MOLE_T='Cache do DBeaver'; return 0 ;;
-                'Dia GPU cache') _MOLE_T='Cache de GPU do Dia'; return 0 ;;
-                'DingTalk logs') _MOLE_T='Logs do DingTalk'; return 0 ;;
-                'Discord cache') _MOLE_T='Cache do Discord'; return 0 ;;
-                'Disk I/O busy') _MOLE_T='E/S de disco ocupada'; return 0 ;;
-                'Down   %s  %s') _MOLE_T='Baixa  %s  %s'; return 0 ;;
-                'Expo Go cache') _MOLE_T='Cache do Expo Go'; return 0 ;;
-                'Ghostty cache') _MOLE_T='Cache do Ghostty'; return 0 ;;
-                'Grafana cache') _MOLE_T='Cache do Grafana'; return 0 ;;
-                'Health %s  %s') _MOLE_T='Saúde  %s  %s'; return 0 ;;
-                'Install: %s\n') _MOLE_T='Instalação: %s\n'; return 0 ;;
-                'Kept %s: %s\n') _MOLE_T='Mantido %s: %s\n'; return 0 ;;
-                'Legcord cache') _MOLE_T='Cache do Legcord'; return 0 ;;
-                'Level  %s  %s') _MOLE_T='Nível  %s  %s'; return 0 ;;
-                'Live sort: %s') _MOLE_T='Ordem ao vivo: %s'; return 0 ;;
-                'MiaoYan cache') _MOLE_T='Cache do MiaoYan'; return 0 ;;
-                'Navicat cache') _MOLE_T='Cache do Navicat'; return 0 ;;
-                'Opening %s...') _MOLE_T='Abrindo %s...'; return 0 ;;
-                'Parsecd cache') _MOLE_T='Cache do Parsecd'; return 0 ;;
-                'Paw API cache') _MOLE_T='Cache de API do Paw'; return 0 ;;
-                'Postman cache') _MOLE_T='Cache do Postman'; return 0 ;;
-                'QQ Music logs') _MOLE_T='Logs do QQ Music'; return 0 ;;
-                'Shell: %s, %s') _MOLE_T='Shell: %s, %s'; return 0 ;;
-                'Shell: %s\n\n') _MOLE_T='Shell: %s\n\n'; return 0 ;;
-                'Slim complete') _MOLE_T='Enxugamento concluído'; return 0 ;;
-                'Stremio cache') _MOLE_T='Cache do Stremio'; return 0 ;;
-                'System caches') _MOLE_T='Caches do sistema'; return 0 ;;
-                'Todoist cache') _MOLE_T='Cache do Todoist'; return 0 ;;
-                'Total  %s  %s') _MOLE_T='Total  %s  %s'; return 0 ;;
-                'UTM app cache') _MOLE_T='Cache do app UTM'; return 0 ;;
-                'Update failed') _MOLE_T='A atualização falhou'; return 0 ;;
-                'Vivaldi cache') _MOLE_T='Cache do Vivaldi'; return 0 ;;
-                'Webpack cache') _MOLE_T='Cache do Webpack'; return 0 ;;
-                'Yarn v1 cache') _MOLE_T='Cache do Yarn v1'; return 0 ;;
-                'macOS: %s, %s') _MOLE_T='macOS: %s, %s'; return 0 ;;
-                'protected app') _MOLE_T='app protegido'; return 0 ;;
-                'still running') _MOLE_T='ainda em execução'; return 0 ;;
-            esac
-            ;;
-        14)
-            case "$1" in
-                '  |  Total: %s') _MOLE_T='  |  Total: %s'; return 0 ;;
-                '%s%sQ%s Quit\n') _MOLE_T='%s%sQ%s Sair\n'; return 0 ;;
-                '%sNo matches\n') _MOLE_T='%sNenhum resultado\n'; return 0 ;;
-                'Apple ID cache') _MOLE_T='Cache do Apple ID'; return 0 ;;
-                'Apple TV cache') _MOLE_T='Cache do Apple TV'; return 0 ;;
-                'Arc Dawn cache') _MOLE_T='Cache Dawn do Arc'; return 0 ;;
-                'Arc code cache') _MOLE_T='Cache de código do Arc'; return 0 ;;
-                'Azure CLI logs') _MOLE_T='Logs do Azure CLI'; return 0 ;;
-                'Bilibili cache') _MOLE_T='Cache do Bilibili'; return 0 ;;
-                'Checking %s...') _MOLE_T='Verificando %s...'; return 0 ;;
-                'CircleCI cache') _MOLE_T='Cache do CircleCI'; return 0 ;;
-                'Cleaning %s...') _MOLE_T='Limpando %s...'; return 0 ;;
-                'Cloud & Office') _MOLE_T='Nuvem e Office'; return 0 ;;
-                'Corepack cache') _MOLE_T='Cache do Corepack'; return 0 ;;
-                'Dia HTTP cache') _MOLE_T='Cache HTTP do Dia'; return 0 ;;
-                'Dia code cache') _MOLE_T='Cache de código do Dia'; return 0 ;;
-                'Electron cache') _MOLE_T='Cache do Electron'; return 0 ;;
-                'Evernote cache') _MOLE_T='Cache do Evernote'; return 0 ;;
-                'Free space: %s') _MOLE_T='Espaço livre: %s'; return 0 ;;
-                'Health %s  %6s') _MOLE_T='Saúde  %s  %6s'; return 0 ;;
-                'Homebrew cache') _MOLE_T='Cache do Homebrew'; return 0 ;;
-                'Insomnia cache') _MOLE_T='Cache do Insomnia'; return 0 ;;
-                'Level  %s  %6s') _MOLE_T='Nível  %s  %6s'; return 0 ;;
-                'MindNode cache') _MOLE_T='Cache do MindNode'; return 0 ;;
-                'Minecraft logs') _MOLE_T='Logs do Minecraft'; return 0 ;;
-                'Obsidian cache') _MOLE_T='Cache do Obsidian'; return 0 ;;
-                'OpenCode cache') _MOLE_T='Cache do OpenCode'; return 0 ;;
-                'Pacifist cache') _MOLE_T='Cache do Pacifist'; return 0 ;;
-                'Prettier cache') _MOLE_T='Cache do Prettier'; return 0 ;;
-                'Proxyman cache') _MOLE_T='Cache do Proxyman'; return 0 ;;
-                'Purge complete') _MOLE_T='Purge concluído'; return 0 ;;
-                'QQ Music cache') _MOLE_T='Cache do QQ Music'; return 0 ;;
-                'Scanning %s...') _MOLE_T='Verificando %s...'; return 0 ;;
-                'SketchUp cache') _MOLE_T='Cache do SketchUp'; return 0 ;;
-                'Sunlogin cache') _MOLE_T='Cache do Sunlogin'; return 0 ;;
-                'Telegram cache') _MOLE_T='Cache do Telegram'; return 0 ;;
-                'Total  %s / %s') _MOLE_T='Total  %s / %s'; return 0 ;;
-                'UNINSTALL NAME') _MOLE_T='NOME PARA DESINSTALAR'; return 0 ;;
-                'WakaTime cache') _MOLE_T='Cache do WakaTime'; return 0 ;;
-                'WhatsApp cache') _MOLE_T='Cache do WhatsApp'; return 0 ;;
-                'gem spec cache') _MOLE_T='Cache de specs do gem'; return 0 ;;
-                'node-gyp cache') _MOLE_T='Cache do node-gyp'; return 0 ;;
-            esac
-            ;;
-        15)
-            case "$1" in
-                '  %s(%s free)%s') _MOLE_T='  %s(%s livres)%s'; return 0 ;;
-                ' (boot failure)') _MOLE_T=' (falha ao iniciar)'; return 0 ;;
-                '%d selected, %s') _MOLE_T='%d selecionados, %s'; return 0 ;;
-                '%s WebGPU cache') _MOLE_T='%s cache do WebGPU'; return 0 ;;
-                'App Store cache') _MOLE_T='Cache do App Store'; return 0 ;;
-                'Brave GPU cache') _MOLE_T='Cache de GPU do Brave'; return 0 ;;
-                'Brave app cache') _MOLE_T='Cache do app Brave'; return 0 ;;
-                'Cinema 4D cache') _MOLE_T='Cache do Cinema 4D'; return 0 ;;
-                'CleanShot cache') _MOLE_T='Cache do CleanShot'; return 0 ;;
-                'Developer tools') _MOLE_T='Ferramentas de desenvolvimento'; return 0 ;;
-                'Disk Free: %s\n') _MOLE_T='Disco livre: %s\n'; return 0 ;;
-                'EA Origin cache') _MOLE_T='Cache do EA Origin'; return 0 ;;
-                'External volume') _MOLE_T='Volume externo'; return 0 ;;
-                'Geod temp files') _MOLE_T='Arquivos temporários do Geod'; return 0 ;;
-                'Identity caches') _MOLE_T='Caches de identidade'; return 0 ;;
-                'Installed to %s') _MOLE_T='Instalado em %s'; return 0 ;;
-                'KSCrash reports') _MOLE_T='Relatórios do KSCrash'; return 0 ;;
-                'LM Studio cache') _MOLE_T='Cache do LM Studio'; return 0 ;;
-                'Microsoft Teams') _MOLE_T='Microsoft Teams'; return 0 ;;
-                'Oh My Zsh cache') _MOLE_T='Cache do Oh My Zsh'; return 0 ;;
-                'Parallels cache') _MOLE_T='Cache do Parallels'; return 0 ;;
-                'Preview cleanup') _MOLE_T='Prévia da limpeza'; return 0 ;;
-                'QuickLook cache') _MOLE_T='Cache do QuickLook'; return 0 ;;
-                'Rosetta 2 cache') _MOLE_T='Cache do Rosetta 2'; return 0 ;;
-                'Scan failed: %v') _MOLE_T='A varredura falhou: %v'; return 0 ;;
-                'Slim incomplete') _MOLE_T='Enxugamento incompleto'; return 0 ;;
-                'SonarQube cache') _MOLE_T='Cache do SonarQube'; return 0 ;;
-                'Status critical') _MOLE_T='Status crítico'; return 0 ;;
-                'Steam app cache') _MOLE_T='Cache do app Steam'; return 0 ;;
-                'Steam web cache') _MOLE_T='Cache web do Steam'; return 0 ;;
-                'TablePlus cache') _MOLE_T='Cache do TablePlus'; return 0 ;;
-                'Terraform cache') _MOLE_T='Cache do Terraform'; return 0 ;;
-                'User essentials') _MOLE_T='Essenciais do usuário'; return 0 ;;
-                'Verifying %s...') _MOLE_T='Verificando %s...'; return 0 ;;
-                'no file actions') _MOLE_T='nenhuma ação de arquivo'; return 0 ;;
-                'wget HSTS cache') _MOLE_T='Cache HSTS do wget'; return 0 ;;
-            esac
-            ;;
-        16)
-            case "$1" in
-                ' (device in use)') _MOLE_T=' (dispositivo em uso)'; return 0 ;;
-                '# Categories: %s') _MOLE_T='# Categorias: %s'; return 0 ;;
-                '%s (custom path)') _MOLE_T='%s (caminho personalizado)'; return 0 ;;
-                '%s browser cache') _MOLE_T='%s cache do navegador'; return 0 ;;
-                '%sSlimming %s...') _MOLE_T='%sEnxugando %s...'; return 0 ;;
-                'Apple Mail cache') _MOLE_T='Cache do Apple Mail'; return 0 ;;
-                'Apps & utilities') _MOLE_T='Apps e utilitários'; return 0 ;;
-                'Arc shader cache') _MOLE_T='Cache de shaders do Arc'; return 0 ;;
-                'Battle.net cache') _MOLE_T='Cache do Battle.net'; return 0 ;;
-                'Brave Dawn cache') _MOLE_T='Cache Dawn do Brave'; return 0 ;;
-                'Brave code cache') _MOLE_T='Cache de código do Brave'; return 0 ;;
-                'Cleanup complete') _MOLE_T='Limpeza concluída'; return 0 ;;
-                'Could not remove') _MOLE_T='Não foi possível remover'; return 0 ;;
-                'Crashlytics data') _MOLE_T='Dados do Crashlytics'; return 0 ;;
-                'Epic Games cache') _MOLE_T='Cache do Epic Games'; return 0 ;;
-                'GOG Galaxy cache') _MOLE_T='Cache do GOG Galaxy'; return 0 ;;
-                'Helium GPU cache') _MOLE_T='Cache de GPU do Helium'; return 0 ;;
-                'Helium app cache') _MOLE_T='Cache do app Helium'; return 0 ;;
-                'Kubernetes cache') _MOLE_T='Cache do Kubernetes'; return 0 ;;
-                'Kuwo Music cache') _MOLE_T='Cache do Kuwo Music'; return 0 ;;
-                'No apps selected') _MOLE_T='Nenhum app selecionado'; return 0 ;;
-                'Previewing %s...') _MOLE_T='Gerando prévia de %s...'; return 0 ;;
-                'Purge incomplete') _MOLE_T='Purge incompleto'; return 0 ;;
-                'QQ Browser cache') _MOLE_T='Cache do QQ Browser'; return 0 ;;
-                'Riot Games cache') _MOLE_T='Cache do Riot Games'; return 0 ;;
-                'Scanning apps...') _MOLE_T='Verificando apps...'; return 0 ;;
-                'ScreenFlow cache') _MOLE_T='Cache do ScreenFlow'; return 0 ;;
-                'Sequel Ace cache') _MOLE_T='Cache do Sequel Ace'; return 0 ;;
-                'Sequel Pro cache') _MOLE_T='Cache do Sequel Pro'; return 0 ;;
-                'Sketch app cache') _MOLE_T='Cache do app Sketch'; return 0 ;;
-                'TeamViewer cache') _MOLE_T='Cache do TeamViewer'; return 0 ;;
-                'TypeScript cache') _MOLE_T='Cache do TypeScript'; return 0 ;;
-                'VirtualBox cache') _MOLE_T='Cache do VirtualBox'; return 0 ;;
-                'WPS Office cache') _MOLE_T='Cache do WPS Office'; return 0 ;;
-                'Yandex GPU cache') _MOLE_T='Cache de GPU do Yandex'; return 0 ;;
-                'fstab /etc/fstab') _MOLE_T='fstab /etc/fstab'; return 0 ;;
-                'is still running') _MOLE_T='ainda está em execução'; return 0 ;;
-                'macOS curl cache') _MOLE_T='Cache do curl do macOS'; return 0 ;;
-                'macOS wget cache') _MOLE_T='Cache do wget do macOS'; return 0 ;;
-                'not owned by you') _MOLE_T='não pertence a você'; return 0 ;;
-                'pre-commit cache') _MOLE_T='Cache do pre-commit'; return 0 ;;
-                'sc purge --paths') _MOLE_T='sc purge --paths'; return 0 ;;
-            esac
-            ;;
-        17)
-            case "$1" in
-                '  Empty directory') _MOLE_T='  Pasta vazia'; return 0 ;;
-                '%s %s more failed') _MOLE_T='%s mais %s falharam'; return 0 ;;
-                '%s, try with sudo') _MOLE_T='%s, tente com sudo'; return 0 ;;
-                'Android SDK cache') _MOLE_T='Cache do Android SDK'; return 0 ;;
-                'Apple Music cache') _MOLE_T='Cache do Apple Music'; return 0 ;;
-                'Apple iWork cache') _MOLE_T='Cache do Apple iWork'; return 0 ;;
-                'Arc crash reports') _MOLE_T='Relatórios de falha do Arc'; return 0 ;;
-                'Cleaning %s %d/%d') _MOLE_T='Limpando %s %d/%d'; return 0 ;;
-                'Cleanup cancelled') _MOLE_T='Limpeza cancelada'; return 0 ;;
-                'Cursor Agent logs') _MOLE_T='Logs do Cursor Agent'; return 0 ;;
-                'Disk low, %s free') _MOLE_T='Disco baixo, %s livres'; return 0 ;;
-                'Downloading %s...') _MOLE_T='Baixando %s...'; return 0 ;;
-                'Dry run cancelled') _MOLE_T='Prévia cancelada'; return 0 ;;
-                'Duet Expert cache') _MOLE_T='Cache do Duet Expert'; return 0 ;;
-                'Expo schema cache') _MOLE_T='Cache de schemas do Expo'; return 0 ;;
-                'Google Cloud logs') _MOLE_T='Logs do Google Cloud'; return 0 ;;
-                'Helium Dawn cache') _MOLE_T='Cache Dawn do Helium'; return 0 ;;
-                'Kugou Music cache') _MOLE_T='Cache do Kugou Music'; return 0 ;;
-                'Lunar Client logs') _MOLE_T='Logs do Lunar Client'; return 0 ;;
-                'NetNewsWire cache') _MOLE_T='Cache do NetNewsWire'; return 0 ;;
-                'No disks detected') _MOLE_T='Nenhum disco detectado'; return 0 ;;
-                'No items provided') _MOLE_T='Nenhum item informado'; return 0 ;;
-                'Ora browser cache') _MOLE_T='Cache do navegador Ora'; return 0 ;;
-                'Preparing scan...') _MOLE_T='Preparando a varredura...'; return 0 ;;
-                'Project artifacts') _MOLE_T='Artefatos de projetos'; return 0 ;;
-                'Quark video cache') _MOLE_T='Cache de vídeos do Quark'; return 0 ;;
-                'Recent items list') _MOLE_T='Lista de itens recentes'; return 0 ;;
-                'Recent sessions\n') _MOLE_T='Sessões recentes\n'; return 0 ;;
-                'Scanning files...') _MOLE_T='Verificando arquivos...'; return 0 ;;
-                'Steam depot cache') _MOLE_T='Cache de depots do Steam'; return 0 ;;
-                'Thunderbird cache') _MOLE_T='Cache do Thunderbird'; return 0 ;;
-                'UTM sandbox cache') _MOLE_T='Cache da sandbox do UTM'; return 0 ;;
-                'Vite global cache') _MOLE_T='Cache global do Vite'; return 0 ;;
-                'Vivaldi GPU cache') _MOLE_T='Cache de GPU do Vivaldi'; return 0 ;;
-                'Yandex Dawn cache') _MOLE_T='Cache Dawn do Yandex'; return 0 ;;
-                'gem package cache') _MOLE_T='Cache de pacotes do gem'; return 0 ;;
-                'not an app bundle') _MOLE_T='não é um pacote de app'; return 0 ;;
-                'permission denied') _MOLE_T='permissão negada'; return 0 ;;
-                'qBittorrent cache') _MOLE_T='Cache do qBittorrent'; return 0 ;;
-                'removal timed out') _MOLE_T='a remoção excedeu o tempo'; return 0 ;;
-                'sc history --json') _MOLE_T='sc history --json'; return 0 ;;
-                'sc slim --dry-run') _MOLE_T='sc slim --dry-run'; return 0 ;;
-                'sc update --force') _MOLE_T='sc update --force'; return 0 ;;
-            esac
-            ;;
-        18)
-            case "$1" in
-                '  %b Detached %s\n') _MOLE_T='  %b Desmontado %s\n'; return 0 ;;
-                '%%s%sPath:%s %%s\n') _MOLE_T='%%s%sCaminho:%s %%s\n'; return 0 ;;
-                '%-6s %s · Avail %s') _MOLE_T='%-6s %s · Disponível %s'; return 0 ;;
-                '%s memory pressure') _MOLE_T='%s com pressão de memória'; return 0 ;;
-                '%sClean Your Mac%s') _MOLE_T='%sLimpar Seu Mac%s'; return 0 ;;
-                '%sDefault Paths:%s') _MOLE_T='%sCaminhos padrão:%s'; return 0 ;;
-                'Apple Python cache') _MOLE_T='Cache do Python da Apple'; return 0 ;;
-                'Architecture: %s\n') _MOLE_T='Arquitetura: %s\n'; return 0 ;;
-                'Battery health low') _MOLE_T='Saúde da bateria baixa'; return 0 ;;
-                'Brave shader cache') _MOLE_T='Cache de shaders do Brave'; return 0 ;;
-                'Cached view for %s') _MOLE_T='Visualização em cache de %s'; return 0 ;;
-                'Channel: Nightly\n') _MOLE_T='Canal: Nightly\n'; return 0 ;;
-                'Cleanup incomplete') _MOLE_T='Limpeza incompleta'; return 0 ;;
-                'Codex CLI runtimes') _MOLE_T='Runtimes do Codex CLI'; return 0 ;;
-                'Dry run incomplete') _MOLE_T='Prévia incompleta'; return 0 ;;
-                'Explore disk usage') _MOLE_T='Explorar o uso do disco'; return 0 ;;
-                'Free   %s  %5.1f%%') _MOLE_T='Livre  %s  %5.1f%%'; return 0 ;;
-                'Free space: %s%s\n') _MOLE_T='Espaço livre: %s%s\n'; return 0 ;;
-                'Free up disk space') _MOLE_T='Liberar espaço em disco'; return 0 ;;
-                'Installers cleaned') _MOLE_T='Instaladores limpos'; return 0 ;;
-                'JetBrains IDE logs') _MOLE_T='Logs das IDEs JetBrains'; return 0 ;;
-                'Klee desktop cache') _MOLE_T='Cache do Klee desktop'; return 0 ;;
-                'Measuring Trash...') _MOLE_T='Medindo a Lixeira...'; return 0 ;;
-                'PCSX2 shader cache') _MOLE_T='Cache de shaders do PCSX2'; return 0 ;;
-                'PHP Composer cache') _MOLE_T='Cache do PHP Composer'; return 0 ;;
-                'Partially measured') _MOLE_T='Medido parcialmente'; return 0 ;;
-                'Premiere Pro cache') _MOLE_T='Cache do Premiere Pro'; return 0 ;;
-                'QQ Music Mac cache') _MOLE_T='Cache do QQ Music Mac'; return 0 ;;
-                'Ruby Bundler cache') _MOLE_T='Cache do Ruby Bundler'; return 0 ;;
-                'Scanning caches...') _MOLE_T='Verificando caches...'; return 0 ;;
-                'Spotlight indexing') _MOLE_T='Indexação do Spotlight'; return 0 ;;
-                'Steam shader cache') _MOLE_T='Cache de shaders do Steam'; return 0 ;;
-                'Sublime Text cache') _MOLE_T='Cache do Sublime Text'; return 0 ;;
-                'Swap   %s  %5.1f%%') _MOLE_T='Swap   %s  %5.1f%%'; return 0 ;;
-                'Test mode complete') _MOLE_T='Modo de teste concluído'; return 0 ;;
-                'Transmission cache') _MOLE_T='Cache do Transmission'; return 0 ;;
-                'Uninstall complete') _MOLE_T='Desinstalação concluída'; return 0 ;;
-                'Unknown option: %s') _MOLE_T='Opção desconhecida: %s'; return 0 ;;
-                'Used   %s  %5.1f%%') _MOLE_T='Usado  %s  %5.1f%%'; return 0 ;;
-                'Visual Studio Code') _MOLE_T='Visual Studio Code'; return 0 ;;
-                'Vivaldi Dawn cache') _MOLE_T='Cache Dawn do Vivaldi'; return 0 ;;
-                'Vivaldi code cache') _MOLE_T='Cache de código do Vivaldi'; return 0 ;;
-                'WeType image cache') _MOLE_T='Cache de imagens do WeType'; return 0 ;;
-                'What'\''s new in %s\n') _MOLE_T='Novidades da versão %s\n'; return 0 ;;
-                'Would remove %s %s') _MOLE_T='Removeria %s %s'; return 0 ;;
-                '\nDeletion audit\n') _MOLE_T='\nAuditoria de exclusões\n'; return 0 ;;
-                'candidate replaced') _MOLE_T='candidato substituído'; return 0 ;;
-                'sc clean --dry-run') _MOLE_T='sc clean --dry-run'; return 0 ;;
-                'sc purge --dry-run') _MOLE_T='sc purge --dry-run'; return 0 ;;
-            esac
-            ;;
-        19)
-            case "$1" in
-                '%-6s %s · Avail %s') _MOLE_T='%-6s %s · Disponível %s'; return 0 ;;
-                '%sConfig File:%s %s') _MOLE_T='%sArquivo de configuração:%s %s'; return 0 ;;
-                '%sPurge cancelled%s') _MOLE_T='%sPurge cancelado%s'; return 0 ;;
-                '%sSelected paths:%s') _MOLE_T='%sCaminhos selecionados:%s'; return 0 ;;
-                'Admin access denied') _MOLE_T='Acesso de administrador negado'; return 0 ;;
-                'Alibaba Cloud cache') _MOLE_T='Cache do Alibaba Cloud'; return 0 ;;
-                'Android build cache') _MOLE_T='Cache de build do Android'; return 0 ;;
-                'Application Support') _MOLE_T='Application Support'; return 0 ;;
-                'Arc GR shader cache') _MOLE_T='Cache de shaders GR do Arc'; return 0 ;;
-                'Baidu Netdisk cache') _MOLE_T='Cache do Baidu Netdisk'; return 0 ;;
-                'Battery cycles high') _MOLE_T='Muitos ciclos de bateria'; return 0 ;;
-                'Brave crash reports') _MOLE_T='Relatórios de falha do Brave'; return 0 ;;
-                'BrowserOS GPU cache') _MOLE_T='Cache de GPU do BrowserOS'; return 0 ;;
-                'Charles Proxy cache') _MOLE_T='Cache do Charles Proxy'; return 0 ;;
-                'Cleanup interrupted') _MOLE_T='Limpeza interrompida'; return 0 ;;
-                'Could not remove %s') _MOLE_T='Não foi possível remover %s'; return 0 ;;
-                'Crash reporter data') _MOLE_T='Dados do relatório de falhas'; return 0 ;;
-                'Docker BuildX cache') _MOLE_T='Cache do Docker BuildX'; return 0 ;;
-                'Dry run interrupted') _MOLE_T='Prévia interrompida'; return 0 ;;
-                'Expo template cache') _MOLE_T='Cache de templates do Expo'; return 0 ;;
-                'Expo versions cache') _MOLE_T='Cache de versões do Expo'; return 0 ;;
-                'Final Cut Pro cache') _MOLE_T='Cache do Final Cut Pro'; return 0 ;;
-                'GitLab Runner cache') _MOLE_T='Cache do GitLab Runner'; return 0 ;;
-                'Helium shader cache') _MOLE_T='Cache de shaders do Helium'; return 0 ;;
-                'Icon services cache') _MOLE_T='Cache dos serviços de ícones'; return 0 ;;
-                'JianyingPro running') _MOLE_T='JianyingPro em execução'; return 0 ;;
-                'Lima download cache') _MOLE_T='Cache de downloads do Lima'; return 0 ;;
-                'Maps geo tile cache') _MOLE_T='Cache de blocos de mapa do Mapas'; return 0 ;;
-                'Memoji picker cache') _MOLE_T='Cache do seletor de Memoji'; return 0 ;;
-                'Minecraft web cache') _MOLE_T='Cache web do Minecraft'; return 0 ;;
-                'N/A (Steam-managed)') _MOLE_T='N/D (gerenciado pelo Steam)'; return 0 ;;
-                'NetEase Music cache') _MOLE_T='Cache do NetEase Music'; return 0 ;;
-                'No process activity') _MOLE_T='Nenhuma atividade de processos'; return 0 ;;
-                'Opening %d items...') _MOLE_T='Abrindo %d itens...'; return 0 ;;
-                'Potential space: %s') _MOLE_T='Espaço potencial: %s'; return 0 ;;
-                'QQ Music temp files') _MOLE_T='Arquivos temporários do QQ Music'; return 0 ;;
-                'Redis Insight cache') _MOLE_T='Cache do Redis Insight'; return 0 ;;
-                'Sudo Access: Active') _MOLE_T='Acesso sudo: ativo'; return 0 ;;
-                'Tencent Video cache') _MOLE_T='Cache do Tencent Video'; return 0 ;;
-                'UTM temporary files') _MOLE_T='Arquivos temporários do UTM'; return 0 ;;
-                'Unknown command: %s') _MOLE_T='Comando desconhecido: %s'; return 0 ;;
-                'VMware Fusion cache') _MOLE_T='Cache do VMware Fusion'; return 0 ;;
-                'Vim temporary files') _MOLE_T='Arquivos temporários do Vim'; return 0 ;;
-                'Yandex shader cache') _MOLE_T='Cache de shaders do Yandex'; return 0 ;;
-                'Yinxiang Note cache') _MOLE_T='Cache do Yinxiang Note'; return 0 ;;
-                '\n%sApps to slim:%s') _MOLE_T='\n%sApps a enxugar:%s'; return 0 ;;
-                'folder not writable') _MOLE_T='pasta sem permissão de escrita'; return 0 ;;
-                'macOS denied access') _MOLE_T='o macOS negou acesso'; return 0 ;;
-                'pnpm metadata cache') _MOLE_T='Cache de metadados do pnpm'; return 0 ;;
-                'sc analyze /Volumes') _MOLE_T='sc analyze /Volumes'; return 0 ;;
-                'sc remove --dry-run') _MOLE_T='sc remove --dry-run'; return 0 ;;
-                'sc update --nightly') _MOLE_T='sc update --nightly'; return 0 ;;
-            esac
-            ;;
-        20)
-            case "$1" in
-                '  %s%s%s (status %s)') _MOLE_T='  %s%s%s (status %s)'; return 0 ;;
-                '%s Failed: %s%s%s %s') _MOLE_T='%s Falhou: %s%s%s %s'; return 0 ;;
-                '%s%s%s Updated to %s') _MOLE_T='%s%s%s Atualizado para %s'; return 0 ;;
-                '%sAnalyze Disk%s%s\n') _MOLE_T='%sAnalisar Disco%s%s\n'; return 0 ;;
-                '%sFirst-time setup%s') _MOLE_T='%sConfiguração inicial%s'; return 0 ;;
-                'Android Studio cache') _MOLE_T='Cache do Android Studio'; return 0 ;;
-                'Apple Podcasts cache') _MOLE_T='Cache do Apple Podcasts'; return 0 ;;
-                'Battle.net app cache') _MOLE_T='Cache do app Battle.net'; return 0 ;;
-                'BrowserOS Dawn cache') _MOLE_T='Cache Dawn do BrowserOS'; return 0 ;;
-                'BrowserOS HTTP cache') _MOLE_T='Cache HTTP do BrowserOS'; return 0 ;;
-                'BrowserOS code cache') _MOLE_T='Cache de código do BrowserOS'; return 0 ;;
-                'Built %s from source') _MOLE_T='%s compilado a partir do código-fonte'; return 0 ;;
-                'CPAN build artifacts') _MOLE_T='Artefatos de build do CPAN'; return 0 ;;
-                'CPU temperature high') _MOLE_T='Temperatura da CPU alta'; return 0 ;;
-                'Calculating sizes...') _MOLE_T='Calculando tamanhos...'; return 0 ;;
-                'Claude desktop cache') _MOLE_T='Cache do Claude desktop'; return 0 ;;
-                'Core%-2d %s  %5.1f%%') _MOLE_T='Núcleo%-2d %s  %5.1f%%'; return 0 ;;
-                'DingTalk holmes logs') _MOLE_T='Logs holmes do DingTalk'; return 0 ;;
-                'Failed to remove: %s') _MOLE_T='Falha ao remover: %s'; return 0 ;;
-                'GitHub Actions cache') _MOLE_T='Cache do GitHub Actions'; return 0 ;;
-                'GitHub Desktop cache') _MOLE_T='Cache do GitHub Desktop'; return 0 ;;
-                'Installing update...') _MOLE_T='Instalando a atualização...'; return 0 ;;
-                'Media analysis cache') _MOLE_T='Cache de análise de mídia'; return 0 ;;
-                'Memory pressure high') _MOLE_T='Pressão de memória alta'; return 0 ;;
-                'Microsoft Word cache') _MOLE_T='Cache do Microsoft Word'; return 0 ;;
-                'No apps were slimmed') _MOLE_T='Nenhum app foi enxugado'; return 0 ;;
-                'Nothing was removed.') _MOLE_T='Nada foi removido.'; return 0 ;;
-                'Opening in %s%s%s...') _MOLE_T='Abrindo em %s%s%s...'; return 0 ;;
-                'Photo analysis cache') _MOLE_T='Cache de análise de fotos'; return 0 ;;
-                'Podcasts image cache') _MOLE_T='Cache de imagens do Podcasts'; return 0 ;;
-                'Poetry package cache') _MOLE_T='Cache de pacotes do Poetry'; return 0 ;;
-                'Preparing summary...') _MOLE_T='Preparando o resumo...'; return 0 ;;
-                'Preview optimization') _MOLE_T='Prévia da otimização'; return 0 ;;
-                'QQ Browser GPU cache') _MOLE_T='Cache de GPU do QQ Browser'; return 0 ;;
-                'QuickLook thumbnails') _MOLE_T='Miniaturas do QuickLook'; return 0 ;;
-                'Rosetta 2 user cache') _MOLE_T='Cache de usuário do Rosetta 2'; return 0 ;;
-                'Sentry crash reports') _MOLE_T='Relatórios de falha do Sentry'; return 0 ;;
-                'Stremio server cache') _MOLE_T='Cache do servidor do Stremio'; return 0 ;;
-                'System crash reports') _MOLE_T='Relatórios de falha do sistema'; return 0 ;;
-                'The Unarchiver cache') _MOLE_T='Cache do The Unarchiver'; return 0 ;;
-                'Uninstall incomplete') _MOLE_T='Desinstalação incompleta'; return 0 ;;
-                'Uninstalling %s%s...') _MOLE_T='Desinstalando %s%s...'; return 0 ;;
-                'Updating Homebrew...') _MOLE_T='Atualizando o Homebrew...'; return 0 ;;
-                'Vivaldi shader cache') _MOLE_T='Cache de shaders do Vivaldi'; return 0 ;;
-                'WebKit network cache') _MOLE_T='Cache de rede do WebKit'; return 0 ;;
-                'Zsh completion cache') _MOLE_T='Cache de autocompletar do Zsh'; return 0 ;;
-                'could not be removed') _MOLE_T='não pôde ser removido'; return 0 ;;
-                'no bundle identifier') _MOLE_T='sem identificador de pacote'; return 0 ;;
-                'node-gyp build cache') _MOLE_T='Cache de build do node-gyp'; return 0 ;;
-                'rbenv download cache') _MOLE_T='Cache de downloads do rbenv'; return 0 ;;
-                'sc clean --whitelist') _MOLE_T='sc clean --whitelist'; return 0 ;;
-                'signing team changed') _MOLE_T='equipe de assinatura mudou'; return 0 ;;
-                'size probe timed out') _MOLE_T='o cálculo de tamanho excedeu o tempo'; return 0 ;;
-                'tnpm cache directory') _MOLE_T='Pasta de cache do tnpm'; return 0 ;;
-            esac
-            ;;
-        21)
-            case "$1" in
-                '  %s%s%s %s: %s paths') _MOLE_T='  %s%s%s %s: %s caminhos'; return 0 ;;
-                '  No matches for %q\n') _MOLE_T='  Nenhum resultado para %q\n'; return 0 ;;
-                '%s %s, %s/%s in use\n') _MOLE_T='%s %s, %s/%s em uso\n'; return 0 ;;
-                '%s%s%s User app cache') _MOLE_T='%s%s%s Cache de apps do usuário'; return 0 ;;
-                '%sNo items selected%s') _MOLE_T='%sNenhum item selecionado%s'; return 0 ;;
-                '%sRemoving %s (%s)...') _MOLE_T='%sRemovendo %s (%s)...'; return 0 ;;
-                '%s|%s|optimize_task\n') _MOLE_T='%s|%s|optimize_task\n'; return 0 ;;
-                'Apple Silicon updates') _MOLE_T='Atualizações do Apple Silicon'; return 0 ;;
-                'Bob Translation cache') _MOLE_T='Cache do Bob Translation'; return 0 ;;
-                'Brave GR shader cache') _MOLE_T='Cache de shaders GR do Brave'; return 0 ;;
-                'CoreSimulator started') _MOLE_T='CoreSimulator iniciado'; return 0 ;;
-                'DaVinci Resolve cache') _MOLE_T='Cache do DaVinci Resolve'; return 0 ;;
-                'Dia Dawn WebGPU cache') _MOLE_T='Cache Dawn WebGPU do Dia'; return 0 ;;
-                'Filter %q, %d matches') _MOLE_T='Filtro %q, %d resultados'; return 0 ;;
-                'Free space: Unknown\n') _MOLE_T='Espaço livre: desconhecido\n'; return 0 ;;
-                'Microsoft Excel cache') _MOLE_T='Cache do Microsoft Excel'; return 0 ;;
-                'Microsoft Teams cache') _MOLE_T='Cache do Microsoft Teams'; return 0 ;;
-                'Minecraft web cache 2') _MOLE_T='Cache web 2 do Minecraft'; return 0 ;;
-                'MongoDB Compass cache') _MOLE_T='Cache do MongoDB Compass'; return 0 ;;
-                'Monitor system health') _MOLE_T='Monitorar a saúde do sistema'; return 0 ;;
-                'Moving %s to Trash...') _MOLE_T='Movendo %s para a Lixeira...'; return 0 ;;
-                'Music album art cache') _MOLE_T='Cache de capas de álbuns do Música'; return 0 ;;
-                'Nightly update failed') _MOLE_T='A atualização nightly falhou'; return 0 ;;
-                'Obsolete %s extension') _MOLE_T='Extensão %s obsoleta'; return 0 ;;
-                'Preview app uninstall') _MOLE_T='Prévia da desinstalação de apps'; return 0 ;;
-                'Preview project purge') _MOLE_T='Prévia da remoção de artefatos de projetos'; return 0 ;;
-                'QQ Browser Dawn cache') _MOLE_T='Cache Dawn do QQ Browser'; return 0 ;;
-                'QQ Browser code cache') _MOLE_T='Cache de código do QQ Browser'; return 0 ;;
-                'Scanning %s, %s/%s...') _MOLE_T='Verificando %s, %s/%s...'; return 0 ;;
-                'SenPlayer video cache') _MOLE_T='Cache de vídeos do SenPlayer'; return 0 ;;
-                'Sudo Access: Required') _MOLE_T='Acesso sudo: necessário'; return 0 ;;
-                'Tencent Meeting cache') _MOLE_T='Cache do Tencent Meeting'; return 0 ;;
-                'Uninstall aborted: %s') _MOLE_T='Desinstalação abortada: %s'; return 0 ;;
-                'Vivaldi crash reports') _MOLE_T='Relatórios de falha do Vivaldi'; return 0 ;;
-                'Wallpaper agent cache') _MOLE_T='Cache do agente de papel de parede'; return 0 ;;
-                'authentication failed') _MOLE_T='falha na autenticação'; return 0 ;;
-                'curl or wget required') _MOLE_T='curl ou wget é necessário'; return 0 ;;
-                'sc optimize --dry-run') _MOLE_T='sc optimize --dry-run'; return 0 ;;
-            esac
-            ;;
-        22)
-            case "$1" in
-                '  No large files found') _MOLE_T='  Nenhum arquivo grande encontrado'; return 0 ;;
-                ' (macOS denied access)') _MOLE_T=' (o macOS negou acesso)'; return 0 ;;
-                '%s is not in your PATH') _MOLE_T='%s não está no seu PATH'; return 0 ;;
-                '%s, %s, %s and %s more') _MOLE_T='%s, %s, %s e mais %s'; return 0 ;;
-                'BrowserOS shader cache') _MOLE_T='Cache de shaders do BrowserOS'; return 0 ;;
-                'Cleaning power logs...') _MOLE_T='Limpando os logs de energia...'; return 0 ;;
-                'Container storage temp') _MOLE_T='Temporários do armazenamento de contêineres'; return 0 ;;
-                'Expo Android APK cache') _MOLE_T='Cache de APKs Android do Expo'; return 0 ;;
-                'Export cleanup history') _MOLE_T='Exportar o histórico de limpezas'; return 0 ;;
-                'Helium component cache') _MOLE_T='Cache de componentes do Helium'; return 0 ;;
-                'Input Source Pro cache') _MOLE_T='Cache do Input Source Pro'; return 0 ;;
-                'Manage protected items') _MOLE_T='Gerenciar itens protegidos'; return 0 ;;
-                'Messages sticker cache') _MOLE_T='Cache de figurinhas do Mensagens'; return 0 ;;
-                'No applications found.') _MOLE_T='Nenhum aplicativo encontrado.'; return 0 ;;
-                'Podcasts artwork cache') _MOLE_T='Cache de artes do Podcasts'; return 0 ;;
-                'Podcasts download temp') _MOLE_T='Temporários de download do Podcasts'; return 0 ;;
-                'Poetry artifacts cache') _MOLE_T='Cache de artefatos do Poetry'; return 0 ;;
-                'Preparing artifacts...') _MOLE_T='Preparando artefatos...'; return 0 ;;
-                'Preview Touch ID setup') _MOLE_T='Prévia da configuração do Touch ID'; return 0 ;;
-                'Pruning Tart caches...') _MOLE_T='Limpando os caches do Tart...'; return 0 ;;
-                'Remove apps completely') _MOLE_T='Remover apps por completo'; return 0 ;;
-                'Removing installers...') _MOLE_T='Removendo instaladores...'; return 0 ;;
-                'Retrying %s from %s...') _MOLE_T='Tentando novamente %s a partir de %s...'; return 0 ;;
-                'Rustup downloads cache') _MOLE_T='Cache de downloads do Rustup'; return 0 ;;
-                'Scanning app caches...') _MOLE_T='Verificando os caches de apps...'; return 0 ;;
-                'Scanning projects · %s') _MOLE_T='Verificando projetos · %s'; return 0 ;;
-                'Siri suggestions cache') _MOLE_T='Cache de sugestões da Siri'; return 0 ;;
-                'System diagnostic logs') _MOLE_T='Logs de diagnóstico do sistema'; return 0 ;;
-                'Yandex GR shader cache') _MOLE_T='Cache de shaders GR do Yandex'; return 0 ;;
-                'sc installer --dry-run') _MOLE_T='sc installer --dry-run'; return 0 ;;
-                'sc uninstall --dry-run') _MOLE_T='sc uninstall --dry-run'; return 0 ;;
-                'verification timed out') _MOLE_T='a verificação excedeu o tempo'; return 0 ;;
-            esac
-            ;;
-        23)
-            case "$1" in
-                '# Potential cleanup: %s') _MOLE_T='# Limpeza potencial: %s'; return 0 ;;
-                '%s Active Whitelist: %s') _MOLE_T='%s Lista de proteção ativa: %s'; return 0 ;;
-                '%sCurrent Scan Paths:%s') _MOLE_T='%sCaminhos de varredura atuais:%s'; return 0 ;;
-                'Arc Graphite Dawn cache') _MOLE_T='Cache Graphite Dawn do Arc'; return 0 ;;
-                'Arc component CRX cache') _MOLE_T='Cache de componentes CRX do Arc'; return 0 ;;
-                'BrowserOS crash reports') _MOLE_T='Relatórios de falha do BrowserOS'; return 0 ;;
-                'CFNetworkDownload_*.tmp') _MOLE_T='CFNetworkDownload_*.tmp'; return 0 ;;
-                'Cannot read symlink: %s') _MOLE_T='Não foi possível ler o link simbólico: %s'; return 0 ;;
-                'Channel: Nightly (%s)\n') _MOLE_T='Canal: Nightly (%s)\n'; return 0 ;;
-                'Checking for updates...') _MOLE_T='Verificando atualizações...'; return 0 ;;
-                'Checking login items...') _MOLE_T='Verificando os itens de login...'; return 0 ;;
-                'Cleaning system logs...') _MOLE_T='Limpando os logs do sistema...'; return 0 ;;
-                'CloudShell / AliEntSafe') _MOLE_T='CloudShell / AliEntSafe'; return 0 ;;
-                'Dia Dawn Graphite cache') _MOLE_T='Cache Dawn Graphite do Dia'; return 0 ;;
-                'Dia Graphite Dawn cache') _MOLE_T='Cache Graphite Dawn do Dia'; return 0 ;;
-                'Dia component CRX cache') _MOLE_T='Cache de componentes CRX do Dia'; return 0 ;;
-                'Failed to create backup') _MOLE_T='Falha ao criar backup'; return 0 ;;
-                'Failed to install files') _MOLE_T='Falha ao instalar os arquivos'; return 0 ;;
-                'Gatekeeper check failed') _MOLE_T='A verificação do Gatekeeper falhou'; return 0 ;;
-                'GoogleUpdater CRX cache') _MOLE_T='Cache CRX do GoogleUpdater'; return 0 ;;
-                'GoogleUpdater old files') _MOLE_T='Arquivos antigos do GoogleUpdater'; return 0 ;;
-                'Helium extensions cache') _MOLE_T='Cache de extensões do Helium'; return 0 ;;
-                'Homebrew upgrade failed') _MOLE_T='A atualização pelo Homebrew falhou'; return 0 ;;
-                'Jenkins workspace cache') _MOLE_T='Cache de workspace do Jenkins'; return 0 ;;
-                'Leaked browser profiles') _MOLE_T='Perfis de navegador esquecidos'; return 0 ;;
-                'Lunar Client game cache') _MOLE_T='Cache de jogo do Lunar Client'; return 0 ;;
-                'Manage protected caches') _MOLE_T='Gerenciar caches protegidos'; return 0 ;;
-                'Microsoft Outlook cache') _MOLE_T='Cache do Microsoft Outlook'; return 0 ;;
-                'Minecraft crash reports') _MOLE_T='Relatórios de falha do Minecraft'; return 0 ;;
-                'Moved %d items to Trash') _MOLE_T='%d itens movidos para a Lixeira'; return 0 ;;
-                'Podcasts streamed media') _MOLE_T='Mídia transmitida do Podcasts'; return 0 ;;
-                'QQ Browser shader cache') _MOLE_T='Cache de shaders do QQ Browser'; return 0 ;;
-                'Review cleanup activity') _MOLE_T='Revisar a atividade de limpeza'; return 0 ;;
-                'Scanning %s..., %d left') _MOLE_T='Verificando %s..., faltam %d'; return 0 ;;
-                'Scanning items... %s/%s') _MOLE_T='Verificando itens... %s/%s'; return 0 ;;
-                'Scanning large files...') _MOLE_T='Procurando arquivos grandes...'; return 0 ;;
-                'Scanning projects · %s') _MOLE_T='Verificando projetos · %s'; return 0 ;;
-                'Showing %s in Finder...') _MOLE_T='Mostrando %s no Finder...'; return 0 ;;
-                'Third-party system logs') _MOLE_T='Logs de sistema de terceiros'; return 0 ;;
-                'Unexpected argument: %s') _MOLE_T='Argumento inesperado: %s'; return 0 ;;
-                'Vagrant temporary files') _MOLE_T='Arquivos temporários do Vagrant'; return 0 ;;
-                'Vivaldi GR shader cache') _MOLE_T='Cache de shaders GR do Vivaldi'; return 0 ;;
-                'Youdao Dictionary cache') _MOLE_T='Cache do Youdao Dictionary'; return 0 ;;
-                'filesystem is read-only') _MOLE_T='o sistema de arquivos é somente leitura'; return 0 ;;
-                'macOS Help system cache') _MOLE_T='Cache do sistema de Ajuda do macOS'; return 0 ;;
-                'master /etc/auto_master') _MOLE_T='master /etc/auto_master'; return 0 ;;
-                'process state unknown\n') _MOLE_T='process state unknown\n'; return 0 ;;
-                'sc completion --dry-run') _MOLE_T='sc completion --dry-run'; return 0 ;;
-                'sc optimize --whitelist') _MOLE_T='sc optimize --whitelist'; return 0 ;;
-            esac
-            ;;
-        24)
-            case "$1" in
-                '  %s%s%s Nothing to tidy') _MOLE_T='  %s%s%s Nada para organizar'; return 0 ;;
-                ' · last successful check') _MOLE_T=' · última verificação bem-sucedida'; return 0 ;;
-                '%s%s Touch ID disabled%s') _MOLE_T='%s%s Touch ID desativado%s'; return 0 ;;
-                '%s%s%s Selected %s apps:') _MOLE_T='%s%s%s %s apps selecionados:'; return 0 ;;
-                '%s%s%s Updated to %s, %s') _MOLE_T='%s%s%s Atualizado para %s, %s'; return 0 ;;
-                '%sAnalyze Disk%s  %s%s%s') _MOLE_T='%sAnalisar Disco%s  %s%s%s'; return 0 ;;
-                '%sFiles to be removed:%s') _MOLE_T='%sArquivos a remover:%s'; return 0 ;;
-                'Address Book photo cache') _MOLE_T='Cache de fotos dos Contatos'; return 0 ;;
-                'Arc extensions CRX cache') _MOLE_T='Cache de extensões CRX do Arc'; return 0 ;;
-                'Associated app not found') _MOLE_T='App associado não encontrado'; return 0 ;;
-                'CoreDevice service cache') _MOLE_T='Cache do serviço CoreDevice'; return 0 ;;
-                'Cursor Agent worker logs') _MOLE_T='Logs dos workers do Cursor Agent'; return 0 ;;
-                'Dia extensions CRX cache') _MOLE_T='Cache de extensões CRX do Dia'; return 0 ;;
-                'DingTalk iDingTalk cache') _MOLE_T='Cache iDingTalk do DingTalk'; return 0 ;;
-                'Kept (app may be active)') _MOLE_T='Mantido (o app pode estar ativo)'; return 0 ;;
-                'Memory exception reports') _MOLE_T='Relatórios de exceção de memória'; return 0 ;;
-                'QQ Browser crash reports') _MOLE_T='Relatórios de falha do QQ Browser'; return 0 ;;
-                'QQ Music container cache') _MOLE_T='Cache do contêiner do QQ Music'; return 0 ;;
-                'QQ Music streaming cache') _MOLE_T='Cache de streaming do QQ Music'; return 0 ;;
-                'Recent items preferences') _MOLE_T='Preferências de itens recentes'; return 0 ;;
-                'Saved application states') _MOLE_T='Estados salvos de aplicativos'; return 0 ;;
-                'Scanning applications...') _MOLE_T='Verificando aplicativos...'; return 0 ;;
-                'Update package leftovers') _MOLE_T='Restos de pacotes de atualização'; return 0 ;;
-                'Update to latest version') _MOLE_T='Atualizar para a última versão'; return 0 ;;
-                'Upgrading Space-Clean...') _MOLE_T='Atualizando o Space-Clean...'; return 0 ;;
-                'Usage: sc slim [OPTIONS]') _MOLE_T='Uso: sc slim [OPÇÕES]'; return 0 ;;
-                'WeType dict update cache') _MOLE_T='Cache de atualização do dicionário do WeType'; return 0 ;;
-                'Your Mac is cleaner now!') _MOLE_T='Seu Mac está mais limpo agora!'; return 0 ;;
-                'failed to remove symlink') _MOLE_T='falha ao remover o link simbólico'; return 0 ;;
-            esac
-            ;;
-        25)
-            case "$1" in
-                '  %s%s Would remove: %s%s') _MOLE_T='  %s%s Removeria: %s%s'; return 0 ;;
-                '  %s%s%s %s · would clean') _MOLE_T='  %s%s%s %s · seria limpo'; return 0 ;;
-                '  %s%s%s GitHub CLI cache') _MOLE_T='  %s%s%s Cache do GitHub CLI'; return 0 ;;
-                '  %s%s%s Nothing to clean') _MOLE_T='  %s%s%s Nada para limpar'; return 0 ;;
-                ' · last successful check') _MOLE_T=' · última verificação bem-sucedida'; return 0 ;;
-                '%-6s %s  %s used, %s free') _MOLE_T='%-6s %s  %s usados, %s livres'; return 0 ;;
-                '%d. %s  %s  |  Last: %s\n') _MOLE_T='%d. %s  %s  |  Última: %s\n'; return 0 ;;
-                '%s%s%s Matched %s app(s):') _MOLE_T='%s%s%s %s app(s) encontrado(s):'; return 0 ;;
-                '%s%s%s Unknown action: %s') _MOLE_T='%s%s%s Ação desconhecida: %s'; return 0 ;;
-                '%sClean External Volume%s') _MOLE_T='%sLimpar Volume Externo%s'; return 0 ;;
-                '%sPerformance diagnosis%s') _MOLE_T='%sDiagnóstico de desempenho%s'; return 0 ;;
-                'Brave Graphite Dawn cache') _MOLE_T='Cache Graphite Dawn do Brave'; return 0 ;;
-                'Brave component CRX cache') _MOLE_T='Cache de componentes CRX do Brave'; return 0 ;;
-                'BrowserOS GR shader cache') _MOLE_T='Cache de shaders GR do BrowserOS'; return 0 ;;
-                'BrowserOS component cache') _MOLE_T='Cache de componentes do BrowserOS'; return 0 ;;
-                'Cannot read your %s: %s\n') _MOLE_T='Não foi possível ler seu %s: %s\n'; return 0 ;;
-                'Cleaning system caches...') _MOLE_T='Limpando os caches do sistema...'; return 0 ;;
-                'Collecting system info...') _MOLE_T='Coletando informações do sistema...'; return 0 ;;
-                'DaVinci Resolve CacheClip') _MOLE_T='CacheClip do DaVinci Resolve'; return 0 ;;
-                'Device backups & firmware') _MOLE_T='Backups e firmware de dispositivos'; return 0 ;;
-                'Estimated space freed: %s') _MOLE_T='Espaço liberado estimado: %s'; return 0 ;;
-                'Expo native modules cache') _MOLE_T='Cache de módulos nativos do Expo'; return 0 ;;
-                'Failed to enable Touch ID') _MOLE_T='Falha ao ativar o Touch ID'; return 0 ;;
-                'Installed local %s binary') _MOLE_T='Binário local %s instalado'; return 0 ;;
-                'Lunar Client offline logs') _MOLE_T='Logs offline do Lunar Client'; return 0 ;;
-                'Media analysis temp files') _MOLE_T='Arquivos temporários de análise de mídia'; return 0 ;;
-                'Microsoft Word temp files') _MOLE_T='Arquivos temporários do Microsoft Word'; return 0 ;;
-                'Missing app/helper target') _MOLE_T='Alvo de app/helper ausente'; return 0 ;;
-                'Missing value for --limit') _MOLE_T='Valor ausente para --limit'; return 0 ;;
-                'Preview installer cleanup') _MOLE_T='Prévia da limpeza de instaladores'; return 0 ;;
-                'Review the warnings above') _MOLE_T='Revise os avisos acima'; return 0 ;;
-                'Scanning Gradle caches...') _MOLE_T='Verificando os caches do Gradle...'; return 0 ;;
-                'Select Artifacts to Purge') _MOLE_T='Selecione os Artefatos a Remover'; return 0 ;;
-                'Stale wallpaper downloads') _MOLE_T='Downloads antigos de papéis de parede'; return 0 ;;
-                'Unknown purge outcome: %s') _MOLE_T='Resultado de purge desconhecido: %s'; return 0 ;;
-                'Unknown remove option: %s') _MOLE_T='Opção de remoção desconhecida: %s'; return 0 ;;
-                'Unknown update option: %s') _MOLE_T='Opção de atualização desconhecida: %s'; return 0 ;;
-                'Update failed, wget error') _MOLE_T='A atualização falhou, erro do wget'; return 0 ;;
-                'Usage: sc clean [OPTIONS]') _MOLE_T='Uso: sc clean [OPÇÕES]'; return 0 ;;
-                'Warp Sentry crash reports') _MOLE_T='Relatórios de falha do Sentry no Warp'; return 0 ;;
-                '\n%sPersonal data kept:%s') _MOLE_T='\n%sDados pessoais mantidos:%s'; return 0 ;;
-                'cursor-agent-worker-*.log') _MOLE_T='cursor-agent-worker-*.log'; return 0 ;;
-                'error encoding JSON: %v\n') _MOLE_T='erro ao gerar JSON: %v\n'; return 0 ;;
-                'incomplete helper install') _MOLE_T='instalação do helper incompleta'; return 0 ;;
-                'macOS denied Trash access') _MOLE_T='o macOS negou acesso à Lixeira'; return 0 ;;
-                'set to open using Rosetta') _MOLE_T='configurado para abrir com o Rosetta'; return 0 ;;
-            esac
-            ;;
-        26)
-            case "$1" in
-                '  %-10s %s, %s items, %s\n') _MOLE_T='  %-10s %s, %s itens, %s\n'; return 0 ;;
-                '  %b Failed to detach %s\n') _MOLE_T='  %b Falha ao desmontar %s\n'; return 0 ;;
-                '  %s%s%s %s · stopped (%s)') _MOLE_T='  %s%s%s %s · interrompido (%s)'; return 0 ;;
-                '  %s%s%s %s · would clean') _MOLE_T='  %s%s%s %s · seria limpo'; return 0 ;;
-                '  %s%s%s %s%s, not found%s') _MOLE_T='  %s%s%s %s%s, não encontrado%s'; return 0 ;;
-                '%s%s%s %s | Free space: %s') _MOLE_T='%s%s%s %s | Espaço livre: %s'; return 0 ;;
-                '%s%sNo items available%s\n') _MOLE_T='%s%sNenhum item disponível%s\n'; return 0 ;;
-                '%sCleaning files for %s...') _MOLE_T='%sLimpando arquivos de %s...'; return 0 ;;
-                'AliLang security component') _MOLE_T='Componente de segurança AliLang'; return 0 ;;
-                'Apple Media Services cache') _MOLE_T='Cache do Apple Media Services'; return 0 ;;
-                'Apple Silicon code missing') _MOLE_T='Código Apple Silicon ausente'; return 0 ;;
-                'Building %s from source...') _MOLE_T='Compilando %s a partir do código-fonte...'; return 0 ;;
-                'Check if disk needs repair') _MOLE_T='Verifique se o disco precisa de reparo'; return 0 ;;
-                'Checking backup volumes...') _MOLE_T='Verificando os volumes de backup...'; return 0 ;;
-                'Checking bun cache path...') _MOLE_T='Verificando o caminho do cache do bun...'; return 0 ;;
-                'Checking npm cache path...') _MOLE_T='Verificando o caminho do cache do npm...'; return 0 ;;
-                'Checking project caches...') _MOLE_T='Verificando os caches de projetos...'; return 0 ;;
-                'Checking system folders...') _MOLE_T='Verificando as pastas do sistema...'; return 0 ;;
-                'Configure scan directories') _MOLE_T='Configurar as pastas de varredura'; return 0 ;;
-                'Detailed file list: %s%s%s') _MOLE_T='Lista detalhada de arquivos: %s%s%s'; return 0 ;;
-                'Detecting installations...') _MOLE_T='Detectando instalações...'; return 0 ;;
-                'Failed to disable Touch ID') _MOLE_T='Falha ao desativar o Touch ID'; return 0 ;;
-                'Failed to remove %s%s%s %s') _MOLE_T='Falha ao remover %s%s%s %s'; return 0 ;;
-                'Failed to remove, sudo: %s') _MOLE_T='Falha ao remover, sudo: %s'; return 0 ;;
-                'Microsoft Excel temp files') _MOLE_T='Arquivos temporários do Microsoft Excel'; return 0 ;;
-                'Microsoft PowerPoint cache') _MOLE_T='Cache do Microsoft PowerPoint'; return 0 ;;
-                'Missing value for --config') _MOLE_T='Valor ausente para --config'; return 0 ;;
-                'Missing value for --prefix') _MOLE_T='Valor ausente para --prefix'; return 0 ;;
-                'No additional space freed.') _MOLE_T='Nenhum espaço adicional liberado.'; return 0 ;;
-                'No artifacts were removed.') _MOLE_T='Nenhum artefato foi removido.'; return 0 ;;
-                'No installers were removed') _MOLE_T='Nenhum instalador foi removido'; return 0 ;;
-                'Optimization pass complete') _MOLE_T='Otimização concluída'; return 0 ;;
-                'Preview Intel code removal') _MOLE_T='Prévia da remoção do código Intel'; return 0 ;;
-                'QQ Browser GR shader cache') _MOLE_T='Cache de shaders GR do QQ Browser'; return 0 ;;
-                'QQ Browser component cache') _MOLE_T='Cache de componentes do QQ Browser'; return 0 ;;
-                'SMART failing, back up now') _MOLE_T='SMART falhando, faça backup agora'; return 0 ;;
-                'Scanning backup volumes...') _MOLE_T='Verificando volumes de backup...'; return 0 ;;
-                'Scanning for installers...') _MOLE_T='Procurando instaladores...'; return 0 ;;
-                'Scanning installed apps...') _MOLE_T='Verificando os apps instalados...'; return 0 ;;
-                'Scanning sandboxed apps...') _MOLE_T='Verificando apps em sandbox...'; return 0 ;;
-                'Setup shell tab completion') _MOLE_T='Configurar o autocompletar do shell'; return 0 ;;
-                'Spacedrive thumbnail cache') _MOLE_T='Cache de miniaturas do Spacedrive'; return 0 ;;
-                'Tencent Video native cache') _MOLE_T='Cache nativo do Tencent Video'; return 0 ;;
-                'Uninstall dry run complete') _MOLE_T='Prévia da desinstalação concluída'; return 0 ;;
-                'Usage: sc status [OPTIONS]') _MOLE_T='Uso: sc status [OPÇÕES]'; return 0 ;;
-                '\n%sFiles to be removed:%s') _MOLE_T='\n%sArquivos a remover:%s'; return 0 ;;
-                '\n%sPersonal data kept%s%s') _MOLE_T='\n%sDados pessoais mantidos%s%s'; return 0 ;;
-            esac
-            ;;
-        27)
-            case "$1" in
-                '             %s, ended %s\n') _MOLE_T='             %s, terminou %s\n'; return 0 ;;
-                '  %s%s%s %s · stopped (%s)') _MOLE_T='  %s%s%s %s · interrompido (%s)'; return 0 ;;
-                '%s%s%s Admin access granted') _MOLE_T='%s%s%s Acesso de administrador concedido'; return 0 ;;
-                '%sPurge Project Artifacts%s') _MOLE_T='%sRemover Artefatos de Projetos%s'; return 0 ;;
-                'BrowserOS Dawn WebGPU cache') _MOLE_T='Cache Dawn WebGPU do BrowserOS'; return 0 ;;
-                'Checking local snapshots...') _MOLE_T='Verificando os snapshots locais...'; return 0 ;;
-                'Checking pnpm store path...') _MOLE_T='Verificando o caminho do store do pnpm...'; return 0 ;;
-                'Checking recent activity...') _MOLE_T='Verificando a atividade recente...'; return 0 ;;
-                'Cleaning Finder metadata...') _MOLE_T='Limpando os metadados do Finder...'; return 0 ;;
-                'Configure Touch ID for sudo') _MOLE_T='Configurar o Touch ID para sudo'; return 0 ;;
-                'Failed to install %s binary') _MOLE_T='Falha ao instalar o binário %s'; return 0 ;;
-                'Failed to move to Trash: %v') _MOLE_T='Falha ao mover para a Lixeira: %v'; return 0 ;;
-                'JianyingPro generated cache') _MOLE_T='Cache gerado do JianyingPro'; return 0 ;;
-                'Lunar Client launcher cache') _MOLE_T='Cache do launcher do Lunar Client'; return 0 ;;
-                'Missing path for --external') _MOLE_T='Caminho ausente para --external'; return 0 ;;
-                'Moving %d items to Trash...') _MOLE_T='Movendo %d itens para a Lixeira...'; return 0 ;;
-                'Moving to Trash... %s items') _MOLE_T='Movendo para a Lixeira... %s itens'; return 0 ;;
-                'PHP Composer cache (legacy)') _MOLE_T='Cache do PHP Composer (antigo)'; return 0 ;;
-                'Please update via Homebrew:') _MOLE_T='Atualize via Homebrew:'; return 0 ;;
-                'Preview Space-Clean removal') _MOLE_T='Prévia da remoção do Space-Clean'; return 0 ;;
-                'Redis Desktop Manager cache') _MOLE_T='Cache do Redis Desktop Manager'; return 0 ;;
-                'Refresh caches and services') _MOLE_T='Atualizar caches e serviços'; return 0 ;;
-                'Scanning external volume...') _MOLE_T='Verificando o volume externo...'; return 0 ;;
-                'Searching project caches...') _MOLE_T='Procurando caches de projetos...'; return 0 ;;
-                'Swift package manager cache') _MOLE_T='Cache do Swift Package Manager'; return 0 ;;
-                'Tencent Video old installer') _MOLE_T='Instalador antigo do Tencent Video'; return 0 ;;
-                'Unknown optimize option: %s') _MOLE_T='Opção de otimização desconhecida: %s'; return 0 ;;
-                'Usage: sc history [OPTIONS]') _MOLE_T='Uso: sc history [OPÇÕES]'; return 0 ;;
-                'Usage: sc touchid [COMMAND]') _MOLE_T='Uso: sc touchid [COMANDO]'; return 0 ;;
-                'Vivaldi Graphite Dawn cache') _MOLE_T='Cache Graphite Dawn do Vivaldi'; return 0 ;;
-                'code signature check failed') _MOLE_T='falha na verificação da assinatura de código'; return 0 ;;
-                'sc touchid enable --dry-run') _MOLE_T='sc touchid enable --dry-run'; return 0 ;;
-            esac
-            ;;
-        28)
-            case "$1" in
-                '  %s%s%s %s%s · %s%s %sdry%s') _MOLE_T='  %s%s%s %s%s · %s%s %sprévia%s'; return 0 ;;
-                '  %s%s%s Trash · emptied, %s') _MOLE_T='  %s%s%s Lixeira · esvaziada, %s'; return 0 ;;
-                '%d. %-*s  %*s  |  Last: %s\n') _MOLE_T='%d. %-*s  %*s  |  Última: %s\n'; return 0 ;;
-                '%s%s%s Configuration updated') _MOLE_T='%s%s%s Configuração atualizada'; return 0 ;;
-                '%s%s%s Protected items found') _MOLE_T='%s%s%s Itens protegidos encontrados'; return 0 ;;
-                'Analyze external drives only') _MOLE_T='Analisar apenas unidades externas'; return 0 ;;
-                'Applied %s%s%s optimizations') _MOLE_T='%s%s%s otimizações aplicadas'; return 0 ;;
-                'Checking Xcode simulators...') _MOLE_T='Verificando os simuladores do Xcode...'; return 0 ;;
-                'Cleaning GitHub CLI cache...') _MOLE_T='Limpando o cache do GitHub CLI...'; return 0 ;;
-                'Directory does not exist: %s') _MOLE_T='A pasta não existe: %s'; return 0 ;;
-                'Expo iOS simulator app cache') _MOLE_T='Cache de apps do simulador iOS do Expo'; return 0 ;;
-                'Failed to create directories') _MOLE_T='Falha ao criar as pastas'; return 0 ;;
-                'Installer cleanup incomplete') _MOLE_T='Limpeza de instaladores incompleta'; return 0 ;;
-                'Installing nightly update...') _MOLE_T='Instalando a atualização nightly...'; return 0 ;;
-                'Invalid cleanup deadline: %s') _MOLE_T='Prazo de limpeza inválido: %s'; return 0 ;;
-                'Invalid pinned source commit') _MOLE_T='Commit de origem fixado inválido'; return 0 ;;
-                'Invalid version response: %s') _MOLE_T='Resposta de versão inválida: %s'; return 0 ;;
-                'Missing external volume path') _MOLE_T='Caminho do volume externo ausente'; return 0 ;;
-                'Remove old project artifacts') _MOLE_T='Remover artefatos antigos de projetos'; return 0 ;;
-                'Removed Fish completions: %s') _MOLE_T='Autocompletar do Fish removido: %s'; return 0 ;;
-                'Run brew uninstall --cask %s') _MOLE_T='Execute brew uninstall --cask %s'; return 0 ;;
-                'Scanning Group Containers...') _MOLE_T='Verificando Group Containers...'; return 0 ;;
-                'Show detailed operation logs') _MOLE_T='Mostrar logs detalhados das operações'; return 0 ;;
-                'Skipped in this preview · %s') _MOLE_T='Ignorado nesta prévia · %s'; return 0 ;;
-                'Tencent Video document cache') _MOLE_T='Cache de documentos do Tencent Video'; return 0 ;;
-                'Unknown uninstall option: %s') _MOLE_T='Opção de desinstalação desconhecida: %s'; return 0 ;;
-                'Usage: sc optimize [OPTIONS]') _MOLE_T='Uso: sc optimize [OPÇÕES]'; return 0 ;;
-                'Usage: sc remove [--dry-run]') _MOLE_T='Uso: sc remove [--dry-run]'; return 0 ;;
-                'Wallpaper aerials temp files') _MOLE_T='Arquivos temporários das imagens aéreas de papel de parede'; return 0 ;;
-                'Would free approximately: %s') _MOLE_T='Liberaria aproximadamente: %s'; return 0 ;;
-                'Xcode or build tools started') _MOLE_T='Xcode ou ferramentas de build iniciados'; return 0 ;;
-                'protected by macOS (SIP/MDM)') _MOLE_T='protegido pelo macOS (SIP/MDM)'; return 0 ;;
-                'status: collect failed: %v\n') _MOLE_T='status: falha na coleta: %v\n'; return 0 ;;
-            esac
-            ;;
-        29)
-            case "$1" in
-                '  %s Space-Clean via Homebrew') _MOLE_T='  %s Space-Clean via Homebrew'; return 0 ;;
-                '  %s%s%s %s%s · %s%s %sdry%s') _MOLE_T='  %s%s%s %s%s · %s%s %sprévia%s'; return 0 ;;
-                '  %s%s%s Cleaned %s, about %s') _MOLE_T='  %s%s%s %s limpos, cerca de %s'; return 0 ;;
-                '  %s%s%s Tart caches · pruned') _MOLE_T='  %s%s%s Caches do Tart · limpos'; return 0 ;;
-                '  %s%s%s Trash · emptied, %s') _MOLE_T='  %s%s%s Lixeira · esvaziada, %s'; return 0 ;;
-                '  %sbrew upgrade spaceclean%s') _MOLE_T='  %sbrew upgrade spaceclean%s'; return 0 ;;
-                '  No operation history yet.\n') _MOLE_T='  Nenhum histórico de operações ainda.\n'; return 0 ;;
-                '%s%s%s Missing dependency: bc') _MOLE_T='%s%s%s Dependência ausente: bc'; return 0 ;;
-                '%sPurge Paths Configuration%s') _MOLE_T='%sConfiguração dos caminhos de purge%s'; return 0 ;;
-                '%sUsage:%s sc purge [options]') _MOLE_T='%sUso:%s sc purge [opções]'; return 0 ;;
-                'Apple Configurator temp files') _MOLE_T='Arquivos temporários do Apple Configurator'; return 0 ;;
-                'BrowserOS Dawn Graphite cache') _MOLE_T='Cache Dawn Graphite do BrowserOS'; return 0 ;;
-                'Checking Xcode DerivedData...') _MOLE_T='Verificando o Xcode DerivedData...'; return 0 ;;
-                'Cloning Space-Clean source...') _MOLE_T='Clonando o código-fonte do Space-Clean...'; return 0 ;;
-                'Downloading latest version...') _MOLE_T='Baixando a versão mais recente...'; return 0 ;;
-                'Failed to verify installation') _MOLE_T='Falha ao verificar a instalação'; return 0 ;;
-                'Failed to write to sudo_local') _MOLE_T='Falha ao gravar no sudo_local'; return 0 ;;
-                'Invalid value for --limit: %s') _MOLE_T='Valor inválido para --limit: %s'; return 0 ;;
-                'Microsoft Word container logs') _MOLE_T='Logs do contêiner do Microsoft Word'; return 0 ;;
-                'Optimize task was not started') _MOLE_T='A tarefa de otimização não foi iniciada'; return 0 ;;
-                'Pruning Docker build cache...') _MOLE_T='Limpando o cache de build do Docker...'; return 0 ;;
-                'Repairing disk permissions...') _MOLE_T='Reparando as permissões do disco...'; return 0 ;;
-                'Resize to 30 columns, 13 rows') _MOLE_T='Redimensione para 30 colunas, 13 linhas'; return 0 ;;
-                'Scanning project artifacts...') _MOLE_T='Procurando artefatos de projetos...'; return 0 ;;
-                'Select a location to explore:') _MOLE_T='Selecione um local para explorar:'; return 0 ;;
-                'Showing %d items in Finder...') _MOLE_T='Mostrando %d itens no Finder...'; return 0 ;;
-                'Skipped in this preview · %s') _MOLE_T='Ignorado nesta prévia · %s'; return 0 ;;
-                'Space-Clean Debug Session, %s') _MOLE_T='Sessão de depuração do Space-Clean, %s'; return 0 ;;
-                'Update failed, curl error: %s') _MOLE_T='A atualização falhou, erro do curl: %s'; return 0 ;;
-                'Usage: sc installer [OPTIONS]') _MOLE_T='Uso: sc installer [OPÇÕES]'; return 0 ;;
-                'Wondershare installer payload') _MOLE_T='Pacote do instalador da Wondershare'; return 0 ;;
-                '\n%s apps, %s of Intel code\n') _MOLE_T='\n%s apps, %s de código Intel\n'; return 0 ;;
-                '\n%sSpace-Clean History%s\n\n') _MOLE_T='\n%sHistórico do Space-Clean%s\n\n'; return 0 ;;
-                'parent directory not writable') _MOLE_T='a pasta pai não tem permissão de escrita'; return 0 ;;
-                'running-apps lsappinfo: %ss\n') _MOLE_T='running-apps lsappinfo: %ss\n'; return 0 ;;
-                'running-apps osascript: %ss\n') _MOLE_T='running-apps osascript: %ss\n'; return 0 ;;
-            esac
-            ;;
-        30)
-            case "$1" in
-                '  %s%s%s %s%s · %s%s files, %s') _MOLE_T='  %s%s%s %s%s · %s%s arquivos, %s'; return 0 ;;
-                '  %s%s%s Gatekeeper status: %s') _MOLE_T='  %s%s%s Status do Gatekeeper: %s'; return 0 ;;
-                '  %s%s%s Homebrew cleanup · %s') _MOLE_T='  %s%s%s Limpeza do Homebrew · %s'; return 0 ;;
-                '  %s%s%s Tart caches · pruned') _MOLE_T='  %s%s%s Caches do Tart · limpos'; return 0 ;;
-                '  %s%s%s sqlite3 not available') _MOLE_T='  %s%s%s sqlite3 não disponível'; return 0 ;;
-                ' (CoreSimulator service issue)') _MOLE_T=' (problema no serviço CoreSimulator)'; return 0 ;;
-                '%s%s%s Could not initialize %s') _MOLE_T='%s%s%s Não foi possível inicializar %s'; return 0 ;;
-                'BrowserOS GPU persistent cache') _MOLE_T='Cache persistente de GPU do BrowserOS'; return 0 ;;
-                'Cannot select %s, size unknown') _MOLE_T='Não foi possível selecionar %s, tamanho desconhecido'; return 0 ;;
-                'Checking simulator runtimes...') _MOLE_T='Verificando os runtimes de simuladores...'; return 0 ;;
-                'Failed to build %s from source') _MOLE_T='Falha ao compilar %s a partir do código-fonte'; return 0 ;;
-                'Failed to modify configuration') _MOLE_T='Falha ao alterar a configuração'; return 0 ;;
-                'Lunar Client offline file logs') _MOLE_T='Logs de arquivos offline do Lunar Client'; return 0 ;;
-                'Messages preview sticker cache') _MOLE_T='Cache de prévias de figurinhas do Mensagens'; return 0 ;;
-                'Microsoft Excel container logs') _MOLE_T='Logs do contêiner do Microsoft Excel'; return 0 ;;
-                'Microsoft Word container cache') _MOLE_T='Cache do contêiner do Microsoft Word'; return 0 ;;
-                'Optimize task catalog is empty') _MOLE_T='O catálogo de tarefas de otimização está vazio'; return 0 ;;
-                'Preview shell completion edits') _MOLE_T='Prévia das alterações do autocompletar do shell'; return 0 ;;
-                'Remove Space-Clean from system') _MOLE_T='Remover o Space-Clean do sistema'; return 0 ;;
-                'Switching to stable channel...') _MOLE_T='Mudando para o canal estável...'; return 0 ;;
-                'Touch ID enabled, try: sudo ls') _MOLE_T='Touch ID ativado, teste com: sudo ls'; return 0 ;;
-                '\n%sPersonal data to remove:%s') _MOLE_T='\n%sDados pessoais a remover:%s'; return 0 ;;
-                'dry-run path validation failed') _MOLE_T='falha na validação do caminho na prévia'; return 0 ;;
-                'xcrun simctl runtime delete %q') _MOLE_T='xcrun simctl runtime delete %q'; return 0 ;;
-            esac
-            ;;
-        31)
-            case "$1" in
-                '  %s%s%s %s%s · %s%s files, %s') _MOLE_T='  %s%s%s %s%s · %s%s arquivos, %s'; return 0 ;;
-                '  %s%s%s Failed on %s databases') _MOLE_T='  %s%s%s Falha em %s bancos de dados'; return 0 ;;
-                '  %s%s%s Homebrew cleanup · %s') _MOLE_T='  %s%s%s Limpeza do Homebrew · %s'; return 0 ;;
-                '  %s%s%s Orphaned services · %s') _MOLE_T='  %s%s%s Serviços órfãos · %s'; return 0 ;;
-                ' · no retained process activity') _MOLE_T=' · nenhuma atividade de processo registrada'; return 0 ;;
-                '%sCancelled, no changes saved%s') _MOLE_T='%sCancelado, nenhuma alteração salva%s'; return 0 ;;
-                '%sNo artifacts found to purge%s') _MOLE_T='%sNenhum artefato encontrado para remover%s'; return 0 ;;
-                'Analyze      Explore disk usage') _MOLE_T='Analisar     Explorar o uso do disco'; return 0 ;;
-                'Apple Media Services temp files') _MOLE_T='Arquivos temporários do Apple Media Services'; return 0 ;;
-                'Checking Time Machine status...') _MOLE_T='Verificando o status do Time Machine...'; return 0 ;;
-                'Clean        Free up disk space') _MOLE_T='Limpar       Liberar espaço em disco'; return 0 ;;
-                'Downloading repair installer...') _MOLE_T='Baixando o instalador de reparo...'; return 0 ;;
-                'Find and remove installer files') _MOLE_T='Encontrar e remover arquivos de instalação'; return 0 ;;
-                'Homebrew uninstallation failed:') _MOLE_T='A desinstalação pelo Homebrew falhou:'; return 0 ;;
-                'Invalid optimize task count: %s') _MOLE_T='Contagem de tarefa de otimização inválida: %s'; return 0 ;;
-                'Kept (protected by Space-Clean)') _MOLE_T='Mantido (protegido pelo Space-Clean)'; return 0 ;;
-                'Microsoft Excel container cache') _MOLE_T='Cache do contêiner do Microsoft Excel'; return 0 ;;
-                'No matching applications found.') _MOLE_T='Nenhum aplicativo correspondente encontrado.'; return 0 ;;
-                'Running in non-interactive mode') _MOLE_T='Executando no modo não interativo'; return 0 ;;
-                'Scanning Application Support...') _MOLE_T='Verificando Application Support...'; return 0 ;;
-                'Scanning orphaned containers...') _MOLE_T='Procurando contêineres órfãos...'; return 0 ;;
-                'Touch ID migrated to sudo_local') _MOLE_T='Touch ID migrado para o sudo_local'; return 0 ;;
-                'Unknown option for sc clean: %s') _MOLE_T='Opção desconhecida para sc clean: %s'; return 0 ;;
-                '\n%sPersonal data to remove%s%s') _MOLE_T='\n%sDados pessoais a remover%s%s'; return 0 ;;
-            esac
-            ;;
-        32)
-            case "$1" in
-                '  %s %s (kept for manual review)') _MOLE_T='  %s %s (mantido para revisão manual)'; return 0 ;;
-                '  %s%s Would move to Trash: %s%s') _MOLE_T='  %s%s Moveria para a Lixeira: %s%s'; return 0 ;;
-                '  %s%s%s Orphaned services · %s') _MOLE_T='  %s%s%s Serviços órfãos · %s'; return 0 ;;
-                '  %s%s%s Trash · would empty, %s') _MOLE_T='  %s%s%s Lixeira · seria esvaziada, %s'; return 0 ;;
-                ' · no retained process activity') _MOLE_T=' · nenhuma atividade de processo registrada'; return 0 ;;
-                '%s Try again with: %ssc update%s') _MOLE_T='%s Tente novamente com: %ssc update%s'; return 0 ;;
-                '%sChecking application list...%s') _MOLE_T='%sVerificando a lista de aplicativos...%s'; return 0 ;;
-                'Applied %s%s%s optimizations, %s') _MOLE_T='%s%s%s otimizações aplicadas, %s'; return 0 ;;
-                'Cleaning old Mail attachments...') _MOLE_T='Limpando anexos antigos do Mail...'; return 0 ;;
-                'Cleaning system crash reports...') _MOLE_T='Limpando os relatórios de falha do sistema...'; return 0 ;;
-                'Downloading nightly installer...') _MOLE_T='Baixando o instalador nightly...'; return 0 ;;
-                'Installation verification failed') _MOLE_T='A verificação da instalação falhou'; return 0 ;;
-                'Invalid optimize task action: %s') _MOLE_T='Ação de tarefa de otimização inválida: %s'; return 0 ;;
-                'Program target is not executable') _MOLE_T='O programa alvo não é executável'; return 0 ;;
-                'Rebuildable system caches, %s %s') _MOLE_T='Caches de sistema recriáveis, %s %s'; return 0 ;;
-                'Removed shell completion from %s') _MOLE_T='Autocompletar do shell removido de %s'; return 0 ;;
-                'Run '\''sc clean --help'\'' for usage.') _MOLE_T='Execute '\''sc clean --help'\'' para ver o uso.'; return 0 ;;
-                'Sudo Access: Skipped (test mode)') _MOLE_T='Acesso sudo: ignorado (modo de teste)'; return 0 ;;
-                'Would apply %s%s%s optimizations') _MOLE_T='Aplicaria %s%s%s otimizações'; return 0 ;;
-                'Xcode or build tooling running\n') _MOLE_T='Xcode ou ferramentas de build em execução\n'; return 0 ;;
-                'remove failed, check permissions') _MOLE_T='a remoção falhou, verifique as permissões'; return 0 ;;
-            esac
-            ;;
-        33)
-            case "$1" in
-                '  %s%s%s %s Service Worker%s · %s') _MOLE_T='  %s%s%s %s Service Worker%s · %s'; return 0 ;;
-                '  %s%s%s %s · skipped (whitelist)') _MOLE_T='  %s%s%s %s · ignorado (lista de proteção)'; return 0 ;;
-                '  %s%s%s %s · stopped (timed out)') _MOLE_T='  %s%s%s %s · interrompido (tempo esgotado)'; return 0 ;;
-                '  %s%s%s Homebrew · would cleanup') _MOLE_T='  %s%s%s Homebrew · seria limpo'; return 0 ;;
-                '  %s%s%s Trash · would empty, %s') _MOLE_T='  %s%s%s Lixeira · seria esvaziada, %s'; return 0 ;;
-                '  %s%s%s Would clean %s, about %s') _MOLE_T='  %s%s%s Limparia %s, cerca de %s'; return 0 ;;
-                '  %s%s%s mise cache · would clean') _MOLE_T='  %s%s%s Cache do mise · seria limpo'; return 0 ;;
-                '%s%s Target files: %s and/or %s%s') _MOLE_T='%s%s Arquivos alvo: %s e/ou %s%s'; return 0 ;;
-                '%s%s%%s%s  %s%%d/%%d selected%s\n') _MOLE_T='%s%s%%s%s  %s%%d/%%d selecionados%s\n'; return 0 ;;
-                '%s%s%s Could not inspect %s; kept') _MOLE_T='%s%s%s Não foi possível inspecionar %s; mantido'; return 0 ;;
-                '%s%s%s Debug log not writable: %s') _MOLE_T='%s%s%s Log de depuração sem permissão de escrita: %s'; return 0 ;;
-                '%sCleaning system files for %s...') _MOLE_T='%sLimpando arquivos de sistema de %s...'; return 0 ;;
-                'Apple Silicon media service cache') _MOLE_T='Cache do serviço de mídia do Apple Silicon'; return 0 ;;
-                'Cannot inspect your %s path: %s\n') _MOLE_T='Não foi possível inspecionar seu caminho %s: %s\n'; return 0 ;;
-                'Failed to decode file list for %s') _MOLE_T='Falha ao decodificar a lista de arquivos de %s'; return 0 ;;
-                'Invalid optimize task outcome: %s') _MOLE_T='Resultado de tarefa de otimização inválido: %s'; return 0 ;;
-                'Invalid system health data format') _MOLE_T='Formato de dados de saúde do sistema inválido'; return 0 ;;
-                'JetBrains Toolbox old IDE version') _MOLE_T='Versão antiga de IDE do JetBrains Toolbox'; return 0 ;;
-                'Messages preview attachment cache') _MOLE_T='Cache de prévias de anexos do Mensagens'; return 0 ;;
-                'No applications were uninstalled.') _MOLE_T='Nenhum aplicativo foi desinstalado.'; return 0 ;;
-                'Optimize task was not started: %s') _MOLE_T='A tarefa de otimização não foi iniciada: %s'; return 0 ;;
-                'Scanning macOS installer files...') _MOLE_T='Procurando instaladores do macOS...'; return 0 ;;
-                'This Mac may not support Touch ID') _MOLE_T='Este Mac pode não suportar Touch ID'; return 0 ;;
-                'Unknown option for sc history: %s') _MOLE_T='Opção desconhecida para sc history: %s'; return 0 ;;
-            esac
-            ;;
-        34)
-            case "$1" in
-                '  %s%s%s %s Service Worker%s · %s') _MOLE_T='  %s%s%s %s Service Worker%s · %s'; return 0 ;;
-                '  %s%s%s %s · skipped (whitelist)') _MOLE_T='  %s%s%s %s · ignorado (lista de proteção)'; return 0 ;;
-                '  %s%s%s %s · stopped (timed out)') _MOLE_T='  %s%s%s %s · interrompido (tempo esgotado)'; return 0 ;;
-                '  %s%s%s Homebrew · would cleanup') _MOLE_T='  %s%s%s Homebrew · seria limpo'; return 0 ;;
-                '  %s%s%s Timed out on %s databases') _MOLE_T='  %s%s%s Tempo esgotado em %s bancos de dados'; return 0 ;;
-                '  %s%s%s Would remove override: %s') _MOLE_T='  %s%s%s Removeria a substituição: %s'; return 0 ;;
-                '  %s%s%s mise cache · would clean') _MOLE_T='  %s%s%s Cache do mise · seria limpo'; return 0 ;;
-                '  %s-%s %s%s, not in your config%s') _MOLE_T='  %s-%s %s%s, não está na sua configuração%s'; return 0 ;;
-                '  No deletion audit entries yet.\n') _MOLE_T='  Nenhum registro de exclusão ainda.\n'; return 0 ;;
-                '%s%s Touch ID is already enabled%s') _MOLE_T='%s%s O Touch ID já está ativado%s'; return 0 ;;
-                '%s%s%s No installer files to clean') _MOLE_T='%s%s%s Nenhum arquivo de instalador para limpar'; return 0 ;;
-                '%sDebug session log saved to:%s %s') _MOLE_T='%sLog da sessão de depuração salvo em:%s %s'; return 0 ;;
-                'Admin required for system apps: %s') _MOLE_T='Acesso de administrador necessário para apps do sistema: %s'; return 0 ;;
-                'Apple Intelligence extension cache') _MOLE_T='Cache de extensões do Apple Intelligence'; return 0 ;;
-                'Checking unavailable simulators...') _MOLE_T='Verificando simuladores indisponíveis...'; return 0 ;;
-                'Cleaning system diagnostic logs...') _MOLE_T='Limpando os logs de diagnóstico do sistema...'; return 0 ;;
-                'Codex Desktop stale update staging') _MOLE_T='Preparação de atualização antiga do Codex Desktop'; return 0 ;;
-                'Dry run complete - no changes made') _MOLE_T='Prévia concluída - nenhuma alteração feita'; return 0 ;;
-                'Duplicate optimize task action: %s') _MOLE_T='Ação de tarefa de otimização duplicada: %s'; return 0 ;;
-                'Fetching Space-Clean source, %s...') _MOLE_T='Obtendo o código-fonte do Space-Clean, %s...'; return 0 ;;
-                'Load   %.2f / %.2f / %.2f, %dP+%dE') _MOLE_T='Carga  %.2f / %.2f / %.2f, %dP+%dE'; return 0 ;;
-                'No applications found to uninstall') _MOLE_T='Nenhum aplicativo encontrado para desinstalar'; return 0 ;;
-                'Parent directory %s does not exist') _MOLE_T='A pasta pai %s não existe'; return 0 ;;
-                'Path validation failed: empty path') _MOLE_T='Falha na validação do caminho: caminho vazio'; return 0 ;;
-                'Run '\''sc history --help'\'' for usage.') _MOLE_T='Execute '\''sc history --help'\'' para ver o uso.'; return 0 ;;
-                'Scanning orphaned app resources...') _MOLE_T='Procurando recursos de apps órfãos...'; return 0 ;;
-                'Status       Monitor system health') _MOLE_T='Status       Monitorar a saúde do sistema'; return 0 ;;
-                'Update %s available, run sc update') _MOLE_T='Atualização %s disponível, execute sc update'; return 0 ;;
-                'Usage: sc analyze [OPTIONS] [PATH]') _MOLE_T='Uso: sc analyze [OPÇÕES] [CAMINHO]'; return 0 ;;
-                'Verified %s · sha256 + attestation') _MOLE_T='%s verificado · sha256 + atestado'; return 0 ;;
-                '\rPreparing %d applications...    ') _MOLE_T='\rPreparando %d aplicativos...'; return 0 ;;
-                'selected app changed after preview') _MOLE_T='o app selecionado mudou após a prévia'; return 0 ;;
-            esac
-            ;;
-        35)
-            case "$1" in
-                '  %s%s%s Detached %s mounted images') _MOLE_T='  %s%s%s %s imagens montadas desmontadas'; return 0 ;;
-                '  %s%s%s Tart caches · prune failed') _MOLE_T='  %s%s%s Caches do Tart · a limpeza falhou'; return 0 ;;
-                '  %s%s%s Virtual machine holding %s') _MOLE_T='  %s%s%s Máquina virtual ocupando %s'; return 0 ;;
-                '  %s%s%s Virtual machine using %s%s') _MOLE_T='  %s%s%s Máquina virtual usando %s%s'; return 0 ;;
-                '%s is owned by neither root nor you') _MOLE_T='%s não pertence ao root nem a você'; return 0 ;;
-                '%s%s Cleanup legacy configuration%s') _MOLE_T='%s%s Configuração antiga limpa%s'; return 0 ;;
-                '%s%s%s %s%s, Touch ID or password%s') _MOLE_T='%s%s%s %s%s, Touch ID ou senha%s'; return 0 ;;
-                '%s%s%s Touch ID is enabled for sudo') _MOLE_T='%s%s%s O Touch ID está ativado para sudo'; return 0 ;;
-                '%sInstall with: %sbrew install bc%s') _MOLE_T='%sInstale com: %sbrew install bc%s'; return 0 ;;
-                '%sSelect a location to explore:%s  ') _MOLE_T='%sSelecione um local para explorar:%s'; return 0 ;;
-                'Cleaning third-party system logs...') _MOLE_T='Limpando os logs de sistema de terceiros...'; return 0 ;;
-                'Duplicate optimize task handler: %s') _MOLE_T='Rotina de tarefa de otimização duplicada: %s'; return 0 ;;
-                'Edge version installed on %s branch') _MOLE_T='Versão do Edge instalada no canal %s'; return 0 ;;
-                'Failed to point %s/spaceclean at %s') _MOLE_T='Falha ao apontar %s/spaceclean para %s'; return 0 ;;
-                'Load   %.2f / %.2f / %.2f, %d cores') _MOLE_T='Carga  %.2f / %.2f / %.2f, %d núcleos'; return 0 ;;
-                'No applications found to uninstall.') _MOLE_T='Nenhum aplicativo encontrado para desinstalar.'; return 0 ;;
-                'Refusing to sudo remove symlink: %s') _MOLE_T='Recusando remover link simbólico com sudo: %s'; return 0 ;;
-                'Removing Xcode DerivedData, 0/%s...') _MOLE_T='Removendo o Xcode DerivedData, 0/%s...'; return 0 ;;
-                'Scanning %d directories..., %d left') _MOLE_T='Verificando %d pastas..., faltam %d'; return 0 ;;
-                'Swift package manager library cache') _MOLE_T='Cache de bibliotecas do Swift Package Manager'; return 0 ;;
-                'Uninstall    Remove apps completely') _MOLE_T='Desinstalar  Remover apps por completo'; return 0 ;;
-                'Update aborted, admin access denied') _MOLE_T='Atualização abortada, acesso de administrador negado'; return 0 ;;
-                'Verified %s · sha256 + attestation') _MOLE_T='%s verificado · sha256 + atestado'; return 0 ;;
-            esac
-            ;;
-        36)
-            case "$1" in
-                '  %s%s%s %s · would skip (whitelist)') _MOLE_T='  %s%s%s %s · seria ignorado (lista de proteção)'; return 0 ;;
-                '  %s%s%s %s%s · %s%s files, %s dry%s') _MOLE_T='  %s%s%s %s%s · %s%s arquivos, %s prévia%s'; return 0 ;;
-                '  %s%s%s Disk verification timed out') _MOLE_T='  %s%s%s A verificação do disco excedeu o tempo'; return 0 ;;
-                '  %s%s%s Failed to refresh DNS cache') _MOLE_T='  %s%s%s Falha ao atualizar o cache de DNS'; return 0 ;;
-                '  %s%s%s Homebrew cleanup%s · %s%s%s') _MOLE_T='  %s%s%s Limpeza do Homebrew%s · %s%s%s'; return 0 ;;
-                '  %s%s%s Sandboxed app caches%s · %s') _MOLE_T='  %s%s%s Caches de apps em sandbox%s · %s'; return 0 ;;
-                '  %s%s%s Tart caches · prune failed') _MOLE_T='  %s%s%s Caches do Tart · a limpeza falhou'; return 0 ;;
-                '%s%s%s Already on latest nightly, %s') _MOLE_T='%s%s%s Já está na nightly mais recente, %s'; return 0 ;;
-                '%s%s%s Already on latest version, %s') _MOLE_T='%s%s%s Já está na versão mais recente, %s'; return 0 ;;
-                '%s%s%s Could not measure %s; skipped') _MOLE_T='%s%s%s Não foi possível medir %s; ignorado'; return 0 ;;
-                '%s%s%s Press %sEnter%s to continue: ') _MOLE_T='%s%s%s Pressione %sEnter%s para continuar:'; return 0 ;;
-                '%s%s%s Updated to latest version, %s') _MOLE_T='%s%s%s Atualizado para a versão mais recente, %s'; return 0 ;;
-                '%s%s%s%s Analyzing disk usage...\n\n') _MOLE_T='%s%s%s%s Analisando o uso do disco...\n\n'; return 0 ;;
-                'Checking orphaned system services...') _MOLE_T='Verificando serviços de sistema órfãos...'; return 0 ;;
-                'Cleaning memory exception reports...') _MOLE_T='Limpando os relatórios de exceção de memória...'; return 0 ;;
-                'Disk-image verification skipped (%s)') _MOLE_T='Verificação de imagens de disco ignorada (%s)'; return 0 ;;
-                'Dry run incomplete - no changes made') _MOLE_T='Prévia incompleta - nenhuma alteração feita'; return 0 ;;
-                'Failed to collect system health data') _MOLE_T='Falha ao coletar dados de saúde do sistema'; return 0 ;;
-                'Invalid path in file list for %s: %s') _MOLE_T='Caminho inválido na lista de arquivos de %s: %s'; return 0 ;;
-                'Measuring Xcode DerivedData, 0/%s...') _MOLE_T='Medindo o Xcode DerivedData, 0/%s...'; return 0 ;;
-                'No process rows · active alert above') _MOLE_T='Nenhum processo listado · alerta ativo acima'; return 0 ;;
-                'Removing Xcode DerivedData, %s/%s...') _MOLE_T='Removendo o Xcode DerivedData, %s/%s...'; return 0 ;;
-                'Scanning orphaned system services...') _MOLE_T='Procurando serviços de sistema órfãos...'; return 0 ;;
-                'This tool is designed for macOS only') _MOLE_T='Esta ferramenta foi feita apenas para macOS'; return 0 ;;
-                'UNKNOWN · process sample unavailable') _MOLE_T='DESCONHECIDO · amostra de processos indisponível'; return 0 ;;
-                'Unexpected argument for sc clean: %s') _MOLE_T='Argumento inesperado para sc clean: %s'; return 0 ;;
-                'contains files owned by another user') _MOLE_T='contém arquivos de outro usuário'; return 0 ;;
-            esac
-            ;;
-        37)
-            case "$1" in
-                '  %s%s%s %s old versions%s · %s%s, %s') _MOLE_T='  %s%s%s %s versões antigas%s · %s%s, %s'; return 0 ;;
-                '  %s%s%s %s · would skip (whitelist)') _MOLE_T='  %s%s%s %s · seria ignorado (lista de proteção)'; return 0 ;;
-                '  %s%s%s %s%s · %s%s files, %s dry%s') _MOLE_T='  %s%s%s %s%s · %s%s arquivos, %s prévia%s'; return 0 ;;
-                '  %s%s%s Homebrew cleanup%s · %s%s%s') _MOLE_T='  %s%s%s Limpeza do Homebrew%s · %s%s%s'; return 0 ;;
-                '  %s%s%s Incomplete backup: %s%s · %s') _MOLE_T='  %s%s%s Backup incompleto: %s%s · %s'; return 0 ;;
-                '  %s%s%s OrbStack container data · %s') _MOLE_T='  %s%s%s Dados de contêineres do OrbStack · %s'; return 0 ;;
-                '  %s%s%s Sandboxed app caches%s · %s') _MOLE_T='  %s%s%s Caches de apps em sandbox%s · %s'; return 0 ;;
-                '  %s%s%s Skipping active download: %s') _MOLE_T='  %s%s%s Ignorando download ativo: %s'; return 0 ;;
-                '%s Check GitHub access and try again.') _MOLE_T='%s Verifique o acesso ao GitHub e tente novamente.'; return 0 ;;
-                '%s%s%s Admin access already available') _MOLE_T='%s%s%s Acesso de administrador já disponível'; return 0 ;;
-                '%sSelect a location to explore:%s\n\n') _MOLE_T='%sSelecione um local para explorar:%s\n\n'; return 0 ;;
-                '%sTouch ID is not currently enabled%s') _MOLE_T='%sO Touch ID não está ativado no momento%s'; return 0 ;;
-                '%sUsing custom config with %s paths%s') _MOLE_T='%sUsando configuração personalizada com %s caminhos%s'; return 0 ;;
-                'Admin required for Homebrew casks: %s') _MOLE_T='Acesso de administrador necessário para casks do Homebrew: %s'; return 0 ;;
-                'Cannot access your %s directory: %s\n') _MOLE_T='Não foi possível acessar sua pasta %s: %s\n'; return 0 ;;
-                'Cannot move %s to Trash, size unknown') _MOLE_T='Não foi possível mover %s para a Lixeira, tamanho desconhecido'; return 0 ;;
-                'Could not remove %s/.cache/spaceclean') _MOLE_T='Não foi possível remover %s/.cache/spaceclean'; return 0 ;;
-                'Could not remove Fish completions: %s') _MOLE_T='Não foi possível remover o autocompletar do Fish: %s'; return 0 ;;
-                'Failed to create config directory: %s') _MOLE_T='Falha ao criar a pasta de configuração: %s'; return 0 ;;
-                'Force reinstall latest stable version') _MOLE_T='Forçar a reinstalação da última versão estável'; return 0 ;;
-                'Free up space and keep your Mac fast.') _MOLE_T='Libere espaço e mantenha seu Mac rápido.'; return 0 ;;
-                'Invalid optimize task identity: %s|%s') _MOLE_T='Identidade de tarefa de otimização inválida: %s|%s'; return 0 ;;
-                'Measuring Xcode DerivedData, %s/%s...') _MOLE_T='Medindo o Xcode DerivedData, %s/%s...'; return 0 ;;
-                'No process rows · active alert above') _MOLE_T='Nenhum processo listado · alerta ativo acima'; return 0 ;;
-                'Optimize task outcomes are incomplete') _MOLE_T='Os resultados das tarefas de otimização estão incompletos'; return 0 ;;
-                'Remove Intel code from universal apps') _MOLE_T='Remover o código Intel de apps universais'; return 0 ;;
-                'Repairing Space-Clean installation...') _MOLE_T='Reparando a instalação do Space-Clean...'; return 0 ;;
-                'Run the Homebrew update without sudo.') _MOLE_T='Execute a atualização do Homebrew sem sudo.'; return 0 ;;
-                'Scanning stale wallpaper downloads...') _MOLE_T='Procurando downloads antigos de papéis de parede...'; return 0 ;;
-                'Space-Clean uninstalled via Homebrew.') _MOLE_T='Space-Clean desinstalado via Homebrew.'; return 0 ;;
-                'UNKNOWN · process sample unavailable') _MOLE_T='DESCONHECIDO · amostra de processos indisponível'; return 0 ;;
-                'protected by Space-Clean safety rules') _MOLE_T='protegido pelas regras de segurança do Space-Clean'; return 0 ;;
-                'spaceclean executable not found in %s') _MOLE_T='executável spaceclean não encontrado em %s'; return 0 ;;
-            esac
-            ;;
-        38)
-            case "$1" in
-                '  %s%s%s %s old versions%s · %s%s, %s') _MOLE_T='  %s%s%s %s versões antigas%s · %s%s, %s'; return 0 ;;
-                '  %s%s%s %s · skipped (reports in use)') _MOLE_T='  %s%s%s %s · ignorado (relatórios em uso)'; return 0 ;;
-                '  %s%s%s Codex runtimes · stopped (%s)') _MOLE_T='  %s%s%s Runtimes do Codex · interrompido (%s)'; return 0 ;;
-                '  %s%s%s Could not remove override: %s') _MOLE_T='  %s%s%s Não foi possível remover a substituição: %s'; return 0 ;;
-                '  %s%s%s Failed to inspect login items') _MOLE_T='  %s%s%s Falha ao verificar os itens de login'; return 0 ;;
-                '  %s%s%s Incomplete backup: %s%s · %s') _MOLE_T='  %s%s%s Backup incompleto: %s%s · %s'; return 0 ;;
-                '  %s%s%s OrbStack container data · %s') _MOLE_T='  %s%s%s Dados de contêineres do OrbStack · %s'; return 0 ;;
-                '  %s%s%s Xcode DerivedData · %s %s, %s') _MOLE_T='  %s%s%s Xcode DerivedData · %s %s, %s'; return 0 ;;
-                '  --debug         Enable debug logging') _MOLE_T='  --debug         Ativa logs de depuração'; return 0 ;;
-                '%s%s Quit %s, then run sc slim again%s') _MOLE_T='%s%s Feche %s e execute sc slim novamente%s'; return 0 ;;
-                'App updates bring the Intel code back.') _MOLE_T='Atualizações dos apps trazem o código Intel de volta.'; return 0 ;;
-                'Checking Time Machine configuration...') _MOLE_T='Verificando a configuração do Time Machine...'; return 0 ;;
-                'Clear it, then retry: sudo chmod -N %s') _MOLE_T='Remova-a e tente novamente: sudo chmod -N %s'; return 0 ;;
-                'Detecting Space-Clean installations...') _MOLE_T='Detectando instalações do Space-Clean...'; return 0 ;;
-                'Failed to decode helper id list for %s') _MOLE_T='Falha ao decodificar a lista de ids de helpers de %s'; return 0 ;;
-                'Unexpected argument for sc history: %s') _MOLE_T='Argumento inesperado para sc history: %s'; return 0 ;;
-                'Usage: sc update [--force] [--nightly]') _MOLE_T='Uso: sc update [--force] [--nightly]'; return 0 ;;
-            esac
-            ;;
-        39)
-            case "$1" in
-                '  %s Space-Clean shell completion in %s') _MOLE_T='  %s Autocompletar do Space-Clean em %s'; return 0 ;;
-                '  %s%s%s %s old versions · stopped (%s)') _MOLE_T='  %s%s%s %s versões antigas · interrompido (%s)'; return 0 ;;
-                '  %s%s%s %s · skipped (reports in use)') _MOLE_T='  %s%s%s %s · ignorado (relatórios em uso)'; return 0 ;;
-                '  %s%s%s Additional sustained pressure:') _MOLE_T='  %s%s%s Outras pressões contínuas:'; return 0 ;;
-                '  %s%s%s Codex runtimes · stopped (%s)') _MOLE_T='  %s%s%s Runtimes do Codex · interrompido (%s)'; return 0 ;;
-                '  %s%s%s GitHub CLI cache · would clean') _MOLE_T='  %s%s%s Cache do GitHub CLI · seria limpo'; return 0 ;;
-                '  %s%s%s Handoff clipboard cache%s · %s') _MOLE_T='  %s%s%s Cache da área de transferência do Handoff%s · %s'; return 0 ;;
-                '  %s%s%s Homebrew · skipped (whitelist)') _MOLE_T='  %s%s%s Homebrew · ignorado (lista de proteção)'; return 0 ;;
-                '  %s%s%s Network health check timed out') _MOLE_T='  %s%s%s A verificação da saúde da rede excedeu o tempo'; return 0 ;;
-                '  %s%s%s Spotlight indexing is disabled') _MOLE_T='  %s%s%s A indexação do Spotlight está desativada'; return 0 ;;
-                '  %s%s%s Xcode DerivedData · %s %s, %s') _MOLE_T='  %s%s%s Xcode DerivedData · %s %s, %s'; return 0 ;;
-                '%s requires the official %s uninstaller') _MOLE_T='%s requer o desinstalador oficial de %s'; return 0 ;;
-                '%s%s%s Missing optimization handler: %s') _MOLE_T='%s%s%s Rotina de otimização ausente: %s'; return 0 ;;
-                'Browser code signature caches, %s items') _MOLE_T='Caches de assinatura de código de navegadores, %s itens'; return 0 ;;
-                'External volume path does not exist: %s') _MOLE_T='O caminho do volume externo não existe: %s'; return 0 ;;
-                'Failed to read decoded file list for %s') _MOLE_T='Falha ao ler a lista de arquivos decodificada de %s'; return 0 ;;
-                'Inspect it, then retry: sudo ls -lde %s') _MOLE_T='Inspecione-o e tente novamente: sudo ls -lde %s'; return 0 ;;
-                'Look at it, then retry: sudo ls -lde %s') _MOLE_T='Verifique-o e tente novamente: sudo ls -lde %s'; return 0 ;;
-                'Previous optimize task was not finished') _MOLE_T='A tarefa de otimização anterior não terminou'; return 0 ;;
-                'Removed %s%s%s installers, freed %s%s%s') _MOLE_T='%s%s%s instaladores removidos, %s%s%s liberados'; return 0 ;;
-                'Run: brew link --overwrite spaceclean\n') _MOLE_T='Execute: brew link --overwrite spaceclean\n'; return 0 ;;
-                'Test mode - no actual cleanup performed') _MOLE_T='Modo de teste - nenhuma limpeza real realizada'; return 0 ;;
-                'protected system symlink, cannot remove') _MOLE_T='link simbólico protegido do sistema, não pode ser removido'; return 0 ;;
-            esac
-            ;;
-        40)
-            case "$1" in
-                '  %s!%s Could not delete from bundle: %s') _MOLE_T='  %s!%s Não foi possível apagar do pacote: %s'; return 0 ;;
-                '  %s%s%s %s old versions · stopped (%s)') _MOLE_T='  %s%s%s %s versões antigas · interrompido (%s)'; return 0 ;;
-                '  %s%s%s %s · skipped (scan unavailable)') _MOLE_T='  %s%s%s %s · ignorado (verificação indisponível)'; return 0 ;;
-                '  %s%s%s Failed to scan old saved states') _MOLE_T='  %s%s%s Falha ao verificar estados salvos antigos'; return 0 ;;
-                '  %s%s%s GitHub CLI cache · stopped (%s)') _MOLE_T='  %s%s%s Cache do GitHub CLI · interrompido (%s)'; return 0 ;;
-                '  %s%s%s GitHub CLI cache · would clean') _MOLE_T='  %s%s%s Cache do GitHub CLI · seria limpo'; return 0 ;;
-                '  %s%s%s Handoff clipboard cache%s · %s') _MOLE_T='  %s%s%s Cache da área de transferência do Handoff%s · %s'; return 0 ;;
-                '  %s%s%s Homebrew · skipped (whitelist)') _MOLE_T='  %s%s%s Homebrew · ignorado (lista de proteção)'; return 0 ;;
-                '  %s%s%s NeatDM stale downloads · %s, %s') _MOLE_T='  %s%s%s Downloads antigos do NeatDM · %s, %s'; return 0 ;;
-                '  %s%s%s Trash · %s could not be removed') _MOLE_T='  %s%s%s Lixeira · %s não puderam ser removidos'; return 0 ;;
-                '  %sFilter:%s %s%s  %s(%d matches)%s\n\n') _MOLE_T='  %sFiltro:%s %s%s  %s(%d resultados)%s\n\n'; return 0 ;;
-                '  -h, --help      Show this help message') _MOLE_T='  -h, --help      Mostra esta ajuda'; return 0 ;;
-                '%s%s%s %s Remaining cleanup was skipped.') _MOLE_T='%s%s%s %s O restante da limpeza foi ignorado.'; return 0 ;;
-                '%s%s%s Dry run complete, no changes made') _MOLE_T='%s%s%s Prévia concluída, nenhuma alteração feita'; return 0 ;;
-                '%s%s%s No apps with Intel code to remove') _MOLE_T='%s%s%s Nenhum app com código Intel para remover'; return 0 ;;
-                '%s%s%s No old project artifacts to clean') _MOLE_T='%s%s%s Nenhum artefato de projeto antigo para limpar'; return 0 ;;
-                '%sInstaller scan %s%s; no files selected') _MOLE_T='%sVarredura de instaladores %s%s; nenhum arquivo selecionado'; return 0 ;;
-                '%sNo Space-Clean installation detected%s') _MOLE_T='%sNenhuma instalação do Space-Clean detectada%s'; return 0 ;;
-                'Accessible rebuildable GPU caches, %s %s') _MOLE_T='Caches de GPU acessíveis e recriáveis, %s %s'; return 0 ;;
-                'Close it, then retry: sudo chmod go-w %s') _MOLE_T='Feche-o e tente novamente: sudo chmod go-w %s'; return 0 ;;
-                'Could not write install channel metadata') _MOLE_T='Não foi possível gravar os metadados do canal de instalação'; return 0 ;;
-                'Kept (shared with another installed app)') _MOLE_T='Mantido (compartilhado com outro app instalado)'; return 0 ;;
-                'Loaded cached data for %s, refreshing...') _MOLE_T='Dados em cache de %s carregados, atualizando...'; return 0 ;;
-                'Moved %d items to Trash, some failed: %v') _MOLE_T='%d itens movidos para a Lixeira, alguns falharam: %v'; return 0 ;;
-                'No applications found for uninstallation') _MOLE_T='Nenhum aplicativo encontrado para desinstalação'; return 0 ;;
-                'Optimize     Refresh caches and services') _MOLE_T='Otimizar     Atualizar caches e serviços'; return 0 ;;
-                'Optimize task metadata is incomplete: %s') _MOLE_T='Os metadados da tarefa de otimização estão incompletos: %s'; return 0 ;;
-                'Optimize task outcome is already set: %s') _MOLE_T='O resultado da tarefa de otimização já foi definido: %s'; return 0 ;;
-                'Refusing to clean an internal volume: %s') _MOLE_T='Recusando limpar um volume interno: %s'; return 0 ;;
-                'launch agents: %s judged, %s dead, %ss\n') _MOLE_T='launch agents: %s judged, %s dead, %ss\n'; return 0 ;;
-                'sc clean %s was removed in this release.') _MOLE_T='sc clean %s foi removido nesta versão.'; return 0 ;;
-            esac
-            ;;
-        41)
-            case "$1" in
-                '  %s%s%s %s · removed %s old versions, %s') _MOLE_T='  %s%s%s %s · %s versões antigas removidas, %s'; return 0 ;;
-                '  %s%s%s %s · skipped (scan unavailable)') _MOLE_T='  %s%s%s %s · ignorado (verificação indisponível)'; return 0 ;;
-                '  %s%s%s %s · stopped (cache path unsafe)') _MOLE_T='  %s%s%s %s · interrompido (caminho do cache inseguro)'; return 0 ;;
-                '  %s%s%s %s · would prune dangling images') _MOLE_T='  %s%s%s %s · removeria imagens órfãs'; return 0 ;;
-                '  %s%s%s Codex runtimes · manual review%s') _MOLE_T='  %s%s%s Runtimes do Codex · revisão manual%s'; return 0 ;;
-                '  %s%s%s Database optimization incomplete') _MOLE_T='  %s%s%s Otimização dos bancos de dados incompleta'; return 0 ;;
-                '  %s%s%s Failed to inspect network health') _MOLE_T='  %s%s%s Falha ao verificar a saúde da rede'; return 0 ;;
-                '  %s%s%s Failed to scan shared file lists') _MOLE_T='  %s%s%s Falha ao verificar listas de arquivos compartilhados'; return 0 ;;
-                '  %s%s%s GitHub CLI cache · stopped (%s)') _MOLE_T='  %s%s%s Cache do GitHub CLI · interrompido (%s)'; return 0 ;;
-                '  %s%s%s Homebrew cleanup · would free %s') _MOLE_T='  %s%s%s Limpeza do Homebrew · liberaria %s'; return 0 ;;
-                '  %s%s%s NeatDM stale downloads · %s, %s') _MOLE_T='  %s%s%s Downloads antigos do NeatDM · %s, %s'; return 0 ;;
-                '  %s%s%s Sandboxed app caches%s · %sdry%s') _MOLE_T='  %s%s%s Caches de apps em sandbox%s · %sprévia%s'; return 0 ;;
-                '  %s%s%s Trash · %s could not be removed') _MOLE_T='  %s%s%s Lixeira · %s não puderam ser removidos'; return 0 ;;
-                '  %s%s%s Xcode DerivedData · stopped (%s)') _MOLE_T='  %s%s%s Xcode DerivedData · interrompido (%s)'; return 0 ;;
-                '  --json           Output history as JSON') _MOLE_T='  --json           Gera o histórico em JSON'; return 0 ;;
-                '  -h, --help       Show this help message') _MOLE_T='  -h, --help       Mostra esta ajuda'; return 0 ;;
-                '%s is writable by someone other than root') _MOLE_T='%s pode ser alterado por alguém além do root'; return 0 ;;
-                '%sSpace-Clean is installed via Homebrew%s') _MOLE_T='%sO Space-Clean está instalado via Homebrew%s'; return 0 ;;
-                'Admin required to uninstall selected apps') _MOLE_T='Acesso de administrador necessário para desinstalar os apps selecionados'; return 0 ;;
-                'Could not move %s to Trash; left in place') _MOLE_T='Não foi possível mover %s para a Lixeira; mantido no lugar'; return 0 ;;
-                'Could not remove shell completion from %s') _MOLE_T='Não foi possível remover o autocompletar do shell de %s'; return 0 ;;
-                'External volume path must be absolute: %s') _MOLE_T='O caminho do volume externo deve ser absoluto: %s'; return 0 ;;
-                'External volume path must be under %s: %s') _MOLE_T='O caminho do volume externo deve estar em %s: %s'; return 0 ;;
-                'No additional reclaimable space detected.') _MOLE_T='Nenhum espaço recuperável adicional detectado.'; return 0 ;;
-                'Scanning browser code signature caches...') _MOLE_T='Verificando caches de assinatura de código de navegadores...'; return 0 ;;
-                'Space-Clean installation needs repair: %s') _MOLE_T='A instalação do Space-Clean precisa de reparo: %s'; return 0 ;;
-                'Try running again or check file ownership') _MOLE_T='Tente novamente ou verifique o dono do arquivo'; return 0 ;;
-                'Update Space-Clean to the latest release.') _MOLE_T='Atualiza o Space-Clean para a versão mais recente.'; return 0 ;;
-                'running-apps osascript failed after %ss\n') _MOLE_T='running-apps osascript failed after %ss\n'; return 0 ;;
-            esac
-            ;;
-        42)
-            case "$1" in
-                '  %s%s%s %s · removed %s old versions, %s') _MOLE_T='  %s%s%s %s · %s versões antigas removidas, %s'; return 0 ;;
-                '  %s%s%s %s · stopped (cache path unsafe)') _MOLE_T='  %s%s%s %s · interrompido (caminho do cache inseguro)'; return 0 ;;
-                '  %s%s%s %s · would prune dangling images') _MOLE_T='  %s%s%s %s · removeria imagens órfãs'; return 0 ;;
-                '  %s%s%s Codex runtimes · manual review%s') _MOLE_T='  %s%s%s Runtimes do Codex · revisão manual%s'; return 0 ;;
-                '  %s%s%s Failed to rebuild Spotlight index') _MOLE_T='  %s%s%s Falha ao reconstruir o índice do Spotlight'; return 0 ;;
-                '  %s%s%s Homebrew cleanup · would free %s') _MOLE_T='  %s%s%s Limpeza do Homebrew · liberaria %s'; return 0 ;;
-                '  %s%s%s Likely bottleneck: %s · ~%s%% CPU') _MOLE_T='  %s%s%s Provável gargalo: %s · ~%s%% de CPU'; return 0 ;;
-                '  %s%s%s Sandboxed app caches%s · %sdry%s') _MOLE_T='  %s%s%s Caches de apps em sandbox%s · %sprévia%s'; return 0 ;;
-                '  %s%s%s Tart caches · skipped (whitelist)') _MOLE_T='  %s%s%s Caches do Tart · ignorados (lista de proteção)'; return 0 ;;
-                '  %s%s%s Xcode DerivedData · stopped (%s)') _MOLE_T='  %s%s%s Xcode DerivedData · interrompido (%s)'; return 0 ;;
-                '  %sIndexing will continue in background%s') _MOLE_T='  %sA indexação continuará em segundo plano%s'; return 0 ;;
-                '  --whitelist       Manage protected items') _MOLE_T='  --whitelist       Gerencia itens protegidos'; return 0 ;;
-                '  --whitelist       Manage protected paths') _MOLE_T='  --whitelist       Gerencia caminhos protegidos'; return 0 ;;
-                '  -h, --help        Show this help message') _MOLE_T='  -h, --help        Mostra esta ajuda'; return 0 ;;
-                '%s Check network connection and try again.') _MOLE_T='%s Verifique a conexão de rede e tente novamente.'; return 0 ;;
-                '%s%s%s Touch ID is not configured for sudo') _MOLE_T='%s%s%s O Touch ID não está configurado para sudo'; return 0 ;;
-                '%s%s%s%s Moving to Trash, please wait...\n') _MOLE_T='%s%s%s%s Movendo para a Lixeira, aguarde...\n'; return 0 ;;
-                '%sNo eligible project artifacts to purge%s') _MOLE_T='%sNenhum artefato de projeto elegível para remover%s'; return 0 ;;
-                '%sRun '\''sc purge'\'' to clean with new paths%s') _MOLE_T='%sExecute '\''sc purge'\'' para limpar com os novos caminhos%s'; return 0 ;;
-                'Check your credentials or restart Terminal') _MOLE_T='Verifique suas credenciais ou reinicie o Terminal'; return 0 ;;
-                'Error: Failed to create temporary file: %s') _MOLE_T='Erro: falha ao criar arquivo temporário: %s'; return 0 ;;
-                'Failed to disable Touch ID from sudo_local') _MOLE_T='Falha ao desativar o Touch ID do sudo_local'; return 0 ;;
-                'Path validation failed for sudo remove: %s') _MOLE_T='Falha na validação do caminho para remoção com sudo: %s'; return 0 ;;
-                'Refusing to search symlinked directory: %s') _MOLE_T='Recusando buscar em pasta que é link simbólico: %s'; return 0 ;;
-                'Unable to resolve current Space-Clean path') _MOLE_T='Não foi possível localizar o caminho atual do Space-Clean'; return 0 ;;
-            esac
-            ;;
-        43)
-            case "$1" in
-                '  %s%s Would remove: %s/.cache/spaceclean%s') _MOLE_T='  %s%s Removeria: %s/.cache/spaceclean%s'; return 0 ;;
-                '  %s%s%s Disk verification failed (exit=%s)') _MOLE_T='  %s%s%s A verificação do disco falhou (saída=%s)'; return 0 ;;
-                '  %s%s%s Failed to inspect active VPN state') _MOLE_T='  %s%s%s Falha ao verificar o estado da VPN ativa'; return 0 ;;
-                '  %s%s%s Failed to prepare saved state scan') _MOLE_T='  %s%s%s Falha ao preparar a verificação de estados salvos'; return 0 ;;
-                '  %s%s%s Likely bottleneck: %s · ~%s%% CPU') _MOLE_T='  %s%s%s Provável gargalo: %s · ~%s%% de CPU'; return 0 ;;
-                '  %s%s%s Orphaned services · cleaned %s, %s') _MOLE_T='  %s%s%s Serviços órfãos · %s limpos, %s'; return 0 ;;
-                '  %s%s%s Tart caches · pruned, %s reclaimed') _MOLE_T='  %s%s%s Caches do Tart · limpos, %s recuperados'; return 0 ;;
-                '  %s%s%s Tart caches · skipped (whitelist)') _MOLE_T='  %s%s%s Caches do Tart · ignorados (lista de proteção)'; return 0 ;;
-                '%%s%s%s%s%s%s%sEnter%s%s%sX Skip%s%s%sQ%s\n') _MOLE_T='%%s%s%s%s%s%s%sEnter%s%s%sX Ignorar%s%s%sQ%s\n'; return 0 ;;
-                '%s Install curl with: %sbrew install curl%s') _MOLE_T='%s Instale o curl com: %sbrew install curl%s'; return 0 ;;
-                '%s cannot be trusted for a privileged write') _MOLE_T='%s não é confiável para uma escrita privilegiada'; return 0 ;;
-                'Admin access required, blocked in test mode') _MOLE_T='Acesso de administrador necessário, bloqueado no modo de teste'; return 0 ;;
-                'Configure Touch ID for sudo authentication.') _MOLE_T='Configura o Touch ID para a autenticação do sudo.'; return 0 ;;
-                'Could not resolve shell completion file: %s') _MOLE_T='Não foi possível localizar o arquivo de autocompletar do shell: %s'; return 0 ;;
-                'Install latest unreleased main branch build') _MOLE_T='Instalar a build mais recente não lançada da branch main'; return 0 ;;
-                'Invalid type filter: %s, must be '\''f'\'' or '\''d'\''') _MOLE_T='Filtro de tipo inválido: %s; deve ser '\''f'\'' ou '\''d'\'''; return 0 ;;
-                'No applications selected for uninstallation') _MOLE_T='Nenhum aplicativo selecionado para desinstalação'; return 0 ;;
-                'Optimize task catalog fields are misaligned') _MOLE_T='Os campos do catálogo de tarefas de otimização estão desalinhados'; return 0 ;;
-                'Optimize task did not report an outcome: %s') _MOLE_T='A tarefa de otimização não informou um resultado: %s'; return 0 ;;
-                'Path validation: protected path skipped: %s') _MOLE_T='Validação de caminho: caminho protegido ignorado: %s'; return 0 ;;
-                'Refusing to clean symlinked volume path: %s') _MOLE_T='Recusando limpar caminho de volume que é link simbólico: %s'; return 0 ;;
-                'Run sc slim in a terminal to choose apps.\n') _MOLE_T='Execute sc slim em um terminal para escolher os apps.\n'; return 0 ;;
-                'Too many items to open, max %d, selected %d') _MOLE_T='Itens demais para abrir, máx. %d, selecionados %d'; return 0 ;;
-                'Use '\''sc purge --help'\'' for usage information') _MOLE_T='Use '\''sc purge --help'\'' para ver o uso'; return 0 ;;
-                'Use '\''sc slim --help'\'' for supported options.') _MOLE_T='Use '\''sc slim --help'\'' para ver as opções suportadas.'; return 0 ;;
-                'Would remove %s%s%s installers, free %s%s%s') _MOLE_T='Removeria %s%s%s instaladores, liberando %s%s%s'; return 0 ;;
-                'selected app metadata changed after preview') _MOLE_T='os metadados do app selecionado mudaram após a prévia'; return 0 ;;
-            esac
-            ;;
-        44)
-            case "$1" in
-                '  %s%s%s %s · skipped (metadata unavailable)') _MOLE_T='  %s%s%s %s · ignorado (metadados indisponíveis)'; return 0 ;;
-                '  %s%s%s %s · stopped (owner cleanup failed)') _MOLE_T='  %s%s%s %s · interrompido (falha na limpeza pelo próprio app)'; return 0 ;;
-                '  %s%s%s Build artifacts · %s%s%s · %s%s%s%s') _MOLE_T='  %s%s%s Artefatos de build · %s%s%s · %s%s%s%s'; return 0 ;;
-                '  %s%s%s Failed to clean quarantine database') _MOLE_T='  %s%s%s Falha ao limpar o banco de dados de quarentena'; return 0 ;;
-                '  %s%s%s Group Containers logs/caches%s · %s') _MOLE_T='  %s%s%s Logs/caches de Group Containers%s · %s'; return 0 ;;
-                '  %s%s%s Orphaned services · cleaned %s, %s') _MOLE_T='  %s%s%s Serviços órfãos · %s limpos, %s'; return 0 ;;
-                '  %s%s%s Sandboxed app caches%s · %s %sdry%s') _MOLE_T='  %s%s%s Caches de apps em sandbox%s · %s %sprévia%s'; return 0 ;;
-                '  %s%s%s Tart caches · pruned, %s reclaimed') _MOLE_T='  %s%s%s Caches do Tart · limpos, %s recuperados'; return 0 ;;
-                '  %s%s%s mise cache · would skip (whitelist)') _MOLE_T='  %s%s%s Cache do mise · seria ignorado (lista de proteção)'; return 0 ;;
-                '  %s%s%s pnpm cache · would skip (pnpm busy)') _MOLE_T='  %s%s%s Cache do pnpm · seria ignorado (pnpm ocupado)'; return 0 ;;
-                '  enable            Enable Touch ID for sudo') _MOLE_T='  enable            Ativa o Touch ID para sudo'; return 0 ;;
-                '%s%s DRY RUN MODE%s, No apps will be changed') _MOLE_T='%s%s MODO PRÉVIA%s, nenhum app será alterado'; return 0 ;;
-                '%s%s%s%s | Space | Enter Save | Q Cancel%s\n') _MOLE_T='%s%s%s%s | Espaço | Enter Salva | Q Cancela%s\n'; return 0 ;;
-                '%sDry Run Mode%s, Preview only, no deletions') _MOLE_T='%sModo Prévia%s, apenas visualização, nada será apagado'; return 0 ;;
-                'Failed to read decoded helper id list for %s') _MOLE_T='Falha ao ler a lista de ids de helpers decodificada de %s'; return 0 ;;
-                'Installed %s from %s · v%s not yet published') _MOLE_T='%s instalado a partir de %s · v%s ainda não publicada'; return 0 ;;
-                'No applications available for uninstallation') _MOLE_T='Nenhum aplicativo disponível para desinstalação'; return 0 ;;
-                'Take ownership, then retry: sudo chown %s %s') _MOLE_T='Assuma a propriedade e tente novamente: sudo chown %s %s'; return 0 ;;
-                'Upgrade macOS before installing this release') _MOLE_T='Atualize o macOS antes de instalar esta versão'; return 0 ;;
-                'Usage: sc uninstall [OPTIONS] [APP_NAME ...]') _MOLE_T='Uso: sc uninstall [OPÇÕES] [NOME_DO_APP ...]'; return 0 ;;
-                'Use '\''sc status --help'\'' for usage information') _MOLE_T='Use '\''sc status --help'\'' para ver o uso'; return 0 ;;
-                'brew uninstall failed, package state unknown') _MOLE_T='brew uninstall falhou, estado do pacote desconhecido'; return 0 ;;
-                'status: collect failed: no metrics collected') _MOLE_T='status: falha na coleta: nenhuma métrica coletada'; return 0 ;;
-            esac
-            ;;
-        45)
-            case "$1" in
-                '  %s%s%s %s old versions%s · %s%s, %s %sdry%s') _MOLE_T='  %s%s%s %s versões antigas%s · %s%s, %s %sprévia%s'; return 0 ;;
-                '  %s%s%s %s · skipped (metadata unavailable)') _MOLE_T='  %s%s%s %s · ignorado (metadados indisponíveis)'; return 0 ;;
-                '  %s%s%s %s · skipped (process state unknown)') _MOLE_T='  %s%s%s %s · ignorado (estado do processo desconhecido)'; return 0 ;;
-                '  %s%s%s %s · stopped (owner cleanup failed)') _MOLE_T='  %s%s%s %s · interrompido (falha na limpeza pelo próprio app)'; return 0 ;;
-                '  %s%s%s %s · stopped (process state unknown)') _MOLE_T='  %s%s%s %s · interrompido (estado do processo desconhecido)'; return 0 ;;
-                '  %s%s%s %s · stopped (symlinked module root)') _MOLE_T='  %s%s%s %s · interrompido (raiz de módulos é um link simbólico)'; return 0 ;;
-                '  %s%s%s Codex runtimes · skipped (whitelist)') _MOLE_T='  %s%s%s Runtimes do Codex · ignorados (lista de proteção)'; return 0 ;;
-                '  %s%s%s External volume cleanup%s · %s%s, %s') _MOLE_T='  %s%s%s Limpeza de volume externo%s · %s%s, %s'; return 0 ;;
-                '  %s%s%s Group Containers logs/caches%s · %s') _MOLE_T='  %s%s%s Logs/caches de Group Containers%s · %s'; return 0 ;;
-                '  %s%s%s Incomplete backup: %s%s · %s %sdry%s') _MOLE_T='  %s%s%s Backup incompleto: %s%s · %s %sprévia%s'; return 0 ;;
-                '  %s%s%s Orphaned services · %s%s found dry%s') _MOLE_T='  %s%s%s Serviços órfãos · %s%s encontrados prévia%s'; return 0 ;;
-                '  %s%s%s Sandboxed app caches%s · %s %sdry%s') _MOLE_T='  %s%s%s Caches de apps em sandbox%s · %s %sprévia%s'; return 0 ;;
-                '  %s%s%s Sandboxed app caches%s · %scleaned%s') _MOLE_T='  %s%s%s Caches de apps em sandbox%s · %slimpo%s'; return 0 ;;
-                '  %s%s%s Tart caches · would skip (whitelist)') _MOLE_T='  %s%s%s Caches do Tart · seriam ignorados (lista de proteção)'; return 0 ;;
-                '  %s%s%s mise cache · would skip (whitelist)') _MOLE_T='  %s%s%s Cache do mise · seria ignorado (lista de proteção)'; return 0 ;;
-                '  %s%s%s pnpm cache · would skip (pnpm busy)') _MOLE_T='  %s%s%s Cache do pnpm · seria ignorado (pnpm ocupado)'; return 0 ;;
-                '  disable           Disable Touch ID for sudo') _MOLE_T='  disable           Desativa o Touch ID para sudo'; return 0 ;;
-                '  sc clean                     # Deep cleanup') _MOLE_T='  sc clean                     # Limpeza profunda'; return 0 ;;
-                '%s%s DRY RUN MODE%s, no files will be removed') _MOLE_T='%s%s MODO PRÉVIA%s, nenhum arquivo será removido'; return 0 ;;
-                '%s%s%s Skipped %s (path changed after review)') _MOLE_T='%s%s%s %s ignorado (o caminho mudou após a revisão)'; return 0 ;;
-                '%sNo artifacts could be prepared for review%s') _MOLE_T='%sNenhum artefato pôde ser preparado para revisão%s'; return 0 ;;
-                'Cleaning rebuildable system service caches...') _MOLE_T='Limpando caches recriáveis de serviços do sistema...'; return 0 ;;
-                'Installed %s from %s · v%s not yet published') _MOLE_T='%s instalado a partir de %s · v%s ainda não publicada'; return 0 ;;
-                'Only one touchid command is supported per run') _MOLE_T='Apenas um comando touchid é suportado por execução'; return 0 ;;
-                'Optimize task outcome is already recorded: %s') _MOLE_T='O resultado da tarefa de otimização já foi registrado: %s'; return 0 ;;
-                'Scanning accessible rebuildable GPU caches...') _MOLE_T='Verificando caches de GPU acessíveis e recriáveis...'; return 0 ;;
-                'Too many items to reveal, max %d, selected %d') _MOLE_T='Itens demais para mostrar, máx. %d, selecionados %d'; return 0 ;;
-                'Use '\''sc analyze --help'\'' for usage information') _MOLE_T='Use '\''sc analyze --help'\'' para ver o uso'; return 0 ;;
-                'launch agent cannot run, claims nothing: %s\n') _MOLE_T='launch agent cannot run, claims nothing: %s\n'; return 0 ;;
-            esac
-            ;;
-        46)
-            case "$1" in
-                '  %s%s%s %s old versions%s · %s%s, %s %sdry%s') _MOLE_T='  %s%s%s %s versões antigas%s · %s%s, %s %sprévia%s'; return 0 ;;
-                '  %s%s%s %s · skipped (process state unknown)') _MOLE_T='  %s%s%s %s · ignorado (estado do processo desconhecido)'; return 0 ;;
-                '  %s%s%s %s · stopped (process state unknown)') _MOLE_T='  %s%s%s %s · interrompido (estado do processo desconhecido)'; return 0 ;;
-                '  %s%s%s %s · stopped (symlinked module root)') _MOLE_T='  %s%s%s %s · interrompido (raiz de módulos é um link simbólico)'; return 0 ;;
-                '  %s%s%s Broken login item: %s (app not found)') _MOLE_T='  %s%s%s Item de login quebrado: %s (app não encontrado)'; return 0 ;;
-                '  %s%s%s Build artifacts · %s%s%s · %s%s%s%s') _MOLE_T='  %s%s%s Artefatos de build · %s%s%s · %s%s%s%s'; return 0 ;;
-                '  %s%s%s Codex runtimes · skipped (whitelist)') _MOLE_T='  %s%s%s Runtimes do Codex · ignorados (lista de proteção)'; return 0 ;;
-                '  %s%s%s External volume cleanup%s · %s%s, %s') _MOLE_T='  %s%s%s Limpeza de volume externo%s · %s%s, %s'; return 0 ;;
-                '  %s%s%s Failed to enable .DS_Store prevention') _MOLE_T='  %s%s%s Falha ao ativar a prevenção de .DS_Store'; return 0 ;;
-                '  %s%s%s Failed to inspect quarantine database') _MOLE_T='  %s%s%s Falha ao verificar o banco de dados de quarentena'; return 0 ;;
-                '  %s%s%s Incomplete backup: %s%s · %s %sdry%s') _MOLE_T='  %s%s%s Backup incompleto: %s%s · %s %sprévia%s'; return 0 ;;
-                '  %s%s%s Orphaned services · %s%s found dry%s') _MOLE_T='  %s%s%s Serviços órfãos · %s%s encontrados prévia%s'; return 0 ;;
-                '  %s%s%s Sandboxed app caches%s · %scleaned%s') _MOLE_T='  %s%s%s Caches de apps em sandbox%s · %slimpo%s'; return 0 ;;
-                '  %s%s%s Tart caches · would skip (whitelist)') _MOLE_T='  %s%s%s Caches do Tart · seriam ignorados (lista de proteção)'; return 0 ;;
-                '  %s%s%s Xcode DerivedData · %s %s, %s %sdry%s') _MOLE_T='  %s%s%s Xcode DerivedData · %s %s, %s %sprévia%s'; return 0 ;;
-                '  --debug           Show why apps were skipped') _MOLE_T='  --debug           Mostra por que apps foram ignorados'; return 0 ;;
-                '  --paths         Edit custom scan directories') _MOLE_T='  --paths         Edita as pastas de varredura personalizadas'; return 0 ;;
-                '%s%s%s %s  %sEnter%s confirm, %sESC%s cancel: ') _MOLE_T='%s%s%s %s  %sEnter%s confirma, %sESC%s cancela:'; return 0 ;;
-                'App Nap disabled globally (NSAppSleepDisabled)') _MOLE_T='App Nap desativado globalmente (NSAppSleepDisabled)'; return 0 ;;
-                'Invalid max depth: %s, must be between 1 and 5') _MOLE_T='Profundidade máxima inválida: %s; deve estar entre 1 e 5'; return 0 ;;
-                'Manual step: brew uninstall --force spaceclean') _MOLE_T='Passo manual: brew uninstall --force spaceclean'; return 0 ;;
-                'Per-core data unavailable, using averaged load') _MOLE_T='Dados por núcleo indisponíveis; usando a carga média'; return 0 ;;
-                'Release attestation verification failed for %s') _MOLE_T='Falha na verificação de atestado da versão de %s'; return 0 ;;
-                'Touch ID enabled, via sudo_local, try: sudo ls') _MOLE_T='Touch ID ativado via sudo_local, teste com: sudo ls'; return 0 ;;
-                'Try '\''spaceclean touchid'\'' or check with '\''ls -l'\''') _MOLE_T='Tente '\''spaceclean touchid'\'' ou verifique com '\''ls -l'\'''; return 0 ;;
-                'Use '\''spaceclean --help'\'' for usage information.') _MOLE_T='Use '\''spaceclean --help'\'' para ver o uso.'; return 0 ;;
-                'brew cleanup incomplete, manual removal failed') _MOLE_T='limpeza do brew incompleta, a remoção manual falhou'; return 0 ;;
-                'brew uninstall failed, package still installed') _MOLE_T='brew uninstall falhou, pacote ainda instalado'; return 0 ;;
-                'the app installation set changed after preview') _MOLE_T='o conjunto de instalações do app mudou após a prévia'; return 0 ;;
-            esac
-            ;;
-        47)
-            case "$1" in
-                '  %s%s%s %s Service Worker%s · %s, %s protected') _MOLE_T='  %s%s%s %s Service Worker%s · %s, %s protegidos'; return 0 ;;
-                '  %s%s%s Application Support logs/caches%s · %s') _MOLE_T='  %s%s%s Logs/caches de Application Support%s · %s'; return 0 ;;
-                '  %s%s%s Edge updater old versions%s · %s%s, %s') _MOLE_T='  %s%s%s Versões antigas do atualizador do Edge%s · %s%s, %s'; return 0 ;;
-                '  %s%s%s Failed to remove %s old saved state(s)') _MOLE_T='  %s%s%s Falha ao remover %s estado(s) salvo(s) antigo(s)'; return 0 ;;
-                '  %s%s%s Handoff clipboard cache%s · %s %sdry%s') _MOLE_T='  %s%s%s Cache da área de transferência do Handoff%s · %s %sprévia%s'; return 0 ;;
-                '  %s%s%s Xcode DerivedData · %s %s, %s %sdry%s') _MOLE_T='  %s%s%s Xcode DerivedData · %s %s, %s %sprévia%s'; return 0 ;;
-                '  -n, --dry-run     Preview Space-Clean removal') _MOLE_T='  -n, --dry-run     Prévia da remoção do Space-Clean'; return 0 ;;
-                '  sc analyze ~/Library       Scan one directory') _MOLE_T='  sc analyze ~/Library       Varre uma pasta'; return 0 ;;
-                '%sWarning:%s No application found matching '\''%s'\''') _MOLE_T='%sAviso:%s nenhum aplicativo encontrado com '\''%s'\'''; return 0 ;;
-                'Cloud & Office cleanup failed with exit code %s') _MOLE_T='A limpeza de Nuvem e Office falhou com o código de saída %s'; return 0 ;;
-                'Could not read shell completion entries from %s') _MOLE_T='Não foi possível ler as entradas de autocompletar do shell de %s'; return 0 ;;
-                'File list for %s contains null bytes, rejecting') _MOLE_T='A lista de arquivos de %s contém bytes nulos; rejeitada'; return 0 ;;
-                'Refusing to clean the volumes root directly: %s') _MOLE_T='Recusando limpar diretamente a raiz de volumes: %s'; return 0 ;;
-                'Retrying with a direct reinstall from GitHub...') _MOLE_T='Tentando novamente com uma reinstalação direta do GitHub...'; return 0 ;;
-                'Use '\''sc optimize --help'\'' for supported options.') _MOLE_T='Use '\''sc optimize --help'\'' para ver as opções suportadas.'; return 0 ;;
-                'brew upgrade spaceclean exited with status %s\n') _MOLE_T='brew upgrade spaceclean terminou com status %s\n'; return 0 ;;
-            esac
-            ;;
-        48)
-            case "$1" in
-                '  %s System-level cleanup skipped, requires sudo') _MOLE_T='  %s Limpeza do sistema ignorada, requer sudo'; return 0 ;;
-                '  %s%s%s %s Service Worker%s · %s, %s protected') _MOLE_T='  %s%s%s %s Service Worker%s · %s, %s protegidos'; return 0 ;;
-                '  %s%s%s Application Support logs/caches%s · %s') _MOLE_T='  %s%s%s Logs/caches de Application Support%s · %s'; return 0 ;;
-                '  %s%s%s Codex runtimes · would skip (whitelist)') _MOLE_T='  %s%s%s Runtimes do Codex · seriam ignorados (lista de proteção)'; return 0 ;;
-                '  %s%s%s Edge updater old versions%s · %s%s, %s') _MOLE_T='  %s%s%s Versões antigas do atualizador do Edge%s · %s%s, %s'; return 0 ;;
-                '  %s%s%s Failed to prepare shared file list scan') _MOLE_T='  %s%s%s Falha ao preparar a verificação das listas de arquivos compartilhados'; return 0 ;;
-                '  %s%s%s Failed to remove orphan Spotlight rules') _MOLE_T='  %s%s%s Falha ao remover regras órfãs do Spotlight'; return 0 ;;
-                '  %s%s%s Handoff clipboard cache%s · %s %sdry%s') _MOLE_T='  %s%s%s Cache da área de transferência do Handoff%s · %s %sprévia%s'; return 0 ;;
-                '  %s%s%s Incomplete APFS backup in %s: %s%s · %s') _MOLE_T='  %s%s%s Backup APFS incompleto em %s: %s%s · %s'; return 0 ;;
-                '  %s%s%s Mounted image adds assessment overhead:') _MOLE_T='  %s%s%s Imagem montada aumenta o custo da avaliação:'; return 0 ;;
-                '  %s%s%s Mounted images add assessment overhead:') _MOLE_T='  %s%s%s Imagens montadas aumentam o custo da avaliação:'; return 0 ;;
-                '  %s%s%s NeatDM stale downloads · %s, %s %sdry%s') _MOLE_T='  %s%s%s Downloads antigos do NeatDM · %s, %s %sprévia%s'; return 0 ;;
-                '  %s%s%s Project caches · partial coverage in %s') _MOLE_T='  %s%s%s Caches de projetos · cobertura parcial em %s'; return 0 ;;
-                '  %s%s%s Python bytecode cache · %s%s · %s%s, %s') _MOLE_T='  %s%s%s Cache de bytecode do Python · %s%s · %s%s, %s'; return 0 ;;
-                '  --debug           Show detailed operation logs') _MOLE_T='  --debug           Mostra logs detalhados das operações'; return 0 ;;
-                '  sc uninstall slack             Uninstall Slack') _MOLE_T='  sc uninstall slack             Desinstala o Slack'; return 0 ;;
-                '  status            Show current Touch ID status') _MOLE_T='  status            Mostra o status atual do Touch ID'; return 0 ;;
-                '%s%s DRY RUN MODE%s, No files will be modified\n') _MOLE_T='%s%s MODO PRÉVIA%s, nenhum arquivo será alterado\n'; return 0 ;;
-                '%s%s%s Press Enter to continue, or Space to skip') _MOLE_T='%s%s%s Pressione Enter para continuar, ou Espaço para pular'; return 0 ;;
-                'Admin access to %s is required but not available') _MOLE_T='Acesso de administrador a %s é necessário, mas não está disponível'; return 0 ;;
-                'Cleanup preview file could not be written safely') _MOLE_T='Não foi possível gravar com segurança o arquivo de prévia da limpeza'; return 0 ;;
-                'Could not find Touch ID configuration to disable') _MOLE_T='Não foi possível encontrar a configuração do Touch ID para desativar'; return 0 ;;
-                'Could not resolve the installation directory: %s') _MOLE_T='Não foi possível localizar a pasta de instalação: %s'; return 0 ;;
-                'Failed to create temporary file for file list %s') _MOLE_T='Falha ao criar arquivo temporário para a lista de arquivos %s'; return 0 ;;
-                'Path validation failed: critical system path: %s') _MOLE_T='Falha na validação do caminho: caminho crítico do sistema: %s'; return 0 ;;
-                'Refusing to clean network volume protocol %s: %s') _MOLE_T='Recusando limpar volume de rede com protocolo %s: %s'; return 0 ;;
-                'Run without %s--dry-run%s to apply these changes') _MOLE_T='Execute sem %s--dry-run%s para aplicar estas alterações'; return 0 ;;
-                'Space-Clean requires macOS %s or newer; found %s') _MOLE_T='O Space-Clean requer macOS %s ou mais recente; encontrado %s'; return 0 ;;
-                'Use '\''sc uninstall --help'\'' for supported options.') _MOLE_T='Use '\''sc uninstall --help'\'' para ver as opções suportadas.'; return 0 ;;
-            esac
-            ;;
-        49)
-            case "$1" in
-                '  %s%s%s Autodesk Fusion old versions · %s failed') _MOLE_T='  %s%s%s Versões antigas do Autodesk Fusion · %s falharam'; return 0 ;;
-                '  %s%s%s Codex marketplace staging · stopped (%s)') _MOLE_T='  %s%s%s Preparação do marketplace do Codex · interrompido (%s)'; return 0 ;;
-                '  %s%s%s Codex runtimes · would skip (whitelist)') _MOLE_T='  %s%s%s Runtimes do Codex · seriam ignorados (lista de proteção)'; return 0 ;;
-                '  %s%s%s Edge updater old versions · stopped (%s)') _MOLE_T='  %s%s%s Versões antigas do atualizador do Edge · interrompido (%s)'; return 0 ;;
-                '  %s%s%s Failed to inspect Spotlight search rules') _MOLE_T='  %s%s%s Falha ao verificar as regras de busca do Spotlight'; return 0 ;;
-                '  %s%s%s Group Containers logs/caches%s · %sdry%s') _MOLE_T='  %s%s%s Logs/caches de Group Containers%s · %sprévia%s'; return 0 ;;
-                '  %s%s%s Incomplete APFS backup in %s: %s%s · %s') _MOLE_T='  %s%s%s Backup APFS incompleto em %s: %s%s · %s'; return 0 ;;
-                '  %s%s%s NeatDM stale downloads · %s, %s %sdry%s') _MOLE_T='  %s%s%s Downloads antigos do NeatDM · %s, %s %sprévia%s'; return 0 ;;
-                '  %s%s%s Project caches · partial coverage in %s') _MOLE_T='  %s%s%s Caches de projetos · cobertura parcial em %s'; return 0 ;;
-                '  %s%s%s Xcode documentation cache · stopped (%s)') _MOLE_T='  %s%s%s Cache de documentação do Xcode · interrompido (%s)'; return 0 ;;
-                '  sc                           # Interactive menu') _MOLE_T='  sc                           # Menu interativo'; return 0 ;;
-                '%s%s Touch ID disabled, removed from sudo_local%s') _MOLE_T='%s%s Touch ID desativado, removido do sudo_local%s'; return 0 ;;
-                '%s%s%s Press %sEnter%s to enable, %sQ%s to quit: ') _MOLE_T='%s%s%s Pressione %sEnter%s para ativar, %sQ%s para sair: '; return 0 ;;
-                '%s%s%s Skipped %s (activity changed after review)') _MOLE_T='%s%s%s %s ignorado (a atividade mudou após a revisão)'; return 0 ;;
-                '%sFirst run: discovering project directories...%s') _MOLE_T='%sPrimeira execução: descobrindo pastas de projetos...%s'; return 0 ;;
-                'Path validation failed: path must be absolute: %s') _MOLE_T='Falha na validação do caminho: o caminho deve ser absoluto: %s'; return 0 ;;
-                'Run sc installer in a terminal to choose files.\n') _MOLE_T='Execute sc installer em um terminal para escolher os arquivos.\n'; return 0 ;;
-                'Run sc uninstall --debug to see which scan failed') _MOLE_T='Execute sc uninstall --debug para ver qual verificação falhou'; return 0 ;;
-                'Run sc uninstall --debug to see which step failed') _MOLE_T='Execute sc uninstall --debug para ver qual etapa falhou'; return 0 ;;
-                'Verify sw_vers works, then retry the installation') _MOLE_T='Verifique se o sw_vers funciona e tente a instalação novamente'; return 0 ;;
-            esac
-            ;;
-        50)
-            case "$1" in
-                '  %s User-level cleanup will proceed automatically') _MOLE_T='  %s A limpeza do usuário seguirá automaticamente'; return 0 ;;
-                '  %s%s%s Autodesk Fusion old versions · %s failed') _MOLE_T='  %s%s%s Versões antigas do Autodesk Fusion · %s falharam'; return 0 ;;
-                '  %s%s%s Autodesk Fusion old versions%s · %s%s, %s') _MOLE_T='  %s%s%s Versões antigas do Autodesk Fusion%s · %s%s, %s'; return 0 ;;
-                '  %s%s%s Cached device firmware%s · %s%s files, %s') _MOLE_T='  %s%s%s Firmware de dispositivos em cache%s · %s%s arquivos, %s'; return 0 ;;
-                '  %s%s%s Codex marketplace staging · stopped (%s)') _MOLE_T='  %s%s%s Preparação do marketplace do Codex · interrompido (%s)'; return 0 ;;
-                '  %s%s%s Edge updater old versions · stopped (%s)') _MOLE_T='  %s%s%s Versões antigas do atualizador do Edge · interrompido (%s)'; return 0 ;;
-                '  %s%s%s Failed to inspect Knowledge database size') _MOLE_T='  %s%s%s Falha ao verificar o tamanho do banco de dados Knowledge'; return 0 ;;
-                '  %s%s%s Group Containers logs/caches%s · %sdry%s') _MOLE_T='  %s%s%s Logs/caches de Group Containers%s · %sprévia%s'; return 0 ;;
-                '  %s%s%s No sustained high-CPU bottleneck detected') _MOLE_T='  %s%s%s Nenhum gargalo contínuo de CPU alta detectado'; return 0 ;;
-                '  %s%s%s Python bytecode cache · %s%s · %s%s, %s') _MOLE_T='  %s%s%s Cache de bytecode do Python · %s%s · %s%s, %s'; return 0 ;;
-                '  %s%s%s Xcode documentation cache · stopped (%s)') _MOLE_T='  %s%s%s Cache de documentação do Xcode · interrompido (%s)'; return 0 ;;
-                '  sc --help                    # Show all commands') _MOLE_T='  sc --help                    # Mostra todos os comandos'; return 0 ;;
-                '  sc analyze                 Machine-wide overview') _MOLE_T='  sc analyze                 Visão geral da máquina'; return 0 ;;
-                '%s Try again later or use: %ssc update --nightly%s') _MOLE_T='%s Tente mais tarde ou use: %ssc update --nightly%s'; return 0 ;;
-                '%s%s%s Press %sEnter%s to disable, %sQ%s to quit: ') _MOLE_T='%s%s%s Pressione %sEnter%s para desativar, %sQ%s para sair: '; return 0 ;;
-                '%s%s%s Skipped %s (scan root changed after review)') _MOLE_T='%s%s%s %s ignorado (a raiz da varredura mudou após a revisão)'; return 0 ;;
-                '%sRemove Space-Clean%s, will delete the following:') _MOLE_T='%sRemover o Space-Clean%s, os seguintes itens serão apagados:'; return 0 ;;
-                '%sShowing cached results while refreshing...%s\n\n') _MOLE_T='%sMostrando resultados em cache enquanto atualiza...%s\n\n'; return 0 ;;
-                'Check that the external volume is still connected.') _MOLE_T='Verifique se o volume externo ainda está conectado.'; return 0 ;;
-                'For example, add it to ~/.zshrc or ~/.bash_profile') _MOLE_T='Por exemplo, adicione em ~/.zshrc ou ~/.bash_profile'; return 0 ;;
-                'Manual step: %sbrew uninstall --force spaceclean%s') _MOLE_T='Passo manual: %sbrew uninstall --force spaceclean%s'; return 0 ;;
-                'Metadata indexing or import work is consuming CPU.') _MOLE_T='Indexação ou importação de metadados está consumindo CPU.'; return 0 ;;
-                'recovered. Use --permanent to skip the Trash step.') _MOLE_T='recuperados. Use --permanent para pular a Lixeira.'; return 0 ;;
-                'unable to verify the reviewed app installation set') _MOLE_T='não foi possível verificar o conjunto de instalações do app revisado'; return 0 ;;
-            esac
-            ;;
-        51)
-            case "$1" in
-                '    %start prune --entries caches --older-than %s%s') _MOLE_T='    %start prune --entries caches --older-than %s%s'; return 0 ;;
-                '  %s%s%s %s mounted images still need manual review') _MOLE_T='  %s%s%s %s imagens montadas ainda precisam de revisão manual'; return 0 ;;
-                '  %s%s%s %s · %stimed out, cleanup may be partial%s') _MOLE_T='  %s%s%s %s · %stempo esgotado, a limpeza pode estar incompleta%s'; return 0 ;;
-                '  %s%s%s %s · skipped (crash handler state unknown)') _MOLE_T='  %s%s%s %s · ignorado (estado do gerenciador de falhas desconhecido)'; return 0 ;;
-                '  %s%s%s %s · skipped (open-file check unavailable)') _MOLE_T='  %s%s%s %s · ignorado (verificação de arquivos abertos indisponível)'; return 0 ;;
-                '  %s%s%s Autodesk Fusion old versions%s · %s%s, %s') _MOLE_T='  %s%s%s Versões antigas do Autodesk Fusion%s · %s%s, %s'; return 0 ;;
-                '  %s%s%s Cached device firmware%s · %s%s files, %s') _MOLE_T='  %s%s%s Firmware de dispositivos em cache%s · %s%s arquivos, %s'; return 0 ;;
-                '  %s%s%s Failed to remove %s Finder cache target(s)') _MOLE_T='  %s%s%s Falha ao remover %s alvo(s) de cache do Finder'; return 0 ;;
-                '  %s%s%s Spotlight speed check failed (%s probe(s))') _MOLE_T='  %s%s%s A verificação de velocidade do Spotlight falhou (%s teste(s))'; return 0 ;;
-                '  %s%s%s Would offer detach for %s mounted image(s)') _MOLE_T='  %s%s%s Ofereceria desmontar %s imagem(ns) montada(s)'; return 0 ;;
-                '  sc analyze                   # Explore disk usage') _MOLE_T='  sc analyze                   # Explora o uso do disco'; return 0 ;;
-                '%s%s%s Unable to create a safe cleanup preview file') _MOLE_T='%s%s%s Não foi possível criar um arquivo seguro de prévia da limpeza'; return 0 ;;
-                '%sRemove Space-Clean%s, would delete the following:') _MOLE_T='%sRemover o Space-Clean%s, os seguintes itens seriam apagados:'; return 0 ;;
-                'Attempting to uninstall Space-Clean via Homebrew...') _MOLE_T='Tentando desinstalar o Space-Clean via Homebrew...'; return 0 ;;
-                'Installed spaceclean reports %s but %s was expected') _MOLE_T='O spaceclean instalado informa %s, mas era esperado %s'; return 0 ;;
-                'Kept (agent ownership unverified; review the plist)') _MOLE_T='Mantido (dono do agente não verificado; revise o plist)'; return 0 ;;
-                'Kept (other copies of the app could not be checked)') _MOLE_T='Mantido (outras cópias do app não puderam ser verificadas)'; return 0 ;;
-                'Launcher still points at a removed Homebrew version') _MOLE_T='O launcher ainda aponta para uma versão removida do Homebrew'; return 0 ;;
-                'Try '\''spaceclean touchid'\'' to enable fingerprint auth') _MOLE_T='Tente '\''spaceclean touchid'\'' para ativar a autenticação por digital'; return 0 ;;
-                'Unable to determine the latest Space-Clean version.') _MOLE_T='Não foi possível identificar a versão mais recente do Space-Clean.'; return 0 ;;
-                'unable to verify other apps with the same bundle id') _MOLE_T='não foi possível verificar outros apps com o mesmo bundle id'; return 0 ;;
-            esac
-            ;;
-        52)
-            case "$1" in
-                '  %s%s%s %s · %stimed out, cleanup may be partial%s') _MOLE_T='  %s%s%s %s · %stempo esgotado, a limpeza pode estar incompleta%s'; return 0 ;;
-                '  %s%s%s %s · skipped (crash handler state unknown)') _MOLE_T='  %s%s%s %s · ignorado (estado do gerenciador de falhas desconhecido)'; return 0 ;;
-                '  %s%s%s %s · skipped (open-file check unavailable)') _MOLE_T='  %s%s%s %s · ignorado (verificação de arquivos abertos indisponível)'; return 0 ;;
-                '  %s%s%s %s · stopped (cache path leaves CARGO_HOME)') _MOLE_T='  %s%s%s %s · interrompido (o caminho do cache sai do CARGO_HOME)'; return 0 ;;
-                '  %s%s%s Autodesk Fusion old versions · stopped (%s)') _MOLE_T='  %s%s%s Versões antigas do Autodesk Fusion · interrompido (%s)'; return 0 ;;
-                '  %s%s%s Codex Desktop update staging · stopped (%s)') _MOLE_T='  %s%s%s Preparação de atualização do Codex Desktop · interrompido (%s)'; return 0 ;;
-                '  %s%s%s Disk verification result was not recognized') _MOLE_T='  %s%s%s Resultado da verificação do disco não reconhecido'; return 0 ;;
-                '  %s%s%s Failed to inspect Spotlight index (exit=%s)') _MOLE_T='  %s%s%s Falha ao verificar o índice do Spotlight (saída=%s)'; return 0 ;;
-                '  %s%s%s Group Containers logs/caches%s · %s %sdry%s') _MOLE_T='  %s%s%s Logs/caches de Group Containers%s · %s %sprévia%s'; return 0 ;;
-                '  %s%s%s JianyingPro generated caches · skipped (%s)') _MOLE_T='  %s%s%s Caches gerados do JianyingPro · ignorados (%s)'; return 0 ;;
-                '  %s%s%s Trash · removed %s, %s could not be removed') _MOLE_T='  %s%s%s Lixeira · %s removidos, %s não puderam ser removidos'; return 0 ;;
-                '  %s%s%s Xcode Simulator system cache · stopped (%s)') _MOLE_T='  %s%s%s Cache de sistema do Simulador do Xcode · interrompido (%s)'; return 0 ;;
-                '  %s-%s Login items unavailable (snapshot timed out)') _MOLE_T='  %s-%s Itens de login indisponíveis (captura excedeu o tempo)'; return 0 ;;
-                '  sc analyze --json /Volumes Machine-readable output') _MOLE_T='  sc analyze --json /Volumes Saída legível por máquina'; return 0 ;;
-                '%s HTTP 404 Not Found. The installer may have moved.') _MOLE_T='%s HTTP 404 Não encontrado. O instalador pode ter mudado de lugar.'; return 0 ;;
-                '%s carries an ACL that grants access beyond its mode') _MOLE_T='%s tem uma ACL que concede acesso além das suas permissões'; return 0 ;;
-                'Helper id list for %s contains null bytes, rejecting') _MOLE_T='A lista de ids de helpers de %s contém bytes nulos; rejeitada'; return 0 ;;
-                'Scanning Application Support... %s/%s [%s, %s items]') _MOLE_T='Verificando Application Support... %s/%s [%s, %s itens]'; return 0 ;;
-                'Scanning Application Support... group [%s, %s items]') _MOLE_T='Verificando Application Support... grupo [%s, %s itens]'; return 0 ;;
-                'Select the app again and review the new removal plan') _MOLE_T='Selecione o app novamente e revise o novo plano de remoção'; return 0 ;;
-                'System was already clean; no additional space freed.') _MOLE_T='O sistema já estava limpo; nenhum espaço adicional liberado.'; return 0 ;;
-            esac
-            ;;
-        53)
-            case "$1" in
-                '  %s!%s Could not delete: %s · try manually with sudo') _MOLE_T='  %s!%s Não foi possível apagar: %s · tente manualmente com sudo'; return 0 ;;
-                '  %s%s Would run: brew uninstall --force spaceclean%s') _MOLE_T='  %s%s Executaria: brew uninstall --force spaceclean%s'; return 0 ;;
-                '  %s%s%s %s · stopped (cache path leaves CARGO_HOME)') _MOLE_T='  %s%s%s %s · interrompido (o caminho do cache sai do CARGO_HOME)'; return 0 ;;
-                '  %s%s%s Autodesk Fusion old versions · stopped (%s)') _MOLE_T='  %s%s%s Versões antigas do Autodesk Fusion · interrompido (%s)'; return 0 ;;
-                '  %s%s%s Codex Desktop update staging · stopped (%s)') _MOLE_T='  %s%s%s Preparação de atualização do Codex Desktop · interrompido (%s)'; return 0 ;;
-                '  %s%s%s Dia Application Support cache · skipped (%s)') _MOLE_T='  %s%s%s Cache do Dia em Application Support · ignorado (%s)'; return 0 ;;
-                '  %s%s%s External volume cleanup%s · %s%s, %s %sdry%s') _MOLE_T='  %s%s%s Limpeza de volume externo%s · %s%s, %s %sprévia%s'; return 0 ;;
-                '  %s%s%s Failed to rebuild %s Finder cache service(s)') _MOLE_T='  %s%s%s Falha ao reconstruir %s serviço(s) de cache do Finder'; return 0 ;;
-                '  %s%s%s Failed to run periodic maintenance (exit=%s)') _MOLE_T='  %s%s%s Falha ao executar a manutenção periódica (saída=%s)'; return 0 ;;
-                '  %s%s%s Group Containers logs/caches%s · %s %sdry%s') _MOLE_T='  %s%s%s Logs/caches de Group Containers%s · %s %sprévia%s'; return 0 ;;
-                '  %s%s%s Group Containers logs/caches%s · %scleaned%s') _MOLE_T='  %s%s%s Logs/caches de Group Containers%s · %slimpo%s'; return 0 ;;
-                '  %s%s%s JianyingPro generated caches · skipped (%s)') _MOLE_T='  %s%s%s Caches gerados do JianyingPro · ignorados (%s)'; return 0 ;;
-                '  %s%s%s Orphaned app container stubs, %s%s removed%s') _MOLE_T='  %s%s%s Restos de contêineres de apps órfãos, %s%s removidos%s'; return 0 ;;
-                '  %s%s%s Trash · removed %s, %s could not be removed') _MOLE_T='  %s%s%s Lixeira · %s removidos, %s não puderam ser removidos'; return 0 ;;
-                '  %s%s%s Xcode Simulator system cache · stopped (%s)') _MOLE_T='  %s%s%s Cache de sistema do Simulador do Xcode · interrompido (%s)'; return 0 ;;
-                '  %s%s%s Xcode documentation cache · no items removed') _MOLE_T='  %s%s%s Cache de documentação do Xcode · nenhum item removido'; return 0 ;;
-                '  1. Update via Homebrew: %sbrew upgrade spaceclean%s') _MOLE_T='  1. Atualize via Homebrew: %sbrew upgrade spaceclean%s'; return 0 ;;
-                '%s Check if you can access GitHub, https://github.com') _MOLE_T='%s Verifique se você consegue acessar o GitHub, https://github.com'; return 0 ;;
-                '%s Connection timed out. Try again or check firewall.') _MOLE_T='%s A conexão excedeu o tempo. Tente novamente ou verifique o firewall.'; return 0 ;;
-                '%s System extensions may remain after removal: %s%s%s') _MOLE_T='%s Extensões do sistema podem permanecer após a remoção: %s%s%s'; return 0 ;;
-                '%s%s Touch ID is already enabled, no changes needed%s') _MOLE_T='%s%s O Touch ID já está ativado, nenhuma alteração necessária%s'; return 0 ;;
-                '%sNo artifacts found in the completed project scans%s') _MOLE_T='%sNenhum artefato encontrado nas varreduras de projetos concluídas%s'; return 0 ;;
-                'Could not download %s binary, v%s, trying local build') _MOLE_T='Não foi possível baixar o binário %s, v%s; tentando build local'; return 0 ;;
-                'Failed to create temporary file for helper id list %s') _MOLE_T='Falha ao criar arquivo temporário para a lista de ids de helpers %s'; return 0 ;;
-                'Optimize task is not safe for automatic execution: %s') _MOLE_T='A tarefa de otimização não é segura para execução automática: %s'; return 0 ;;
-                'This is a library file. Source it from other scripts.') _MOLE_T='Este é um arquivo de biblioteca. Carregue-o a partir de outros scripts.'; return 0 ;;
-                'Trash move failed; item preserved for recovery at: %s') _MOLE_T='Falha ao mover para a Lixeira; item preservado para recuperação em: %s'; return 0 ;;
-            esac
-            ;;
-        54)
-            case "$1" in
-                '  %s System-level cleanup enabled, sudo session active') _MOLE_T='  %s Limpeza do sistema ativada, sessão sudo ativa'; return 0 ;;
-                '  %s!%s Could not delete: %s · try manually with sudo') _MOLE_T='  %s!%s Não foi possível apagar: %s · tente manualmente com sudo'; return 0 ;;
-                '  %s%s%s Build artifacts · scan skipped · %ssc purge%s') _MOLE_T='  %s%s%s Artefatos de build · verificação ignorada · %ssc purge%s'; return 0 ;;
-                '  %s%s%s Dia Application Support cache · skipped (%s)') _MOLE_T='  %s%s%s Cache do Dia em Application Support · ignorado (%s)'; return 0 ;;
-                '  %s%s%s External volume cleanup%s · %s%s, %s %sdry%s') _MOLE_T='  %s%s%s Limpeza de volume externo%s · %s%s, %s %sprévia%s'; return 0 ;;
-                '  %s%s%s Group Containers logs/caches%s · %scleaned%s') _MOLE_T='  %s%s%s Logs/caches de Group Containers%s · %slimpo%s'; return 0 ;;
-                '  %s%s%s Mail Downloads · skipped (sizing unavailable)') _MOLE_T='  %s%s%s Downloads do Mail · ignorados (cálculo de tamanho indisponível)'; return 0 ;;
-                '  %s%s%s Tart caches · skipped (process state unknown)') _MOLE_T='  %s%s%s Caches do Tart · ignorados (estado do processo desconhecido)'; return 0 ;;
-                '  %s%s%s Tart caches · stopped (process state unknown)') _MOLE_T='  %s%s%s Caches do Tart · interrompido (estado do processo desconhecido)'; return 0 ;;
-                '  %s%s%s Xcode documentation cache · no items removed') _MOLE_T='  %s%s%s Cache de documentação do Xcode · nenhum item removido'; return 0 ;;
-                '  %s%s%s Xcode unavailable simulators cleanup failed%s') _MOLE_T='  %s%s%s A limpeza de simuladores indisponíveis do Xcode falhou%s'; return 0 ;;
-                '  %s%s%s Xcode unavailable simulators · removed %s, %s') _MOLE_T='  %s%s%s Simuladores indisponíveis do Xcode · %s removidos, %s'; return 0 ;;
-                '  sc status                    # Monitor system health') _MOLE_T='  sc status                    # Monitora a saúde do sistema'; return 0 ;;
-                '%s Failed to connect. Check network or proxy settings.') _MOLE_T='%s Falha ao conectar. Verifique a rede ou as configurações de proxy.'; return 0 ;;
-                '%s%s%s Admin access available, system preview included') _MOLE_T='%s%s%s Acesso de administrador disponível, prévia do sistema incluída'; return 0 ;;
-                '%s%s%s Press %sEnter%s to confirm, %sESC%s to cancel: ') _MOLE_T='%s%s%s Pressione %sEnter%s para confirmar, %sESC%s para cancelar:'; return 0 ;;
-                '%s%s%s%s Scanning%s: %s%s files%s, %s%s dirs%s, %s%s%s') _MOLE_T='%s%s%s%s Verificando%s: %s%s arquivos%s, %s%s pastas%s, %s%s%s'; return 0 ;;
-                'Cannot read your %s: invalid path or broken link: %s\n') _MOLE_T='Não foi possível ler seu %s: caminho inválido ou link quebrado: %s\n'; return 0 ;;
-                'Could not determine version for %s, trying local build') _MOLE_T='Não foi possível identificar a versão de %s; tentando build local'; return 0 ;;
-                'Path validation failed: path traversal not allowed: %s') _MOLE_T='Falha na validação do caminho: travessia de caminho não permitida: %s'; return 0 ;;
-                'Scanning Application Support... %s/%s [%s, bulk clean]') _MOLE_T='Verificando Application Support... %s/%s [%s, limpeza em massa]'; return 0 ;;
-                'Scanning Application Support... group [%s, bulk clean]') _MOLE_T='Verificando Application Support... grupo [%s, limpeza em massa]'; return 0 ;;
-                'Some artifacts were skipped or could not be processed.') _MOLE_T='Alguns artefatos foram ignorados ou não puderam ser processados.'; return 0 ;;
-                'Terminal too small. Enlarge the window to view status.') _MOLE_T='Terminal pequeno demais. Aumente a janela para ver o status.'; return 0 ;;
-                'Unable to check for updates. Check network connection.') _MOLE_T='Não foi possível verificar atualizações. Verifique a conexão de rede.'; return 0 ;;
-            esac
-            ;;
-        55)
-            case "$1" in
-                '  %s!%s Time Machine cleanup · skipped (status unknown)') _MOLE_T='  %s!%s Limpeza do Time Machine · ignorada (estado desconhecido)'; return 0 ;;
-                '  %s%s%s Application Support logs/caches%s · %s %sdry%s') _MOLE_T='  %s%s%s Logs/caches de Application Support%s · %s %sprévia%s'; return 0 ;;
-                '  %s%s%s Edge updater old versions%s · %s%s, %s %sdry%s') _MOLE_T='  %s%s%s Versões antigas do atualizador do Edge%s · %s%s, %s %sprévia%s'; return 0 ;;
-                '  %s%s%s Mail Downloads · skipped (sizing unavailable)') _MOLE_T='  %s%s%s Downloads do Mail · ignorados (cálculo de tamanho indisponível)'; return 0 ;;
-                '  %s%s%s Orphaned app container stubs, %s%s stubs dry%s') _MOLE_T='  %s%s%s Restos de contêineres de apps órfãos, %s%s restos prévia%s'; return 0 ;;
-                '  %s%s%s Project caches · skipped %s slow/incomplete %s') _MOLE_T='  %s%s%s Caches de projetos · %s %s lentos/incompletos ignorados'; return 0 ;;
-                '  %s%s%s Skipped: Unable to scan installed applications') _MOLE_T='  %s%s%s Ignorado: não foi possível verificar os apps instalados'; return 0 ;;
-                '  %s%s%s Tart caches · skipped (process state unknown)') _MOLE_T='  %s%s%s Caches do Tart · ignorados (estado do processo desconhecido)'; return 0 ;;
-                '  %s%s%s Tart caches · stopped (process state unknown)') _MOLE_T='  %s%s%s Caches do Tart · interrompido (estado do processo desconhecido)'; return 0 ;;
-                '  %s%s%s User app cache · stopped (DENO_DIR unresolved)') _MOLE_T='  %s%s%s Cache de apps do usuário · interrompido (DENO_DIR não resolvido)'; return 0 ;;
-                '  %s%s%s Xcode Simulator system cache · removed %s (%s)') _MOLE_T='  %s%s%s Cache de sistema do Simulador do Xcode · %s removidos (%s)'; return 0 ;;
-                '  %s%s%s Xcode unavailable simulators · removed %s, %s') _MOLE_T='  %s%s%s Simuladores indisponíveis do Xcode · %s removidos, %s'; return 0 ;;
-                '  %s-%s Quarantine cleanup skipped, sqlite3 unavailable') _MOLE_T='  %s-%s Limpeza de quarentena ignorada, sqlite3 indisponível'; return 0 ;;
-                '  sc status                       Interactive dashboard') _MOLE_T='  sc status                       Painel interativo'; return 0 ;;
-                '%s%s DRY RUN MODE%s, No installer files will be removed') _MOLE_T='%s%s MODO PRÉVIA%s, nenhum arquivo de instalador será removido'; return 0 ;;
-                'Invalid age: %s, must be a non-negative integer of days') _MOLE_T='Idade inválida: %s; deve ser um número inteiro de dias não negativo'; return 0 ;;
-                'Path validation failed: contains control characters: %s') _MOLE_T='Falha na validação do caminho: contém caracteres de controle: %s'; return 0 ;;
-                'Path validation failed: protection rules not loaded: %s') _MOLE_T='Falha na validação do caminho: regras de proteção não carregadas: %s'; return 0 ;;
-                'Restore ownership, then retry: sudo chown root:wheel %s') _MOLE_T='Restaure o dono e tente novamente: sudo chown root:wheel %s'; return 0 ;;
-                'Unable to resolve current Space-Clean install directory') _MOLE_T='Não foi possível localizar a pasta de instalação atual do Space-Clean'; return 0 ;;
-            esac
-            ;;
-        56)
-            case "$1" in
-                '  %s!%s Time Machine cleanup · skipped (status unknown)') _MOLE_T='  %s!%s Limpeza do Time Machine · ignorada (estado desconhecido)'; return 0 ;;
-                '  %s%s%s %s Service Worker, would clean %s, %s protected') _MOLE_T='  %s%s%s %s Service Worker, limparia %s, %s protegidos'; return 0 ;;
-                '  %s%s%s %s · would prune, build cache unused for 7 days') _MOLE_T='  %s%s%s %s · limparia o cache de build sem uso há 7 dias'; return 0 ;;
-                '  %s%s%s Application Support logs/caches%s · %s %sdry%s') _MOLE_T='  %s%s%s Logs/caches de Application Support%s · %s %sprévia%s'; return 0 ;;
-                '  %s%s%s Build artifacts · scan skipped · %ssc purge%s') _MOLE_T='  %s%s%s Artefatos de build · verificação ignorada · %ssc purge%s'; return 0 ;;
-                '  %s%s%s Codex daemon old releases · skipped (whitelist)') _MOLE_T='  %s%s%s Versões antigas do daemon do Codex · ignoradas (lista de proteção)'; return 0 ;;
-                '  %s%s%s Codex marketplace staging · skipped (whitelist)') _MOLE_T='  %s%s%s Preparação do marketplace do Codex · ignorada (lista de proteção)'; return 0 ;;
-                '  %s%s%s Dropbox cache · skipped (process state unknown)') _MOLE_T='  %s%s%s Cache do Dropbox · ignorado (estado do processo desconhecido)'; return 0 ;;
-                '  %s%s%s Edge updater old versions%s · %s%s, %s %sdry%s') _MOLE_T='  %s%s%s Versões antigas do atualizador do Edge%s · %s%s, %s %sprévia%s'; return 0 ;;
-                '  %s%s%s Failed to repair permissions, may not be needed') _MOLE_T='  %s%s%s Falha ao reparar permissões, talvez não seja necessário'; return 0 ;;
-                '  %s%s%s Incomplete APFS backup in %s: %s%s · %s %sdry%s') _MOLE_T='  %s%s%s Backup APFS incompleto em %s: %s%s · %s %sprévia%s'; return 0 ;;
-                '  %s%s%s Project caches · skipped %s slow/incomplete %s') _MOLE_T='  %s%s%s Caches de projetos · %s %s lentos/incompletos ignorados'; return 0 ;;
-                '  %s%s%s Python bytecode cache · %s%s · %s%s, %s %sdry%s') _MOLE_T='  %s%s%s Cache de bytecode do Python · %s%s · %s%s, %s %sprévia%s'; return 0 ;;
-                '  %s%s%s User app cache · stopped (DENO_DIR unresolved)') _MOLE_T='  %s%s%s Cache de apps do usuário · interrompido (DENO_DIR não resolvido)'; return 0 ;;
-                '  %s%s%s Xcode Simulator system cache · removed %s (%s)') _MOLE_T='  %s%s%s Cache de sistema do Simulador do Xcode · %s removidos (%s)'; return 0 ;;
-                '  --limit N        Show the most recent N entries, 1-200') _MOLE_T='  --limit N        Mostra os N registros mais recentes, 1-200'; return 0 ;;
-                '  -h, --help                      Show this help message') _MOLE_T='  -h, --help                      Mostra esta ajuda'; return 0 ;;
-                '  sc uninstall                 # Remove apps + leftovers') _MOLE_T='  sc uninstall                 # Remove apps + restos'; return 0 ;;
-                '%sSpace-Clean Purge%s, Clean old project build artifacts') _MOLE_T='%sSpace-Clean Purge%s, limpa artefatos antigos de build de projetos'; return 0 ;;
-                'If no command is provided, an interactive menu is shown.') _MOLE_T='Sem nenhum comando, um menu interativo é exibido.'; return 0 ;;
-                'New nightly commit %s available, run sc update --nightly') _MOLE_T='Novo commit nightly %s disponível, execute sc update --nightly'; return 0 ;;
-                '\nConfiguration references kept (review manually):\n%s\n') _MOLE_T='\nReferências de configuração mantidas (revise manualmente):\n%s\n'; return 0 ;;
-            esac
-            ;;
-        57)
-            case "$1" in
-                '  %s!%s Time Machine snapshots · skipped (status unknown)') _MOLE_T='  %s!%s Snapshots do Time Machine · ignorados (estado desconhecido)'; return 0 ;;
-                '  %s%s%s %s · would prune, build cache unused for 7 days') _MOLE_T='  %s%s%s %s · limparia o cache de build sem uso há 7 dias'; return 0 ;;
-                '  %s%s%s Autodesk cache · skipped (process state unknown)') _MOLE_T='  %s%s%s Cache do Autodesk · ignorado (estado do processo desconhecido)'; return 0 ;;
-                '  %s%s%s Codex daemon old releases · skipped (whitelist)') _MOLE_T='  %s%s%s Versões antigas do daemon do Codex · ignoradas (lista de proteção)'; return 0 ;;
-                '  %s%s%s Codex marketplace staging · skipped (whitelist)') _MOLE_T='  %s%s%s Preparação do marketplace do Codex · ignorada (lista de proteção)'; return 0 ;;
-                '  %s%s%s Codex runtimes · skipped (process state unknown)') _MOLE_T='  %s%s%s Runtimes do Codex · ignorados (estado do processo desconhecido)'; return 0 ;;
-                '  %s%s%s Dropbox cache · skipped (process state unknown)') _MOLE_T='  %s%s%s Cache do Dropbox · ignorado (estado do processo desconhecido)'; return 0 ;;
-                '  %s%s%s Firefox caches · skipped (process state unknown)') _MOLE_T='  %s%s%s Caches do Firefox · ignorados (estado do processo desconhecido)'; return 0 ;;
-                '  %s%s%s Gradle targets · skipped (process state unknown)') _MOLE_T='  %s%s%s Alvos do Gradle · ignorados (estado do processo desconhecido)'; return 0 ;;
-                '  %s%s%s Incomplete APFS backup in %s: %s%s · %s %sdry%s') _MOLE_T='  %s%s%s Backup APFS incompleto em %s: %s%s · %s %sprévia%s'; return 0 ;;
-                '  %s%s%s OneDrive cache · skipped (process state unknown)') _MOLE_T='  %s%s%s Cache do OneDrive · ignorado (estado do processo desconhecido)'; return 0 ;;
-                '  %s%s%s Skipped: No permission to access Library folders') _MOLE_T='  %s%s%s Ignorado: sem permissão para acessar as pastas da Biblioteca'; return 0 ;;
-                '  %s%s%s T3 Code caches · skipped (process state unknown)') _MOLE_T='  %s%s%s Caches do T3 Code · ignorados (estado do processo desconhecido)'; return 0 ;;
-                '  %s%s%s Xcode unavailable simulators · cleanup timed out') _MOLE_T='  %s%s%s Simuladores indisponíveis do Xcode · a limpeza excedeu o tempo'; return 0 ;;
-                '  -f, --force       Force reinstall latest stable version') _MOLE_T='  -f, --force       Força a reinstalação da última versão estável'; return 0 ;;
-                '  sc uninstall slack zoom        Uninstall Slack and Zoom') _MOLE_T='  sc uninstall slack zoom        Desinstala o Slack e o Zoom'; return 0 ;;
-                '  sc update                    # Update to latest version') _MOLE_T='  sc update                    # Atualiza para a última versão'; return 0 ;;
-                '%s%s DRY RUN MODE%s, No project artifacts will be removed') _MOLE_T='%s%s MODO PRÉVIA%s, nenhum artefato de projeto será removido'; return 0 ;;
-                '%s%s%s Skipped %s (scan root target changed after review)') _MOLE_T='%s%s%s %s ignorado (o destino da raiz da varredura mudou após a revisão)'; return 0 ;;
-                'Cache credentials first, then retry: sudo -v && sc update') _MOLE_T='Guarde as credenciais antes e tente novamente: sudo -v && sc update'; return 0 ;;
-            esac
-            ;;
-        58)
-            case "$1" in
-                '  %b Skipped: Unable to scan installed applications (%s)\n') _MOLE_T='  %b Ignorado: não foi possível verificar os apps instalados (%s)\n'; return 0 ;;
-                '  %s!%s Time Machine snapshots · skipped (status unknown)') _MOLE_T='  %s!%s Snapshots do Time Machine · ignorados (estado desconhecido)'; return 0 ;;
-                '  %s%s%s %s old versions · skipped (process state unknown)') _MOLE_T='  %s%s%s %s versões antigas · ignoradas (estado do processo desconhecido)'; return 0 ;;
-                '  %s%s%s Application Support logs/caches%s · %sat least %s') _MOLE_T='  %s%s%s Logs/caches de Application Support%s · %spelo menos %s'; return 0 ;;
-                '  %s%s%s Autodesk Fusion old versions%s · %s%s, %s %sdry%s') _MOLE_T='  %s%s%s Versões antigas do Autodesk Fusion%s · %s%s, %s %sprévia%s'; return 0 ;;
-                '  %s%s%s Autodesk cache · skipped (process state unknown)') _MOLE_T='  %s%s%s Cache do Autodesk · ignorado (estado do processo desconhecido)'; return 0 ;;
-                '  %s%s%s Cached device firmware%s · %s%s files, %s %sdry%s') _MOLE_T='  %s%s%s Firmware de dispositivos em cache%s · %s%s arquivos, %s %sprévia%s'; return 0 ;;
-                '  %s%s%s Close these apps before database optimization: %s') _MOLE_T='  %s%s%s Feche estes apps antes da otimização dos bancos de dados: %s'; return 0 ;;
-                '  %s%s%s Codex runtimes · skipped (process state unknown)') _MOLE_T='  %s%s%s Runtimes do Codex · ignorados (estado do processo desconhecido)'; return 0 ;;
-                '  %s%s%s Failed to repair %s corrupted shared file list(s)') _MOLE_T='  %s%s%s Falha ao reparar %s lista(s) de arquivos compartilhados corrompida(s)'; return 0 ;;
-                '  %s%s%s Firefox caches · skipped (process state unknown)') _MOLE_T='  %s%s%s Caches do Firefox · ignorados (estado do processo desconhecido)'; return 0 ;;
-                '  %s%s%s GitHub CLI cache · stopped (owner cleanup failed)') _MOLE_T='  %s%s%s Cache do GitHub CLI · interrompido (falha na limpeza pelo próprio app)'; return 0 ;;
-                '  %s%s%s Gradle targets · skipped (process state unknown)') _MOLE_T='  %s%s%s Alvos do Gradle · ignorados (estado do processo desconhecido)'; return 0 ;;
-                '  %s%s%s Homebrew links · restored %s active executable(s)') _MOLE_T='  %s%s%s Links do Homebrew · %s executável(is) ativo(s) restaurado(s)'; return 0 ;;
-                '  %s%s%s Leaked automation browsers · stopped %s processes') _MOLE_T='  %s%s%s Navegadores de automação esquecidos · %s processos encerrados'; return 0 ;;
-                '  %s%s%s OneDrive cache · skipped (process state unknown)') _MOLE_T='  %s%s%s Cache do OneDrive · ignorado (estado do processo desconhecido)'; return 0 ;;
-                '  %s%s%s Orphaned container stubs: %s could not be removed') _MOLE_T='  %s%s%s Restos de contêineres órfãos: %s não puderam ser removidos'; return 0 ;;
-                '  %s%s%s Python bytecode cache · %s%s · %s%s, %s %sdry%s') _MOLE_T='  %s%s%s Cache de bytecode do Python · %s%s · %s%s, %s %sprévia%s'; return 0 ;;
-                '  %s%s%s T3 Code caches · skipped (process state unknown)') _MOLE_T='  %s%s%s Caches do T3 Code · ignorados (estado do processo desconhecido)'; return 0 ;;
-                '  %s%s%s Xcode documentation cache · skipped (sudo denied)') _MOLE_T='  %s%s%s Cache de documentação do Xcode · ignorado (sudo negado)'; return 0 ;;
-                '  %s%s%s Xcode unavailable simulators · cleanup timed out') _MOLE_T='  %s%s%s Simuladores indisponíveis do Xcode · a limpeza excedeu o tempo'; return 0 ;;
-                '  %s%s%s Xcode unavailable simulators · would clean %s, %s') _MOLE_T='  %s%s%s Simuladores indisponíveis do Xcode · limparia %s, %s'; return 0 ;;
-                '  --dry-run, -n     Preview cleanup without making changes') _MOLE_T='  --dry-run, -n     Prévia da limpeza sem fazer alterações'; return 0 ;;
-                '  sc optimize                  # Check and maintain system') _MOLE_T='  sc optimize                  # Verifica e mantém o sistema'; return 0 ;;
-                '  sc status --watch --interval 2s Continuous NDJSON stream') _MOLE_T='  sc status --watch --interval 2s Fluxo NDJSON contínuo'; return 0 ;;
-                '%s%s%s Check if awk, sysctl, and df commands are available') _MOLE_T='%s%s%s Verifique se os comandos awk, sysctl e df estão disponíveis'; return 0 ;;
-                '%sSelect Installers to Remove%s%%s %s· %s, %s selected%s\n') _MOLE_T='%sSelecione os Instaladores a Remover%s%%s %s· %s, %s selecionados%s\n'; return 0 ;;
-                '%sUse '\''sc purge --paths'\'' to exclude cloud storage roots.%s') _MOLE_T='%sUse '\''sc purge --paths'\'' para excluir as raízes de armazenamento em nuvem.%s'; return 0 ;;
-                'Path validation: endpoint-security agent cache skipped: %s') _MOLE_T='Validação de caminho: cache de agente de segurança ignorado: %s'; return 0 ;;
-                'Refusing to clean a volume diskutil could not describe: %s') _MOLE_T='Recusando limpar um volume que o diskutil não conseguiu descrever: %s'; return 0 ;;
-                'Review recent Space-Clean operation and deletion activity.') _MOLE_T='Revisa a atividade recente de operações e exclusões do Space-Clean.'; return 0 ;;
-                'Trash move interrupted; item preserved for recovery at: %s') _MOLE_T='Mudança para a Lixeira interrompida; item preservado para recuperação em: %s'; return 0 ;;
-                'Use '\''spaceclean remove [--dry-run]'\'' for supported options.') _MOLE_T='Use '\''spaceclean remove [--dry-run]'\'' para ver as opções suportadas.'; return 0 ;;
-            esac
-            ;;
-        59)
-            case "$1" in
-                '  %s!%s Time Machine cleanup · skipped (backup in progress)') _MOLE_T='  %s!%s Limpeza do Time Machine · ignorada (backup em andamento)'; return 0 ;;
-                '  %s%s Would remove: Space-Clean shell completion from %s%s') _MOLE_T='  %s%s Removeria: autocompletar do Space-Clean de %s%s'; return 0 ;;
-                '  %s%s%s %s old versions · skipped (Current symlink broken)') _MOLE_T='  %s%s%s %s versões antigas · ignoradas (link Current quebrado)'; return 0 ;;
-                '  %s%s%s %s old versions · skipped (process state unknown)') _MOLE_T='  %s%s%s %s versões antigas · ignoradas (estado do processo desconhecido)'; return 0 ;;
-                '  %s%s%s %sDetach now?%s %sEnter confirm / Space cancel%s: ') _MOLE_T='  %s%s%s %sDesmontar agora?%s %sEnter confirma / Espaço cancela%s:'; return 0 ;;
-                '  %s%s%s Application Support logs/caches%s · %sat least %s') _MOLE_T='  %s%s%s Logs/caches de Application Support%s · %spelo menos %s'; return 0 ;;
-                '  %s%s%s Autodesk Fusion old versions%s · %s%s, %s %sdry%s') _MOLE_T='  %s%s%s Versões antigas do Autodesk Fusion%s · %s%s, %s %sprévia%s'; return 0 ;;
-                '  %s%s%s Cached device firmware%s · %s%s files, %s %sdry%s') _MOLE_T='  %s%s%s Firmware de dispositivos em cache%s · %s%s arquivos, %s %sprévia%s'; return 0 ;;
-                '  %s%s%s Codex Desktop update staging · skipped (whitelist)') _MOLE_T='  %s%s%s Preparação de atualização do Codex Desktop · ignorada (lista de proteção)'; return 0 ;;
-                '  %s%s%s Codex daemon old releases · would skip (whitelist)') _MOLE_T='  %s%s%s Versões antigas do daemon do Codex · seriam ignoradas (lista de proteção)'; return 0 ;;
-                '  %s%s%s Codex marketplace staging · would skip (whitelist)') _MOLE_T='  %s%s%s Preparação do marketplace do Codex · seria ignorada (lista de proteção)'; return 0 ;;
-                '  %s%s%s GitHub CLI cache · stopped (owner cleanup failed)') _MOLE_T='  %s%s%s Cache do GitHub CLI · interrompido (falha na limpeza pelo próprio app)'; return 0 ;;
-                '  %s%s%s Homebrew links · restored %s active executable(s)') _MOLE_T='  %s%s%s Links do Homebrew · %s executável(is) ativo(s) restaurado(s)'; return 0 ;;
-                '  %s%s%s Leaked automation browsers · stopped %s processes') _MOLE_T='  %s%s%s Navegadores de automação esquecidos · %s processos encerrados'; return 0 ;;
-                '  %s%s%s Simulator caches · skipped (process state unknown)') _MOLE_T='  %s%s%s Caches de simuladores · ignorados (estado do processo desconhecido)'; return 0 ;;
-                '  %s%s%s Tart caches · would prune items older than %s days') _MOLE_T='  %s%s%s Caches do Tart · limparia itens com mais de %s dias'; return 0 ;;
-                '  %s%s%s Xcode documentation cache · removed %s old indexes') _MOLE_T='  %s%s%s Cache de documentação do Xcode · %s índices antigos removidos'; return 0 ;;
-                '  %s%s%s Xcode documentation cache · skipped (sudo denied)') _MOLE_T='  %s%s%s Cache de documentação do Xcode · ignorado (sudo negado)'; return 0 ;;
-                '  %s%s%s Xcode unavailable simulators · would clean %s, %s') _MOLE_T='  %s%s%s Simuladores indisponíveis do Xcode · limparia %s, %s'; return 0 ;;
-                '%s Could not resolve host. Check DNS or network connection.') _MOLE_T='%s Não foi possível resolver o host. Verifique o DNS ou a conexão de rede.'; return 0 ;;
-                '%s Kept %s system-level %s, which Space-Clean never removes') _MOLE_T='%s %s %s de nível de sistema mantidos; o Space-Clean nunca os remove'; return 0 ;;
-                '%s System  %%s/%%s GB RAM | %%s/%%s GB Disk | Uptime %%sd\n') _MOLE_T='%s Sistema  %%s/%%s GB RAM | %%s/%%s GB Disco | Ligado há %%sd\n'; return 0 ;;
-                '%sRunning apps are skipped, quit them before you confirm.%s') _MOLE_T='%sApps em execução são ignorados; feche-os antes de confirmar.%s'; return 0 ;;
-                '%sSelect Installers to Remove%s%%s %s· %s, %s selected%s\n') _MOLE_T='%sSelecione os Instaladores a Remover%s%%s %s· %s, %s selecionados%s\n'; return 0 ;;
-                'Installed Space-Clean did not answer the bounded help probe') _MOLE_T='O Space-Clean instalado não respondeu ao teste de ajuda'; return 0 ;;
-                'Interactively remove applications and their leftover files.') _MOLE_T='Remove aplicativos e seus arquivos restantes de forma interativa.'; return 0 ;;
-                'Kept (selected app path exists again; select the app again)') _MOLE_T='Mantido (o caminho do app selecionado existe de novo; selecione o app novamente)'; return 0 ;;
-                'Remove the Intel code from universal apps on Apple Silicon.') _MOLE_T='Remove o código Intel de apps universais em Macs Apple Silicon.'; return 0 ;;
-                'Space-Clean was installed via Nix. Self-update is disabled.') _MOLE_T='O Space-Clean foi instalado via Nix. A autoatualização está desativada.'; return 0 ;;
-            esac
-            ;;
-        60)
-            case "$1" in
-                '  %s!%s Incomplete backup: %s · skipped (tmutil unavailable)') _MOLE_T='  %s!%s Backup incompleto: %s · ignorado (tmutil indisponível)'; return 0 ;;
-                '  %s!%s Time Machine cleanup · skipped (backup in progress)') _MOLE_T='  %s!%s Limpeza do Time Machine · ignorada (backup em andamento)'; return 0 ;;
-                '  %s%s%s %s old versions · skipped (Current symlink broken)') _MOLE_T='  %s%s%s %s versões antigas · ignoradas (link Current quebrado)'; return 0 ;;
-                '  %s%s%s Codex Desktop update staging · skipped (whitelist)') _MOLE_T='  %s%s%s Preparação de atualização do Codex Desktop · ignorada (lista de proteção)'; return 0 ;;
-                '  %s%s%s Codex daemon old releases · would skip (whitelist)') _MOLE_T='  %s%s%s Versões antigas do daemon do Codex · seriam ignoradas (lista de proteção)'; return 0 ;;
-                '  %s%s%s Codex marketplace staging · would skip (whitelist)') _MOLE_T='  %s%s%s Preparação do marketplace do Codex · seria ignorada (lista de proteção)'; return 0 ;;
-                '  %s%s%s Failed to inspect Notification Center database size') _MOLE_T='  %s%s%s Falha ao verificar o tamanho do banco de dados da Central de Notificações'; return 0 ;;
-                '  %s%s%s Python bytecode cache · %s%s · %s%s, %s, %s skipped') _MOLE_T='  %s%s%s Cache de bytecode do Python · %s%s · %s%s, %s, %s ignorados'; return 0 ;;
-                '  %s%s%s Simulator caches · skipped (process state unknown)') _MOLE_T='  %s%s%s Caches de simuladores · ignorados (estado do processo desconhecido)'; return 0 ;;
-                '  %s%s%s Tart caches · would prune items older than %s days') _MOLE_T='  %s%s%s Caches do Tart · limparia itens com mais de %s dias'; return 0 ;;
-                '  %s%s%s Xcode DerivedData · skipped (process state unknown)') _MOLE_T='  %s%s%s Xcode DerivedData · ignorado (estado do processo desconhecido)'; return 0 ;;
-                '  %s%s%s Xcode Simulator system cache · skipped %s protected') _MOLE_T='  %s%s%s Cache de sistema do Simulador do Xcode · %s protegidos ignorados'; return 0 ;;
-                '  %s%s%s Xcode documentation cache · removed %s old indexes') _MOLE_T='  %s%s%s Cache de documentação do Xcode · %s índices antigos removidos'; return 0 ;;
-                '  sc touchid                   # Configure Touch ID for sudo') _MOLE_T='  sc touchid                   # Configura o Touch ID para sudo'; return 0 ;;
-                'For leftovers from apps that are already gone, use sc clean.') _MOLE_T='Para restos de apps que já foram removidos, use sc clean.'; return 0 ;;
-                'Space-Clean was installed via Nix. Self-removal is disabled.') _MOLE_T='O Space-Clean foi instalado via Nix. A autorremoção está desativada.'; return 0 ;;
-                'Take ownership, then retry: sudo chown -R %s %s && sc update') _MOLE_T='Assuma a propriedade e tente novamente: sudo chown -R %s %s && sc update'; return 0 ;;
-            esac
-            ;;
-        61)
-            case "$1" in
-                '  %s!%s Incomplete backup: %s · skipped (tmutil unavailable)') _MOLE_T='  %s!%s Backup incompleto: %s · ignorado (tmutil indisponível)'; return 0 ;;
-                '  %s!%s Time Machine snapshots · skipped (backup in progress)') _MOLE_T='  %s!%s Snapshots do Time Machine · ignorados (backup em andamento)'; return 0 ;;
-                '  %s%s%s %s · %stime limit reached, skipped remaining items%s') _MOLE_T='  %s%s%s %s · %slimite de tempo atingido, itens restantes ignorados%s'; return 0 ;;
-                '  %s%s%s Failed to inspect login items (snapshot interrupted)') _MOLE_T='  %s%s%s Falha ao verificar os itens de login (captura interrompida)'; return 0 ;;
-                '  %s%s%s Google Drive cache · skipped (process state unknown)') _MOLE_T='  %s%s%s Cache do Google Drive · ignorado (estado do processo desconhecido)'; return 0 ;;
-                '  %s%s%s Skipped: No permission to access Application Support') _MOLE_T='  %s%s%s Ignorado: sem permissão para acessar Application Support'; return 0 ;;
-                '  %s%s%s Xcode DerivedData · skipped (process state unknown)') _MOLE_T='  %s%s%s Xcode DerivedData · ignorado (estado do processo desconhecido)'; return 0 ;;
-                '  %s%s%s Xcode Simulator system cache · skipped %s protected') _MOLE_T='  %s%s%s Cache de sistema do Simulador do Xcode · %s protegidos ignorados'; return 0 ;;
-                '  %s%s%s Xcode Simulator system cache · skipped (sudo denied)') _MOLE_T='  %s%s%s Cache de sistema do Simulador do Xcode · ignorado (sudo negado)'; return 0 ;;
-                '  %s%s%s Xcode unavailable simulators · cleanup completed, %s') _MOLE_T='  %s%s%s Simuladores indisponíveis do Xcode · limpeza concluída, %s'; return 0 ;;
-                '  %s%s%s conda index/tarball/log caches · skipped (whitelist)') _MOLE_T='  %s%s%s Caches de índice/tarball/log do conda · ignorados (lista de proteção)'; return 0 ;;
-                '  --include-empty Show zero-size project artifact directories') _MOLE_T='  --include-empty Mostra pastas de artefatos de projeto com tamanho zero'; return 0 ;;
-                '  --permanent       Bypass macOS Trash and rm -rf immediately') _MOLE_T='  --permanent       Ignora a Lixeira do macOS e apaga com rm -rf imediatamente'; return 0 ;;
-                '  sc uninstall --dry-run slack   Preview Slack uninstallation') _MOLE_T='  sc uninstall --dry-run slack   Prévia da desinstalação do Slack'; return 0 ;;
-                '%s cannot be removed safely by Space-Clean from this location') _MOLE_T='%s não pode ser removido com segurança pelo Space-Clean deste local'; return 0 ;;
-                '%s%d local %s · snapshot-only space is not listed below%s%s\n') _MOLE_T='%s%d %s locais · o espaço só de snapshots não aparece abaixo%s%s\n'; return 0 ;;
-                '%sAuthentication failed%s, continuing with user-level cleanup') _MOLE_T='%sFalha na autenticação%s, continuando com a limpeza no nível do usuário'; return 0 ;;
-                '%smacOS will request permissions to access Library folders.%s') _MOLE_T='%sO macOS vai pedir permissão para acessar as pastas da Biblioteca.%s'; return 0 ;;
-                'Apps protected by ~/.config/spaceclean/whitelist are skipped.') _MOLE_T='Apps protegidos por ~/.config/spaceclean/whitelist são ignorados.'; return 0 ;;
-                'Check mounted volumes and application folders, then try again') _MOLE_T='Verifique os volumes montados e as pastas de aplicativos e tente novamente'; return 0 ;;
-                'Could not determine a supported macOS version (probe exit %s)') _MOLE_T='Não foi possível identificar uma versão suportada do macOS (saída do teste %s)'; return 0 ;;
-                'Could not remove %s: admin access is unavailable in test mode') _MOLE_T='Não foi possível remover %s: acesso de administrador indisponível no modo de teste'; return 0 ;;
-            esac
-            ;;
-        62)
-            case "$1" in
-                '  %s!%s Time Machine snapshots · skipped (backup in progress)') _MOLE_T='  %s!%s Snapshots do Time Machine · ignorados (backup em andamento)'; return 0 ;;
-                '  %s%s%s %s · %stime limit reached, skipped remaining items%s') _MOLE_T='  %s%s%s %s · %slimite de tempo atingido, itens restantes ignorados%s'; return 0 ;;
-                '  %s%s%s Codex Desktop update staging · would skip (whitelist)') _MOLE_T='  %s%s%s Preparação de atualização do Codex Desktop · seria ignorada (lista de proteção)'; return 0 ;;
-                '  %s%s%s External volume cleanup · %sscan failed, no changes%s') _MOLE_T='  %s%s%s Limpeza de volume externo · %sa verificação falhou, nada alterado%s'; return 0 ;;
-                '  %s%s%s Google Drive cache · skipped (process state unknown)') _MOLE_T='  %s%s%s Cache do Google Drive · ignorado (estado do processo desconhecido)'; return 0 ;;
-                '  %s%s%s Python bytecode cache · %s%s · %s%s, %s, %s skipped') _MOLE_T='  %s%s%s Cache de bytecode do Python · %s%s · %s%s, %s, %s ignorados'; return 0 ;;
-                '  %s%s%s Xcode Simulator system cache · skipped (sudo denied)') _MOLE_T='  %s%s%s Cache de sistema do Simulador do Xcode · ignorado (sudo negado)'; return 0 ;;
-                '  %s%s%s Xcode XCTestDevices · skipped (process state unknown)') _MOLE_T='  %s%s%s Xcode XCTestDevices · ignorado (estado do processo desconhecido)'; return 0 ;;
-                '  %s%s%s Xcode unavailable simulators · cleanup completed, %s') _MOLE_T='  %s%s%s Simuladores indisponíveis do Xcode · limpeza concluída, %s'; return 0 ;;
-                '  %s%s%s Xcode unavailable simulators · simctl probe timed out') _MOLE_T='  %s%s%s Simuladores indisponíveis do Xcode · teste do simctl excedeu o tempo'; return 0 ;;
-                '  %s%s%s conda index/tarball/log caches · skipped (whitelist)') _MOLE_T='  %s%s%s Caches de índice/tarball/log do conda · ignorados (lista de proteção)'; return 0 ;;
-                '  --dry-run       Preview purge actions without making changes') _MOLE_T='  --dry-run       Prévia das ações de purge sem fazer alterações'; return 0 ;;
-                '  sc uninstall                   Open interactive app selector') _MOLE_T='  sc uninstall                   Abre o seletor interativo de apps'; return 0 ;;
-                '%s%d local %s · snapshot-only space is not listed below%s%s\n') _MOLE_T='%s%d %s locais · o espaço só de snapshots não aparece abaixo%s%s\n'; return 0 ;;
-                '%s%s DRY RUN MODE%s, No app files or settings will be modified') _MOLE_T='%s%s MODO PRÉVIA%s, nenhum arquivo ou configuração de app será alterado'; return 0 ;;
-                '%s%s%s Remove %s %s, %s%s  %sEnter%s confirm, %sESC%s cancel: ') _MOLE_T='%s%s%s Remover %s %s, %s%s  %sEnter%s confirma, %sESC%s cancela:'; return 0 ;;
-                '%s%s%s%s Moving to Trash: %s%s items%s moved, please wait...\n') _MOLE_T='%s%s%s%s Movendo para a Lixeira: %s%s itens%s movidos, aguarde...\n'; return 0 ;;
-                'Failed to fetch source files. Ensure curl or git is available.') _MOLE_T='Falha ao obter os arquivos-fonte. Verifique se curl ou git estão disponíveis.'; return 0 ;;
-                'Gatekeeper and code-signature assessment activity is elevated.') _MOLE_T='A atividade de avaliação do Gatekeeper e de assinaturas de código está elevada.'; return 0 ;;
-                'This is a testing version; use '\''sc update'\'' to switch to stable') _MOLE_T='Esta é uma versão de teste; use '\''sc update'\'' para voltar à estável'; return 0 ;;
-            esac
-            ;;
-        63)
-            case "$1" in
-                '  %s%s%s Cleaned %s mail attachments older than %sd, about %sMB') _MOLE_T='  %s%s%s %s anexos de e-mail com mais de %sd limpos, cerca de %sMB'; return 0 ;;
-                '  %s%s%s Codex Desktop caches · skipped (process state unknown)') _MOLE_T='  %s%s%s Caches do Codex Desktop · ignorados (estado do processo desconhecido)'; return 0 ;;
-                '  %s%s%s Codex Desktop update staging · would skip (whitelist)') _MOLE_T='  %s%s%s Preparação de atualização do Codex Desktop · seria ignorada (lista de proteção)'; return 0 ;;
-                '  %s%s%s External volume cleanup · %sscan failed, no changes%s') _MOLE_T='  %s%s%s Limpeza de volume externo · %sa verificação falhou, nada alterado%s'; return 0 ;;
-                '  %s%s%s Xcode XCTestDevices · skipped (process state unknown)') _MOLE_T='  %s%s%s Xcode XCTestDevices · ignorado (estado do processo desconhecido)'; return 0 ;;
-                '  %s%s%s Xcode documentation cache · skipped %s protected items') _MOLE_T='  %s%s%s Cache de documentação do Xcode · %s itens protegidos ignorados'; return 0 ;;
-                '  %s%s%s Xcode unavailable simulators · simctl probe timed out') _MOLE_T='  %s%s%s Simuladores indisponíveis do Xcode · teste do simctl excedeu o tempo'; return 0 ;;
-                '  --dry-run, -n     Preview optimization without making changes') _MOLE_T='  --dry-run, -n     Prévia da otimização sem fazer alterações'; return 0 ;;
-                '  --nightly         Install latest unreleased main branch build') _MOLE_T='  --nightly         Instala a build mais recente não lançada da branch main'; return 0 ;;
-                '  sc status --json                One machine-readable snapshot') _MOLE_T='  sc status --json                Uma captura legível por máquina'; return 0 ;;
-                '%sRe-run with '\''sc purge --debug'\'' to inspect the scan failure.%s') _MOLE_T='%sExecute novamente com '\''sc purge --debug'\'' para investigar a falha da varredura.%s'; return 0 ;;
-                'Find and remove installer files (.dmg, .pkg, .iso, .xip, .zip).') _MOLE_T='Encontra e remove arquivos de instalação (.dmg, .pkg, .iso, .xip, .zip).'; return 0 ;;
-                'Inspect it, then retry: sudo ls -lde %s/.spaceclean-update.lock') _MOLE_T='Inspecione-o e tente novamente: sudo ls -lde %s/.spaceclean-update.lock'; return 0 ;;
-                'Optionally specify one or more app names to uninstall directly.') _MOLE_T='Opcionalmente, informe um ou mais nomes de apps para desinstalar diretamente.'; return 0 ;;
-                'Run sc remove from an interactive terminal; nothing was changed') _MOLE_T='Execute sc remove em um terminal interativo; nada foi alterado'; return 0 ;;
-            esac
-            ;;
-        64)
-            case "$1" in
-                '  %s%s%s Chrome profile caches · skipped (process state unknown)') _MOLE_T='  %s%s%s Caches de perfis do Chrome · ignorados (estado do processo desconhecido)'; return 0 ;;
-                '  %s%s%s Codex Desktop caches · skipped (process state unknown)') _MOLE_T='  %s%s%s Caches do Codex Desktop · ignorados (estado do processo desconhecido)'; return 0 ;;
-                '  %s%s%s Network stack refresh · skipped (admin access required)') _MOLE_T='  %s%s%s Atualização da pilha de rede · ignorada (requer acesso de administrador)'; return 0 ;;
-                '  %s%s%s Playwright MCP caches · skipped (process state unknown)') _MOLE_T='  %s%s%s Caches do Playwright MCP · ignorados (estado do processo desconhecido)'; return 0 ;;
-                '  %s%s%s Preference scan hit its time budget, repaired %s so far') _MOLE_T='  %s%s%s A verificação de preferências atingiu o limite de tempo, %s reparados até agora'; return 0 ;;
-                '  %s%s%s Rust dependency cache · stopped (process state unknown)') _MOLE_T='  %s%s%s Cache de dependências do Rust · interrompido (estado do processo desconhecido)'; return 0 ;;
-                '  %s%s%s Tart caches · would prune items older than %s days (%s)') _MOLE_T='  %s%s%s Caches do Tart · limparia itens com mais de %s dias (%s)'; return 0 ;;
-                '  %s%s%s Xcode documentation cache · skipped %s protected items') _MOLE_T='  %s%s%s Cache de documentação do Xcode · %s itens protegidos ignorados'; return 0 ;;
-                '  %s%s%s conda index/tarball/log caches · would skip (whitelist)') _MOLE_T='  %s%s%s Caches de índice/tarball/log do conda · seriam ignorados (lista de proteção)'; return 0 ;;
-                '%sSave and exit to apply changes. Leave empty to use defaults.%s') _MOLE_T='%sSalve e saia para aplicar as alterações. Deixe vazio para usar o padrão.%s'; return 0 ;;
-                'Could not read the uninstall confirmation; no apps were removed.') _MOLE_T='Não foi possível ler a confirmação da desinstalação; nenhum app foi removido.'; return 0 ;;
-                'Explore disk usage. Without PATH, scans a machine-wide overview.') _MOLE_T='Explora o uso do disco. Sem PATH, faz uma visão geral da máquina inteira.'; return 0 ;;
-                'No significant reclaimable space detected, system already clean.') _MOLE_T='Nenhum espaço recuperável significativo detectado; o sistema já está limpo.'; return 0 ;;
-            esac
-            ;;
-        65)
-            case "$1" in
-                '  %s%s%s Chrome profile caches · skipped (process state unknown)') _MOLE_T='  %s%s%s Caches de perfis do Chrome · ignorados (estado do processo desconhecido)'; return 0 ;;
-                '  %s%s%s Disk issues detected · run: sudo diskutil repairVolume /') _MOLE_T='  %s%s%s Problemas no disco detectados · execute: sudo diskutil repairVolume /'; return 0 ;;
-                '  %s%s%s External volume cleanup · %sscan timed out, no changes%s') _MOLE_T='  %s%s%s Limpeza de volume externo · %sverificação excedeu o tempo, nada alterado%s'; return 0 ;;
-                '  %s%s%s Network stack refresh · skipped (admin access required)') _MOLE_T='  %s%s%s Atualização da pilha de rede · ignorada (requer acesso de administrador)'; return 0 ;;
-                '  %s%s%s Playwright MCP caches · skipped (process state unknown)') _MOLE_T='  %s%s%s Caches do Playwright MCP · ignorados (estado do processo desconhecido)'; return 0 ;;
-                '  %s%s%s Rust dependency cache · stopped (process state unknown)') _MOLE_T='  %s%s%s Cache de dependências do Rust · interrompido (estado do processo desconhecido)'; return 0 ;;
-                '  %s%s%s Tart caches · would prune items older than %s days (%s)') _MOLE_T='  %s%s%s Caches do Tart · limparia itens com mais de %s dias (%s)'; return 0 ;;
-                '  %s%s%s Trash · skipped, grant Full Disk Access to your terminal') _MOLE_T='  %s%s%s Lixeira · ignorada, conceda Acesso Total ao Disco ao seu terminal'; return 0 ;;
-                '  %s%s%s conda index/tarball/log caches · would skip (whitelist)') _MOLE_T='  %s%s%s Caches de índice/tarball/log do conda · seriam ignorados (lista de proteção)'; return 0 ;;
-                'Cannot inspect your %s: the system Perl runtime is unavailable.\n') _MOLE_T='Não foi possível inspecionar seu %s: o Perl do sistema está indisponível.\n'; return 0 ;;
-                'Failed to install sc alias to %s (admin access missing or denied)') _MOLE_T='Falha ao instalar o atalho sc em %s (acesso de administrador ausente ou negado)'; return 0 ;;
-                'Homebrew itself failed: %s; fix Homebrew, then retry sc uninstall') _MOLE_T='O próprio Homebrew falhou: %s; corrija o Homebrew e tente sc uninstall novamente'; return 0 ;;
-                'Unable to resolve latest nightly commit. No update was installed.') _MOLE_T='Não foi possível identificar o commit nightly mais recente. Nenhuma atualização foi instalada.'; return 0 ;;
-                'checks before it replaces the original, which moves to the Trash.') _MOLE_T='verificações antes de substituir o original, que vai para a Lixeira.'; return 0 ;;
-                'switches to a single JSON snapshot when stdout is not a terminal.') _MOLE_T='passa a gerar uma única captura em JSON quando a saída não é um terminal.'; return 0 ;;
-            esac
-            ;;
-        66)
-            case "$1" in
-                '  %s%s%s Application Support logs/caches%s · %sat least %s %sdry%s') _MOLE_T='  %s%s%s Logs/caches de Application Support%s · %spelo menos %s %sprévia%s'; return 0 ;;
-                '  %s%s%s Disk issues detected · run: sudo diskutil repairVolume /') _MOLE_T='  %s%s%s Problemas no disco detectados · execute: sudo diskutil repairVolume /'; return 0 ;;
-                '  %s%s%s Disk permissions repair · skipped (admin access required)') _MOLE_T='  %s%s%s Reparo de permissões do disco · ignorado (requer acesso de administrador)'; return 0 ;;
-                '  %s%s%s External volume cleanup · %sscan timed out, no changes%s') _MOLE_T='  %s%s%s Limpeza de volume externo · %sverificação excedeu o tempo, nada alterado%s'; return 0 ;;
-                '  %s%s%s Network stack refresh incomplete (%s operation(s) failed)') _MOLE_T='  %s%s%s Atualização da pilha de rede incompleta (%s operação(ões) falharam)'; return 0 ;;
-                '  %s%s%s Power telemetry database · %s%s%s · %sactive, kept · %s%s') _MOLE_T='  %s%s%s Banco de telemetria de energia · %s%s%s · %sativo, mantido · %s%s'; return 0 ;;
-                '  %s%s%s Spotlight index rebuild · skipped (admin access required)') _MOLE_T='  %s%s%s Reconstrução do índice do Spotlight · ignorada (requer acesso de administrador)'; return 0 ;;
-                '  %s%s%s Spotlight search rules changed or could not be read; kept') _MOLE_T='  %s%s%s As regras de busca do Spotlight mudaram ou não puderam ser lidas; mantidas'; return 0 ;;
-                '  %s%s%s Trash · skipped, grant Full Disk Access to your terminal') _MOLE_T='  %s%s%s Lixeira · ignorada, conceda Acesso Total ao Disco ao seu terminal'; return 0 ;;
-                '  %s-%s Database optimization already optimal, sqlite3 unavailable') _MOLE_T='  %s-%s Otimização dos bancos de dados já ideal, sqlite3 indisponível'; return 0 ;;
-                '  --yes           Confirm unattended cleanup of eligible artifacts') _MOLE_T='  --yes           Confirma a limpeza automática dos artefatos elegíveis'; return 0 ;;
-                '%s To explicitly reinstall anyway: %ssc update --nightly --force%s') _MOLE_T='%s Para reinstalar mesmo assim: %ssc update --nightly --force%s'; return 0 ;;
-                '%s%s DRY RUN MODE%s, No sudo authentication files will be modified') _MOLE_T='%s%s MODO PRÉVIA%s, nenhum arquivo de autenticação do sudo será alterado'; return 0 ;;
-                '%sType to filter  |  Enter Apply  |  Esc Clear  |  Ctrl+C Quit%s\n') _MOLE_T='%sDigite para filtrar  |  Enter Aplica  |  Esc Limpa  |  Ctrl+C Sai%s\n'; return 0 ;;
-                'Admin access cannot be handed to the installer in this environment') _MOLE_T='O acesso de administrador não pode ser repassado ao instalador neste ambiente'; return 0 ;;
-                'By default, uninstalled files go to the macOS Trash so they can be') _MOLE_T='Por padrão, os arquivos desinstalados vão para a Lixeira do macOS para que possam ser'; return 0 ;;
-                'Could not prepare a temporary file to clean shell completion in %s') _MOLE_T='Não foi possível preparar um arquivo temporário para limpar o autocompletar do shell em %s'; return 0 ;;
-                'External cleanup only supports mounted paths directly under %s: %s') _MOLE_T='A limpeza externa só suporta caminhos montados diretamente em %s: %s'; return 0 ;;
-                'Run sc uninstall from an interactive terminal; nothing was changed') _MOLE_T='Execute sc uninstall em um terminal interativo; nada foi alterado'; return 0 ;;
-                'The uninstall scan timed out before finishing; nothing was removed') _MOLE_T='A verificação da desinstalação excedeu o tempo antes de terminar; nada foi removido'; return 0 ;;
-            esac
-            ;;
-        67)
-            case "$1" in
-                '  %s%s%s Application Support logs/caches%s · %sat least %s %sdry%s') _MOLE_T='  %s%s%s Logs/caches de Application Support%s · %spelo menos %s %sprévia%s'; return 0 ;;
-                '  %s%s%s Disk permissions repair · skipped (admin access required)') _MOLE_T='  %s%s%s Reparo de permissões do disco · ignorado (requer acesso de administrador)'; return 0 ;;
-                '  %s%s%s External volume cleanup · %sscan interrupted, no changes%s') _MOLE_T='  %s%s%s Limpeza de volume externo · %sverificação interrompida, nada alterado%s'; return 0 ;;
-                '  %s%s%s Failed to inspect active apps before database optimization') _MOLE_T='  %s%s%s Falha ao verificar os apps abertos antes da otimização dos bancos de dados'; return 0 ;;
-                '  %s%s%s Homebrew cleanup timed out · run %sbrew cleanup%s manually') _MOLE_T='  %s%s%s A limpeza do Homebrew excedeu o tempo · execute %sbrew cleanup%s manualmente'; return 0 ;;
-                '  %s%s%s Spotlight index rebuild · skipped (admin access required)') _MOLE_T='  %s%s%s Reconstrução do índice do Spotlight · ignorada (requer acesso de administrador)'; return 0 ;;
-                '  %s%s%s Would clean %s mail attachments older than %sd, about %sMB') _MOLE_T='  %s%s%s Limparia %s anexos de e-mail com mais de %sd, cerca de %sMB'; return 0 ;;
-                '  %s%s%s Xcode Simulator system cache · could not remove %s entries') _MOLE_T='  %s%s%s Cache de sistema do Simulador do Xcode · não foi possível remover %s entradas'; return 0 ;;
-                '  %s%s%s Xcode unavailable simulators · DEVELOPER_DIR has no simctl') _MOLE_T='  %s%s%s Simuladores indisponíveis do Xcode · DEVELOPER_DIR não tem simctl'; return 0 ;;
-                '  --dry-run, -n     List apps and reclaimable space without changes') _MOLE_T='  --dry-run, -n     Lista apps e espaço recuperável sem alterações'; return 0 ;;
-                '%s is a symlink, so a privileged write through it cannot be trusted') _MOLE_T='%s é um link simbólico, então uma escrita privilegiada por ele não é confiável'; return 0 ;;
-                '%sTip: run %ssc touchid%s to use Touch ID instead of the password%s') _MOLE_T='%sDica: execute %ssc touchid%s para usar o Touch ID em vez da senha%s'; return 0 ;;
-                'Failed to install spaceclean to %s (admin access missing or denied)') _MOLE_T='Falha ao instalar o spaceclean em %s (acesso de administrador ausente ou negado)'; return 0 ;;
-                'Refresh system caches and services, repair safe maintenance issues.') _MOLE_T='Atualiza caches e serviços do sistema e corrige problemas de manutenção seguros.'; return 0 ;;
-                '\r%sPress Enter to return to the app list, press q to exit (%%d)%s ') _MOLE_T='\r%sPressione Enter para voltar à lista de apps, q para sair (%%d)%s'; return 0 ;;
-            esac
-            ;;
-        68)
-            case "$1" in
-                '  %s%s%s %s has burned %sh CPU over %sh of runtime (~%s%% sustained)') _MOLE_T='  %s%s%s %s consumiu %sh de CPU em %sh de execução (~%s%% contínuo)'; return 0 ;;
-                '  %s%s%s Antigravity/Gemini caches · skipped (process state unknown)') _MOLE_T='  %s%s%s Caches do Antigravity/Gemini · ignorados (estado do processo desconhecido)'; return 0 ;;
-                '  %s%s%s Codex marketplace staging · skipped (process state unknown)') _MOLE_T='  %s%s%s Preparação do marketplace do Codex · ignorada (estado do processo desconhecido)'; return 0 ;;
-                '  %s%s%s Edge updater old versions · skipped (process state unknown)') _MOLE_T='  %s%s%s Versões antigas do atualizador do Edge · ignoradas (estado do processo desconhecido)'; return 0 ;;
-                '  %s%s%s External volume cleanup · %sscan interrupted, no changes%s') _MOLE_T='  %s%s%s Limpeza de volume externo · %sverificação interrompida, nada alterado%s'; return 0 ;;
-                '  %s%s%s Failed to enable .DS_Store prevention for %s volume type(s)') _MOLE_T='  %s%s%s Falha ao ativar a prevenção de .DS_Store em %s tipo(s) de volume'; return 0 ;;
-                '  %s%s%s Homebrew cleanup timed out · run %sbrew cleanup%s manually') _MOLE_T='  %s%s%s A limpeza do Homebrew excedeu o tempo · execute %sbrew cleanup%s manualmente'; return 0 ;;
-                '  %s%s%s Python bytecode cache · %s%s · %s%s, %s %sdry, %s skipped%s') _MOLE_T='  %s%s%s Cache de bytecode do Python · %s%s · %s%s, %s %sprévia, %s ignorados%s'; return 0 ;;
-                '  %s%s%s Stale login item · %s · %s%s: %s · review before removing%s') _MOLE_T='  %s%s%s Item de login antigo · %s · %s%s: %s · revise antes de remover%s'; return 0 ;;
-                '  %s%s%s User app cache · stopped (Deno root changed during cleanup)') _MOLE_T='  %s%s%s Cache de apps do usuário · interrompido (raiz do Deno mudou durante a limpeza)'; return 0 ;;
-                '  %s%s%s Xcode Simulator system cache · could not remove %s entries') _MOLE_T='  %s%s%s Cache de sistema do Simulador do Xcode · não foi possível remover %s entradas'; return 0 ;;
-                '  %s%s%s Xcode Simulator system cache · would remove %s entries (%s)') _MOLE_T='  %s%s%s Cache de sistema do Simulador do Xcode · removeria %s entradas (%s)'; return 0 ;;
-                '  %s%s%s Xcode documentation cache · could not remove %s old indexes') _MOLE_T='  %s%s%s Cache de documentação do Xcode · não foi possível remover %s índices antigos'; return 0 ;;
-                '  %s%s%s Xcode documentation cache · skipped (process state unknown)') _MOLE_T='  %s%s%s Cache de documentação do Xcode · ignorado (estado do processo desconhecido)'; return 0 ;;
-                '  %s%s%s Xcode unavailable simulators · DEVELOPER_DIR has no simctl') _MOLE_T='  %s%s%s Simuladores indisponíveis do Xcode · DEVELOPER_DIR não tem simctl'; return 0 ;;
-                '  %s%s%s Xcode unavailable simulators · simctl could not be resolved') _MOLE_T='  %s%s%s Simuladores indisponíveis do Xcode · não foi possível localizar o simctl'; return 0 ;;
-                '  %s-%s Database optimization unavailable, process probe unavailable') _MOLE_T='  %s-%s Otimização dos bancos de dados indisponível, verificação de processos indisponível'; return 0 ;;
-                '  %s-%s Notification Center database unavailable (no supported path)') _MOLE_T='  %s-%s Banco de dados da Central de Notificações indisponível (nenhum caminho suportado)'; return 0 ;;
-                '  --dry-run         Preview installer cleanup without making changes') _MOLE_T='  --dry-run         Prévia da limpeza de instaladores sem fazer alterações'; return 0 ;;
-                '  --external PATH   Clean OS metadata from a mounted external volume') _MOLE_T='  --external PATH   Limpa metadados do sistema de um volume externo montado'; return 0 ;;
-                '  --whitelist       Not supported for uninstall (use clean/optimize)') _MOLE_T='  --whitelist       Não suportado no uninstall (use clean/optimize)'; return 0 ;;
-                ' If this shell runs in a sandbox, run sc clean in your own terminal.') _MOLE_T=' Se este shell roda em uma sandbox, execute sc clean no seu próprio terminal.'; return 0 ;;
-                '%s%s%s Skipped %s project scan %s because scanning did not complete:') _MOLE_T='%s%s%s %s %s de projetos ignoradas porque a varredura não terminou:'; return 0 ;;
-                '%s%s%s System caches need sudo. %sEnter%s continue, %sSpace%s skip: ') _MOLE_T='%s%s%s Os caches do sistema precisam de sudo. %sEnter%s continua, %sEspaço%s pula:'; return 0 ;;
-                'Cannot update Homebrew-managed Space-Clean without full installation') _MOLE_T='Não é possível atualizar o Space-Clean gerenciado pelo Homebrew sem a instalação completa'; return 0 ;;
-                'Try moving the item to Trash in Finder. Run with --debug for details') _MOLE_T='Tente mover o item para a Lixeira no Finder. Execute com --debug para detalhes'; return 0 ;;
-                'Use '\''spaceclean update [--force] [--nightly]'\'' for supported options.') _MOLE_T='Use '\''spaceclean update [--force] [--nightly]'\'' para ver as opções suportadas.'; return 0 ;;
-                '\n  %s%s%s Kept mounted, whitelist via %ssc optimize --whitelist%s%s') _MOLE_T='\n  %s%s%s Mantido montado; proteja via %ssc optimize --whitelist%s%s'; return 0 ;;
-            esac
-            ;;
-        69)
-            case "$1" in
-                '  %s%s%s Antigravity/Gemini caches · skipped (process state unknown)') _MOLE_T='  %s%s%s Caches do Antigravity/Gemini · ignorados (estado do processo desconhecido)'; return 0 ;;
-                '  %s%s%s Autodesk Fusion old versions · skipped (inventory timed out)') _MOLE_T='  %s%s%s Versões antigas do Autodesk Fusion · ignoradas (inventário excedeu o tempo)'; return 0 ;;
-                '  %s%s%s Chrome DevTools MCP caches · skipped (process state unknown)') _MOLE_T='  %s%s%s Caches do Chrome DevTools MCP · ignorados (estado do processo desconhecido)'; return 0 ;;
-                '  %s%s%s Codex marketplace staging · skipped (process state unknown)') _MOLE_T='  %s%s%s Preparação do marketplace do Codex · ignorada (estado do processo desconhecido)'; return 0 ;;
-                '  %s%s%s Edge updater old versions · skipped (process state unknown)') _MOLE_T='  %s%s%s Versões antigas do atualizador do Edge · ignoradas (estado do processo desconhecido)'; return 0 ;;
-                '  %s%s%s Knowledge database cleanup skipped (database busy or locked)') _MOLE_T='  %s%s%s Limpeza do banco de dados Knowledge ignorada (banco ocupado ou bloqueado)'; return 0 ;;
-                '  %s%s%s Power telemetry database · %s%s%s · %sactive, kept · %s%s') _MOLE_T='  %s%s%s Banco de telemetria de energia · %s%s%s · %sativo, mantido · %s%s'; return 0 ;;
-                '  %s%s%s Skipping incomplete download after final open-file check: %s') _MOLE_T='  %s%s%s Ignorando download incompleto após a verificação final de arquivos abertos: %s'; return 0 ;;
-                '  %s%s%s Time Machine backups · %sscan unavailable, skipped cleanup%s') _MOLE_T='  %s%s%s Backups do Time Machine · %sverificação indisponível, limpeza ignorada%s'; return 0 ;;
-                '  %s%s%s User app cache · stopped (Deno root changed during cleanup)') _MOLE_T='  %s%s%s Cache de apps do usuário · interrompido (raiz do Deno mudou durante a limpeza)'; return 0 ;;
-                '  %s%s%s Xcode Simulator system cache · would remove %s entries (%s)') _MOLE_T='  %s%s%s Cache de sistema do Simulador do Xcode · removeria %s entradas (%s)'; return 0 ;;
-                '  %s%s%s Xcode cache/build products · skipped (process state unknown)') _MOLE_T='  %s%s%s Cache/produtos de build do Xcode · ignorados (estado do processo desconhecido)'; return 0 ;;
-                '  %s%s%s Xcode documentation cache · could not remove %s old indexes') _MOLE_T='  %s%s%s Cache de documentação do Xcode · não foi possível remover %s índices antigos'; return 0 ;;
-                '  %s%s%s Xcode documentation cache · skipped (process state unknown)') _MOLE_T='  %s%s%s Cache de documentação do Xcode · ignorado (estado do processo desconhecido)'; return 0 ;;
-                '  %s%s%s Xcode unavailable simulators · simctl could not be resolved') _MOLE_T='  %s%s%s Simuladores indisponíveis do Xcode · não foi possível localizar o simctl'; return 0 ;;
-                '  %s%s%s Xcode unavailable simulators · simctl probe failed (exit=%s)') _MOLE_T='  %s%s%s Simuladores indisponíveis do Xcode · teste do simctl falhou (saída=%s)'; return 0 ;;
-                '  --dry-run         Preview app uninstallation without making changes') _MOLE_T='  --dry-run         Prévia da desinstalação sem fazer alterações'; return 0 ;;
-                '  --json                          Output one metrics snapshot as JSON') _MOLE_T='  --json                          Gera uma captura de métricas em JSON'; return 0 ;;
-                '%s%s%s Cloud-synced artifacts may also be removed from other devices.') _MOLE_T='%s%s%s Artefatos sincronizados na nuvem também podem ser removidos de outros dispositivos.'; return 0 ;;
-                'Another install or update is running, wait for it to finish and retry') _MOLE_T='Outra instalação ou atualização está em andamento; aguarde terminar e tente novamente'; return 0 ;;
-                'Could not read the removal confirmation; Space-Clean was not removed.') _MOLE_T='Não foi possível ler a confirmação da remoção; o Space-Clean não foi removido.'; return 0 ;;
-                'To use spaceclean from anywhere, add this line to your shell profile:') _MOLE_T='Para usar o spaceclean de qualquer lugar, adicione esta linha ao perfil do seu shell:'; return 0 ;;
-                'Uninstall stopped at %s: %s timed out; apps after it were not touched') _MOLE_T='A desinstalação parou em %s: %s excedeu o tempo; os apps seguintes não foram alterados'; return 0 ;;
-            esac
-            ;;
-        70)
-            case "$1" in
-                '  %s!%s Time Machine cleanup · skipped (configuration check timed out)') _MOLE_T='  %s!%s Limpeza do Time Machine · ignorada (verificação da configuração excedeu o tempo)'; return 0 ;;
-                '  %s%s%s Autodesk Fusion old versions · skipped (inventory incomplete)') _MOLE_T='  %s%s%s Versões antigas do Autodesk Fusion · ignoradas (inventário incompleto)'; return 0 ;;
-                '  %s%s%s Autodesk Fusion old versions · skipped (inventory timed out)') _MOLE_T='  %s%s%s Versões antigas do Autodesk Fusion · ignoradas (inventário excedeu o tempo)'; return 0 ;;
-                '  %s%s%s Chrome DevTools MCP caches · skipped (process state unknown)') _MOLE_T='  %s%s%s Caches do Chrome DevTools MCP · ignorados (estado do processo desconhecido)'; return 0 ;;
-                '  %s%s%s Notification Center cleanup skipped (database busy or locked)') _MOLE_T='  %s%s%s Limpeza da Central de Notificações ignorada (banco ocupado ou bloqueado)'; return 0 ;;
-                '  %s%s%s Python bytecode cache · %s%s · %s%s, %s %sdry, %s skipped%s') _MOLE_T='  %s%s%s Cache de bytecode do Python · %s%s · %s%s, %s %sprévia, %s ignorados%s'; return 0 ;;
-                '  %s%s%s Review these mounted images and detach any you no longer need') _MOLE_T='  %s%s%s Revise estas imagens montadas e desmonte as que não precisa mais'; return 0 ;;
-                '  %s%s%s Time Machine backups · %sscan unavailable, skipped cleanup%s') _MOLE_T='  %s%s%s Backups do Time Machine · %sverificação indisponível, limpeza ignorada%s'; return 0 ;;
-                '  %s%s%s Xcode cache/build products · skipped (process state unknown)') _MOLE_T='  %s%s%s Cache/produtos de build do Xcode · ignorados (estado do processo desconhecido)'; return 0 ;;
-                '  %s%s%s Xcode unavailable simulators · simctl probe failed (exit=%s)') _MOLE_T='  %s%s%s Simuladores indisponíveis do Xcode · teste do simctl falhou (saída=%s)'; return 0 ;;
-                '%s is not owned by root, so a privileged write there cannot be trusted') _MOLE_T='%s não pertence ao root, então uma escrita privilegiada ali não é confiável'; return 0 ;;
-                '%s%s Use --dry-run to preview, --whitelist to manage protected paths%s') _MOLE_T='%s%s Use --dry-run para ver uma prévia, --whitelist para gerenciar caminhos protegidos%s'; return 0 ;;
-                '%sMove to Trash:%s %s, %s  %sPress Enter to confirm  |  ESC cancel%s\n') _MOLE_T='%sMover para a Lixeira:%s %s, %s  %sPressione Enter para confirmar  |  ESC cancela%s\n'; return 0 ;;
-                'Could not finish the uninstall scan (%s, exit %s); nothing was removed') _MOLE_T='Não foi possível terminar a verificação da desinstalação (%s, saída %s); nada foi removido'; return 0 ;;
-                'Dry run complete; the list above is the plan and no apps were removed.') _MOLE_T='Prévia concluída; a lista acima é o plano e nenhum app foi removido.'; return 0 ;;
-                'To remove the Homebrew copy instead: brew uninstall --force spaceclean') _MOLE_T='Para remover a cópia do Homebrew: brew uninstall --force spaceclean'; return 0 ;;
-                '\n%d application(s)  |  Remove with: sc uninstall <UNINSTALL NAME>\n\n') _MOLE_T='\n%d aplicativo(s)  |  Remova com: sc uninstall <NOME PARA DESINSTALAR>\n\n'; return 0 ;;
-            esac
-            ;;
-        71)
-            case "$1" in
-                '  %s!%s Time Machine cleanup · skipped (configuration check timed out)') _MOLE_T='  %s!%s Limpeza do Time Machine · ignorada (verificação da configuração excedeu o tempo)'; return 0 ;;
-                '  %s%s%s %s · would remove %s old versions (%s), keeping %s most recent') _MOLE_T='  %s%s%s %s · removeria %s versões antigas (%s), mantendo as %s mais recentes'; return 0 ;;
-                '  %s%s%s Autodesk Fusion old versions · skipped (inventory incomplete)') _MOLE_T='  %s%s%s Versões antigas do Autodesk Fusion · ignoradas (inventário incompleto)'; return 0 ;;
-                '  %s%s%s Autodesk Fusion old versions · skipped (process state unknown)') _MOLE_T='  %s%s%s Versões antigas do Autodesk Fusion · ignoradas (estado do processo desconhecido)'; return 0 ;;
-                '  %s%s%s Codex Desktop update staging · skipped (process state unknown)') _MOLE_T='  %s%s%s Preparação de atualização do Codex Desktop · ignorada (estado do processo desconhecido)'; return 0 ;;
-                '  %s%s%s Codex Desktop update staging · skipped (updater state unknown)') _MOLE_T='  %s%s%s Preparação de atualização do Codex Desktop · ignorada (estado do atualizador desconhecido)'; return 0 ;;
-                '  %s%s%s Skipping incomplete download (open-file check unavailable): %s') _MOLE_T='  %s%s%s Ignorando download incompleto (verificação de arquivos abertos indisponível): %s'; return 0 ;;
-                '  %s%s%s Spotlight search is slow, rebuilding index, may take 1-2 hours') _MOLE_T='  %s%s%s A busca do Spotlight está lenta, reconstruindo o índice; pode levar 1-2 horas'; return 0 ;;
-                '  %s%s%s Stale login item · %s · %s%s: %s · review before removing%s') _MOLE_T='  %s%s%s Item de login antigo · %s · %s%s: %s · revise antes de remover%s'; return 0 ;;
-                '  %s%s%s Xcode Simulator system cache · skipped (process state unknown)') _MOLE_T='  %s%s%s Cache de sistema do Simulador do Xcode · ignorado (estado do processo desconhecido)'; return 0 ;;
-                '  sc uninstall --with-data slack Uninstall Slack with its data selected') _MOLE_T='  sc uninstall --with-data slack Desinstala o Slack com seus dados selecionados'; return 0 ;;
-                '%sOriginals move to the Trash. App updates bring the Intel code back.%s') _MOLE_T='%sOs originais vão para a Lixeira. Atualizações dos apps trazem o código Intel de volta.%s'; return 0 ;;
-                'A Homebrew Space-Clean is also installed, but the active launcher is %s') _MOLE_T='Um Space-Clean do Homebrew também está instalado, mas o launcher ativo é %s'; return 0 ;;
-                'Error: invalid MOLE_DELETE_MODE: %s (expected "permanent" or "trash")\n') _MOLE_T='Erro: MOLE_DELETE_MODE inválido: %s (esperado "permanent" ou "trash")\n'; return 0 ;;
-            esac
-            ;;
-        72)
-            case "$1" in
-                '  %s%s%s %s · would remove %s old versions (%s), keeping %s most recent') _MOLE_T='  %s%s%s %s · removeria %s versões antigas (%s), mantendo as %s mais recentes'; return 0 ;;
-                '  %s%s%s Autodesk Fusion old versions · skipped (process state unknown)') _MOLE_T='  %s%s%s Versões antigas do Autodesk Fusion · ignoradas (estado do processo desconhecido)'; return 0 ;;
-                '  %s%s%s Cleaned %s stale Codex crash reports older than %sd, about %sMB') _MOLE_T='  %s%s%s %s relatórios de falha antigos do Codex com mais de %sd limpos, cerca de %sMB'; return 0 ;;
-                '  %s%s%s Codex Desktop update staging · skipped (process state unknown)') _MOLE_T='  %s%s%s Preparação de atualização do Codex Desktop · ignorada (estado do processo desconhecido)'; return 0 ;;
-                '  %s%s%s Codex Desktop update staging · skipped (updater state unknown)') _MOLE_T='  %s%s%s Preparação de atualização do Codex Desktop · ignorada (estado do atualizador desconhecido)'; return 0 ;;
-                '  %s%s%s Orphaned system services · %sscan incomplete, skipped cleanup%s') _MOLE_T='  %s%s%s Serviços de sistema órfãos · %sverificação incompleta, limpeza ignorada%s'; return 0 ;;
-                '  %s%s%s Xcode Simulator system cache · skipped (process state unknown)') _MOLE_T='  %s%s%s Cache de sistema do Simulador do Xcode · ignorado (estado do processo desconhecido)'; return 0 ;;
-                '%s↑↓→ | Enter | R Refresh | O Open | P Preview | F File | Esc/Q Quit%s\n') _MOLE_T='%s↑↓→ | Enter | R Atualiza | O Abre | P Prévia | F Arquivo | Esc/Q Sai%s\n'; return 0 ;;
-                'Each app is slimmed on a copy that must pass code signing and Gatekeeper') _MOLE_T='Cada app é enxugado em uma cópia que precisa passar pela assinatura de código e pelo Gatekeeper'; return 0 ;;
-                'Remove it, then retry: sudo rm -f %s/.spaceclean-update.lock/kernel.lock') _MOLE_T='Remova-o e tente novamente: sudo rm -f %s/.spaceclean-update.lock/kernel.lock'; return 0 ;;
-            esac
-            ;;
-        73)
-            case "$1" in
-                '  %s%s%s Autodesk Fusion old versions · skipped (current version unknown)') _MOLE_T='  %s%s%s Versões antigas do Autodesk Fusion · ignoradas (versão atual desconhecida)'; return 0 ;;
-                '  %s%s%s Cloud & Office · %stime limit reached, skipped remaining items%s') _MOLE_T='  %s%s%s Nuvem e Office · %slimite de tempo atingido, itens restantes ignorados%s'; return 0 ;;
-                '  %s%s%s External volume cleanup · %scould not prepare scan, no changes%s') _MOLE_T='  %s%s%s Limpeza de volume externo · %snão foi possível preparar a verificação, nada alterado%s'; return 0 ;;
-                '  %s%s%s Orphaned system services · %sscan incomplete, skipped cleanup%s') _MOLE_T='  %s%s%s Serviços de sistema órfãos · %sverificação incompleta, limpeza ignorada%s'; return 0 ;;
-                '%s could not be inspected, so it cannot be cleared for a privileged write') _MOLE_T='%s não pôde ser inspecionado, então não pode ser liberado para uma escrita privilegiada'; return 0 ;;
-                'Check that it is still mounted with diskutil info -plist "%s", then retry') _MOLE_T='Verifique se ainda está montado com diskutil info -plist "%s" e tente novamente'; return 0 ;;
-                'Space-Clean is not currently installed in %s. Running fresh installation.') _MOLE_T='O Space-Clean não está instalado em %s. Fazendo uma instalação nova.'; return 0 ;;
-            esac
-            ;;
-        74)
-            case "$1" in
-                '  %s%s%s Autodesk Fusion old versions · skipped (current version unknown)') _MOLE_T='  %s%s%s Versões antigas do Autodesk Fusion · ignoradas (versão atual desconhecida)'; return 0 ;;
-                '  %s%s%s Cloud & Office · %stime limit reached, skipped remaining items%s') _MOLE_T='  %s%s%s Nuvem e Office · %slimite de tempo atingido, itens restantes ignorados%s'; return 0 ;;
-                '  %s%s%s Codex daemon old releases · skipped (open-file check unavailable)') _MOLE_T='  %s%s%s Versões antigas do daemon do Codex · ignoradas (verificação de arquivos abertos indisponível)'; return 0 ;;
-                '  %s%s%s Codex marketplace staging · skipped (open-file check unavailable)') _MOLE_T='  %s%s%s Preparação do marketplace do Codex · ignorada (verificação de arquivos abertos indisponível)'; return 0 ;;
-                '  %s%s%s External volume cleanup · %scould not prepare scan, no changes%s') _MOLE_T='  %s%s%s Limpeza de volume externo · %snão foi possível preparar a verificação, nada alterado%s'; return 0 ;;
-                '  %s%s%s Orphaned system services · %sremoval timed out, stopped cleanup%s') _MOLE_T='  %s%s%s Serviços de sistema órfãos · %sremoção excedeu o tempo, limpeza interrompida%s'; return 0 ;;
-                '  %s%s%s Steam launcher only; game files managed by Steam are not included') _MOLE_T='  %s%s%s Apenas o launcher do Steam; os arquivos de jogos gerenciados pelo Steam não estão incluídos'; return 0 ;;
-                '  %s%s%s Xcode Simulator system cache · skipped %s protected, none removed') _MOLE_T='  %s%s%s Cache de sistema do Simulador do Xcode · %s protegidos ignorados, nada removido'; return 0 ;;
-                '  --dry-run         Preview Touch ID changes without modifying sudo config') _MOLE_T='  --dry-run         Prévia das mudanças do Touch ID sem alterar a configuração do sudo'; return 0 ;;
-                '%s%s%s Disk still %s%% full, run %ssc analyze%s to see the biggest folders') _MOLE_T='%s%s%s Disco ainda %s%% cheio; execute %ssc analyze%s para ver as maiores pastas'; return 0 ;;
-                '%s%s%s Skipped %s (in use; stop what has it open, then run sc purge again)') _MOLE_T='%s%s%s %s ignorado (em uso; feche o que o mantém aberto e execute sc purge novamente)'; return 0 ;;
-                'See where it points, install under a real directory, then retry: ls -ld %s') _MOLE_T='Veja para onde aponta, instale em uma pasta real e tente novamente: ls -ld %s'; return 0 ;;
-            esac
-            ;;
-        75)
-            case "$1" in
-                '  %s%s%s Codex daemon old releases · skipped (open-file check unavailable)') _MOLE_T='  %s%s%s Versões antigas do daemon do Codex · ignoradas (verificação de arquivos abertos indisponível)'; return 0 ;;
-                '  %s%s%s Codex marketplace staging · skipped (open-file check unavailable)') _MOLE_T='  %s%s%s Preparação do marketplace do Codex · ignorada (verificação de arquivos abertos indisponível)'; return 0 ;;
-                '  %s%s%s Orphaned system services · %sremoval timed out, stopped cleanup%s') _MOLE_T='  %s%s%s Serviços de sistema órfãos · %sremoção excedeu o tempo, limpeza interrompida%s'; return 0 ;;
-                '  %s%s%s Orphaned system services · %stime limit reached, stopped cleanup%s') _MOLE_T='  %s%s%s Serviços de sistema órfãos · %slimite de tempo atingido, limpeza interrompida%s'; return 0 ;;
-                '  %s%s%s Xcode Simulator system cache · skipped %s protected, none removed') _MOLE_T='  %s%s%s Cache de sistema do Simulador do Xcode · %s protegidos ignorados, nada removido'; return 0 ;;
-                '  %s%s%s Xcode build products/DerivedData · stopped (process state unknown)') _MOLE_T='  %s%s%s Produtos de build/DerivedData do Xcode · interrompido (estado do processo desconhecido)'; return 0 ;;
-                '  --keep-data       Start with no personal data selected; press D to choose') _MOLE_T='  --keep-data       Começa sem dados pessoais selecionados; pressione D para escolher'; return 0 ;;
-                'Run Space-Clean without sudo; it requests administrator access when needed.') _MOLE_T='Execute o Space-Clean sem sudo; ele pede acesso de administrador quando necessário.'; return 0 ;;
-                'Uninstall confirmation needs an interactive terminal; no apps were removed.') _MOLE_T='A confirmação da desinstalação precisa de um terminal interativo; nenhum app foi removido.'; return 0 ;;
-                'Uninstall stopped at %s during %s (exit %s); apps after it were not touched') _MOLE_T='A desinstalação parou em %s durante %s (saída %s); os apps seguintes não foram alterados'; return 0 ;;
-            esac
-            ;;
-        76)
-            case "$1" in
-                '  %s%s%s Homebrew unused dependencies · %s · remove with %sbrew autoremove%s') _MOLE_T='  %s%s%s Dependências sem uso do Homebrew · %s · remova com %sbrew autoremove%s'; return 0 ;;
-                '  %s%s%s Orphaned system services · %stime limit reached, stopped cleanup%s') _MOLE_T='  %s%s%s Serviços de sistema órfãos · %slimite de tempo atingido, limpeza interrompida%s'; return 0 ;;
-                '  %s%s%s Would clean %s stale Codex crash reports older than %sd, about %sMB') _MOLE_T='  %s%s%s Limparia %s relatórios de falha antigos do Codex com mais de %sd, cerca de %sMB'; return 0 ;;
-                '  %s%s%s Xcode build products/DerivedData · stopped (process state unknown)') _MOLE_T='  %s%s%s Produtos de build/DerivedData do Xcode · interrompido (estado do processo desconhecido)'; return 0 ;;
-                '  --json          Output the analysis as JSON instead of the interactive TUI') _MOLE_T='  --json          Gera a análise em JSON em vez da interface interativa'; return 0 ;;
-                '  --proc-cpu-threshold PERCENT    Alert above this CPU percent (default 100)') _MOLE_T='  --proc-cpu-threshold PERCENT    Alerta acima deste percentual de CPU (padrão 100)'; return 0 ;;
-                '  --watch                         Stream snapshots as newline-delimited JSON') _MOLE_T='  --watch                         Transmite capturas como JSON delimitado por linha'; return 0 ;;
-                '%s%s%s Could not save purge paths to %s, using discovered paths for this run') _MOLE_T='%s%s%s Não foi possível salvar os caminhos de purge em %s; usando os caminhos descobertos nesta execução'; return 0 ;;
-                '%s%s%s Repaired stale launcher, now pointing at the current Homebrew install') _MOLE_T='%s%s%s Launcher desatualizado reparado; agora aponta para a instalação atual do Homebrew'; return 0 ;;
-                '%sMove to Trash:%s %d items, %s  %sPress Enter to confirm  |  ESC cancel%s\n') _MOLE_T='%sMover para a Lixeira:%s %d itens, %s  %sPressione Enter para confirmar  |  ESC cancela%s\n'; return 0 ;;
-                'Space-Clean cannot safely use elevated deletion below a user-writable parent') _MOLE_T='O Space-Clean não pode usar exclusão elevada com segurança abaixo de uma pasta pai gravável pelo usuário'; return 0 ;;
-            esac
-            ;;
-        77)
-            case "$1" in
-                '  %s%s%s Autodesk Fusion old versions · skipped (production root not trusted)') _MOLE_T='  %s%s%s Versões antigas do Autodesk Fusion · ignoradas (pasta de produção não confiável)'; return 0 ;;
-                '  %s%s%s Claude Desktop bundled Claude Code · skipped (process state unknown)') _MOLE_T='  %s%s%s Claude Code embutido no Claude Desktop · ignorado (estado do processo desconhecido)'; return 0 ;;
-                '  %s%s%s Codex Desktop update staging · skipped (open-file check unavailable)') _MOLE_T='  %s%s%s Preparação de atualização do Codex Desktop · ignorada (verificação de arquivos abertos indisponível)'; return 0 ;;
-                '  %s%s%s Xcode Simulator system cache · removed %s (%s), skipped %s protected') _MOLE_T='  %s%s%s Cache de sistema do Simulador do Xcode · %s removidos (%s), %s protegidos ignorados'; return 0 ;;
-                '  2. Switch to manual: %sbrew uninstall --force spaceclean%s then re-run this') _MOLE_T='  2. Mude para instalação manual: %sbrew uninstall --force spaceclean%s e execute isto novamente'; return 0 ;;
-                '%s To try main: brew uninstall spaceclean && brew install --HEAD spaceclean\n') _MOLE_T='%s Para testar a main: brew uninstall spaceclean && brew install --HEAD spaceclean\n'; return 0 ;;
-                'Fix the owner of the files this lists, then run sc update: find %s ! -user %s') _MOLE_T='Corrija o dono dos arquivos listados por este comando e execute sc update: find %s ! -user %s'; return 0 ;;
-            esac
-            ;;
-        78)
-            case "$1" in
-                '  %s%s%s Autodesk Fusion old versions · skipped (production root not trusted)') _MOLE_T='  %s%s%s Versões antigas do Autodesk Fusion · ignoradas (pasta de produção não confiável)'; return 0 ;;
-                '  %s%s%s Claude Desktop bundled Claude Code · skipped (process state unknown)') _MOLE_T='  %s%s%s Claude Code embutido no Claude Desktop · ignorado (estado do processo desconhecido)'; return 0 ;;
-                '  %s%s%s Codex Desktop update staging · skipped (open-file check unavailable)') _MOLE_T='  %s%s%s Preparação de atualização do Codex Desktop · ignorada (verificação de arquivos abertos indisponível)'; return 0 ;;
-                '  %s%s%s Homebrew unused dependencies · %s · remove with %sbrew autoremove%s') _MOLE_T='  %s%s%s Dependências sem uso do Homebrew · %s · remova com %sbrew autoremove%s'; return 0 ;;
-                '  %s%s%s System cleanup · %stime limit reached, skipped remaining slow scans%s') _MOLE_T='  %s%s%s Limpeza do sistema · %slimite de tempo atingido, verificações lentas restantes ignoradas%s'; return 0 ;;
-                '  %s%s%s Time Machine backups · %sscan incomplete, skipped remaining cleanup%s') _MOLE_T='  %s%s%s Backups do Time Machine · %sverificação incompleta, limpeza restante ignorada%s'; return 0 ;;
-                '  %s%s%s Xcode Simulator system cache · removed %s (%s), skipped %s protected') _MOLE_T='  %s%s%s Cache de sistema do Simulador do Xcode · %s removidos (%s), %s protegidos ignorados'; return 0 ;;
-                '  --with-data       Start with all personal data selected; press D to keep any') _MOLE_T='  --with-data       Começa com todos os dados pessoais selecionados; pressione D para manter algum'; return 0 ;;
-                '%s↑↓→ | Enter | R Refresh | O Open | P Preview | F File | Esc/Q Quit%s\n') _MOLE_T='%s↑↓→ | Enter | R Atualiza | O Abre | P Prévia | F Arquivo | Esc/Q Sai%s\n'; return 0 ;;
-                'Monitor system health. Without options it opens the interactive dashboard, and') _MOLE_T='Monitora a saúde do sistema. Sem opções, abre o painel interativo, e'; return 0 ;;
-                'Warning: audit log unavailable (%s). Forensic trail incomplete this session.\n') _MOLE_T='Aviso: log de auditoria indisponível (%s). O rastro desta sessão ficará incompleto.\n'; return 0 ;;
-            esac
-            ;;
-        79)
-            case "$1" in
-                '  %s%s%s Autoremove preview failed · run %sbrew autoremove --dry-run%s manually') _MOLE_T='  %s%s%s A prévia do autoremove falhou · execute %sbrew autoremove --dry-run%s manualmente'; return 0 ;;
-                '  %s%s%s System cleanup · %stime limit reached, skipped remaining slow scans%s') _MOLE_T='  %s%s%s Limpeza do sistema · %slimite de tempo atingido, verificações lentas restantes ignoradas%s'; return 0 ;;
-                '  %s%s%s Time Machine backups · %sscan incomplete, skipped remaining cleanup%s') _MOLE_T='  %s%s%s Backups do Time Machine · %sverificação incompleta, limpeza restante ignorada%s'; return 0 ;;
-                '  --proc-cpu-alerts               Enable high-CPU process alerts (default true)') _MOLE_T='  --proc-cpu-alerts               Ativa alertas de processos com CPU alta (padrão true)'; return 0 ;;
-                '%s Still running during uninstall, files removed but process kept alive: %s%s%s') _MOLE_T='%s Ainda em execução durante a desinstalação; arquivos removidos, mas o processo continua ativo: %s%s%s'; return 0 ;;
-                'Could not replace Space-Clean files in %s, an earlier sudo install may own them') _MOLE_T='Não foi possível substituir os arquivos do Space-Clean em %s; uma instalação anterior com sudo pode ser dona deles'; return 0 ;;
-                'Could not resolve the latest release tag; installing from main (nightly source)') _MOLE_T='Não foi possível identificar a tag da última versão; instalando a partir da main (código nightly)'; return 0 ;;
-                'sc clean cannot remove files from this shell: writing to %s was refused (%s).\n') _MOLE_T='sc clean não consegue remover arquivos deste shell: a escrita em %s foi recusada (%s).\n'; return 0 ;;
-                'the selected app path exists again. Select the app and review its removal plan.') _MOLE_T='o caminho do app selecionado existe de novo. Selecione o app e revise o plano de remoção.'; return 0 ;;
-            esac
-            ;;
-        80)
-            case "$1" in
-                '  %s%s%s Autoremove preview failed · run %sbrew autoremove --dry-run%s manually') _MOLE_T='  %s%s%s A prévia do autoremove falhou · execute %sbrew autoremove --dry-run%s manualmente'; return 0 ;;
-                '  %s%s%s External volume cleanup · %scould not bind mounted volume, no changes%s') _MOLE_T='  %s%s%s Limpeza de volume externo · %snão foi possível vincular o volume montado, nada alterado%s'; return 0 ;;
-                '  --interval DURATION             With --watch, collection interval (default 1s)') _MOLE_T='  --interval DURATION             Com --watch, intervalo de coleta (padrão 1s)'; return 0 ;;
-                '  --list            List installed apps with the exact name sc uninstall accepts') _MOLE_T='  --list            Lista os apps instalados com o nome exato que sc uninstall aceita'; return 0 ;;
-                'Removal confirmation needs an interactive terminal; Space-Clean was not removed.') _MOLE_T='A confirmação da remoção precisa de um terminal interativo; o Space-Clean não foi removido.'; return 0 ;;
-            esac
-            ;;
-        81)
-            case "$1" in
-                '  %s%s%s Autodesk Fusion old versions · skipped (current version probe timed out)') _MOLE_T='  %s%s%s Versões antigas do Autodesk Fusion · ignoradas (verificação da versão atual excedeu o tempo)'; return 0 ;;
-                '  %s%s%s External volume cleanup · %scould not bind mounted volume, no changes%s') _MOLE_T='  %s%s%s Limpeza de volume externo · %snão foi possível vincular o volume montado, nada alterado%s'; return 0 ;;
-                '%s%s%s Skipped %s cloud-synced %s in non-interactive mode (confirmation required)') _MOLE_T='%s%s%s %s %s sincronizados na nuvem ignorados no modo não interativo (requer confirmação)'; return 0 ;;
-                'Check this path'\''s permissions and your terminal'\''s disk access in System Settings.') _MOLE_T='Verifique as permissões deste caminho e o acesso ao disco do seu terminal em Ajustes do Sistema.'; return 0 ;;
-                'Homebrew command not found. Please ensure Homebrew is installed and in your PATH.') _MOLE_T='Comando do Homebrew não encontrado. Verifique se o Homebrew está instalado e no seu PATH.'; return 0 ;;
-                'Run sc remove from an interactive terminal, or use sc remove --dry-run to preview') _MOLE_T='Execute sc remove em um terminal interativo, ou use sc remove --dry-run para ver a prévia'; return 0 ;;
-            esac
-            ;;
-        82)
-            case "$1" in
-                '  %s%s%s Autodesk Fusion old versions · skipped (current version probe timed out)') _MOLE_T='  %s%s%s Versões antigas do Autodesk Fusion · ignoradas (verificação da versão atual excedeu o tempo)'; return 0 ;;
-                '  %s%s%s Autoremove preview timed out · run %sbrew autoremove --dry-run%s manually') _MOLE_T='  %s%s%s A prévia do autoremove excedeu o tempo · execute %sbrew autoremove --dry-run%s manualmente'; return 0 ;;
-                '%%s%s%s%s  |  Space Select  |  Enter Confirm  |  A All  |  I Invert  |  Q Quit%s\n') _MOLE_T='%%s%s%s%s  |  Espaço Seleciona  |  Enter Confirma  |  A Todos  |  I Inverte  |  Q Sai%s\n'; return 0 ;;
-                '%s%s%s Skipped %s (could not inspect contents; re-run sc purge to review it again)') _MOLE_T='%s%s%s %s ignorado (não foi possível inspecionar o conteúdo; execute sc purge novamente para revisar)'; return 0 ;;
-                '%s%s%s Skipped %s (final removal check failed; re-run sc purge to review it again)') _MOLE_T='%s%s%s %s ignorado (a verificação final da remoção falhou; execute sc purge novamente para revisar)'; return 0 ;;
-            esac
-            ;;
-        83)
-            case "$1" in
-                '  %s%s%s Autoremove preview timed out · run %sbrew autoremove --dry-run%s manually') _MOLE_T='  %s%s%s A prévia do autoremove excedeu o tempo · execute %sbrew autoremove --dry-run%s manualmente'; return 0 ;;
-                '  %s%s%s Login items audit incomplete (probe interrupted; no conclusions published)') _MOLE_T='  %s%s%s Auditoria dos itens de login incompleta (verificação interrompida; nenhuma conclusão publicada)'; return 0 ;;
-                '  %s%s%s Orphaned simulator runtime · %s %s%s%s · no devices · remove with %s%s%s\n') _MOLE_T='  %s%s%s Runtime de simulador órfão · %s %s%s%s · sem dispositivos · remova com %s%s%s\n'; return 0 ;;
-                'Leaving the Homebrew install untouched; this run installs the manual copy beside it') _MOLE_T='A instalação do Homebrew não será alterada; esta execução instala a cópia manual ao lado dela'; return 0 ;;
-                'Verification failed for %s; aborting instead of falling back to an unverified build') _MOLE_T='Falha na verificação de %s; abortando em vez de usar uma build não verificada'; return 0 ;;
-                'the agent file changed or could not be inspected. Review the plist before retrying.') _MOLE_T='o arquivo do agente mudou ou não pôde ser inspecionado. Revise o plist antes de tentar novamente.'; return 0 ;;
-            esac
-            ;;
-        84)
-            case "$1" in
-                '  %s%s%s Login items audit incomplete (time limit reached; no conclusions published)') _MOLE_T='  %s%s%s Auditoria dos itens de login incompleta (limite de tempo atingido; nenhuma conclusão publicada)'; return 0 ;;
-                '  %s%s%s Xcode unavailable simulators · multiple Xcode apps found; set DEVELOPER_DIR') _MOLE_T='  %s%s%s Simuladores indisponíveis do Xcode · vários apps do Xcode encontrados; defina DEVELOPER_DIR'; return 0 ;;
-                'Check that /bin and /usr/bin are intact, then retry: ls -l /bin/mkdir /usr/bin/lockf') _MOLE_T='Verifique se /bin e /usr/bin estão intactos e tente novamente: ls -l /bin/mkdir /usr/bin/lockf'; return 0 ;;
-                'The entry script at %s/spaceclean was not replaced; retry with: sudo -v && sc update') _MOLE_T='O script de entrada em %s/spaceclean não foi substituído; tente novamente com: sudo -v && sc update'; return 0 ;;
-            esac
-            ;;
-        85)
-            case "$1" in
-                '  %s%s%s Homebrew cleanup preview timed out · run %sbrew cleanup --dry-run%s manually') _MOLE_T='  %s%s%s A prévia da limpeza do Homebrew excedeu o tempo · execute %sbrew cleanup --dry-run%s manualmente'; return 0 ;;
-                '  %s%s%s Login items audit incomplete (owner state unknown; no conclusions published)') _MOLE_T='  %s%s%s Auditoria dos itens de login incompleta (estado do dono desconhecido; nenhuma conclusão publicada)'; return 0 ;;
-                '  %s%s%s Xcode unavailable simulators · multiple Xcode apps found; set DEVELOPER_DIR') _MOLE_T='  %s%s%s Simuladores indisponíveis do Xcode · vários apps do Xcode encontrados; defina DEVELOPER_DIR'; return 0 ;;
-            esac
-            ;;
-        86)
-            case "$1" in
-                '  %s%s%s Homebrew cleanup preview timed out · run %sbrew cleanup --dry-run%s manually') _MOLE_T='  %s%s%s A prévia da limpeza do Homebrew excedeu o tempo · execute %sbrew cleanup --dry-run%s manualmente'; return 0 ;;
-                '  %s%s%s Orphaned simulator runtime · %s %s%s%s · no devices · remove with %s%s%s\n') _MOLE_T='  %s%s%s Runtime de simulador órfão · %s %s%s%s · sem dispositivos · remova com %s%s%s\n'; return 0 ;;
-                '  %s%s%s Orphaned system services · %sauthorization check timed out, skipped cleanup%s') _MOLE_T='  %s%s%s Serviços de sistema órfãos · %sverificação de autorização excedeu o tempo, limpeza ignorada%s'; return 0 ;;
-                '  %s%s%s Virtual machine holding %s with no running containers (likely Docker Desktop)') _MOLE_T='  %s%s%s Máquina virtual ocupando %s sem contêineres em execução (provavelmente Docker Desktop)'; return 0 ;;
-                '%s%s System caches need sudo, run %ssudo -v && sc clean --dry-run%s for full preview%s') _MOLE_T='%s%s Os caches do sistema precisam de sudo; execute %ssudo -v && sc clean --dry-run%s para a prévia completa%s'; return 0 ;;
-                '%s%s%s %sGrant Full Disk Access to your terminal in System Settings for best results%s') _MOLE_T='%s%s%s %sConceda Acesso Total ao Disco ao seu terminal em Ajustes do Sistema para melhores resultados%s'; return 0 ;;
-            esac
-            ;;
-        87)
-            case "$1" in
-                '  %s%s%s %s Launch Agent(s) point at a missing program · left in ~/Library/LaunchAgents') _MOLE_T='  %s%s%s %s Launch Agent(s) apontam para um programa ausente · mantidos em ~/Library/LaunchAgents'; return 0 ;;
-                '  %s%s%s Orphaned system services · %sauthorization check timed out, skipped cleanup%s') _MOLE_T='  %s%s%s Serviços de sistema órfãos · %sverificação de autorização excedeu o tempo, limpeza ignorada%s'; return 0 ;;
-                '  --proc-cpu-window DURATION      Time above the threshold before alerting (default 5m)') _MOLE_T='  --proc-cpu-window DURATION      Tempo acima do limite antes de alertar (padrão 5m)'; return 0 ;;
-                '  Space-Clean stops so nothing you protected is cleaned by mistake. Run: chmod u+r %q\n') _MOLE_T='  O Space-Clean parou para que nada que você protegeu seja limpo por engano. Execute: chmod u+r %q\n'; return 0 ;;
-                '  sc uninstall --list            Show installed apps and the names sc uninstall accepts') _MOLE_T='  sc uninstall --list            Mostra os apps instalados e os nomes que sc uninstall aceita'; return 0 ;;
-                '%s↑↓←→ | Enter | R Refresh | O Open | P Preview | F File | Esc Back | Q/Ctrl+C Quit%s\n') _MOLE_T='%s↑↓←→ | Enter | R Atualiza | O Abre | P Prévia | F Arquivo | Esc Volta | Q/Ctrl+C Sai%s\n'; return 0 ;;
-                'Remove Space-Clean from this Mac. Operation logs in ~/Library/Logs/spaceclean are kept.') _MOLE_T='Remove o Space-Clean deste Mac. Os logs de operação em ~/Library/Logs/spaceclean são mantidos.'; return 0 ;;
-                'Retry when it is, or confirm the tag exists on the releases page if the network is fine') _MOLE_T='Tente novamente quando estiver, ou confirme se a tag existe na página de versões se a rede estiver ok'; return 0 ;;
-                '\nCheck that the scan locations are readable and responsive, then retry sc installer.\n') _MOLE_T='\nVerifique se os locais de varredura estão legíveis e respondendo e execute sc installer novamente.\n'; return 0 ;;
-            esac
-            ;;
-        88)
-            case "$1" in
-                '  %s%s%s %s Launch Agent(s) point at a missing program · left in ~/Library/LaunchAgents') _MOLE_T='  %s%s%s %s Launch Agent(s) apontam para um programa ausente · mantidos em ~/Library/LaunchAgents'; return 0 ;;
-                '  %s%s%s Check Docker Desktop, UTM, or other virtualization tools for reclaimable memory') _MOLE_T='  %s%s%s Verifique Docker Desktop, UTM ou outras ferramentas de virtualização para liberar memória'; return 0 ;;
-                '  Space-Clean stops so nothing you protected is cleaned by mistake. Run: chmod u+rx %q\n') _MOLE_T='  O Space-Clean parou para que nada que você protegeu seja limpo por engano. Execute: chmod u+rx %q\n'; return 0 ;;
-                'Move it to Trash in Finder; Space-Clean left protected containers and app data untouched') _MOLE_T='Mova-o para a Lixeira no Finder; o Space-Clean não mexeu nos contêineres protegidos nem nos dados dos apps'; return 0 ;;
-                'Use '\''sc clean --dry-run'\'' to preview cleanup and '\''sc clean --whitelist'\'' to protect paths.') _MOLE_T='Use '\''sc clean --dry-run'\'' para ver a prévia da limpeza e '\''sc clean --whitelist'\'' para proteger caminhos.'; return 0 ;;
-            esac
-            ;;
-        89)
-            case "$1" in
-                '  %s%s%s Login items audit incomplete (app inventory timed out; no conclusions published)') _MOLE_T='  %s%s%s Auditoria dos itens de login incompleta (inventário de apps excedeu o tempo; nenhuma conclusão publicada)'; return 0 ;;
-                '  %s-%s Shared file lists not readable (check directory permissions and Full Disk Access)') _MOLE_T='  %s-%s Listas de arquivos compartilhados ilegíveis (verifique as permissões da pasta e o Acesso Total ao Disco)'; return 0 ;;
-                'Run sc uninstall from an interactive terminal, or use sc uninstall --list to inspect apps') _MOLE_T='Execute sc uninstall em um terminal interativo, ou use sc uninstall --list para inspecionar os apps'; return 0 ;;
-            esac
-            ;;
-        90)
-            case "$1" in
-                '  %s%s%s Sustained for its whole lifetime; if it is not doing real work: %skill -TERM %s%s') _MOLE_T='  %s%s%s Contínuo durante toda a execução; se não estiver fazendo trabalho útil: %skill -TERM %s%s'; return 0 ;;
-                '%s Run %ssc update%s from a terminal, or cache credentials first: %ssudo -v && sc update%s') _MOLE_T='%s Execute %ssc update%s em um terminal, ou guarde as credenciais antes: %ssudo -v && sc update%s'; return 0 ;;
-                '%s%s%s A file check timed out, so later selections were left in place. Retry sc installer.') _MOLE_T='%s%s%s Uma verificação de arquivo excedeu o tempo, então as seleções seguintes foram mantidas. Execute sc installer novamente.'; return 0 ;;
-                '%sApp bundle: only the bundle moves to Trash. Use %s to also remove its support files.%s\n') _MOLE_T='%sPacote do app: apenas o pacote vai para a Lixeira. Use %s para remover também os arquivos de suporte.%s\n'; return 0 ;;
-            esac
-            ;;
-        91)
-            case "$1" in
-                '  %s%s%s Login items audit incomplete (app inventory interrupted; no conclusions published)') _MOLE_T='  %s%s%s Auditoria dos itens de login incompleta (inventário de apps interrompido; nenhuma conclusão publicada)'; return 0 ;;
-                '  %s%s%s Login items audit incomplete (app inventory unavailable; no conclusions published)') _MOLE_T='  %s%s%s Auditoria dos itens de login incompleta (inventário de apps indisponível; nenhuma conclusão publicada)'; return 0 ;;
-                'Verification failed for %s from %s; aborting instead of falling back to an unverified build') _MOLE_T='Falha na verificação de %s a partir de %s; abortando em vez de usar uma build não verificada'; return 0 ;;
-                'sc slim needs an Apple Silicon Mac; on an Intel Mac the Intel code is the code that runs.\n') _MOLE_T='sc slim precisa de um Mac Apple Silicon; em um Mac Intel, o código Intel é o que roda.\n'; return 0 ;;
-            esac
-            ;;
-        92)
-            case "$1" in
-                'Neither /usr/bin/lockf nor /bin/mkdir is usable, so concurrent installs cannot be kept apart') _MOLE_T='Nem /usr/bin/lockf nem /bin/mkdir podem ser usados, então instalações simultâneas não podem ser separadas'; return 0 ;;
-            esac
-            ;;
-        93)
-            case "$1" in
-                '  %s%s%s Xcode unavailable simulators · cleanup completed, unable to verify remaining devices') _MOLE_T='  %s%s%s Simuladores indisponíveis do Xcode · limpeza concluída, não foi possível verificar os dispositivos restantes'; return 0 ;;
-                '%s%s%s Quit the app to free its in-memory copy; reinstalling before quitting may behave oddly') _MOLE_T='%s%s%s Feche o app para liberar a cópia em memória; reinstalar antes de fechar pode causar comportamento estranho'; return 0 ;;
-                'Error: Trash unavailable; refusing permanent delete. Use --permanent to delete immediately.\n') _MOLE_T='Erro: Lixeira indisponível; exclusão permanente recusada. Use --permanent para apagar imediatamente.\n'; return 0 ;;
-            esac
-            ;;
-        94)
-            case "$1" in
-                '  %s%s%s Xcode unavailable simulators · cleanup completed, unable to verify remaining devices') _MOLE_T='  %s%s%s Simuladores indisponíveis do Xcode · limpeza concluída, não foi possível verificar os dispositivos restantes'; return 0 ;;
-                '%sOnly the app bundle moves to Trash. Use sc uninstall <App> to also remove support files.%s\n') _MOLE_T='%sApenas o pacote do app vai para a Lixeira. Use sc uninstall <App> para remover também os arquivos de suporte.%s\n'; return 0 ;;
-                'Whitelist management is currently supported by: sc clean --whitelist / sc optimize --whitelist') _MOLE_T='O gerenciamento da lista de proteção é suportado por: sc clean --whitelist / sc optimize --whitelist'; return 0 ;;
-            esac
-            ;;
-        95)
-            case "$1" in
-                '%s To remove Space-Clean: nix profile remove spaceclean or remove from your Nix configuration\n') _MOLE_T='%s Para remover o Space-Clean: nix profile remove spaceclean ou remova da sua configuração do Nix\n'; return 0 ;;
-                '%s↑↓←→ | Enter | R Refresh | O Open | P Preview | F File | Esc Back | Q/Ctrl+C Quit%s\n') _MOLE_T='%s↑↓←→ | Enter | R Atualiza | O Abre | P Prévia | F Arquivo | Esc Volta | Q/Ctrl+C Sai%s\n'; return 0 ;;
-            esac
-            ;;
-        97)
-            case "$1" in
-                '  %s%s%s Login items audit incomplete (could not prepare app inventory; no conclusions published)') _MOLE_T='  %s%s%s Auditoria dos itens de login incompleta (não foi possível preparar o inventário de apps; nenhuma conclusão publicada)'; return 0 ;;
-            esac
-            ;;
-        99)
-            case "$1" in
-                '%s%s%s Check %sSystem Settings > General > Login Items & Extensions%s to remove leftover extensions') _MOLE_T='%s%s%s Verifique %sAjustes do Sistema > Geral > Itens de Início e Extensões%s para remover extensões restantes'; return 0 ;;
-                '%s↑↓← | Space Select | / Edit | Esc Clear filter | O Open | P Preview | F File | ⌫ Del | Q Quit%s\n') _MOLE_T='%s↑↓← | Espaço Seleciona | / Edita | Esc Limpa filtro | O Abre | P Prévia | F Arquivo | ⌫ Apaga | Q Sai%s\n'; return 0 ;;
-                'Could not download Space-Clean %s from GitHub. Check that github.com is reachable from this network') _MOLE_T='Não foi possível baixar o Space-Clean %s do GitHub. Verifique se github.com está acessível nesta rede'; return 0 ;;
-                'Move the app to Trash in Finder; Space-Clean will leave protected containers and app data untouched') _MOLE_T='Mova o app para a Lixeira no Finder; o Space-Clean não vai mexer nos contêineres protegidos nem nos dados do app'; return 0 ;;
-            esac
-            ;;
-        100)
-            case "$1" in
-                '%s%s%s Skipped %s (referenced by a LaunchAgent; unload or update the plist, then run sc purge again)') _MOLE_T='%s%s%s %s ignorado (referenciado por um LaunchAgent; descarregue ou atualize o plist e execute sc purge novamente)'; return 0 ;;
-                'Nightly update is only available for script installations. Homebrew installs follow stable releases.') _MOLE_T='A atualização nightly só está disponível para instalações por script. Instalações pelo Homebrew seguem as versões estáveis.'; return 0 ;;
-            esac
-            ;;
-        101)
-            case "$1" in
-                '  %s%s%s If this is Docker Desktop, quitting it reclaims all of it; it reserves memory even when idle') _MOLE_T='  %s%s%s Se for o Docker Desktop, fechá-lo libera tudo isso; ele reserva memória mesmo ocioso'; return 0 ;;
-            esac
-            ;;
-        102)
-            case "$1" in
-                '  %s%s%s Only system-managed CoreSimulator images are mounted, informational only, not a detach target') _MOLE_T='  %s%s%s Apenas imagens do CoreSimulator gerenciadas pelo sistema estão montadas; apenas informativo, não serão desmontadas'; return 0 ;;
-            esac
-            ;;
-        103)
-            case "$1" in
-                '  Space-Clean stops because absence could not be verified. Check access to this path before retrying.\n') _MOLE_T='  O Space-Clean parou porque não foi possível confirmar a ausência. Verifique o acesso a este caminho antes de tentar novamente.\n'; return 0 ;;
-            esac
-            ;;
-        105)
-            case "$1" in
-                'Error: macOS denied Trash access. Try moving the item to Trash in Finder. Run with --debug for details.\n') _MOLE_T='Erro: o macOS negou acesso à Lixeira. Tente mover o item para a Lixeira no Finder. Execute com --debug para detalhes.\n'; return 0 ;;
-            esac
-            ;;
-        106)
-            case "$1" in
-                '%s Background item still running for %s%s%s, turn it off in %sSystem Settings > Login Items & Extensions%s') _MOLE_T='%s Item em segundo plano ainda ativo para %s%s%s; desative em %sAjustes do Sistema > Itens de Início e Extensões%s'; return 0 ;;
-            esac
-            ;;
-        107)
-            case "$1" in
-                '%s↑↓← | Space Select | / Edit | Esc Clear filter | O Open | P Preview | F File | ⌫ Del | Q Quit%s\n') _MOLE_T='%s↑↓← | Espaço Seleciona | / Edita | Esc Limpa filtro | O Abre | P Prévia | F Arquivo | ⌫ Apaga | Q Sai%s\n'; return 0 ;;
-            esac
-            ;;
-        108)
-            case "$1" in
-                '  Space-Clean stops so nothing you protected is cleaned by mistake. Restore /usr/bin/perl before retrying.\n') _MOLE_T='  O Space-Clean parou para que nada que você protegeu seja limpo por engano. Restaure /usr/bin/perl antes de tentar novamente.\n'; return 0 ;;
-                '%s↑↓←→ | Enter | Space Select | / Edit | Esc Clear filter | O Open | P Preview | F File | ⌫ Del | Q Quit%s\n') _MOLE_T='%s↑↓←→ | Enter | Espaço Seleciona | / Edita | Esc Limpa filtro | O Abre | P Prévia | F Arquivo | ⌫ Apaga | Q Sai%s\n'; return 0 ;;
-            esac
-            ;;
-        111)
-            case "$1" in
-                'Clean up disk space by removing caches, logs, temporary files, and app leftovers from already-uninstalled apps.') _MOLE_T='Libera espaço em disco removendo caches, logs, arquivos temporários e restos de apps já desinstalados.'; return 0 ;;
-            esac
-            ;;
-        112)
-            case "$1" in
-                '%s↑↓← | Space Select | / Filter | R Refresh | O Open | P Preview | F File | ⌫ Del | Esc Back | Q/Ctrl+C Quit%s\n') _MOLE_T='%s↑↓← | Espaço Seleciona | / Filtra | R Atualiza | O Abre | P Prévia | F Arquivo | ⌫ Apaga | Esc Volta | Q/Ctrl+C Sai%s\n'; return 0 ;;
-            esac
-            ;;
-        116)
-            case "$1" in
-                '%s↑↓← | Space Select | / Filter | R Refresh | O Open | P Preview | F File | ⌫ Del %d | Esc Clear | Q/Ctrl+C Quit%s\n') _MOLE_T='%s↑↓← | Espaço Seleciona | / Filtra | R Atualiza | O Abre | P Prévia | F Arquivo | ⌫ Apaga %d | Esc Limpa | Q/Ctrl+C Sai%s\n'; return 0 ;;
-            esac
-            ;;
-        117)
-            case "$1" in
-                '%s To update Space-Clean: nix profile upgrade spaceclean, or update the Space-Clean input in your Nix configuration\n') _MOLE_T='%s Para atualizar o Space-Clean: nix profile upgrade spaceclean, ou atualize a entrada do Space-Clean na sua configuração do Nix\n'; return 0 ;;
-            esac
-            ;;
-        118)
-            case "$1" in
-                '%s↑↓←→ | Enter | Space Select | / Edit | Esc Clear filter | O Open | P Preview | F File | ⌫ Del | Q Quit%s\n') _MOLE_T='%s↑↓←→ | Enter | Espaço Seleciona | / Edita | Esc Limpa filtro | O Abre | P Prévia | F Arquivo | ⌫ Apaga | Q Sai%s\n'; return 0 ;;
-            esac
-            ;;
-        120)
-            case "$1" in
-                '%s↑↓← | Space Select | / Filter | R Refresh | O Open | P Preview | F File | ⌫ Del | Esc Back | Q/Ctrl+C Quit%s\n') _MOLE_T='%s↑↓← | Espaço Seleciona | / Filtra | R Atualiza | O Abre | P Prévia | F Arquivo | ⌫ Apaga | Esc Volta | Q/Ctrl+C Sai%s\n'; return 0 ;;
-            esac
-            ;;
-        121)
-            case "$1" in
-                '%s↑↓←→ | Space Select | Enter | / Filter | R Refresh | O Open | P Preview | F File | ⌫ Del | Esc Back | Q/Ctrl+C Quit%s\n') _MOLE_T='%s↑↓←→ | Espaço Seleciona | Enter | / Filtra | R Atualiza | O Abre | P Prévia | F Arquivo | ⌫ Apaga | Esc Volta | Q/Ctrl+C Sai%s\n'; return 0 ;;
-            esac
-            ;;
-        123)
-            case "$1" in
-                '  Space-Clean stops so nothing you protected is cleaned by mistake. Restore this path or its link target before retrying.\n') _MOLE_T='  O Space-Clean parou para que nada que você protegeu seja limpo por engano. Restaure este caminho ou o destino do link antes de tentar novamente.\n'; return 0 ;;
-            esac
-            ;;
-        124)
-            case "$1" in
-                '%s↑↓← | Space Select | / Filter | R Refresh | O Open | P Preview | F File | ⌫ Del %d | Esc Clear | Q/Ctrl+C Quit%s\n') _MOLE_T='%s↑↓← | Espaço Seleciona | / Filtra | R Atualiza | O Abre | P Prévia | F Arquivo | ⌫ Apaga %d | Esc Limpa | Q/Ctrl+C Sai%s\n'; return 0 ;;
-                ''\''%s'\'' matches a Homebrew cask brew cannot read; run brew info --cask <cask>, fix or untap it, then retry sc uninstall --debug') _MOLE_T=''\''%s'\'' corresponde a um cask do Homebrew que o brew não consegue ler; execute brew info --cask <cask>, corrija ou remova o tap e tente sc uninstall --debug novamente'; return 0 ;;
-            esac
-            ;;
-        125)
-            case "$1" in
-                '%s↑↓←→ | Space Select | Enter | / Filter | R Refresh | O Open | P Preview | F File | ⌫ Del %d | Esc Clear | Q/Ctrl+C Quit%s\n') _MOLE_T='%s↑↓←→ | Espaço Seleciona | Enter | / Filtra | R Atualiza | O Abre | P Prévia | F Arquivo | ⌫ Apaga %d | Esc Limpa | Q/Ctrl+C Sai%s\n'; return 0 ;;
-                'Purge requires confirmation. Run sc purge in a terminal, or use --dry-run to preview and --yes to confirm unattended cleanup.') _MOLE_T='O purge requer confirmação. Execute sc purge em um terminal, ou use --dry-run para ver a prévia e --yes para confirmar a limpeza automática.'; return 0 ;;
-            esac
-            ;;
-        128)
-            case "$1" in
-                '%s%s%s Project discovery was incomplete; using completed roots without saving them. Run sc purge --paths to review search paths.') _MOLE_T='%s%s%s A descoberta de projetos ficou incompleta; usando as raízes concluídas sem salvá-las. Execute sc purge --paths para revisar os caminhos de busca.'; return 0 ;;
-                'Its release download from github.com did not complete, so %s stays unavailable; run sc update again once github.com is reachable') _MOLE_T='O download da versão em github.com não terminou, então %s continua indisponível; execute sc update novamente quando github.com estiver acessível'; return 0 ;;
-            esac
-            ;;
-        131)
-            case "$1" in
-                '%s↑↓←→ | Space Select | Enter | / Filter | R Refresh | O Open | P Preview | F File | ⌫ Del | Esc Back | Q/Ctrl+C Quit%s\n') _MOLE_T='%s↑↓←→ | Espaço Seleciona | Enter | / Filtra | R Atualiza | O Abre | P Prévia | F Arquivo | ⌫ Apaga | Esc Volta | Q/Ctrl+C Sai%s\n'; return 0 ;;
-            esac
-            ;;
-        132)
-            case "$1" in
-                '%s↑↓←→ | Space Select | Enter | / Filter | R Refresh | O Open | P Preview | F File | ⌫ Del | T Top %d | Esc Back | Q/Ctrl+C Quit%s\n') _MOLE_T='%s↑↓←→ | Espaço Seleciona | Enter | / Filtra | R Atualiza | O Abre | P Prévia | F Arquivo | ⌫ Apaga | T Top %d | Esc Volta | Q/Ctrl+C Sai%s\n'; return 0 ;;
-            esac
-            ;;
-        135)
-            case "$1" in
-                '%s↑↓←→ | Space Select | Enter | / Filter | R Refresh | O Open | P Preview | F File | ⌫ Del %d | Esc Clear | Q/Ctrl+C Quit%s\n') _MOLE_T='%s↑↓←→ | Espaço Seleciona | Enter | / Filtra | R Atualiza | O Abre | P Prévia | F Arquivo | ⌫ Apaga %d | Esc Limpa | Q/Ctrl+C Sai%s\n'; return 0 ;;
-            esac
-            ;;
-        136)
-            case "$1" in
-                '%s↑↓←→ | Space Select | Enter | / Filter | R Refresh | O Open | P Preview | F File | ⌫ Del %d | T Top %d | Esc Clear | Q/Ctrl+C Quit%s\n') _MOLE_T='%s↑↓←→ | Espaço Seleciona | Enter | / Filtra | R Atualiza | O Abre | P Prévia | F Arquivo | ⌫ Apaga %d | T Top %d | Esc Limpa | Q/Ctrl+C Sai%s\n'; return 0 ;;
-            esac
-            ;;
-        142)
-            case "$1" in
-                '%s↑↓←→ | Space Select | Enter | / Filter | R Refresh | O Open | P Preview | F File | ⌫ Del | T Top %d | Esc Back | Q/Ctrl+C Quit%s\n') _MOLE_T='%s↑↓←→ | Espaço Seleciona | Enter | / Filtra | R Atualiza | O Abre | P Prévia | F Arquivo | ⌫ Apaga | T Top %d | Esc Volta | Q/Ctrl+C Sai%s\n'; return 0 ;;
-            esac
-            ;;
-        146)
-            case "$1" in
-                '%s↑↓←→ | Space Select | Enter | / Filter | R Refresh | O Open | P Preview | F File | ⌫ Del %d | T Top %d | Esc Clear | Q/Ctrl+C Quit%s\n') _MOLE_T='%s↑↓←→ | Espaço Seleciona | Enter | / Filtra | R Atualiza | O Abre | P Prévia | F Arquivo | ⌫ Apaga %d | T Top %d | Esc Limpa | Q/Ctrl+C Sai%s\n'; return 0 ;;
-            esac
-            ;;
-        164)
-            case "$1" in
-                'External enterprise agent pressure detected. Space-Clean will not terminate enterprise security processes; restart or policy checks must happen outside Space-Clean.') _MOLE_T='Pressão de agente corporativo externo detectada. O Space-Clean não encerra processos de segurança corporativos; reinicializações ou verificações de política devem ser feitas fora do Space-Clean.'; return 0 ;;
+    case "L${#1}" in
+        L3)
+            case "$1" in
+                'CPU')
+                    _MOLE_T='CPU'
+                    return 0
+                    ;;
+                'OLD')
+                    _MOLE_T='ANTIGO'
+                    return 0
+                    ;;
+                'dir')
+                    _MOLE_T='pasta'
+                    return 0
+                    ;;
+            esac
+            ;;
+        L4)
+            case "$1" in
+                'Disk')
+                    _MOLE_T='Disco'
+                    return 0
+                    ;;
+                'FAIL')
+                    _MOLE_T='FALHA'
+                    return 0
+                    ;;
+                'dirs')
+                    _MOLE_T='pastas'
+                    return 0
+                    ;;
+                'item')
+                    _MOLE_T='item'
+                    return 0
+                    ;;
+            esac
+            ;;
+        L5)
+            case "$1" in
+                '1 day')
+                    _MOLE_T='1 dia'
+                    return 0
+                    ;;
+                'ALERT')
+                    _MOLE_T='ALERTA'
+                    return 0
+                    ;;
+                'Cache')
+                    _MOLE_T='Cache'
+                    return 0
+                    ;;
+                'Disk ')
+                    _MOLE_T='Disco'
+                    return 0
+                    ;;
+                'K Cat')
+                    _MOLE_T='K Cat'
+                    return 0
+                    ;;
+                'Power')
+                    _MOLE_T='Energia'
+                    return 0
+                    ;;
+                'Ready')
+                    _MOLE_T='Pronto'
+                    return 0
+                    ;;
+                'STALE')
+                    _MOLE_T='DEFASADO'
+                    return 0
+                    ;;
+                'Total')
+                    _MOLE_T='Total'
+                    return 0
+                    ;;
+                'build')
+                    _MOLE_T='build'
+                    return 0
+                    ;;
+                'dev\n')
+                    _MOLE_T='dev\n'
+                    return 0
+                    ;;
+                'items')
+                    _MOLE_T='itens'
+                    return 0
+                    ;;
+            esac
+            ;;
+        L6)
+            case "$1" in
+                '%d RPM')
+                    _MOLE_T='%d RPM'
+                    return 0
+                    ;;
+                '1 week')
+                    _MOLE_T='1 semana'
+                    return 0
+                    ;;
+                '1 year')
+                    _MOLE_T='1 ano'
+                    return 0
+                    ;;
+                'Memory')
+                    _MOLE_T='Memória'
+                    return 0
+                    ;;
+                'Proxy ')
+                    _MOLE_T='Proxy'
+                    return 0
+                    ;;
+                'Q Quit')
+                    _MOLE_T='Q Sai'
+                    return 0
+                    ;;
+                'Status')
+                    _MOLE_T='Status'
+                    return 0
+                    ;;
+                'Tunnel')
+                    _MOLE_T='Túnel'
+                    return 0
+                    ;;
+                'builds')
+                    _MOLE_T='builds'
+                    return 0
+                    ;;
+            esac
+            ;;
+        L7)
+            case "$1" in
+                '%sd ago')
+                    _MOLE_T='%sd atrás'
+                    return 0
+                    ;;
+                '%sm ago')
+                    _MOLE_T='%sm atrás'
+                    return 0
+                    ;;
+                '%sw ago')
+                    _MOLE_T='%ssem atrás'
+                    return 0
+                    ;;
+                '%sy ago')
+                    _MOLE_T='%sa atrás'
+                    return 0
+                    ;;
+                ', %dGPU')
+                    _MOLE_T=', %dGPU'
+                    return 0
+                    ;;
+                '1 month')
+                    _MOLE_T='1 mês'
+                    return 0
+                    ;;
+                'C Cores')
+                    _MOLE_T='C Núcleos'
+                    return 0
+                    ;;
+                'Charged')
+                    _MOLE_T='Carregada'
+                    return 0
+                    ;;
+                'ERROR: ')
+                    _MOLE_T='ERRO:'
+                    return 0
+                    ;;
+                'Failing')
+                    _MOLE_T='Falhando'
+                    return 0
+                    ;;
+                'Health ')
+                    _MOLE_T='Saúde'
+                    return 0
+                    ;;
+                'Network')
+                    _MOLE_T='Rede'
+                    return 0
+                    ;;
+                'OPTIONS')
+                    _MOLE_T='OPÇÕES'
+                    return 0
+                    ;;
+                'UNKNOWN')
+                    _MOLE_T='DESCONHECIDO'
+                    return 0
+                    ;;
+                'Unknown')
+                    _MOLE_T='Desconhecido'
+                    return 0
+                    ;;
+                'project')
+                    _MOLE_T='projeto'
+                    return 0
+                    ;;
+            esac
+            ;;
+        L8)
+            case "$1" in
+                'COMMANDS')
+                    _MOLE_T='COMANDOS'
+                    return 0
+                    ;;
+                'Charging')
+                    _MOLE_T='Carregando'
+                    return 0
+                    ;;
+                'Optimize')
+                    _MOLE_T='Otimizar'
+                    return 0
+                    ;;
+                'Options:')
+                    _MOLE_T='Opções:'
+                    return 0
+                    ;;
+                'QQ cache')
+                    _MOLE_T='Cache do QQ'
+                    return 0
+                    ;;
+                'Warp log')
+                    _MOLE_T='Log do Warp'
+                    return 0
+                    ;;
+                'Zed logs')
+                    _MOLE_T='Logs do Zed'
+                    return 0
+                    ;;
+                '\nLogs\n')
+                    _MOLE_T='\nLogs\n'
+                    return 0
+                    ;;
+                'absent\n')
+                    _MOLE_T='absent\n'
+                    return 0
+                    ;;
+                'projects')
+                    _MOLE_T='projetos'
+                    return 0
+                    ;;
+                'scanning')
+                    _MOLE_T='verificando'
+                    return 0
+                    ;;
+                'snapshot')
+                    _MOLE_T='snapshot'
+                    return 0
+                    ;;
+            esac
+            ;;
+        L9)
+            case "$1" in
+                '# Summary')
+                    _MOLE_T='# Resumo'
+                    return 0
+                    ;;
+                '%.0fW max')
+                    _MOLE_T='%.0fW máx'
+                    return 0
+                    ;;
+                '%d cycles')
+                    _MOLE_T='%d ciclos'
+                    return 0
+                    ;;
+                'All clear')
+                    _MOLE_T='Tudo certo'
+                    return 0
+                    ;;
+                'Apple app')
+                    _MOLE_T='App da Apple'
+                    return 0
+                    ;;
+                'Arc cache')
+                    _MOLE_T='Cache do Arc'
+                    return 0
+                    ;;
+                'Avail  %s')
+                    _MOLE_T='Livre  %s'
+                    return 0
+                    ;;
+                'BUNDLE ID')
+                    _MOLE_T='ID DO PACOTE'
+                    return 0
+                    ;;
+                'Box cache')
+                    _MOLE_T='Cache do Box'
+                    return 0
+                    ;;
+                'Cancelled')
+                    _MOLE_T='Cancelado'
+                    return 0
+                    ;;
+                'Dia cache')
+                    _MOLE_T='Cache do Dia'
+                    return 0
+                    ;;
+                'Examples:')
+                    _MOLE_T='Exemplos:'
+                    return 0
+                    ;;
+                'Hex cache')
+                    _MOLE_T='Cache do Hex'
+                    return 0
+                    ;;
+                'Kite logs')
+                    _MOLE_T='Logs do Kite'
+                    return 0
+                    ;;
+                'MPV cache')
+                    _MOLE_T='Cache do MPV'
+                    return 0
+                    ;;
+                'Main menu')
+                    _MOLE_T='Menu principal'
+                    return 0
+                    ;;
+                'Processes')
+                    _MOLE_T='Processos'
+                    return 0
+                    ;;
+                'SIP: %s\n')
+                    _MOLE_T='SIP: %s\n'
+                    return 0
+                    ;;
+                'Show help')
+                    _MOLE_T='Mostrar a ajuda'
+                    return 0
+                    ;;
+                'Total  %s')
+                    _MOLE_T='Total  %s'
+                    return 0
+                    ;;
+                'VLC cache')
+                    _MOLE_T='Cache do VLC'
+                    return 0
+                    ;;
+                'Zed cache')
+                    _MOLE_T='Cache do Zed'
+                    return 0
+                    ;;
+                'Zen cache')
+                    _MOLE_T='Cache do Zen'
+                    return 0
+                    ;;
+                'Zig cache')
+                    _MOLE_T='Cache do Zig'
+                    return 0
+                    ;;
+                'root scan')
+                    _MOLE_T='varredura de raiz'
+                    return 0
+                    ;;
+                'simulator')
+                    _MOLE_T='simulador'
+                    return 0
+                    ;;
+                'snapshots')
+                    _MOLE_T='snapshots'
+                    return 0
+                    ;;
+                'tnpm logs')
+                    _MOLE_T='Logs do tnpm'
+                    return 0
+                    ;;
+            esac
+            ;;
+        L10)
+            case "$1" in
+                ' purgeable')
+                    _MOLE_T=' recuperável'
+                    return 0
+                    ;;
+                'App caches')
+                    _MOLE_T='Caches de apps'
+                    return 0
+                    ;;
+                'Bear cache')
+                    _MOLE_T='Cache do Bear'
+                    return 0
+                    ;;
+                'Camo cache')
+                    _MOLE_T='Cache do Camo'
+                    return 0
+                    ;;
+                'Edge cache')
+                    _MOLE_T='Cache do Edge'
+                    return 0
+                    ;;
+                'Esc/Q Quit')
+                    _MOLE_T='Esc/Q Sai'
+                    return 0
+                    ;;
+                'Filo cache')
+                    _MOLE_T='Cache do Filo'
+                    return 0
+                    ;;
+                'Folo cache')
+                    _MOLE_T='Cache do Folo'
+                    return 0
+                    ;;
+                'Folx cache')
+                    _MOLE_T='Cache do Folx'
+                    return 0
+                    ;;
+                'Huya cache')
+                    _MOLE_T='Cache do Huya'
+                    return 0
+                    ;;
+                'IINA cache')
+                    _MOLE_T='Cache do IINA'
+                    return 0
+                    ;;
+                'Kaku cache')
+                    _MOLE_T='Cache do Kaku'
+                    return 0
+                    ;;
+                'Klee cache')
+                    _MOLE_T='Cache do Klee'
+                    return 0
+                    ;;
+                'LAST ALERT')
+                    _MOLE_T='ÚLTIMO ALERTA'
+                    return 0
+                    ;;
+                'MyPy cache')
+                    _MOLE_T='Cache do MyPy'
+                    return 0
+                    ;;
+                'No battery')
+                    _MOLE_T='Sem bateria'
+                    return 0
+                    ;;
+                'Opam cache')
+                    _MOLE_T='Cache do Opam'
+                    return 0
+                    ;;
+                'PCSX2 logs')
+                    _MOLE_T='Logs do PCSX2'
+                    return 0
+                    ;;
+                'Plex cache')
+                    _MOLE_T='Cache do Plex'
+                    return 0
+                    ;;
+                'Power logs')
+                    _MOLE_T='Logs de energia'
+                    return 0
+                    ;;
+                'RPCS3 logs')
+                    _MOLE_T='Logs do RPCS3'
+                    return 0
+                    ;;
+                'Ruff cache')
+                    _MOLE_T='Cache do Ruff'
+                    return 0
+                    ;;
+                'Steam logs')
+                    _MOLE_T='Logs do Steam'
+                    return 0
+                    ;;
+                'Vite cache')
+                    _MOLE_T='Cache do Vite'
+                    return 0
+                    ;;
+                'Warp cache')
+                    _MOLE_T='Cache do Warp'
+                    return 0
+                    ;;
+                'Xnip cache')
+                    _MOLE_T='Cache do Xnip'
+                    return 0
+                    ;;
+                'Zoom cache')
+                    _MOLE_T='Cache do Zoom'
+                    return 0
+                    ;;
+                'curl cache')
+                    _MOLE_T='Cache do curl'
+                    return 0
+                    ;;
+                'mise cache')
+                    _MOLE_T='Cache do mise'
+                    return 0
+                    ;;
+                'root scans')
+                    _MOLE_T='varreduras de raiz'
+                    return 0
+                    ;;
+                'simulators')
+                    _MOLE_T='simuladores'
+                    return 0
+                    ;;
+                'wget cache')
+                    _MOLE_T='Cache do wget'
+                    return 0
+                    ;;
+            esac
+            ;;
+        L11)
+            case "$1" in
+                ' · +%d more')
+                    _MOLE_T=' · +%d mais'
+                    return 0
+                    ;;
+                '# Items: %s')
+                    _MOLE_T='# Itens: %s'
+                    return 0
+                    ;;
+                '%s high CPU')
+                    _MOLE_T='%s com CPU alta'
+                    return 0
+                    ;;
+                '%s scanning')
+                    _MOLE_T='%s verificando'
+                    return 0
+                    ;;
+                'Aria2 cache')
+                    _MOLE_T='Cache do Aria2'
+                    return 0
+                    ;;
+                'Back up now')
+                    _MOLE_T='Faça backup agora'
+                    return 0
+                    ;;
+                'Bazel cache')
+                    _MOLE_T='Cache do Bazel'
+                    return 0
+                    ;;
+                'Cacher logs')
+                    _MOLE_T='Logs do Cacher'
+                    return 0
+                    ;;
+                'Choose one:')
+                    _MOLE_T='Escolha uma opção:'
+                    return 0
+                    ;;
+                'Claude logs')
+                    _MOLE_T='Logs do Claude'
+                    return 0
+                    ;;
+                'Comet cache')
+                    _MOLE_T='Cache do Comet'
+                    return 0
+                    ;;
+                'Dia running')
+                    _MOLE_T='Dia em execução'
+                    return 0
+                    ;;
+                'Discharging')
+                    _MOLE_T='Descarregando'
+                    return 0
+                    ;;
+                'Douyu cache')
+                    _MOLE_T='Cache do Douyu'
+                    return 0
+                    ;;
+                'Figma cache')
+                    _MOLE_T='Cache do Figma'
+                    return 0
+                    ;;
+                'Flomo cache')
+                    _MOLE_T='Cache do Flomo'
+                    return 0
+                    ;;
+                'Invalid key')
+                    _MOLE_T='Tecla inválida'
+                    return 0
+                    ;;
+                'Large files')
+                    _MOLE_T='Arquivos grandes'
+                    return 0
+                    ;;
+                'Opera cache')
+                    _MOLE_T='Cache do Opera'
+                    return 0
+                    ;;
+                'Orion cache')
+                    _MOLE_T='Cache do Orion'
+                    return 0
+                    ;;
+                'PCSX2 cache')
+                    _MOLE_T='Cache do PCSX2'
+                    return 0
+                    ;;
+                'RPCS3 cache')
+                    _MOLE_T='Cache do RPCS3'
+                    return 0
+                    ;;
+                'Skype cache')
+                    _MOLE_T='Cache do Skype'
+                    return 0
+                    ;;
+                'Slack cache')
+                    _MOLE_T='Cache do Slack'
+                    return 0
+                    ;;
+                'Spark cache')
+                    _MOLE_T='Cache do Spark'
+                    return 0
+                    ;;
+                'Stash cache')
+                    _MOLE_T='Cache do Stash'
+                    return 0
+                    ;;
+                'Status warn')
+                    _MOLE_T='Status de alerta'
+                    return 0
+                    ;;
+                'Steam cache')
+                    _MOLE_T='Cache do Steam'
+                    return 0
+                    ;;
+                'System logs')
+                    _MOLE_T='Logs do sistema'
+                    return 0
+                    ;;
+                'Turbo cache')
+                    _MOLE_T='Cache do Turbo'
+                    return 0
+                    ;;
+                'Unity cache')
+                    _MOLE_T='Cache do Unity'
+                    return 0
+                    ;;
+                'WeCom cache')
+                    _MOLE_T='Cache do WeCom'
+                    return 0
+                    ;;
+                'iQIYI cache')
+                    _MOLE_T='Cache do iQIYI'
+                    return 0
+                    ;;
+                'macOS: %s\n')
+                    _MOLE_T='macOS: %s\n'
+                    return 0
+                    ;;
+                'pyenv cache')
+                    _MOLE_T='Cache do pyenv'
+                    return 0
+                    ;;
+            esac
+            ;;
+        L12)
+            case "$1" in
+                ' · +%d more')
+                    _MOLE_T=' · +%d mais'
+                    return 0
+                    ;;
+                '%s GPU cache')
+                    _MOLE_T='%s cache de GPU'
+                    return 0
+                    ;;
+                'Alfred cache')
+                    _MOLE_T='Cache do Alfred'
+                    return 0
+                    ;;
+                'Any.do cache')
+                    _MOLE_T='Cache do Any.do'
+                    return 0
+                    ;;
+                'CodeBuddy CN')
+                    _MOLE_T='CodeBuddy CN'
+                    return 0
+                    ;;
+                'Downie cache')
+                    _MOLE_T='Cache do Downie'
+                    return 0
+                    ;;
+                'Draw   %.1fW')
+                    _MOLE_T='Uso    %.1fW'
+                    return 0
+                    ;;
+                'ESLint cache')
+                    _MOLE_T='Cache do ESLint'
+                    return 0
+                    ;;
+                'Edge started')
+                    _MOLE_T='Edge iniciado'
+                    return 0
+                    ;;
+                'Eudict cache')
+                    _MOLE_T='Cache do Eudict'
+                    return 0
+                    ;;
+                'Feishu cache')
+                    _MOLE_T='Cache do Feishu'
+                    return 0
+                    ;;
+                'File: %s, %s')
+                    _MOLE_T='Arquivo: %s, %s'
+                    return 0
+                    ;;
+                'Helium cache')
+                    _MOLE_T='Cache do Helium'
+                    return 0
+                    ;;
+                'Kernel: %s\n')
+                    _MOLE_T='Kernel: %s\n'
+                    return 0
+                    ;;
+                'Logseq cache')
+                    _MOLE_T='Cache do Logseq'
+                    return 0
+                    ;;
+                'No match: %s')
+                    _MOLE_T='Nenhum resultado: %s'
+                    return 0
+                    ;;
+                'Notion cache')
+                    _MOLE_T='Cache do Notion'
+                    return 0
+                    ;;
+                'Parcel cache')
+                    _MOLE_T='Cache do Parcel'
+                    return 0
+                    ;;
+                'Poetry cache')
+                    _MOLE_T='Cache do Poetry'
+                    return 0
+                    ;;
+                'Prisma cache')
+                    _MOLE_T='Cache do Prisma'
+                    return 0
+                    ;;
+                'Pytest cache')
+                    _MOLE_T='Cache do Pytest'
+                    return 0
+                    ;;
+                'Safari cache')
+                    _MOLE_T='Cache do Safari'
+                    return 0
+                    ;;
+                'Show version')
+                    _MOLE_T='Mostrar a versão'
+                    return 0
+                    ;;
+                'Sketch cache')
+                    _MOLE_T='Cache do Sketch'
+                    return 0
+                    ;;
+                'Stocks cache')
+                    _MOLE_T='Cache do Bolsa'
+                    return 0
+                    ;;
+                'Time Machine')
+                    _MOLE_T='Time Machine'
+                    return 0
+                    ;;
+                'ToDesk cache')
+                    _MOLE_T='Cache do ToDesk'
+                    return 0
+                    ;;
+                'WeChat cache')
+                    _MOLE_T='Cache do WeChat'
+                    return 0
+                    ;;
+                'Yandex cache')
+                    _MOLE_T='Cache do Yandex'
+                    return 0
+                    ;;
+                'less history')
+                    _MOLE_T='Histórico do less'
+                    return 0
+                    ;;
+            esac
+            ;;
+        L13)
+            case "$1" in
+                '%s Dawn cache')
+                    _MOLE_T='%s cache do Dawn'
+                    return 0
+                    ;;
+                '%s code cache')
+                    _MOLE_T='%s cache de código'
+                    return 0
+                    ;;
+                'Airmail cache')
+                    _MOLE_T='Cache do Airmail'
+                    return 0
+                    ;;
+                'AnyDesk cache')
+                    _MOLE_T='Cache do AnyDesk'
+                    return 0
+                    ;;
+                'App Store app')
+                    _MOLE_T='App da App Store'
+                    return 0
+                    ;;
+                'App leftovers')
+                    _MOLE_T='Restos de apps'
+                    return 0
+                    ;;
+                'Arc GPU cache')
+                    _MOLE_T='Cache de GPU do Arc'
+                    return 0
+                    ;;
+                'Blender cache')
+                    _MOLE_T='Cache do Blender'
+                    return 0
+                    ;;
+                'CPU load high')
+                    _MOLE_T='Carga de CPU alta'
+                    return 0
+                    ;;
+                'ChatGPT cache')
+                    _MOLE_T='Cache do ChatGPT'
+                    return 0
+                    ;;
+                'Collecting...')
+                    _MOLE_T='Coletando...'
+                    return 0
+                    ;;
+                'DBeaver cache')
+                    _MOLE_T='Cache do DBeaver'
+                    return 0
+                    ;;
+                'Dia GPU cache')
+                    _MOLE_T='Cache de GPU do Dia'
+                    return 0
+                    ;;
+                'DingTalk logs')
+                    _MOLE_T='Logs do DingTalk'
+                    return 0
+                    ;;
+                'Discord cache')
+                    _MOLE_T='Cache do Discord'
+                    return 0
+                    ;;
+                'Disk I/O busy')
+                    _MOLE_T='E/S de disco ocupada'
+                    return 0
+                    ;;
+                'Down   %s  %s')
+                    _MOLE_T='Baixa  %s  %s'
+                    return 0
+                    ;;
+                'Expo Go cache')
+                    _MOLE_T='Cache do Expo Go'
+                    return 0
+                    ;;
+                'Ghostty cache')
+                    _MOLE_T='Cache do Ghostty'
+                    return 0
+                    ;;
+                'Grafana cache')
+                    _MOLE_T='Cache do Grafana'
+                    return 0
+                    ;;
+                'Health %s  %s')
+                    _MOLE_T='Saúde  %s  %s'
+                    return 0
+                    ;;
+                'Install: %s\n')
+                    _MOLE_T='Instalação: %s\n'
+                    return 0
+                    ;;
+                'Kept %s: %s\n')
+                    _MOLE_T='Mantido %s: %s\n'
+                    return 0
+                    ;;
+                'Legcord cache')
+                    _MOLE_T='Cache do Legcord'
+                    return 0
+                    ;;
+                'Level  %s  %s')
+                    _MOLE_T='Nível  %s  %s'
+                    return 0
+                    ;;
+                'Live sort: %s')
+                    _MOLE_T='Ordem ao vivo: %s'
+                    return 0
+                    ;;
+                'MiaoYan cache')
+                    _MOLE_T='Cache do MiaoYan'
+                    return 0
+                    ;;
+                'Navicat cache')
+                    _MOLE_T='Cache do Navicat'
+                    return 0
+                    ;;
+                'Opening %s...')
+                    _MOLE_T='Abrindo %s...'
+                    return 0
+                    ;;
+                'Parsecd cache')
+                    _MOLE_T='Cache do Parsecd'
+                    return 0
+                    ;;
+                'Paw API cache')
+                    _MOLE_T='Cache de API do Paw'
+                    return 0
+                    ;;
+                'Postman cache')
+                    _MOLE_T='Cache do Postman'
+                    return 0
+                    ;;
+                'QQ Music logs')
+                    _MOLE_T='Logs do QQ Music'
+                    return 0
+                    ;;
+                'Shell: %s, %s')
+                    _MOLE_T='Shell: %s, %s'
+                    return 0
+                    ;;
+                'Shell: %s\n\n')
+                    _MOLE_T='Shell: %s\n\n'
+                    return 0
+                    ;;
+                'Slim complete')
+                    _MOLE_T='Enxugamento concluído'
+                    return 0
+                    ;;
+                'Stremio cache')
+                    _MOLE_T='Cache do Stremio'
+                    return 0
+                    ;;
+                'System caches')
+                    _MOLE_T='Caches do sistema'
+                    return 0
+                    ;;
+                'Todoist cache')
+                    _MOLE_T='Cache do Todoist'
+                    return 0
+                    ;;
+                'Total  %s  %s')
+                    _MOLE_T='Total  %s  %s'
+                    return 0
+                    ;;
+                'UTM app cache')
+                    _MOLE_T='Cache do app UTM'
+                    return 0
+                    ;;
+                'Update failed')
+                    _MOLE_T='A atualização falhou'
+                    return 0
+                    ;;
+                'Vivaldi cache')
+                    _MOLE_T='Cache do Vivaldi'
+                    return 0
+                    ;;
+                'Webpack cache')
+                    _MOLE_T='Cache do Webpack'
+                    return 0
+                    ;;
+                'Yarn v1 cache')
+                    _MOLE_T='Cache do Yarn v1'
+                    return 0
+                    ;;
+                'macOS: %s, %s')
+                    _MOLE_T='macOS: %s, %s'
+                    return 0
+                    ;;
+                'protected app')
+                    _MOLE_T='app protegido'
+                    return 0
+                    ;;
+                'still running')
+                    _MOLE_T='ainda em execução'
+                    return 0
+                    ;;
+            esac
+            ;;
+        L14)
+            case "$1" in
+                '  |  Total: %s')
+                    _MOLE_T='  |  Total: %s'
+                    return 0
+                    ;;
+                '%s%sQ%s Quit\n')
+                    _MOLE_T='%s%sQ%s Sair\n'
+                    return 0
+                    ;;
+                '%sNo matches\n')
+                    _MOLE_T='%sNenhum resultado\n'
+                    return 0
+                    ;;
+                'Apple ID cache')
+                    _MOLE_T='Cache do Apple ID'
+                    return 0
+                    ;;
+                'Apple TV cache')
+                    _MOLE_T='Cache do Apple TV'
+                    return 0
+                    ;;
+                'Arc Dawn cache')
+                    _MOLE_T='Cache Dawn do Arc'
+                    return 0
+                    ;;
+                'Arc code cache')
+                    _MOLE_T='Cache de código do Arc'
+                    return 0
+                    ;;
+                'Azure CLI logs')
+                    _MOLE_T='Logs do Azure CLI'
+                    return 0
+                    ;;
+                'Bilibili cache')
+                    _MOLE_T='Cache do Bilibili'
+                    return 0
+                    ;;
+                'Checking %s...')
+                    _MOLE_T='Verificando %s...'
+                    return 0
+                    ;;
+                'CircleCI cache')
+                    _MOLE_T='Cache do CircleCI'
+                    return 0
+                    ;;
+                'Cleaning %s...')
+                    _MOLE_T='Limpando %s...'
+                    return 0
+                    ;;
+                'Cloud & Office')
+                    _MOLE_T='Nuvem e Office'
+                    return 0
+                    ;;
+                'Corepack cache')
+                    _MOLE_T='Cache do Corepack'
+                    return 0
+                    ;;
+                'Dia HTTP cache')
+                    _MOLE_T='Cache HTTP do Dia'
+                    return 0
+                    ;;
+                'Dia code cache')
+                    _MOLE_T='Cache de código do Dia'
+                    return 0
+                    ;;
+                'Electron cache')
+                    _MOLE_T='Cache do Electron'
+                    return 0
+                    ;;
+                'Evernote cache')
+                    _MOLE_T='Cache do Evernote'
+                    return 0
+                    ;;
+                'Free space: %s')
+                    _MOLE_T='Espaço livre: %s'
+                    return 0
+                    ;;
+                'Health %s  %6s')
+                    _MOLE_T='Saúde  %s  %6s'
+                    return 0
+                    ;;
+                'Homebrew cache')
+                    _MOLE_T='Cache do Homebrew'
+                    return 0
+                    ;;
+                'Insomnia cache')
+                    _MOLE_T='Cache do Insomnia'
+                    return 0
+                    ;;
+                'Level  %s  %6s')
+                    _MOLE_T='Nível  %s  %6s'
+                    return 0
+                    ;;
+                'MindNode cache')
+                    _MOLE_T='Cache do MindNode'
+                    return 0
+                    ;;
+                'Minecraft logs')
+                    _MOLE_T='Logs do Minecraft'
+                    return 0
+                    ;;
+                'Obsidian cache')
+                    _MOLE_T='Cache do Obsidian'
+                    return 0
+                    ;;
+                'OpenCode cache')
+                    _MOLE_T='Cache do OpenCode'
+                    return 0
+                    ;;
+                'Pacifist cache')
+                    _MOLE_T='Cache do Pacifist'
+                    return 0
+                    ;;
+                'Prettier cache')
+                    _MOLE_T='Cache do Prettier'
+                    return 0
+                    ;;
+                'Proxyman cache')
+                    _MOLE_T='Cache do Proxyman'
+                    return 0
+                    ;;
+                'Purge complete')
+                    _MOLE_T='Purge concluído'
+                    return 0
+                    ;;
+                'QQ Music cache')
+                    _MOLE_T='Cache do QQ Music'
+                    return 0
+                    ;;
+                'Scanning %s...')
+                    _MOLE_T='Verificando %s...'
+                    return 0
+                    ;;
+                'SketchUp cache')
+                    _MOLE_T='Cache do SketchUp'
+                    return 0
+                    ;;
+                'Sunlogin cache')
+                    _MOLE_T='Cache do Sunlogin'
+                    return 0
+                    ;;
+                'Telegram cache')
+                    _MOLE_T='Cache do Telegram'
+                    return 0
+                    ;;
+                'Total  %s / %s')
+                    _MOLE_T='Total  %s / %s'
+                    return 0
+                    ;;
+                'UNINSTALL NAME')
+                    _MOLE_T='NOME PARA DESINSTALAR'
+                    return 0
+                    ;;
+                'WakaTime cache')
+                    _MOLE_T='Cache do WakaTime'
+                    return 0
+                    ;;
+                'WhatsApp cache')
+                    _MOLE_T='Cache do WhatsApp'
+                    return 0
+                    ;;
+                'gem spec cache')
+                    _MOLE_T='Cache de specs do gem'
+                    return 0
+                    ;;
+                'node-gyp cache')
+                    _MOLE_T='Cache do node-gyp'
+                    return 0
+                    ;;
+            esac
+            ;;
+        L15)
+            case "$1" in
+                '  %s(%s free)%s')
+                    _MOLE_T='  %s(%s livres)%s'
+                    return 0
+                    ;;
+                ' (boot failure)')
+                    _MOLE_T=' (falha ao iniciar)'
+                    return 0
+                    ;;
+                '%d selected, %s')
+                    _MOLE_T='%d selecionados, %s'
+                    return 0
+                    ;;
+                '%s WebGPU cache')
+                    _MOLE_T='%s cache do WebGPU'
+                    return 0
+                    ;;
+                'App Store cache')
+                    _MOLE_T='Cache do App Store'
+                    return 0
+                    ;;
+                'Brave GPU cache')
+                    _MOLE_T='Cache de GPU do Brave'
+                    return 0
+                    ;;
+                'Brave app cache')
+                    _MOLE_T='Cache do app Brave'
+                    return 0
+                    ;;
+                'Cinema 4D cache')
+                    _MOLE_T='Cache do Cinema 4D'
+                    return 0
+                    ;;
+                'CleanShot cache')
+                    _MOLE_T='Cache do CleanShot'
+                    return 0
+                    ;;
+                'Developer tools')
+                    _MOLE_T='Ferramentas de desenvolvimento'
+                    return 0
+                    ;;
+                'Disk Free: %s\n')
+                    _MOLE_T='Disco livre: %s\n'
+                    return 0
+                    ;;
+                'EA Origin cache')
+                    _MOLE_T='Cache do EA Origin'
+                    return 0
+                    ;;
+                'External volume')
+                    _MOLE_T='Volume externo'
+                    return 0
+                    ;;
+                'Geod temp files')
+                    _MOLE_T='Arquivos temporários do Geod'
+                    return 0
+                    ;;
+                'Identity caches')
+                    _MOLE_T='Caches de identidade'
+                    return 0
+                    ;;
+                'Installed to %s')
+                    _MOLE_T='Instalado em %s'
+                    return 0
+                    ;;
+                'KSCrash reports')
+                    _MOLE_T='Relatórios do KSCrash'
+                    return 0
+                    ;;
+                'LM Studio cache')
+                    _MOLE_T='Cache do LM Studio'
+                    return 0
+                    ;;
+                'Microsoft Teams')
+                    _MOLE_T='Microsoft Teams'
+                    return 0
+                    ;;
+                'Oh My Zsh cache')
+                    _MOLE_T='Cache do Oh My Zsh'
+                    return 0
+                    ;;
+                'Parallels cache')
+                    _MOLE_T='Cache do Parallels'
+                    return 0
+                    ;;
+                'Preview cleanup')
+                    _MOLE_T='Prévia da limpeza'
+                    return 0
+                    ;;
+                'QuickLook cache')
+                    _MOLE_T='Cache do QuickLook'
+                    return 0
+                    ;;
+                'Rosetta 2 cache')
+                    _MOLE_T='Cache do Rosetta 2'
+                    return 0
+                    ;;
+                'Scan failed: %v')
+                    _MOLE_T='A varredura falhou: %v'
+                    return 0
+                    ;;
+                'Slim incomplete')
+                    _MOLE_T='Enxugamento incompleto'
+                    return 0
+                    ;;
+                'SonarQube cache')
+                    _MOLE_T='Cache do SonarQube'
+                    return 0
+                    ;;
+                'Status critical')
+                    _MOLE_T='Status crítico'
+                    return 0
+                    ;;
+                'Steam app cache')
+                    _MOLE_T='Cache do app Steam'
+                    return 0
+                    ;;
+                'Steam web cache')
+                    _MOLE_T='Cache web do Steam'
+                    return 0
+                    ;;
+                'TablePlus cache')
+                    _MOLE_T='Cache do TablePlus'
+                    return 0
+                    ;;
+                'Terraform cache')
+                    _MOLE_T='Cache do Terraform'
+                    return 0
+                    ;;
+                'User essentials')
+                    _MOLE_T='Essenciais do usuário'
+                    return 0
+                    ;;
+                'Verifying %s...')
+                    _MOLE_T='Verificando %s...'
+                    return 0
+                    ;;
+                'no file actions')
+                    _MOLE_T='nenhuma ação de arquivo'
+                    return 0
+                    ;;
+                'wget HSTS cache')
+                    _MOLE_T='Cache HSTS do wget'
+                    return 0
+                    ;;
+            esac
+            ;;
+        L16)
+            case "$1" in
+                ' (device in use)')
+                    _MOLE_T=' (dispositivo em uso)'
+                    return 0
+                    ;;
+                '# Categories: %s')
+                    _MOLE_T='# Categorias: %s'
+                    return 0
+                    ;;
+                '%s (custom path)')
+                    _MOLE_T='%s (caminho personalizado)'
+                    return 0
+                    ;;
+                '%s browser cache')
+                    _MOLE_T='%s cache do navegador'
+                    return 0
+                    ;;
+                '%sSlimming %s...')
+                    _MOLE_T='%sEnxugando %s...'
+                    return 0
+                    ;;
+                'Apple Mail cache')
+                    _MOLE_T='Cache do Apple Mail'
+                    return 0
+                    ;;
+                'Apps & utilities')
+                    _MOLE_T='Apps e utilitários'
+                    return 0
+                    ;;
+                'Arc shader cache')
+                    _MOLE_T='Cache de shaders do Arc'
+                    return 0
+                    ;;
+                'Battle.net cache')
+                    _MOLE_T='Cache do Battle.net'
+                    return 0
+                    ;;
+                'Brave Dawn cache')
+                    _MOLE_T='Cache Dawn do Brave'
+                    return 0
+                    ;;
+                'Brave code cache')
+                    _MOLE_T='Cache de código do Brave'
+                    return 0
+                    ;;
+                'Cleanup complete')
+                    _MOLE_T='Limpeza concluída'
+                    return 0
+                    ;;
+                'Could not remove')
+                    _MOLE_T='Não foi possível remover'
+                    return 0
+                    ;;
+                'Crashlytics data')
+                    _MOLE_T='Dados do Crashlytics'
+                    return 0
+                    ;;
+                'Epic Games cache')
+                    _MOLE_T='Cache do Epic Games'
+                    return 0
+                    ;;
+                'GOG Galaxy cache')
+                    _MOLE_T='Cache do GOG Galaxy'
+                    return 0
+                    ;;
+                'Helium GPU cache')
+                    _MOLE_T='Cache de GPU do Helium'
+                    return 0
+                    ;;
+                'Helium app cache')
+                    _MOLE_T='Cache do app Helium'
+                    return 0
+                    ;;
+                'Kubernetes cache')
+                    _MOLE_T='Cache do Kubernetes'
+                    return 0
+                    ;;
+                'Kuwo Music cache')
+                    _MOLE_T='Cache do Kuwo Music'
+                    return 0
+                    ;;
+                'No apps selected')
+                    _MOLE_T='Nenhum app selecionado'
+                    return 0
+                    ;;
+                'Previewing %s...')
+                    _MOLE_T='Gerando prévia de %s...'
+                    return 0
+                    ;;
+                'Purge incomplete')
+                    _MOLE_T='Purge incompleto'
+                    return 0
+                    ;;
+                'QQ Browser cache')
+                    _MOLE_T='Cache do QQ Browser'
+                    return 0
+                    ;;
+                'Riot Games cache')
+                    _MOLE_T='Cache do Riot Games'
+                    return 0
+                    ;;
+                'Scanning apps...')
+                    _MOLE_T='Verificando apps...'
+                    return 0
+                    ;;
+                'ScreenFlow cache')
+                    _MOLE_T='Cache do ScreenFlow'
+                    return 0
+                    ;;
+                'Sequel Ace cache')
+                    _MOLE_T='Cache do Sequel Ace'
+                    return 0
+                    ;;
+                'Sequel Pro cache')
+                    _MOLE_T='Cache do Sequel Pro'
+                    return 0
+                    ;;
+                'Sketch app cache')
+                    _MOLE_T='Cache do app Sketch'
+                    return 0
+                    ;;
+                'TeamViewer cache')
+                    _MOLE_T='Cache do TeamViewer'
+                    return 0
+                    ;;
+                'TypeScript cache')
+                    _MOLE_T='Cache do TypeScript'
+                    return 0
+                    ;;
+                'VirtualBox cache')
+                    _MOLE_T='Cache do VirtualBox'
+                    return 0
+                    ;;
+                'WPS Office cache')
+                    _MOLE_T='Cache do WPS Office'
+                    return 0
+                    ;;
+                'Yandex GPU cache')
+                    _MOLE_T='Cache de GPU do Yandex'
+                    return 0
+                    ;;
+                'fstab /etc/fstab')
+                    _MOLE_T='fstab /etc/fstab'
+                    return 0
+                    ;;
+                'is still running')
+                    _MOLE_T='ainda está em execução'
+                    return 0
+                    ;;
+                'macOS curl cache')
+                    _MOLE_T='Cache do curl do macOS'
+                    return 0
+                    ;;
+                'macOS wget cache')
+                    _MOLE_T='Cache do wget do macOS'
+                    return 0
+                    ;;
+                'not owned by you')
+                    _MOLE_T='não pertence a você'
+                    return 0
+                    ;;
+                'pre-commit cache')
+                    _MOLE_T='Cache do pre-commit'
+                    return 0
+                    ;;
+                'sc purge --paths')
+                    _MOLE_T='sc purge --paths'
+                    return 0
+                    ;;
+            esac
+            ;;
+        L17)
+            case "$1" in
+                '  Empty directory')
+                    _MOLE_T='  Pasta vazia'
+                    return 0
+                    ;;
+                '%s %s more failed')
+                    _MOLE_T='%s mais %s falharam'
+                    return 0
+                    ;;
+                '%s, try with sudo')
+                    _MOLE_T='%s, tente com sudo'
+                    return 0
+                    ;;
+                'Android SDK cache')
+                    _MOLE_T='Cache do Android SDK'
+                    return 0
+                    ;;
+                'Apple Music cache')
+                    _MOLE_T='Cache do Apple Music'
+                    return 0
+                    ;;
+                'Apple iWork cache')
+                    _MOLE_T='Cache do Apple iWork'
+                    return 0
+                    ;;
+                'Arc crash reports')
+                    _MOLE_T='Relatórios de falha do Arc'
+                    return 0
+                    ;;
+                'Cleaning %s %d/%d')
+                    _MOLE_T='Limpando %s %d/%d'
+                    return 0
+                    ;;
+                'Cleanup cancelled')
+                    _MOLE_T='Limpeza cancelada'
+                    return 0
+                    ;;
+                'Cursor Agent logs')
+                    _MOLE_T='Logs do Cursor Agent'
+                    return 0
+                    ;;
+                'Disk low, %s free')
+                    _MOLE_T='Disco baixo, %s livres'
+                    return 0
+                    ;;
+                'Downloading %s...')
+                    _MOLE_T='Baixando %s...'
+                    return 0
+                    ;;
+                'Dry run cancelled')
+                    _MOLE_T='Prévia cancelada'
+                    return 0
+                    ;;
+                'Duet Expert cache')
+                    _MOLE_T='Cache do Duet Expert'
+                    return 0
+                    ;;
+                'Expo schema cache')
+                    _MOLE_T='Cache de schemas do Expo'
+                    return 0
+                    ;;
+                'Google Cloud logs')
+                    _MOLE_T='Logs do Google Cloud'
+                    return 0
+                    ;;
+                'Helium Dawn cache')
+                    _MOLE_T='Cache Dawn do Helium'
+                    return 0
+                    ;;
+                'Kugou Music cache')
+                    _MOLE_T='Cache do Kugou Music'
+                    return 0
+                    ;;
+                'Lunar Client logs')
+                    _MOLE_T='Logs do Lunar Client'
+                    return 0
+                    ;;
+                'NetNewsWire cache')
+                    _MOLE_T='Cache do NetNewsWire'
+                    return 0
+                    ;;
+                'No disks detected')
+                    _MOLE_T='Nenhum disco detectado'
+                    return 0
+                    ;;
+                'No items provided')
+                    _MOLE_T='Nenhum item informado'
+                    return 0
+                    ;;
+                'Ora browser cache')
+                    _MOLE_T='Cache do navegador Ora'
+                    return 0
+                    ;;
+                'Preparing scan...')
+                    _MOLE_T='Preparando a varredura...'
+                    return 0
+                    ;;
+                'Project artifacts')
+                    _MOLE_T='Artefatos de projetos'
+                    return 0
+                    ;;
+                'Quark video cache')
+                    _MOLE_T='Cache de vídeos do Quark'
+                    return 0
+                    ;;
+                'Recent items list')
+                    _MOLE_T='Lista de itens recentes'
+                    return 0
+                    ;;
+                'Recent sessions\n')
+                    _MOLE_T='Sessões recentes\n'
+                    return 0
+                    ;;
+                'Scanning files...')
+                    _MOLE_T='Verificando arquivos...'
+                    return 0
+                    ;;
+                'Steam depot cache')
+                    _MOLE_T='Cache de depots do Steam'
+                    return 0
+                    ;;
+                'Thunderbird cache')
+                    _MOLE_T='Cache do Thunderbird'
+                    return 0
+                    ;;
+                'UTM sandbox cache')
+                    _MOLE_T='Cache da sandbox do UTM'
+                    return 0
+                    ;;
+                'Vite global cache')
+                    _MOLE_T='Cache global do Vite'
+                    return 0
+                    ;;
+                'Vivaldi GPU cache')
+                    _MOLE_T='Cache de GPU do Vivaldi'
+                    return 0
+                    ;;
+                'Yandex Dawn cache')
+                    _MOLE_T='Cache Dawn do Yandex'
+                    return 0
+                    ;;
+                'gem package cache')
+                    _MOLE_T='Cache de pacotes do gem'
+                    return 0
+                    ;;
+                'not an app bundle')
+                    _MOLE_T='não é um pacote de app'
+                    return 0
+                    ;;
+                'permission denied')
+                    _MOLE_T='permissão negada'
+                    return 0
+                    ;;
+                'qBittorrent cache')
+                    _MOLE_T='Cache do qBittorrent'
+                    return 0
+                    ;;
+                'removal timed out')
+                    _MOLE_T='a remoção excedeu o tempo'
+                    return 0
+                    ;;
+                'sc history --json')
+                    _MOLE_T='sc history --json'
+                    return 0
+                    ;;
+                'sc slim --dry-run')
+                    _MOLE_T='sc slim --dry-run'
+                    return 0
+                    ;;
+                'sc update --force')
+                    _MOLE_T='sc update --force'
+                    return 0
+                    ;;
+            esac
+            ;;
+        L18)
+            case "$1" in
+                '  %b Detached %s\n')
+                    _MOLE_T='  %b Desmontado %s\n'
+                    return 0
+                    ;;
+                '%%s%sPath:%s %%s\n')
+                    _MOLE_T='%%s%sCaminho:%s %%s\n'
+                    return 0
+                    ;;
+                '%-6s %s · Avail %s')
+                    _MOLE_T='%-6s %s · Disponível %s'
+                    return 0
+                    ;;
+                '%s memory pressure')
+                    _MOLE_T='%s com pressão de memória'
+                    return 0
+                    ;;
+                '%sClean Your Mac%s')
+                    _MOLE_T='%sLimpar Seu Mac%s'
+                    return 0
+                    ;;
+                '%sDefault Paths:%s')
+                    _MOLE_T='%sCaminhos padrão:%s'
+                    return 0
+                    ;;
+                'Apple Python cache')
+                    _MOLE_T='Cache do Python da Apple'
+                    return 0
+                    ;;
+                'Architecture: %s\n')
+                    _MOLE_T='Arquitetura: %s\n'
+                    return 0
+                    ;;
+                'Battery health low')
+                    _MOLE_T='Saúde da bateria baixa'
+                    return 0
+                    ;;
+                'Brave shader cache')
+                    _MOLE_T='Cache de shaders do Brave'
+                    return 0
+                    ;;
+                'Cached view for %s')
+                    _MOLE_T='Visualização em cache de %s'
+                    return 0
+                    ;;
+                'Channel: Nightly\n')
+                    _MOLE_T='Canal: Nightly\n'
+                    return 0
+                    ;;
+                'Cleanup incomplete')
+                    _MOLE_T='Limpeza incompleta'
+                    return 0
+                    ;;
+                'Codex CLI runtimes')
+                    _MOLE_T='Runtimes do Codex CLI'
+                    return 0
+                    ;;
+                'Dry run incomplete')
+                    _MOLE_T='Prévia incompleta'
+                    return 0
+                    ;;
+                'Explore disk usage')
+                    _MOLE_T='Explorar o uso do disco'
+                    return 0
+                    ;;
+                'Free   %s  %5.1f%%')
+                    _MOLE_T='Livre  %s  %5.1f%%'
+                    return 0
+                    ;;
+                'Free space: %s%s\n')
+                    _MOLE_T='Espaço livre: %s%s\n'
+                    return 0
+                    ;;
+                'Free up disk space')
+                    _MOLE_T='Liberar espaço em disco'
+                    return 0
+                    ;;
+                'Installers cleaned')
+                    _MOLE_T='Instaladores limpos'
+                    return 0
+                    ;;
+                'JetBrains IDE logs')
+                    _MOLE_T='Logs das IDEs JetBrains'
+                    return 0
+                    ;;
+                'Klee desktop cache')
+                    _MOLE_T='Cache do Klee desktop'
+                    return 0
+                    ;;
+                'Measuring Trash...')
+                    _MOLE_T='Medindo a Lixeira...'
+                    return 0
+                    ;;
+                'PCSX2 shader cache')
+                    _MOLE_T='Cache de shaders do PCSX2'
+                    return 0
+                    ;;
+                'PHP Composer cache')
+                    _MOLE_T='Cache do PHP Composer'
+                    return 0
+                    ;;
+                'Partially measured')
+                    _MOLE_T='Medido parcialmente'
+                    return 0
+                    ;;
+                'Premiere Pro cache')
+                    _MOLE_T='Cache do Premiere Pro'
+                    return 0
+                    ;;
+                'QQ Music Mac cache')
+                    _MOLE_T='Cache do QQ Music Mac'
+                    return 0
+                    ;;
+                'Ruby Bundler cache')
+                    _MOLE_T='Cache do Ruby Bundler'
+                    return 0
+                    ;;
+                'Scanning caches...')
+                    _MOLE_T='Verificando caches...'
+                    return 0
+                    ;;
+                'Spotlight indexing')
+                    _MOLE_T='Indexação do Spotlight'
+                    return 0
+                    ;;
+                'Steam shader cache')
+                    _MOLE_T='Cache de shaders do Steam'
+                    return 0
+                    ;;
+                'Sublime Text cache')
+                    _MOLE_T='Cache do Sublime Text'
+                    return 0
+                    ;;
+                'Swap   %s  %5.1f%%')
+                    _MOLE_T='Swap   %s  %5.1f%%'
+                    return 0
+                    ;;
+                'Test mode complete')
+                    _MOLE_T='Modo de teste concluído'
+                    return 0
+                    ;;
+                'Transmission cache')
+                    _MOLE_T='Cache do Transmission'
+                    return 0
+                    ;;
+                'Uninstall complete')
+                    _MOLE_T='Desinstalação concluída'
+                    return 0
+                    ;;
+                'Unknown option: %s')
+                    _MOLE_T='Opção desconhecida: %s'
+                    return 0
+                    ;;
+                'Used   %s  %5.1f%%')
+                    _MOLE_T='Usado  %s  %5.1f%%'
+                    return 0
+                    ;;
+                'Visual Studio Code')
+                    _MOLE_T='Visual Studio Code'
+                    return 0
+                    ;;
+                'Vivaldi Dawn cache')
+                    _MOLE_T='Cache Dawn do Vivaldi'
+                    return 0
+                    ;;
+                'Vivaldi code cache')
+                    _MOLE_T='Cache de código do Vivaldi'
+                    return 0
+                    ;;
+                'WeType image cache')
+                    _MOLE_T='Cache de imagens do WeType'
+                    return 0
+                    ;;
+                'What'\''s new in %s\n')
+                    _MOLE_T='Novidades da versão %s\n'
+                    return 0
+                    ;;
+                'Would remove %s %s')
+                    _MOLE_T='Removeria %s %s'
+                    return 0
+                    ;;
+                '\nDeletion audit\n')
+                    _MOLE_T='\nAuditoria de exclusões\n'
+                    return 0
+                    ;;
+                'candidate replaced')
+                    _MOLE_T='candidato substituído'
+                    return 0
+                    ;;
+                'sc clean --dry-run')
+                    _MOLE_T='sc clean --dry-run'
+                    return 0
+                    ;;
+                'sc purge --dry-run')
+                    _MOLE_T='sc purge --dry-run'
+                    return 0
+                    ;;
+            esac
+            ;;
+        L19)
+            case "$1" in
+                '%-6s %s · Avail %s')
+                    _MOLE_T='%-6s %s · Disponível %s'
+                    return 0
+                    ;;
+                '%sConfig File:%s %s')
+                    _MOLE_T='%sArquivo de configuração:%s %s'
+                    return 0
+                    ;;
+                '%sPurge cancelled%s')
+                    _MOLE_T='%sPurge cancelado%s'
+                    return 0
+                    ;;
+                '%sSelected paths:%s')
+                    _MOLE_T='%sCaminhos selecionados:%s'
+                    return 0
+                    ;;
+                'Admin access denied')
+                    _MOLE_T='Acesso de administrador negado'
+                    return 0
+                    ;;
+                'Alibaba Cloud cache')
+                    _MOLE_T='Cache do Alibaba Cloud'
+                    return 0
+                    ;;
+                'Android build cache')
+                    _MOLE_T='Cache de build do Android'
+                    return 0
+                    ;;
+                'Application Support')
+                    _MOLE_T='Application Support'
+                    return 0
+                    ;;
+                'Arc GR shader cache')
+                    _MOLE_T='Cache de shaders GR do Arc'
+                    return 0
+                    ;;
+                'Baidu Netdisk cache')
+                    _MOLE_T='Cache do Baidu Netdisk'
+                    return 0
+                    ;;
+                'Battery cycles high')
+                    _MOLE_T='Muitos ciclos de bateria'
+                    return 0
+                    ;;
+                'Brave crash reports')
+                    _MOLE_T='Relatórios de falha do Brave'
+                    return 0
+                    ;;
+                'BrowserOS GPU cache')
+                    _MOLE_T='Cache de GPU do BrowserOS'
+                    return 0
+                    ;;
+                'Charles Proxy cache')
+                    _MOLE_T='Cache do Charles Proxy'
+                    return 0
+                    ;;
+                'Cleanup interrupted')
+                    _MOLE_T='Limpeza interrompida'
+                    return 0
+                    ;;
+                'Could not remove %s')
+                    _MOLE_T='Não foi possível remover %s'
+                    return 0
+                    ;;
+                'Crash reporter data')
+                    _MOLE_T='Dados do relatório de falhas'
+                    return 0
+                    ;;
+                'Docker BuildX cache')
+                    _MOLE_T='Cache do Docker BuildX'
+                    return 0
+                    ;;
+                'Dry run interrupted')
+                    _MOLE_T='Prévia interrompida'
+                    return 0
+                    ;;
+                'Expo template cache')
+                    _MOLE_T='Cache de templates do Expo'
+                    return 0
+                    ;;
+                'Expo versions cache')
+                    _MOLE_T='Cache de versões do Expo'
+                    return 0
+                    ;;
+                'Final Cut Pro cache')
+                    _MOLE_T='Cache do Final Cut Pro'
+                    return 0
+                    ;;
+                'GitLab Runner cache')
+                    _MOLE_T='Cache do GitLab Runner'
+                    return 0
+                    ;;
+                'Helium shader cache')
+                    _MOLE_T='Cache de shaders do Helium'
+                    return 0
+                    ;;
+                'Icon services cache')
+                    _MOLE_T='Cache dos serviços de ícones'
+                    return 0
+                    ;;
+                'JianyingPro running')
+                    _MOLE_T='JianyingPro em execução'
+                    return 0
+                    ;;
+                'Lima download cache')
+                    _MOLE_T='Cache de downloads do Lima'
+                    return 0
+                    ;;
+                'Maps geo tile cache')
+                    _MOLE_T='Cache de blocos de mapa do Mapas'
+                    return 0
+                    ;;
+                'Memoji picker cache')
+                    _MOLE_T='Cache do seletor de Memoji'
+                    return 0
+                    ;;
+                'Minecraft web cache')
+                    _MOLE_T='Cache web do Minecraft'
+                    return 0
+                    ;;
+                'N/A (Steam-managed)')
+                    _MOLE_T='N/D (gerenciado pelo Steam)'
+                    return 0
+                    ;;
+                'NetEase Music cache')
+                    _MOLE_T='Cache do NetEase Music'
+                    return 0
+                    ;;
+                'No process activity')
+                    _MOLE_T='Nenhuma atividade de processos'
+                    return 0
+                    ;;
+                'Opening %d items...')
+                    _MOLE_T='Abrindo %d itens...'
+                    return 0
+                    ;;
+                'Potential space: %s')
+                    _MOLE_T='Espaço potencial: %s'
+                    return 0
+                    ;;
+                'QQ Music temp files')
+                    _MOLE_T='Arquivos temporários do QQ Music'
+                    return 0
+                    ;;
+                'Redis Insight cache')
+                    _MOLE_T='Cache do Redis Insight'
+                    return 0
+                    ;;
+                'Sudo Access: Active')
+                    _MOLE_T='Acesso sudo: ativo'
+                    return 0
+                    ;;
+                'Tencent Video cache')
+                    _MOLE_T='Cache do Tencent Video'
+                    return 0
+                    ;;
+                'UTM temporary files')
+                    _MOLE_T='Arquivos temporários do UTM'
+                    return 0
+                    ;;
+                'Unknown command: %s')
+                    _MOLE_T='Comando desconhecido: %s'
+                    return 0
+                    ;;
+                'VMware Fusion cache')
+                    _MOLE_T='Cache do VMware Fusion'
+                    return 0
+                    ;;
+                'Vim temporary files')
+                    _MOLE_T='Arquivos temporários do Vim'
+                    return 0
+                    ;;
+                'Yandex shader cache')
+                    _MOLE_T='Cache de shaders do Yandex'
+                    return 0
+                    ;;
+                'Yinxiang Note cache')
+                    _MOLE_T='Cache do Yinxiang Note'
+                    return 0
+                    ;;
+                '\n%sApps to slim:%s')
+                    _MOLE_T='\n%sApps a enxugar:%s'
+                    return 0
+                    ;;
+                'folder not writable')
+                    _MOLE_T='pasta sem permissão de escrita'
+                    return 0
+                    ;;
+                'macOS denied access')
+                    _MOLE_T='o macOS negou acesso'
+                    return 0
+                    ;;
+                'pnpm metadata cache')
+                    _MOLE_T='Cache de metadados do pnpm'
+                    return 0
+                    ;;
+                'sc analyze /Volumes')
+                    _MOLE_T='sc analyze /Volumes'
+                    return 0
+                    ;;
+                'sc remove --dry-run')
+                    _MOLE_T='sc remove --dry-run'
+                    return 0
+                    ;;
+                'sc update --nightly')
+                    _MOLE_T='sc update --nightly'
+                    return 0
+                    ;;
+            esac
+            ;;
+        L20)
+            case "$1" in
+                '  %s%s%s (status %s)')
+                    _MOLE_T='  %s%s%s (status %s)'
+                    return 0
+                    ;;
+                '%s Failed: %s%s%s %s')
+                    _MOLE_T='%s Falhou: %s%s%s %s'
+                    return 0
+                    ;;
+                '%s%s%s Updated to %s')
+                    _MOLE_T='%s%s%s Atualizado para %s'
+                    return 0
+                    ;;
+                '%sAnalyze Disk%s%s\n')
+                    _MOLE_T='%sAnalisar Disco%s%s\n'
+                    return 0
+                    ;;
+                '%sFirst-time setup%s')
+                    _MOLE_T='%sConfiguração inicial%s'
+                    return 0
+                    ;;
+                'Android Studio cache')
+                    _MOLE_T='Cache do Android Studio'
+                    return 0
+                    ;;
+                'Apple Podcasts cache')
+                    _MOLE_T='Cache do Apple Podcasts'
+                    return 0
+                    ;;
+                'Battle.net app cache')
+                    _MOLE_T='Cache do app Battle.net'
+                    return 0
+                    ;;
+                'BrowserOS Dawn cache')
+                    _MOLE_T='Cache Dawn do BrowserOS'
+                    return 0
+                    ;;
+                'BrowserOS HTTP cache')
+                    _MOLE_T='Cache HTTP do BrowserOS'
+                    return 0
+                    ;;
+                'BrowserOS code cache')
+                    _MOLE_T='Cache de código do BrowserOS'
+                    return 0
+                    ;;
+                'Built %s from source')
+                    _MOLE_T='%s compilado a partir do código-fonte'
+                    return 0
+                    ;;
+                'CPAN build artifacts')
+                    _MOLE_T='Artefatos de build do CPAN'
+                    return 0
+                    ;;
+                'CPU temperature high')
+                    _MOLE_T='Temperatura da CPU alta'
+                    return 0
+                    ;;
+                'Calculating sizes...')
+                    _MOLE_T='Calculando tamanhos...'
+                    return 0
+                    ;;
+                'Claude desktop cache')
+                    _MOLE_T='Cache do Claude desktop'
+                    return 0
+                    ;;
+                'Core%-2d %s  %5.1f%%')
+                    _MOLE_T='Núcleo%-2d %s  %5.1f%%'
+                    return 0
+                    ;;
+                'DingTalk holmes logs')
+                    _MOLE_T='Logs holmes do DingTalk'
+                    return 0
+                    ;;
+                'Failed to remove: %s')
+                    _MOLE_T='Falha ao remover: %s'
+                    return 0
+                    ;;
+                'GitHub Actions cache')
+                    _MOLE_T='Cache do GitHub Actions'
+                    return 0
+                    ;;
+                'GitHub Desktop cache')
+                    _MOLE_T='Cache do GitHub Desktop'
+                    return 0
+                    ;;
+                'Installing update...')
+                    _MOLE_T='Instalando a atualização...'
+                    return 0
+                    ;;
+                'Media analysis cache')
+                    _MOLE_T='Cache de análise de mídia'
+                    return 0
+                    ;;
+                'Memory pressure high')
+                    _MOLE_T='Pressão de memória alta'
+                    return 0
+                    ;;
+                'Microsoft Word cache')
+                    _MOLE_T='Cache do Microsoft Word'
+                    return 0
+                    ;;
+                'No apps were slimmed')
+                    _MOLE_T='Nenhum app foi enxugado'
+                    return 0
+                    ;;
+                'Nothing was removed.')
+                    _MOLE_T='Nada foi removido.'
+                    return 0
+                    ;;
+                'Opening in %s%s%s...')
+                    _MOLE_T='Abrindo em %s%s%s...'
+                    return 0
+                    ;;
+                'Photo analysis cache')
+                    _MOLE_T='Cache de análise de fotos'
+                    return 0
+                    ;;
+                'Podcasts image cache')
+                    _MOLE_T='Cache de imagens do Podcasts'
+                    return 0
+                    ;;
+                'Poetry package cache')
+                    _MOLE_T='Cache de pacotes do Poetry'
+                    return 0
+                    ;;
+                'Preparing summary...')
+                    _MOLE_T='Preparando o resumo...'
+                    return 0
+                    ;;
+                'Preview optimization')
+                    _MOLE_T='Prévia da otimização'
+                    return 0
+                    ;;
+                'QQ Browser GPU cache')
+                    _MOLE_T='Cache de GPU do QQ Browser'
+                    return 0
+                    ;;
+                'QuickLook thumbnails')
+                    _MOLE_T='Miniaturas do QuickLook'
+                    return 0
+                    ;;
+                'Rosetta 2 user cache')
+                    _MOLE_T='Cache de usuário do Rosetta 2'
+                    return 0
+                    ;;
+                'Sentry crash reports')
+                    _MOLE_T='Relatórios de falha do Sentry'
+                    return 0
+                    ;;
+                'Stremio server cache')
+                    _MOLE_T='Cache do servidor do Stremio'
+                    return 0
+                    ;;
+                'System crash reports')
+                    _MOLE_T='Relatórios de falha do sistema'
+                    return 0
+                    ;;
+                'The Unarchiver cache')
+                    _MOLE_T='Cache do The Unarchiver'
+                    return 0
+                    ;;
+                'Uninstall incomplete')
+                    _MOLE_T='Desinstalação incompleta'
+                    return 0
+                    ;;
+                'Uninstalling %s%s...')
+                    _MOLE_T='Desinstalando %s%s...'
+                    return 0
+                    ;;
+                'Updating Homebrew...')
+                    _MOLE_T='Atualizando o Homebrew...'
+                    return 0
+                    ;;
+                'Vivaldi shader cache')
+                    _MOLE_T='Cache de shaders do Vivaldi'
+                    return 0
+                    ;;
+                'WebKit network cache')
+                    _MOLE_T='Cache de rede do WebKit'
+                    return 0
+                    ;;
+                'Zsh completion cache')
+                    _MOLE_T='Cache de autocompletar do Zsh'
+                    return 0
+                    ;;
+                'could not be removed')
+                    _MOLE_T='não pôde ser removido'
+                    return 0
+                    ;;
+                'no bundle identifier')
+                    _MOLE_T='sem identificador de pacote'
+                    return 0
+                    ;;
+                'node-gyp build cache')
+                    _MOLE_T='Cache de build do node-gyp'
+                    return 0
+                    ;;
+                'rbenv download cache')
+                    _MOLE_T='Cache de downloads do rbenv'
+                    return 0
+                    ;;
+                'sc clean --whitelist')
+                    _MOLE_T='sc clean --whitelist'
+                    return 0
+                    ;;
+                'signing team changed')
+                    _MOLE_T='equipe de assinatura mudou'
+                    return 0
+                    ;;
+                'size probe timed out')
+                    _MOLE_T='o cálculo de tamanho excedeu o tempo'
+                    return 0
+                    ;;
+                'tnpm cache directory')
+                    _MOLE_T='Pasta de cache do tnpm'
+                    return 0
+                    ;;
+            esac
+            ;;
+        L21)
+            case "$1" in
+                '  %s%s%s %s: %s paths')
+                    _MOLE_T='  %s%s%s %s: %s caminhos'
+                    return 0
+                    ;;
+                '  No matches for %q\n')
+                    _MOLE_T='  Nenhum resultado para %q\n'
+                    return 0
+                    ;;
+                '%s %s, %s/%s in use\n')
+                    _MOLE_T='%s %s, %s/%s em uso\n'
+                    return 0
+                    ;;
+                '%s%s%s User app cache')
+                    _MOLE_T='%s%s%s Cache de apps do usuário'
+                    return 0
+                    ;;
+                '%sNo items selected%s')
+                    _MOLE_T='%sNenhum item selecionado%s'
+                    return 0
+                    ;;
+                '%sRemoving %s (%s)...')
+                    _MOLE_T='%sRemovendo %s (%s)...'
+                    return 0
+                    ;;
+                '%s|%s|optimize_task\n')
+                    _MOLE_T='%s|%s|optimize_task\n'
+                    return 0
+                    ;;
+                'Apple Silicon updates')
+                    _MOLE_T='Atualizações do Apple Silicon'
+                    return 0
+                    ;;
+                'Bob Translation cache')
+                    _MOLE_T='Cache do Bob Translation'
+                    return 0
+                    ;;
+                'Brave GR shader cache')
+                    _MOLE_T='Cache de shaders GR do Brave'
+                    return 0
+                    ;;
+                'CoreSimulator started')
+                    _MOLE_T='CoreSimulator iniciado'
+                    return 0
+                    ;;
+                'DaVinci Resolve cache')
+                    _MOLE_T='Cache do DaVinci Resolve'
+                    return 0
+                    ;;
+                'Dia Dawn WebGPU cache')
+                    _MOLE_T='Cache Dawn WebGPU do Dia'
+                    return 0
+                    ;;
+                'Filter %q, %d matches')
+                    _MOLE_T='Filtro %q, %d resultados'
+                    return 0
+                    ;;
+                'Free space: Unknown\n')
+                    _MOLE_T='Espaço livre: desconhecido\n'
+                    return 0
+                    ;;
+                'Microsoft Excel cache')
+                    _MOLE_T='Cache do Microsoft Excel'
+                    return 0
+                    ;;
+                'Microsoft Teams cache')
+                    _MOLE_T='Cache do Microsoft Teams'
+                    return 0
+                    ;;
+                'Minecraft web cache 2')
+                    _MOLE_T='Cache web 2 do Minecraft'
+                    return 0
+                    ;;
+                'MongoDB Compass cache')
+                    _MOLE_T='Cache do MongoDB Compass'
+                    return 0
+                    ;;
+                'Monitor system health')
+                    _MOLE_T='Monitorar a saúde do sistema'
+                    return 0
+                    ;;
+                'Moving %s to Trash...')
+                    _MOLE_T='Movendo %s para a Lixeira...'
+                    return 0
+                    ;;
+                'Music album art cache')
+                    _MOLE_T='Cache de capas de álbuns do Música'
+                    return 0
+                    ;;
+                'Nightly update failed')
+                    _MOLE_T='A atualização nightly falhou'
+                    return 0
+                    ;;
+                'Obsolete %s extension')
+                    _MOLE_T='Extensão %s obsoleta'
+                    return 0
+                    ;;
+                'Preview app uninstall')
+                    _MOLE_T='Prévia da desinstalação de apps'
+                    return 0
+                    ;;
+                'Preview project purge')
+                    _MOLE_T='Prévia da remoção de artefatos de projetos'
+                    return 0
+                    ;;
+                'QQ Browser Dawn cache')
+                    _MOLE_T='Cache Dawn do QQ Browser'
+                    return 0
+                    ;;
+                'QQ Browser code cache')
+                    _MOLE_T='Cache de código do QQ Browser'
+                    return 0
+                    ;;
+                'Scanning %s, %s/%s...')
+                    _MOLE_T='Verificando %s, %s/%s...'
+                    return 0
+                    ;;
+                'SenPlayer video cache')
+                    _MOLE_T='Cache de vídeos do SenPlayer'
+                    return 0
+                    ;;
+                'Sudo Access: Required')
+                    _MOLE_T='Acesso sudo: necessário'
+                    return 0
+                    ;;
+                'Tencent Meeting cache')
+                    _MOLE_T='Cache do Tencent Meeting'
+                    return 0
+                    ;;
+                'Uninstall aborted: %s')
+                    _MOLE_T='Desinstalação abortada: %s'
+                    return 0
+                    ;;
+                'Vivaldi crash reports')
+                    _MOLE_T='Relatórios de falha do Vivaldi'
+                    return 0
+                    ;;
+                'Wallpaper agent cache')
+                    _MOLE_T='Cache do agente de papel de parede'
+                    return 0
+                    ;;
+                'authentication failed')
+                    _MOLE_T='falha na autenticação'
+                    return 0
+                    ;;
+                'curl or wget required')
+                    _MOLE_T='curl ou wget é necessário'
+                    return 0
+                    ;;
+                'sc optimize --dry-run')
+                    _MOLE_T='sc optimize --dry-run'
+                    return 0
+                    ;;
+            esac
+            ;;
+        L22)
+            case "$1" in
+                '  No large files found')
+                    _MOLE_T='  Nenhum arquivo grande encontrado'
+                    return 0
+                    ;;
+                ' (macOS denied access)')
+                    _MOLE_T=' (o macOS negou acesso)'
+                    return 0
+                    ;;
+                '%s is not in your PATH')
+                    _MOLE_T='%s não está no seu PATH'
+                    return 0
+                    ;;
+                '%s, %s, %s and %s more')
+                    _MOLE_T='%s, %s, %s e mais %s'
+                    return 0
+                    ;;
+                'BrowserOS shader cache')
+                    _MOLE_T='Cache de shaders do BrowserOS'
+                    return 0
+                    ;;
+                'Cleaning power logs...')
+                    _MOLE_T='Limpando os logs de energia...'
+                    return 0
+                    ;;
+                'Container storage temp')
+                    _MOLE_T='Temporários do armazenamento de contêineres'
+                    return 0
+                    ;;
+                'Expo Android APK cache')
+                    _MOLE_T='Cache de APKs Android do Expo'
+                    return 0
+                    ;;
+                'Export cleanup history')
+                    _MOLE_T='Exportar o histórico de limpezas'
+                    return 0
+                    ;;
+                'Helium component cache')
+                    _MOLE_T='Cache de componentes do Helium'
+                    return 0
+                    ;;
+                'Input Source Pro cache')
+                    _MOLE_T='Cache do Input Source Pro'
+                    return 0
+                    ;;
+                'Manage protected items')
+                    _MOLE_T='Gerenciar itens protegidos'
+                    return 0
+                    ;;
+                'Messages sticker cache')
+                    _MOLE_T='Cache de figurinhas do Mensagens'
+                    return 0
+                    ;;
+                'No applications found.')
+                    _MOLE_T='Nenhum aplicativo encontrado.'
+                    return 0
+                    ;;
+                'Podcasts artwork cache')
+                    _MOLE_T='Cache de artes do Podcasts'
+                    return 0
+                    ;;
+                'Podcasts download temp')
+                    _MOLE_T='Temporários de download do Podcasts'
+                    return 0
+                    ;;
+                'Poetry artifacts cache')
+                    _MOLE_T='Cache de artefatos do Poetry'
+                    return 0
+                    ;;
+                'Preparing artifacts...')
+                    _MOLE_T='Preparando artefatos...'
+                    return 0
+                    ;;
+                'Preview Touch ID setup')
+                    _MOLE_T='Prévia da configuração do Touch ID'
+                    return 0
+                    ;;
+                'Pruning Tart caches...')
+                    _MOLE_T='Limpando os caches do Tart...'
+                    return 0
+                    ;;
+                'Remove apps completely')
+                    _MOLE_T='Remover apps por completo'
+                    return 0
+                    ;;
+                'Removing installers...')
+                    _MOLE_T='Removendo instaladores...'
+                    return 0
+                    ;;
+                'Retrying %s from %s...')
+                    _MOLE_T='Tentando novamente %s a partir de %s...'
+                    return 0
+                    ;;
+                'Rustup downloads cache')
+                    _MOLE_T='Cache de downloads do Rustup'
+                    return 0
+                    ;;
+                'Scanning app caches...')
+                    _MOLE_T='Verificando os caches de apps...'
+                    return 0
+                    ;;
+                'Scanning projects · %s')
+                    _MOLE_T='Verificando projetos · %s'
+                    return 0
+                    ;;
+                'Siri suggestions cache')
+                    _MOLE_T='Cache de sugestões da Siri'
+                    return 0
+                    ;;
+                'System diagnostic logs')
+                    _MOLE_T='Logs de diagnóstico do sistema'
+                    return 0
+                    ;;
+                'Yandex GR shader cache')
+                    _MOLE_T='Cache de shaders GR do Yandex'
+                    return 0
+                    ;;
+                'sc installer --dry-run')
+                    _MOLE_T='sc installer --dry-run'
+                    return 0
+                    ;;
+                'sc uninstall --dry-run')
+                    _MOLE_T='sc uninstall --dry-run'
+                    return 0
+                    ;;
+                'verification timed out')
+                    _MOLE_T='a verificação excedeu o tempo'
+                    return 0
+                    ;;
+            esac
+            ;;
+        L23)
+            case "$1" in
+                '# Potential cleanup: %s')
+                    _MOLE_T='# Limpeza potencial: %s'
+                    return 0
+                    ;;
+                '%s Active Whitelist: %s')
+                    _MOLE_T='%s Lista de proteção ativa: %s'
+                    return 0
+                    ;;
+                '%sCurrent Scan Paths:%s')
+                    _MOLE_T='%sCaminhos de varredura atuais:%s'
+                    return 0
+                    ;;
+                'Arc Graphite Dawn cache')
+                    _MOLE_T='Cache Graphite Dawn do Arc'
+                    return 0
+                    ;;
+                'Arc component CRX cache')
+                    _MOLE_T='Cache de componentes CRX do Arc'
+                    return 0
+                    ;;
+                'BrowserOS crash reports')
+                    _MOLE_T='Relatórios de falha do BrowserOS'
+                    return 0
+                    ;;
+                'CFNetworkDownload_*.tmp')
+                    _MOLE_T='CFNetworkDownload_*.tmp'
+                    return 0
+                    ;;
+                'Cannot read symlink: %s')
+                    _MOLE_T='Não foi possível ler o link simbólico: %s'
+                    return 0
+                    ;;
+                'Channel: Nightly (%s)\n')
+                    _MOLE_T='Canal: Nightly (%s)\n'
+                    return 0
+                    ;;
+                'Checking for updates...')
+                    _MOLE_T='Verificando atualizações...'
+                    return 0
+                    ;;
+                'Checking login items...')
+                    _MOLE_T='Verificando os itens de login...'
+                    return 0
+                    ;;
+                'Cleaning system logs...')
+                    _MOLE_T='Limpando os logs do sistema...'
+                    return 0
+                    ;;
+                'CloudShell / AliEntSafe')
+                    _MOLE_T='CloudShell / AliEntSafe'
+                    return 0
+                    ;;
+                'Dia Dawn Graphite cache')
+                    _MOLE_T='Cache Dawn Graphite do Dia'
+                    return 0
+                    ;;
+                'Dia Graphite Dawn cache')
+                    _MOLE_T='Cache Graphite Dawn do Dia'
+                    return 0
+                    ;;
+                'Dia component CRX cache')
+                    _MOLE_T='Cache de componentes CRX do Dia'
+                    return 0
+                    ;;
+                'Failed to create backup')
+                    _MOLE_T='Falha ao criar backup'
+                    return 0
+                    ;;
+                'Failed to install files')
+                    _MOLE_T='Falha ao instalar os arquivos'
+                    return 0
+                    ;;
+                'Gatekeeper check failed')
+                    _MOLE_T='A verificação do Gatekeeper falhou'
+                    return 0
+                    ;;
+                'GoogleUpdater CRX cache')
+                    _MOLE_T='Cache CRX do GoogleUpdater'
+                    return 0
+                    ;;
+                'GoogleUpdater old files')
+                    _MOLE_T='Arquivos antigos do GoogleUpdater'
+                    return 0
+                    ;;
+                'Helium extensions cache')
+                    _MOLE_T='Cache de extensões do Helium'
+                    return 0
+                    ;;
+                'Homebrew upgrade failed')
+                    _MOLE_T='A atualização pelo Homebrew falhou'
+                    return 0
+                    ;;
+                'Jenkins workspace cache')
+                    _MOLE_T='Cache de workspace do Jenkins'
+                    return 0
+                    ;;
+                'Leaked browser profiles')
+                    _MOLE_T='Perfis de navegador esquecidos'
+                    return 0
+                    ;;
+                'Lunar Client game cache')
+                    _MOLE_T='Cache de jogo do Lunar Client'
+                    return 0
+                    ;;
+                'Manage protected caches')
+                    _MOLE_T='Gerenciar caches protegidos'
+                    return 0
+                    ;;
+                'Microsoft Outlook cache')
+                    _MOLE_T='Cache do Microsoft Outlook'
+                    return 0
+                    ;;
+                'Minecraft crash reports')
+                    _MOLE_T='Relatórios de falha do Minecraft'
+                    return 0
+                    ;;
+                'Moved %d items to Trash')
+                    _MOLE_T='%d itens movidos para a Lixeira'
+                    return 0
+                    ;;
+                'Podcasts streamed media')
+                    _MOLE_T='Mídia transmitida do Podcasts'
+                    return 0
+                    ;;
+                'QQ Browser shader cache')
+                    _MOLE_T='Cache de shaders do QQ Browser'
+                    return 0
+                    ;;
+                'Review cleanup activity')
+                    _MOLE_T='Revisar a atividade de limpeza'
+                    return 0
+                    ;;
+                'Scanning %s..., %d left')
+                    _MOLE_T='Verificando %s..., faltam %d'
+                    return 0
+                    ;;
+                'Scanning items... %s/%s')
+                    _MOLE_T='Verificando itens... %s/%s'
+                    return 0
+                    ;;
+                'Scanning large files...')
+                    _MOLE_T='Procurando arquivos grandes...'
+                    return 0
+                    ;;
+                'Scanning projects · %s')
+                    _MOLE_T='Verificando projetos · %s'
+                    return 0
+                    ;;
+                'Showing %s in Finder...')
+                    _MOLE_T='Mostrando %s no Finder...'
+                    return 0
+                    ;;
+                'Third-party system logs')
+                    _MOLE_T='Logs de sistema de terceiros'
+                    return 0
+                    ;;
+                'Unexpected argument: %s')
+                    _MOLE_T='Argumento inesperado: %s'
+                    return 0
+                    ;;
+                'Vagrant temporary files')
+                    _MOLE_T='Arquivos temporários do Vagrant'
+                    return 0
+                    ;;
+                'Vivaldi GR shader cache')
+                    _MOLE_T='Cache de shaders GR do Vivaldi'
+                    return 0
+                    ;;
+                'Youdao Dictionary cache')
+                    _MOLE_T='Cache do Youdao Dictionary'
+                    return 0
+                    ;;
+                'filesystem is read-only')
+                    _MOLE_T='o sistema de arquivos é somente leitura'
+                    return 0
+                    ;;
+                'macOS Help system cache')
+                    _MOLE_T='Cache do sistema de Ajuda do macOS'
+                    return 0
+                    ;;
+                'master /etc/auto_master')
+                    _MOLE_T='master /etc/auto_master'
+                    return 0
+                    ;;
+                'process state unknown\n')
+                    _MOLE_T='process state unknown\n'
+                    return 0
+                    ;;
+                'sc completion --dry-run')
+                    _MOLE_T='sc completion --dry-run'
+                    return 0
+                    ;;
+                'sc optimize --whitelist')
+                    _MOLE_T='sc optimize --whitelist'
+                    return 0
+                    ;;
+            esac
+            ;;
+        L24)
+            case "$1" in
+                '  %s%s%s Nothing to tidy')
+                    _MOLE_T='  %s%s%s Nada para organizar'
+                    return 0
+                    ;;
+                ' · last successful check')
+                    _MOLE_T=' · última verificação bem-sucedida'
+                    return 0
+                    ;;
+                '%s%s Touch ID disabled%s')
+                    _MOLE_T='%s%s Touch ID desativado%s'
+                    return 0
+                    ;;
+                '%s%s%s Selected %s apps:')
+                    _MOLE_T='%s%s%s %s apps selecionados:'
+                    return 0
+                    ;;
+                '%s%s%s Updated to %s, %s')
+                    _MOLE_T='%s%s%s Atualizado para %s, %s'
+                    return 0
+                    ;;
+                '%sAnalyze Disk%s  %s%s%s')
+                    _MOLE_T='%sAnalisar Disco%s  %s%s%s'
+                    return 0
+                    ;;
+                '%sFiles to be removed:%s')
+                    _MOLE_T='%sArquivos a remover:%s'
+                    return 0
+                    ;;
+                'Address Book photo cache')
+                    _MOLE_T='Cache de fotos dos Contatos'
+                    return 0
+                    ;;
+                'Arc extensions CRX cache')
+                    _MOLE_T='Cache de extensões CRX do Arc'
+                    return 0
+                    ;;
+                'Associated app not found')
+                    _MOLE_T='App associado não encontrado'
+                    return 0
+                    ;;
+                'CoreDevice service cache')
+                    _MOLE_T='Cache do serviço CoreDevice'
+                    return 0
+                    ;;
+                'Cursor Agent worker logs')
+                    _MOLE_T='Logs dos workers do Cursor Agent'
+                    return 0
+                    ;;
+                'Dia extensions CRX cache')
+                    _MOLE_T='Cache de extensões CRX do Dia'
+                    return 0
+                    ;;
+                'DingTalk iDingTalk cache')
+                    _MOLE_T='Cache iDingTalk do DingTalk'
+                    return 0
+                    ;;
+                'Kept (app may be active)')
+                    _MOLE_T='Mantido (o app pode estar ativo)'
+                    return 0
+                    ;;
+                'Memory exception reports')
+                    _MOLE_T='Relatórios de exceção de memória'
+                    return 0
+                    ;;
+                'QQ Browser crash reports')
+                    _MOLE_T='Relatórios de falha do QQ Browser'
+                    return 0
+                    ;;
+                'QQ Music container cache')
+                    _MOLE_T='Cache do contêiner do QQ Music'
+                    return 0
+                    ;;
+                'QQ Music streaming cache')
+                    _MOLE_T='Cache de streaming do QQ Music'
+                    return 0
+                    ;;
+                'Recent items preferences')
+                    _MOLE_T='Preferências de itens recentes'
+                    return 0
+                    ;;
+                'Saved application states')
+                    _MOLE_T='Estados salvos de aplicativos'
+                    return 0
+                    ;;
+                'Scanning applications...')
+                    _MOLE_T='Verificando aplicativos...'
+                    return 0
+                    ;;
+                'Update package leftovers')
+                    _MOLE_T='Restos de pacotes de atualização'
+                    return 0
+                    ;;
+                'Update to latest version')
+                    _MOLE_T='Atualizar para a última versão'
+                    return 0
+                    ;;
+                'Upgrading Space-Clean...')
+                    _MOLE_T='Atualizando o Space-Clean...'
+                    return 0
+                    ;;
+                'Usage: sc slim [OPTIONS]')
+                    _MOLE_T='Uso: sc slim [OPÇÕES]'
+                    return 0
+                    ;;
+                'WeType dict update cache')
+                    _MOLE_T='Cache de atualização do dicionário do WeType'
+                    return 0
+                    ;;
+                'Your Mac is cleaner now!')
+                    _MOLE_T='Seu Mac está mais limpo agora!'
+                    return 0
+                    ;;
+                'failed to remove symlink')
+                    _MOLE_T='falha ao remover o link simbólico'
+                    return 0
+                    ;;
+            esac
+            ;;
+        L25)
+            case "$1" in
+                '  %s%s Would remove: %s%s')
+                    _MOLE_T='  %s%s Removeria: %s%s'
+                    return 0
+                    ;;
+                '  %s%s%s %s · would clean')
+                    _MOLE_T='  %s%s%s %s · seria limpo'
+                    return 0
+                    ;;
+                '  %s%s%s GitHub CLI cache')
+                    _MOLE_T='  %s%s%s Cache do GitHub CLI'
+                    return 0
+                    ;;
+                '  %s%s%s Nothing to clean')
+                    _MOLE_T='  %s%s%s Nada para limpar'
+                    return 0
+                    ;;
+                ' · last successful check')
+                    _MOLE_T=' · última verificação bem-sucedida'
+                    return 0
+                    ;;
+                '%-6s %s  %s used, %s free')
+                    _MOLE_T='%-6s %s  %s usados, %s livres'
+                    return 0
+                    ;;
+                '%d. %s  %s  |  Last: %s\n')
+                    _MOLE_T='%d. %s  %s  |  Última: %s\n'
+                    return 0
+                    ;;
+                '%s%s%s Matched %s app(s):')
+                    _MOLE_T='%s%s%s %s app(s) encontrado(s):'
+                    return 0
+                    ;;
+                '%s%s%s Unknown action: %s')
+                    _MOLE_T='%s%s%s Ação desconhecida: %s'
+                    return 0
+                    ;;
+                '%sClean External Volume%s')
+                    _MOLE_T='%sLimpar Volume Externo%s'
+                    return 0
+                    ;;
+                '%sPerformance diagnosis%s')
+                    _MOLE_T='%sDiagnóstico de desempenho%s'
+                    return 0
+                    ;;
+                'Brave Graphite Dawn cache')
+                    _MOLE_T='Cache Graphite Dawn do Brave'
+                    return 0
+                    ;;
+                'Brave component CRX cache')
+                    _MOLE_T='Cache de componentes CRX do Brave'
+                    return 0
+                    ;;
+                'BrowserOS GR shader cache')
+                    _MOLE_T='Cache de shaders GR do BrowserOS'
+                    return 0
+                    ;;
+                'BrowserOS component cache')
+                    _MOLE_T='Cache de componentes do BrowserOS'
+                    return 0
+                    ;;
+                'Cannot read your %s: %s\n')
+                    _MOLE_T='Não foi possível ler seu %s: %s\n'
+                    return 0
+                    ;;
+                'Cleaning system caches...')
+                    _MOLE_T='Limpando os caches do sistema...'
+                    return 0
+                    ;;
+                'Collecting system info...')
+                    _MOLE_T='Coletando informações do sistema...'
+                    return 0
+                    ;;
+                'DaVinci Resolve CacheClip')
+                    _MOLE_T='CacheClip do DaVinci Resolve'
+                    return 0
+                    ;;
+                'Device backups & firmware')
+                    _MOLE_T='Backups e firmware de dispositivos'
+                    return 0
+                    ;;
+                'Estimated space freed: %s')
+                    _MOLE_T='Espaço liberado estimado: %s'
+                    return 0
+                    ;;
+                'Expo native modules cache')
+                    _MOLE_T='Cache de módulos nativos do Expo'
+                    return 0
+                    ;;
+                'Failed to enable Touch ID')
+                    _MOLE_T='Falha ao ativar o Touch ID'
+                    return 0
+                    ;;
+                'Installed local %s binary')
+                    _MOLE_T='Binário local %s instalado'
+                    return 0
+                    ;;
+                'Lunar Client offline logs')
+                    _MOLE_T='Logs offline do Lunar Client'
+                    return 0
+                    ;;
+                'Media analysis temp files')
+                    _MOLE_T='Arquivos temporários de análise de mídia'
+                    return 0
+                    ;;
+                'Microsoft Word temp files')
+                    _MOLE_T='Arquivos temporários do Microsoft Word'
+                    return 0
+                    ;;
+                'Missing app/helper target')
+                    _MOLE_T='Alvo de app/helper ausente'
+                    return 0
+                    ;;
+                'Missing value for --limit')
+                    _MOLE_T='Valor ausente para --limit'
+                    return 0
+                    ;;
+                'Preview installer cleanup')
+                    _MOLE_T='Prévia da limpeza de instaladores'
+                    return 0
+                    ;;
+                'Review the warnings above')
+                    _MOLE_T='Revise os avisos acima'
+                    return 0
+                    ;;
+                'Scanning Gradle caches...')
+                    _MOLE_T='Verificando os caches do Gradle...'
+                    return 0
+                    ;;
+                'Select Artifacts to Purge')
+                    _MOLE_T='Selecione os Artefatos a Remover'
+                    return 0
+                    ;;
+                'Stale wallpaper downloads')
+                    _MOLE_T='Downloads antigos de papéis de parede'
+                    return 0
+                    ;;
+                'Unknown purge outcome: %s')
+                    _MOLE_T='Resultado de purge desconhecido: %s'
+                    return 0
+                    ;;
+                'Unknown remove option: %s')
+                    _MOLE_T='Opção de remoção desconhecida: %s'
+                    return 0
+                    ;;
+                'Unknown update option: %s')
+                    _MOLE_T='Opção de atualização desconhecida: %s'
+                    return 0
+                    ;;
+                'Update failed, wget error')
+                    _MOLE_T='A atualização falhou, erro do wget'
+                    return 0
+                    ;;
+                'Usage: sc clean [OPTIONS]')
+                    _MOLE_T='Uso: sc clean [OPÇÕES]'
+                    return 0
+                    ;;
+                'Warp Sentry crash reports')
+                    _MOLE_T='Relatórios de falha do Sentry no Warp'
+                    return 0
+                    ;;
+                '\n%sPersonal data kept:%s')
+                    _MOLE_T='\n%sDados pessoais mantidos:%s'
+                    return 0
+                    ;;
+                'cursor-agent-worker-*.log')
+                    _MOLE_T='cursor-agent-worker-*.log'
+                    return 0
+                    ;;
+                'error encoding JSON: %v\n')
+                    _MOLE_T='erro ao gerar JSON: %v\n'
+                    return 0
+                    ;;
+                'incomplete helper install')
+                    _MOLE_T='instalação do helper incompleta'
+                    return 0
+                    ;;
+                'macOS denied Trash access')
+                    _MOLE_T='o macOS negou acesso à Lixeira'
+                    return 0
+                    ;;
+                'set to open using Rosetta')
+                    _MOLE_T='configurado para abrir com o Rosetta'
+                    return 0
+                    ;;
+            esac
+            ;;
+        L26)
+            case "$1" in
+                '  %-10s %s, %s items, %s\n')
+                    _MOLE_T='  %-10s %s, %s itens, %s\n'
+                    return 0
+                    ;;
+                '  %b Failed to detach %s\n')
+                    _MOLE_T='  %b Falha ao desmontar %s\n'
+                    return 0
+                    ;;
+                '  %s%s%s %s · stopped (%s)')
+                    _MOLE_T='  %s%s%s %s · interrompido (%s)'
+                    return 0
+                    ;;
+                '  %s%s%s %s · would clean')
+                    _MOLE_T='  %s%s%s %s · seria limpo'
+                    return 0
+                    ;;
+                '  %s%s%s %s%s, not found%s')
+                    _MOLE_T='  %s%s%s %s%s, não encontrado%s'
+                    return 0
+                    ;;
+                '%s%s%s %s | Free space: %s')
+                    _MOLE_T='%s%s%s %s | Espaço livre: %s'
+                    return 0
+                    ;;
+                '%s%sNo items available%s\n')
+                    _MOLE_T='%s%sNenhum item disponível%s\n'
+                    return 0
+                    ;;
+                '%sCleaning files for %s...')
+                    _MOLE_T='%sLimpando arquivos de %s...'
+                    return 0
+                    ;;
+                'AliLang security component')
+                    _MOLE_T='Componente de segurança AliLang'
+                    return 0
+                    ;;
+                'Apple Media Services cache')
+                    _MOLE_T='Cache do Apple Media Services'
+                    return 0
+                    ;;
+                'Apple Silicon code missing')
+                    _MOLE_T='Código Apple Silicon ausente'
+                    return 0
+                    ;;
+                'Building %s from source...')
+                    _MOLE_T='Compilando %s a partir do código-fonte...'
+                    return 0
+                    ;;
+                'Check if disk needs repair')
+                    _MOLE_T='Verifique se o disco precisa de reparo'
+                    return 0
+                    ;;
+                'Checking backup volumes...')
+                    _MOLE_T='Verificando os volumes de backup...'
+                    return 0
+                    ;;
+                'Checking bun cache path...')
+                    _MOLE_T='Verificando o caminho do cache do bun...'
+                    return 0
+                    ;;
+                'Checking npm cache path...')
+                    _MOLE_T='Verificando o caminho do cache do npm...'
+                    return 0
+                    ;;
+                'Checking project caches...')
+                    _MOLE_T='Verificando os caches de projetos...'
+                    return 0
+                    ;;
+                'Checking system folders...')
+                    _MOLE_T='Verificando as pastas do sistema...'
+                    return 0
+                    ;;
+                'Configure scan directories')
+                    _MOLE_T='Configurar as pastas de varredura'
+                    return 0
+                    ;;
+                'Detailed file list: %s%s%s')
+                    _MOLE_T='Lista detalhada de arquivos: %s%s%s'
+                    return 0
+                    ;;
+                'Detecting installations...')
+                    _MOLE_T='Detectando instalações...'
+                    return 0
+                    ;;
+                'Failed to disable Touch ID')
+                    _MOLE_T='Falha ao desativar o Touch ID'
+                    return 0
+                    ;;
+                'Failed to remove %s%s%s %s')
+                    _MOLE_T='Falha ao remover %s%s%s %s'
+                    return 0
+                    ;;
+                'Failed to remove, sudo: %s')
+                    _MOLE_T='Falha ao remover, sudo: %s'
+                    return 0
+                    ;;
+                'Microsoft Excel temp files')
+                    _MOLE_T='Arquivos temporários do Microsoft Excel'
+                    return 0
+                    ;;
+                'Microsoft PowerPoint cache')
+                    _MOLE_T='Cache do Microsoft PowerPoint'
+                    return 0
+                    ;;
+                'Missing value for --config')
+                    _MOLE_T='Valor ausente para --config'
+                    return 0
+                    ;;
+                'Missing value for --prefix')
+                    _MOLE_T='Valor ausente para --prefix'
+                    return 0
+                    ;;
+                'No additional space freed.')
+                    _MOLE_T='Nenhum espaço adicional liberado.'
+                    return 0
+                    ;;
+                'No artifacts were removed.')
+                    _MOLE_T='Nenhum artefato foi removido.'
+                    return 0
+                    ;;
+                'No installers were removed')
+                    _MOLE_T='Nenhum instalador foi removido'
+                    return 0
+                    ;;
+                'Optimization pass complete')
+                    _MOLE_T='Otimização concluída'
+                    return 0
+                    ;;
+                'Preview Intel code removal')
+                    _MOLE_T='Prévia da remoção do código Intel'
+                    return 0
+                    ;;
+                'QQ Browser GR shader cache')
+                    _MOLE_T='Cache de shaders GR do QQ Browser'
+                    return 0
+                    ;;
+                'QQ Browser component cache')
+                    _MOLE_T='Cache de componentes do QQ Browser'
+                    return 0
+                    ;;
+                'SMART failing, back up now')
+                    _MOLE_T='SMART falhando, faça backup agora'
+                    return 0
+                    ;;
+                'Scanning backup volumes...')
+                    _MOLE_T='Verificando volumes de backup...'
+                    return 0
+                    ;;
+                'Scanning for installers...')
+                    _MOLE_T='Procurando instaladores...'
+                    return 0
+                    ;;
+                'Scanning installed apps...')
+                    _MOLE_T='Verificando os apps instalados...'
+                    return 0
+                    ;;
+                'Scanning sandboxed apps...')
+                    _MOLE_T='Verificando apps em sandbox...'
+                    return 0
+                    ;;
+                'Setup shell tab completion')
+                    _MOLE_T='Configurar o autocompletar do shell'
+                    return 0
+                    ;;
+                'Spacedrive thumbnail cache')
+                    _MOLE_T='Cache de miniaturas do Spacedrive'
+                    return 0
+                    ;;
+                'Tencent Video native cache')
+                    _MOLE_T='Cache nativo do Tencent Video'
+                    return 0
+                    ;;
+                'Uninstall dry run complete')
+                    _MOLE_T='Prévia da desinstalação concluída'
+                    return 0
+                    ;;
+                'Usage: sc status [OPTIONS]')
+                    _MOLE_T='Uso: sc status [OPÇÕES]'
+                    return 0
+                    ;;
+                '\n%sFiles to be removed:%s')
+                    _MOLE_T='\n%sArquivos a remover:%s'
+                    return 0
+                    ;;
+                '\n%sPersonal data kept%s%s')
+                    _MOLE_T='\n%sDados pessoais mantidos%s%s'
+                    return 0
+                    ;;
+            esac
+            ;;
+        L27)
+            case "$1" in
+                '             %s, ended %s\n')
+                    _MOLE_T='             %s, terminou %s\n'
+                    return 0
+                    ;;
+                '  %s%s%s %s · stopped (%s)')
+                    _MOLE_T='  %s%s%s %s · interrompido (%s)'
+                    return 0
+                    ;;
+                '%s%s%s Admin access granted')
+                    _MOLE_T='%s%s%s Acesso de administrador concedido'
+                    return 0
+                    ;;
+                '%sPurge Project Artifacts%s')
+                    _MOLE_T='%sRemover Artefatos de Projetos%s'
+                    return 0
+                    ;;
+                'BrowserOS Dawn WebGPU cache')
+                    _MOLE_T='Cache Dawn WebGPU do BrowserOS'
+                    return 0
+                    ;;
+                'Checking local snapshots...')
+                    _MOLE_T='Verificando os snapshots locais...'
+                    return 0
+                    ;;
+                'Checking pnpm store path...')
+                    _MOLE_T='Verificando o caminho do store do pnpm...'
+                    return 0
+                    ;;
+                'Checking recent activity...')
+                    _MOLE_T='Verificando a atividade recente...'
+                    return 0
+                    ;;
+                'Cleaning Finder metadata...')
+                    _MOLE_T='Limpando os metadados do Finder...'
+                    return 0
+                    ;;
+                'Configure Touch ID for sudo')
+                    _MOLE_T='Configurar o Touch ID para sudo'
+                    return 0
+                    ;;
+                'Failed to install %s binary')
+                    _MOLE_T='Falha ao instalar o binário %s'
+                    return 0
+                    ;;
+                'Failed to move to Trash: %v')
+                    _MOLE_T='Falha ao mover para a Lixeira: %v'
+                    return 0
+                    ;;
+                'JianyingPro generated cache')
+                    _MOLE_T='Cache gerado do JianyingPro'
+                    return 0
+                    ;;
+                'Lunar Client launcher cache')
+                    _MOLE_T='Cache do launcher do Lunar Client'
+                    return 0
+                    ;;
+                'Missing path for --external')
+                    _MOLE_T='Caminho ausente para --external'
+                    return 0
+                    ;;
+                'Moving %d items to Trash...')
+                    _MOLE_T='Movendo %d itens para a Lixeira...'
+                    return 0
+                    ;;
+                'Moving to Trash... %s items')
+                    _MOLE_T='Movendo para a Lixeira... %s itens'
+                    return 0
+                    ;;
+                'PHP Composer cache (legacy)')
+                    _MOLE_T='Cache do PHP Composer (antigo)'
+                    return 0
+                    ;;
+                'Please update via Homebrew:')
+                    _MOLE_T='Atualize via Homebrew:'
+                    return 0
+                    ;;
+                'Preview Space-Clean removal')
+                    _MOLE_T='Prévia da remoção do Space-Clean'
+                    return 0
+                    ;;
+                'Redis Desktop Manager cache')
+                    _MOLE_T='Cache do Redis Desktop Manager'
+                    return 0
+                    ;;
+                'Refresh caches and services')
+                    _MOLE_T='Atualizar caches e serviços'
+                    return 0
+                    ;;
+                'Scanning external volume...')
+                    _MOLE_T='Verificando o volume externo...'
+                    return 0
+                    ;;
+                'Searching project caches...')
+                    _MOLE_T='Procurando caches de projetos...'
+                    return 0
+                    ;;
+                'Swift package manager cache')
+                    _MOLE_T='Cache do Swift Package Manager'
+                    return 0
+                    ;;
+                'Tencent Video old installer')
+                    _MOLE_T='Instalador antigo do Tencent Video'
+                    return 0
+                    ;;
+                'Unknown optimize option: %s')
+                    _MOLE_T='Opção de otimização desconhecida: %s'
+                    return 0
+                    ;;
+                'Usage: sc history [OPTIONS]')
+                    _MOLE_T='Uso: sc history [OPÇÕES]'
+                    return 0
+                    ;;
+                'Usage: sc touchid [COMMAND]')
+                    _MOLE_T='Uso: sc touchid [COMANDO]'
+                    return 0
+                    ;;
+                'Vivaldi Graphite Dawn cache')
+                    _MOLE_T='Cache Graphite Dawn do Vivaldi'
+                    return 0
+                    ;;
+                'code signature check failed')
+                    _MOLE_T='falha na verificação da assinatura de código'
+                    return 0
+                    ;;
+                'sc touchid enable --dry-run')
+                    _MOLE_T='sc touchid enable --dry-run'
+                    return 0
+                    ;;
+            esac
+            ;;
+        L28)
+            case "$1" in
+                '  %s%s%s %s%s · %s%s %sdry%s')
+                    _MOLE_T='  %s%s%s %s%s · %s%s %sprévia%s'
+                    return 0
+                    ;;
+                '  %s%s%s Trash · emptied, %s')
+                    _MOLE_T='  %s%s%s Lixeira · esvaziada, %s'
+                    return 0
+                    ;;
+                '%d. %-*s  %*s  |  Last: %s\n')
+                    _MOLE_T='%d. %-*s  %*s  |  Última: %s\n'
+                    return 0
+                    ;;
+                '%s%s%s Configuration updated')
+                    _MOLE_T='%s%s%s Configuração atualizada'
+                    return 0
+                    ;;
+                '%s%s%s Protected items found')
+                    _MOLE_T='%s%s%s Itens protegidos encontrados'
+                    return 0
+                    ;;
+                'Analyze external drives only')
+                    _MOLE_T='Analisar apenas unidades externas'
+                    return 0
+                    ;;
+                'Applied %s%s%s optimizations')
+                    _MOLE_T='%s%s%s otimizações aplicadas'
+                    return 0
+                    ;;
+                'Checking Xcode simulators...')
+                    _MOLE_T='Verificando os simuladores do Xcode...'
+                    return 0
+                    ;;
+                'Cleaning GitHub CLI cache...')
+                    _MOLE_T='Limpando o cache do GitHub CLI...'
+                    return 0
+                    ;;
+                'Directory does not exist: %s')
+                    _MOLE_T='A pasta não existe: %s'
+                    return 0
+                    ;;
+                'Expo iOS simulator app cache')
+                    _MOLE_T='Cache de apps do simulador iOS do Expo'
+                    return 0
+                    ;;
+                'Failed to create directories')
+                    _MOLE_T='Falha ao criar as pastas'
+                    return 0
+                    ;;
+                'Installer cleanup incomplete')
+                    _MOLE_T='Limpeza de instaladores incompleta'
+                    return 0
+                    ;;
+                'Installing nightly update...')
+                    _MOLE_T='Instalando a atualização nightly...'
+                    return 0
+                    ;;
+                'Invalid cleanup deadline: %s')
+                    _MOLE_T='Prazo de limpeza inválido: %s'
+                    return 0
+                    ;;
+                'Invalid pinned source commit')
+                    _MOLE_T='Commit de origem fixado inválido'
+                    return 0
+                    ;;
+                'Invalid version response: %s')
+                    _MOLE_T='Resposta de versão inválida: %s'
+                    return 0
+                    ;;
+                'Missing external volume path')
+                    _MOLE_T='Caminho do volume externo ausente'
+                    return 0
+                    ;;
+                'Remove old project artifacts')
+                    _MOLE_T='Remover artefatos antigos de projetos'
+                    return 0
+                    ;;
+                'Removed Fish completions: %s')
+                    _MOLE_T='Autocompletar do Fish removido: %s'
+                    return 0
+                    ;;
+                'Run brew uninstall --cask %s')
+                    _MOLE_T='Execute brew uninstall --cask %s'
+                    return 0
+                    ;;
+                'Scanning Group Containers...')
+                    _MOLE_T='Verificando Group Containers...'
+                    return 0
+                    ;;
+                'Show detailed operation logs')
+                    _MOLE_T='Mostrar logs detalhados das operações'
+                    return 0
+                    ;;
+                'Skipped in this preview · %s')
+                    _MOLE_T='Ignorado nesta prévia · %s'
+                    return 0
+                    ;;
+                'Tencent Video document cache')
+                    _MOLE_T='Cache de documentos do Tencent Video'
+                    return 0
+                    ;;
+                'Unknown uninstall option: %s')
+                    _MOLE_T='Opção de desinstalação desconhecida: %s'
+                    return 0
+                    ;;
+                'Usage: sc optimize [OPTIONS]')
+                    _MOLE_T='Uso: sc optimize [OPÇÕES]'
+                    return 0
+                    ;;
+                'Usage: sc remove [--dry-run]')
+                    _MOLE_T='Uso: sc remove [--dry-run]'
+                    return 0
+                    ;;
+                'Wallpaper aerials temp files')
+                    _MOLE_T='Arquivos temporários das imagens aéreas de papel de parede'
+                    return 0
+                    ;;
+                'Would free approximately: %s')
+                    _MOLE_T='Liberaria aproximadamente: %s'
+                    return 0
+                    ;;
+                'Xcode or build tools started')
+                    _MOLE_T='Xcode ou ferramentas de build iniciados'
+                    return 0
+                    ;;
+                'protected by macOS (SIP/MDM)')
+                    _MOLE_T='protegido pelo macOS (SIP/MDM)'
+                    return 0
+                    ;;
+                'status: collect failed: %v\n')
+                    _MOLE_T='status: falha na coleta: %v\n'
+                    return 0
+                    ;;
+            esac
+            ;;
+        L29)
+            case "$1" in
+                '  %s Space-Clean via Homebrew')
+                    _MOLE_T='  %s Space-Clean via Homebrew'
+                    return 0
+                    ;;
+                '  %s%s%s %s%s · %s%s %sdry%s')
+                    _MOLE_T='  %s%s%s %s%s · %s%s %sprévia%s'
+                    return 0
+                    ;;
+                '  %s%s%s Cleaned %s, about %s')
+                    _MOLE_T='  %s%s%s %s limpos, cerca de %s'
+                    return 0
+                    ;;
+                '  %s%s%s Tart caches · pruned')
+                    _MOLE_T='  %s%s%s Caches do Tart · limpos'
+                    return 0
+                    ;;
+                '  %s%s%s Trash · emptied, %s')
+                    _MOLE_T='  %s%s%s Lixeira · esvaziada, %s'
+                    return 0
+                    ;;
+                '  %sbrew upgrade spaceclean%s')
+                    _MOLE_T='  %sbrew upgrade spaceclean%s'
+                    return 0
+                    ;;
+                '  No operation history yet.\n')
+                    _MOLE_T='  Nenhum histórico de operações ainda.\n'
+                    return 0
+                    ;;
+                '%s%s%s Missing dependency: bc')
+                    _MOLE_T='%s%s%s Dependência ausente: bc'
+                    return 0
+                    ;;
+                '%sPurge Paths Configuration%s')
+                    _MOLE_T='%sConfiguração dos caminhos de purge%s'
+                    return 0
+                    ;;
+                '%sUsage:%s sc purge [options]')
+                    _MOLE_T='%sUso:%s sc purge [opções]'
+                    return 0
+                    ;;
+                'Apple Configurator temp files')
+                    _MOLE_T='Arquivos temporários do Apple Configurator'
+                    return 0
+                    ;;
+                'BrowserOS Dawn Graphite cache')
+                    _MOLE_T='Cache Dawn Graphite do BrowserOS'
+                    return 0
+                    ;;
+                'Checking Xcode DerivedData...')
+                    _MOLE_T='Verificando o Xcode DerivedData...'
+                    return 0
+                    ;;
+                'Cloning Space-Clean source...')
+                    _MOLE_T='Clonando o código-fonte do Space-Clean...'
+                    return 0
+                    ;;
+                'Downloading latest version...')
+                    _MOLE_T='Baixando a versão mais recente...'
+                    return 0
+                    ;;
+                'Failed to verify installation')
+                    _MOLE_T='Falha ao verificar a instalação'
+                    return 0
+                    ;;
+                'Failed to write to sudo_local')
+                    _MOLE_T='Falha ao gravar no sudo_local'
+                    return 0
+                    ;;
+                'Invalid value for --limit: %s')
+                    _MOLE_T='Valor inválido para --limit: %s'
+                    return 0
+                    ;;
+                'Microsoft Word container logs')
+                    _MOLE_T='Logs do contêiner do Microsoft Word'
+                    return 0
+                    ;;
+                'Optimize task was not started')
+                    _MOLE_T='A tarefa de otimização não foi iniciada'
+                    return 0
+                    ;;
+                'Pruning Docker build cache...')
+                    _MOLE_T='Limpando o cache de build do Docker...'
+                    return 0
+                    ;;
+                'Repairing disk permissions...')
+                    _MOLE_T='Reparando as permissões do disco...'
+                    return 0
+                    ;;
+                'Resize to 30 columns, 13 rows')
+                    _MOLE_T='Redimensione para 30 colunas, 13 linhas'
+                    return 0
+                    ;;
+                'Scanning project artifacts...')
+                    _MOLE_T='Procurando artefatos de projetos...'
+                    return 0
+                    ;;
+                'Select a location to explore:')
+                    _MOLE_T='Selecione um local para explorar:'
+                    return 0
+                    ;;
+                'Showing %d items in Finder...')
+                    _MOLE_T='Mostrando %d itens no Finder...'
+                    return 0
+                    ;;
+                'Skipped in this preview · %s')
+                    _MOLE_T='Ignorado nesta prévia · %s'
+                    return 0
+                    ;;
+                'Space-Clean Debug Session, %s')
+                    _MOLE_T='Sessão de depuração do Space-Clean, %s'
+                    return 0
+                    ;;
+                'Update failed, curl error: %s')
+                    _MOLE_T='A atualização falhou, erro do curl: %s'
+                    return 0
+                    ;;
+                'Usage: sc installer [OPTIONS]')
+                    _MOLE_T='Uso: sc installer [OPÇÕES]'
+                    return 0
+                    ;;
+                'Wondershare installer payload')
+                    _MOLE_T='Pacote do instalador da Wondershare'
+                    return 0
+                    ;;
+                '\n%s apps, %s of Intel code\n')
+                    _MOLE_T='\n%s apps, %s de código Intel\n'
+                    return 0
+                    ;;
+                '\n%sSpace-Clean History%s\n\n')
+                    _MOLE_T='\n%sHistórico do Space-Clean%s\n\n'
+                    return 0
+                    ;;
+                'parent directory not writable')
+                    _MOLE_T='a pasta pai não tem permissão de escrita'
+                    return 0
+                    ;;
+                'running-apps lsappinfo: %ss\n')
+                    _MOLE_T='running-apps lsappinfo: %ss\n'
+                    return 0
+                    ;;
+                'running-apps osascript: %ss\n')
+                    _MOLE_T='running-apps osascript: %ss\n'
+                    return 0
+                    ;;
+            esac
+            ;;
+        L30)
+            case "$1" in
+                '  %s%s%s %s%s · %s%s files, %s')
+                    _MOLE_T='  %s%s%s %s%s · %s%s arquivos, %s'
+                    return 0
+                    ;;
+                '  %s%s%s Gatekeeper status: %s')
+                    _MOLE_T='  %s%s%s Status do Gatekeeper: %s'
+                    return 0
+                    ;;
+                '  %s%s%s Homebrew cleanup · %s')
+                    _MOLE_T='  %s%s%s Limpeza do Homebrew · %s'
+                    return 0
+                    ;;
+                '  %s%s%s Tart caches · pruned')
+                    _MOLE_T='  %s%s%s Caches do Tart · limpos'
+                    return 0
+                    ;;
+                '  %s%s%s sqlite3 not available')
+                    _MOLE_T='  %s%s%s sqlite3 não disponível'
+                    return 0
+                    ;;
+                ' (CoreSimulator service issue)')
+                    _MOLE_T=' (problema no serviço CoreSimulator)'
+                    return 0
+                    ;;
+                '%s%s%s Could not initialize %s')
+                    _MOLE_T='%s%s%s Não foi possível inicializar %s'
+                    return 0
+                    ;;
+                'BrowserOS GPU persistent cache')
+                    _MOLE_T='Cache persistente de GPU do BrowserOS'
+                    return 0
+                    ;;
+                'Cannot select %s, size unknown')
+                    _MOLE_T='Não foi possível selecionar %s, tamanho desconhecido'
+                    return 0
+                    ;;
+                'Checking simulator runtimes...')
+                    _MOLE_T='Verificando os runtimes de simuladores...'
+                    return 0
+                    ;;
+                'Failed to build %s from source')
+                    _MOLE_T='Falha ao compilar %s a partir do código-fonte'
+                    return 0
+                    ;;
+                'Failed to modify configuration')
+                    _MOLE_T='Falha ao alterar a configuração'
+                    return 0
+                    ;;
+                'Lunar Client offline file logs')
+                    _MOLE_T='Logs de arquivos offline do Lunar Client'
+                    return 0
+                    ;;
+                'Messages preview sticker cache')
+                    _MOLE_T='Cache de prévias de figurinhas do Mensagens'
+                    return 0
+                    ;;
+                'Microsoft Excel container logs')
+                    _MOLE_T='Logs do contêiner do Microsoft Excel'
+                    return 0
+                    ;;
+                'Microsoft Word container cache')
+                    _MOLE_T='Cache do contêiner do Microsoft Word'
+                    return 0
+                    ;;
+                'Optimize task catalog is empty')
+                    _MOLE_T='O catálogo de tarefas de otimização está vazio'
+                    return 0
+                    ;;
+                'Preview shell completion edits')
+                    _MOLE_T='Prévia das alterações do autocompletar do shell'
+                    return 0
+                    ;;
+                'Remove Space-Clean from system')
+                    _MOLE_T='Remover o Space-Clean do sistema'
+                    return 0
+                    ;;
+                'Switching to stable channel...')
+                    _MOLE_T='Mudando para o canal estável...'
+                    return 0
+                    ;;
+                'Touch ID enabled, try: sudo ls')
+                    _MOLE_T='Touch ID ativado, teste com: sudo ls'
+                    return 0
+                    ;;
+                '\n%sPersonal data to remove:%s')
+                    _MOLE_T='\n%sDados pessoais a remover:%s'
+                    return 0
+                    ;;
+                'dry-run path validation failed')
+                    _MOLE_T='falha na validação do caminho na prévia'
+                    return 0
+                    ;;
+                'xcrun simctl runtime delete %q')
+                    _MOLE_T='xcrun simctl runtime delete %q'
+                    return 0
+                    ;;
+            esac
+            ;;
+        L31)
+            case "$1" in
+                '  %s%s%s %s%s · %s%s files, %s')
+                    _MOLE_T='  %s%s%s %s%s · %s%s arquivos, %s'
+                    return 0
+                    ;;
+                '  %s%s%s Failed on %s databases')
+                    _MOLE_T='  %s%s%s Falha em %s bancos de dados'
+                    return 0
+                    ;;
+                '  %s%s%s Homebrew cleanup · %s')
+                    _MOLE_T='  %s%s%s Limpeza do Homebrew · %s'
+                    return 0
+                    ;;
+                '  %s%s%s Orphaned services · %s')
+                    _MOLE_T='  %s%s%s Serviços órfãos · %s'
+                    return 0
+                    ;;
+                ' · no retained process activity')
+                    _MOLE_T=' · nenhuma atividade de processo registrada'
+                    return 0
+                    ;;
+                '%sCancelled, no changes saved%s')
+                    _MOLE_T='%sCancelado, nenhuma alteração salva%s'
+                    return 0
+                    ;;
+                '%sNo artifacts found to purge%s')
+                    _MOLE_T='%sNenhum artefato encontrado para remover%s'
+                    return 0
+                    ;;
+                'Analyze      Explore disk usage')
+                    _MOLE_T='Analisar     Explorar o uso do disco'
+                    return 0
+                    ;;
+                'Apple Media Services temp files')
+                    _MOLE_T='Arquivos temporários do Apple Media Services'
+                    return 0
+                    ;;
+                'Checking Time Machine status...')
+                    _MOLE_T='Verificando o status do Time Machine...'
+                    return 0
+                    ;;
+                'Clean        Free up disk space')
+                    _MOLE_T='Limpar       Liberar espaço em disco'
+                    return 0
+                    ;;
+                'Downloading repair installer...')
+                    _MOLE_T='Baixando o instalador de reparo...'
+                    return 0
+                    ;;
+                'Find and remove installer files')
+                    _MOLE_T='Encontrar e remover arquivos de instalação'
+                    return 0
+                    ;;
+                'Homebrew uninstallation failed:')
+                    _MOLE_T='A desinstalação pelo Homebrew falhou:'
+                    return 0
+                    ;;
+                'Invalid optimize task count: %s')
+                    _MOLE_T='Contagem de tarefa de otimização inválida: %s'
+                    return 0
+                    ;;
+                'Kept (protected by Space-Clean)')
+                    _MOLE_T='Mantido (protegido pelo Space-Clean)'
+                    return 0
+                    ;;
+                'Microsoft Excel container cache')
+                    _MOLE_T='Cache do contêiner do Microsoft Excel'
+                    return 0
+                    ;;
+                'No matching applications found.')
+                    _MOLE_T='Nenhum aplicativo correspondente encontrado.'
+                    return 0
+                    ;;
+                'Running in non-interactive mode')
+                    _MOLE_T='Executando no modo não interativo'
+                    return 0
+                    ;;
+                'Scanning Application Support...')
+                    _MOLE_T='Verificando Application Support...'
+                    return 0
+                    ;;
+                'Scanning orphaned containers...')
+                    _MOLE_T='Procurando contêineres órfãos...'
+                    return 0
+                    ;;
+                'Touch ID migrated to sudo_local')
+                    _MOLE_T='Touch ID migrado para o sudo_local'
+                    return 0
+                    ;;
+                'Unknown option for sc clean: %s')
+                    _MOLE_T='Opção desconhecida para sc clean: %s'
+                    return 0
+                    ;;
+                '\n%sPersonal data to remove%s%s')
+                    _MOLE_T='\n%sDados pessoais a remover%s%s'
+                    return 0
+                    ;;
+            esac
+            ;;
+        L32)
+            case "$1" in
+                '  %s %s (kept for manual review)')
+                    _MOLE_T='  %s %s (mantido para revisão manual)'
+                    return 0
+                    ;;
+                '  %s%s Would move to Trash: %s%s')
+                    _MOLE_T='  %s%s Moveria para a Lixeira: %s%s'
+                    return 0
+                    ;;
+                '  %s%s%s Orphaned services · %s')
+                    _MOLE_T='  %s%s%s Serviços órfãos · %s'
+                    return 0
+                    ;;
+                '  %s%s%s Trash · would empty, %s')
+                    _MOLE_T='  %s%s%s Lixeira · seria esvaziada, %s'
+                    return 0
+                    ;;
+                ' · no retained process activity')
+                    _MOLE_T=' · nenhuma atividade de processo registrada'
+                    return 0
+                    ;;
+                '%s Try again with: %ssc update%s')
+                    _MOLE_T='%s Tente novamente com: %ssc update%s'
+                    return 0
+                    ;;
+                '%sChecking application list...%s')
+                    _MOLE_T='%sVerificando a lista de aplicativos...%s'
+                    return 0
+                    ;;
+                'Applied %s%s%s optimizations, %s')
+                    _MOLE_T='%s%s%s otimizações aplicadas, %s'
+                    return 0
+                    ;;
+                'Cleaning old Mail attachments...')
+                    _MOLE_T='Limpando anexos antigos do Mail...'
+                    return 0
+                    ;;
+                'Cleaning system crash reports...')
+                    _MOLE_T='Limpando os relatórios de falha do sistema...'
+                    return 0
+                    ;;
+                'Downloading nightly installer...')
+                    _MOLE_T='Baixando o instalador nightly...'
+                    return 0
+                    ;;
+                'Installation verification failed')
+                    _MOLE_T='A verificação da instalação falhou'
+                    return 0
+                    ;;
+                'Invalid optimize task action: %s')
+                    _MOLE_T='Ação de tarefa de otimização inválida: %s'
+                    return 0
+                    ;;
+                'Program target is not executable')
+                    _MOLE_T='O programa alvo não é executável'
+                    return 0
+                    ;;
+                'Rebuildable system caches, %s %s')
+                    _MOLE_T='Caches de sistema recriáveis, %s %s'
+                    return 0
+                    ;;
+                'Removed shell completion from %s')
+                    _MOLE_T='Autocompletar do shell removido de %s'
+                    return 0
+                    ;;
+                'Run '\''sc clean --help'\'' for usage.')
+                    _MOLE_T='Execute '\''sc clean --help'\'' para ver o uso.'
+                    return 0
+                    ;;
+                'Sudo Access: Skipped (test mode)')
+                    _MOLE_T='Acesso sudo: ignorado (modo de teste)'
+                    return 0
+                    ;;
+                'Would apply %s%s%s optimizations')
+                    _MOLE_T='Aplicaria %s%s%s otimizações'
+                    return 0
+                    ;;
+                'Xcode or build tooling running\n')
+                    _MOLE_T='Xcode ou ferramentas de build em execução\n'
+                    return 0
+                    ;;
+                'remove failed, check permissions')
+                    _MOLE_T='a remoção falhou, verifique as permissões'
+                    return 0
+                    ;;
+            esac
+            ;;
+        L33)
+            case "$1" in
+                '  %s%s%s %s Service Worker%s · %s')
+                    _MOLE_T='  %s%s%s %s Service Worker%s · %s'
+                    return 0
+                    ;;
+                '  %s%s%s %s · skipped (whitelist)')
+                    _MOLE_T='  %s%s%s %s · ignorado (lista de proteção)'
+                    return 0
+                    ;;
+                '  %s%s%s %s · stopped (timed out)')
+                    _MOLE_T='  %s%s%s %s · interrompido (tempo esgotado)'
+                    return 0
+                    ;;
+                '  %s%s%s Homebrew · would cleanup')
+                    _MOLE_T='  %s%s%s Homebrew · seria limpo'
+                    return 0
+                    ;;
+                '  %s%s%s Trash · would empty, %s')
+                    _MOLE_T='  %s%s%s Lixeira · seria esvaziada, %s'
+                    return 0
+                    ;;
+                '  %s%s%s Would clean %s, about %s')
+                    _MOLE_T='  %s%s%s Limparia %s, cerca de %s'
+                    return 0
+                    ;;
+                '  %s%s%s mise cache · would clean')
+                    _MOLE_T='  %s%s%s Cache do mise · seria limpo'
+                    return 0
+                    ;;
+                '%s%s Target files: %s and/or %s%s')
+                    _MOLE_T='%s%s Arquivos alvo: %s e/ou %s%s'
+                    return 0
+                    ;;
+                '%s%s%%s%s  %s%%d/%%d selected%s\n')
+                    _MOLE_T='%s%s%%s%s  %s%%d/%%d selecionados%s\n'
+                    return 0
+                    ;;
+                '%s%s%s Could not inspect %s; kept')
+                    _MOLE_T='%s%s%s Não foi possível inspecionar %s; mantido'
+                    return 0
+                    ;;
+                '%s%s%s Debug log not writable: %s')
+                    _MOLE_T='%s%s%s Log de depuração sem permissão de escrita: %s'
+                    return 0
+                    ;;
+                '%sCleaning system files for %s...')
+                    _MOLE_T='%sLimpando arquivos de sistema de %s...'
+                    return 0
+                    ;;
+                'Apple Silicon media service cache')
+                    _MOLE_T='Cache do serviço de mídia do Apple Silicon'
+                    return 0
+                    ;;
+                'Cannot inspect your %s path: %s\n')
+                    _MOLE_T='Não foi possível inspecionar seu caminho %s: %s\n'
+                    return 0
+                    ;;
+                'Failed to decode file list for %s')
+                    _MOLE_T='Falha ao decodificar a lista de arquivos de %s'
+                    return 0
+                    ;;
+                'Invalid optimize task outcome: %s')
+                    _MOLE_T='Resultado de tarefa de otimização inválido: %s'
+                    return 0
+                    ;;
+                'Invalid system health data format')
+                    _MOLE_T='Formato de dados de saúde do sistema inválido'
+                    return 0
+                    ;;
+                'JetBrains Toolbox old IDE version')
+                    _MOLE_T='Versão antiga de IDE do JetBrains Toolbox'
+                    return 0
+                    ;;
+                'Messages preview attachment cache')
+                    _MOLE_T='Cache de prévias de anexos do Mensagens'
+                    return 0
+                    ;;
+                'No applications were uninstalled.')
+                    _MOLE_T='Nenhum aplicativo foi desinstalado.'
+                    return 0
+                    ;;
+                'Optimize task was not started: %s')
+                    _MOLE_T='A tarefa de otimização não foi iniciada: %s'
+                    return 0
+                    ;;
+                'Scanning macOS installer files...')
+                    _MOLE_T='Procurando instaladores do macOS...'
+                    return 0
+                    ;;
+                'This Mac may not support Touch ID')
+                    _MOLE_T='Este Mac pode não suportar Touch ID'
+                    return 0
+                    ;;
+                'Unknown option for sc history: %s')
+                    _MOLE_T='Opção desconhecida para sc history: %s'
+                    return 0
+                    ;;
+            esac
+            ;;
+        L34)
+            case "$1" in
+                '  %s%s%s %s Service Worker%s · %s')
+                    _MOLE_T='  %s%s%s %s Service Worker%s · %s'
+                    return 0
+                    ;;
+                '  %s%s%s %s · skipped (whitelist)')
+                    _MOLE_T='  %s%s%s %s · ignorado (lista de proteção)'
+                    return 0
+                    ;;
+                '  %s%s%s %s · stopped (timed out)')
+                    _MOLE_T='  %s%s%s %s · interrompido (tempo esgotado)'
+                    return 0
+                    ;;
+                '  %s%s%s Homebrew · would cleanup')
+                    _MOLE_T='  %s%s%s Homebrew · seria limpo'
+                    return 0
+                    ;;
+                '  %s%s%s Timed out on %s databases')
+                    _MOLE_T='  %s%s%s Tempo esgotado em %s bancos de dados'
+                    return 0
+                    ;;
+                '  %s%s%s Would remove override: %s')
+                    _MOLE_T='  %s%s%s Removeria a substituição: %s'
+                    return 0
+                    ;;
+                '  %s%s%s mise cache · would clean')
+                    _MOLE_T='  %s%s%s Cache do mise · seria limpo'
+                    return 0
+                    ;;
+                '  %s-%s %s%s, not in your config%s')
+                    _MOLE_T='  %s-%s %s%s, não está na sua configuração%s'
+                    return 0
+                    ;;
+                '  No deletion audit entries yet.\n')
+                    _MOLE_T='  Nenhum registro de exclusão ainda.\n'
+                    return 0
+                    ;;
+                '%s%s Touch ID is already enabled%s')
+                    _MOLE_T='%s%s O Touch ID já está ativado%s'
+                    return 0
+                    ;;
+                '%s%s%s No installer files to clean')
+                    _MOLE_T='%s%s%s Nenhum arquivo de instalador para limpar'
+                    return 0
+                    ;;
+                '%sDebug session log saved to:%s %s')
+                    _MOLE_T='%sLog da sessão de depuração salvo em:%s %s'
+                    return 0
+                    ;;
+                'Admin required for system apps: %s')
+                    _MOLE_T='Acesso de administrador necessário para apps do sistema: %s'
+                    return 0
+                    ;;
+                'Apple Intelligence extension cache')
+                    _MOLE_T='Cache de extensões do Apple Intelligence'
+                    return 0
+                    ;;
+                'Checking unavailable simulators...')
+                    _MOLE_T='Verificando simuladores indisponíveis...'
+                    return 0
+                    ;;
+                'Cleaning system diagnostic logs...')
+                    _MOLE_T='Limpando os logs de diagnóstico do sistema...'
+                    return 0
+                    ;;
+                'Codex Desktop stale update staging')
+                    _MOLE_T='Preparação de atualização antiga do Codex Desktop'
+                    return 0
+                    ;;
+                'Dry run complete - no changes made')
+                    _MOLE_T='Prévia concluída - nenhuma alteração feita'
+                    return 0
+                    ;;
+                'Duplicate optimize task action: %s')
+                    _MOLE_T='Ação de tarefa de otimização duplicada: %s'
+                    return 0
+                    ;;
+                'Fetching Space-Clean source, %s...')
+                    _MOLE_T='Obtendo o código-fonte do Space-Clean, %s...'
+                    return 0
+                    ;;
+                'Load   %.2f / %.2f / %.2f, %dP+%dE')
+                    _MOLE_T='Carga  %.2f / %.2f / %.2f, %dP+%dE'
+                    return 0
+                    ;;
+                'No applications found to uninstall')
+                    _MOLE_T='Nenhum aplicativo encontrado para desinstalar'
+                    return 0
+                    ;;
+                'Parent directory %s does not exist')
+                    _MOLE_T='A pasta pai %s não existe'
+                    return 0
+                    ;;
+                'Path validation failed: empty path')
+                    _MOLE_T='Falha na validação do caminho: caminho vazio'
+                    return 0
+                    ;;
+                'Run '\''sc history --help'\'' for usage.')
+                    _MOLE_T='Execute '\''sc history --help'\'' para ver o uso.'
+                    return 0
+                    ;;
+                'Scanning orphaned app resources...')
+                    _MOLE_T='Procurando recursos de apps órfãos...'
+                    return 0
+                    ;;
+                'Status       Monitor system health')
+                    _MOLE_T='Status       Monitorar a saúde do sistema'
+                    return 0
+                    ;;
+                'Update %s available, run sc update')
+                    _MOLE_T='Atualização %s disponível, execute sc update'
+                    return 0
+                    ;;
+                'Usage: sc analyze [OPTIONS] [PATH]')
+                    _MOLE_T='Uso: sc analyze [OPÇÕES] [CAMINHO]'
+                    return 0
+                    ;;
+                'Verified %s · sha256 + attestation')
+                    _MOLE_T='%s verificado · sha256 + atestado'
+                    return 0
+                    ;;
+                '\rPreparing %d applications...    ')
+                    _MOLE_T='\rPreparando %d aplicativos...'
+                    return 0
+                    ;;
+                'selected app changed after preview')
+                    _MOLE_T='o app selecionado mudou após a prévia'
+                    return 0
+                    ;;
+            esac
+            ;;
+        L35)
+            case "$1" in
+                '  %s%s%s Detached %s mounted images')
+                    _MOLE_T='  %s%s%s %s imagens montadas desmontadas'
+                    return 0
+                    ;;
+                '  %s%s%s Tart caches · prune failed')
+                    _MOLE_T='  %s%s%s Caches do Tart · a limpeza falhou'
+                    return 0
+                    ;;
+                '  %s%s%s Virtual machine holding %s')
+                    _MOLE_T='  %s%s%s Máquina virtual ocupando %s'
+                    return 0
+                    ;;
+                '  %s%s%s Virtual machine using %s%s')
+                    _MOLE_T='  %s%s%s Máquina virtual usando %s%s'
+                    return 0
+                    ;;
+                '%s is owned by neither root nor you')
+                    _MOLE_T='%s não pertence ao root nem a você'
+                    return 0
+                    ;;
+                '%s%s Cleanup legacy configuration%s')
+                    _MOLE_T='%s%s Configuração antiga limpa%s'
+                    return 0
+                    ;;
+                '%s%s%s %s%s, Touch ID or password%s')
+                    _MOLE_T='%s%s%s %s%s, Touch ID ou senha%s'
+                    return 0
+                    ;;
+                '%s%s%s Touch ID is enabled for sudo')
+                    _MOLE_T='%s%s%s O Touch ID está ativado para sudo'
+                    return 0
+                    ;;
+                '%sInstall with: %sbrew install bc%s')
+                    _MOLE_T='%sInstale com: %sbrew install bc%s'
+                    return 0
+                    ;;
+                '%sSelect a location to explore:%s  ')
+                    _MOLE_T='%sSelecione um local para explorar:%s'
+                    return 0
+                    ;;
+                'Cleaning third-party system logs...')
+                    _MOLE_T='Limpando os logs de sistema de terceiros...'
+                    return 0
+                    ;;
+                'Duplicate optimize task handler: %s')
+                    _MOLE_T='Rotina de tarefa de otimização duplicada: %s'
+                    return 0
+                    ;;
+                'Edge version installed on %s branch')
+                    _MOLE_T='Versão do Edge instalada no canal %s'
+                    return 0
+                    ;;
+                'Failed to point %s/spaceclean at %s')
+                    _MOLE_T='Falha ao apontar %s/spaceclean para %s'
+                    return 0
+                    ;;
+                'Load   %.2f / %.2f / %.2f, %d cores')
+                    _MOLE_T='Carga  %.2f / %.2f / %.2f, %d núcleos'
+                    return 0
+                    ;;
+                'No applications found to uninstall.')
+                    _MOLE_T='Nenhum aplicativo encontrado para desinstalar.'
+                    return 0
+                    ;;
+                'Refusing to sudo remove symlink: %s')
+                    _MOLE_T='Recusando remover link simbólico com sudo: %s'
+                    return 0
+                    ;;
+                'Removing Xcode DerivedData, 0/%s...')
+                    _MOLE_T='Removendo o Xcode DerivedData, 0/%s...'
+                    return 0
+                    ;;
+                'Scanning %d directories..., %d left')
+                    _MOLE_T='Verificando %d pastas..., faltam %d'
+                    return 0
+                    ;;
+                'Swift package manager library cache')
+                    _MOLE_T='Cache de bibliotecas do Swift Package Manager'
+                    return 0
+                    ;;
+                'Uninstall    Remove apps completely')
+                    _MOLE_T='Desinstalar  Remover apps por completo'
+                    return 0
+                    ;;
+                'Update aborted, admin access denied')
+                    _MOLE_T='Atualização abortada, acesso de administrador negado'
+                    return 0
+                    ;;
+                'Verified %s · sha256 + attestation')
+                    _MOLE_T='%s verificado · sha256 + atestado'
+                    return 0
+                    ;;
+            esac
+            ;;
+        L36)
+            case "$1" in
+                '  %s%s%s %s · would skip (whitelist)')
+                    _MOLE_T='  %s%s%s %s · seria ignorado (lista de proteção)'
+                    return 0
+                    ;;
+                '  %s%s%s %s%s · %s%s files, %s dry%s')
+                    _MOLE_T='  %s%s%s %s%s · %s%s arquivos, %s prévia%s'
+                    return 0
+                    ;;
+                '  %s%s%s Disk verification timed out')
+                    _MOLE_T='  %s%s%s A verificação do disco excedeu o tempo'
+                    return 0
+                    ;;
+                '  %s%s%s Failed to refresh DNS cache')
+                    _MOLE_T='  %s%s%s Falha ao atualizar o cache de DNS'
+                    return 0
+                    ;;
+                '  %s%s%s Homebrew cleanup%s · %s%s%s')
+                    _MOLE_T='  %s%s%s Limpeza do Homebrew%s · %s%s%s'
+                    return 0
+                    ;;
+                '  %s%s%s Sandboxed app caches%s · %s')
+                    _MOLE_T='  %s%s%s Caches de apps em sandbox%s · %s'
+                    return 0
+                    ;;
+                '  %s%s%s Tart caches · prune failed')
+                    _MOLE_T='  %s%s%s Caches do Tart · a limpeza falhou'
+                    return 0
+                    ;;
+                '%s%s%s Already on latest nightly, %s')
+                    _MOLE_T='%s%s%s Já está na nightly mais recente, %s'
+                    return 0
+                    ;;
+                '%s%s%s Already on latest version, %s')
+                    _MOLE_T='%s%s%s Já está na versão mais recente, %s'
+                    return 0
+                    ;;
+                '%s%s%s Could not measure %s; skipped')
+                    _MOLE_T='%s%s%s Não foi possível medir %s; ignorado'
+                    return 0
+                    ;;
+                '%s%s%s Press %sEnter%s to continue: ')
+                    _MOLE_T='%s%s%s Pressione %sEnter%s para continuar:'
+                    return 0
+                    ;;
+                '%s%s%s Updated to latest version, %s')
+                    _MOLE_T='%s%s%s Atualizado para a versão mais recente, %s'
+                    return 0
+                    ;;
+                '%s%s%s%s Analyzing disk usage...\n\n')
+                    _MOLE_T='%s%s%s%s Analisando o uso do disco...\n\n'
+                    return 0
+                    ;;
+                'Checking orphaned system services...')
+                    _MOLE_T='Verificando serviços de sistema órfãos...'
+                    return 0
+                    ;;
+                'Cleaning memory exception reports...')
+                    _MOLE_T='Limpando os relatórios de exceção de memória...'
+                    return 0
+                    ;;
+                'Disk-image verification skipped (%s)')
+                    _MOLE_T='Verificação de imagens de disco ignorada (%s)'
+                    return 0
+                    ;;
+                'Dry run incomplete - no changes made')
+                    _MOLE_T='Prévia incompleta - nenhuma alteração feita'
+                    return 0
+                    ;;
+                'Failed to collect system health data')
+                    _MOLE_T='Falha ao coletar dados de saúde do sistema'
+                    return 0
+                    ;;
+                'Invalid path in file list for %s: %s')
+                    _MOLE_T='Caminho inválido na lista de arquivos de %s: %s'
+                    return 0
+                    ;;
+                'Measuring Xcode DerivedData, 0/%s...')
+                    _MOLE_T='Medindo o Xcode DerivedData, 0/%s...'
+                    return 0
+                    ;;
+                'No process rows · active alert above')
+                    _MOLE_T='Nenhum processo listado · alerta ativo acima'
+                    return 0
+                    ;;
+                'Removing Xcode DerivedData, %s/%s...')
+                    _MOLE_T='Removendo o Xcode DerivedData, %s/%s...'
+                    return 0
+                    ;;
+                'Scanning orphaned system services...')
+                    _MOLE_T='Procurando serviços de sistema órfãos...'
+                    return 0
+                    ;;
+                'This tool is designed for macOS only')
+                    _MOLE_T='Esta ferramenta foi feita apenas para macOS'
+                    return 0
+                    ;;
+                'UNKNOWN · process sample unavailable')
+                    _MOLE_T='DESCONHECIDO · amostra de processos indisponível'
+                    return 0
+                    ;;
+                'Unexpected argument for sc clean: %s')
+                    _MOLE_T='Argumento inesperado para sc clean: %s'
+                    return 0
+                    ;;
+                'contains files owned by another user')
+                    _MOLE_T='contém arquivos de outro usuário'
+                    return 0
+                    ;;
+            esac
+            ;;
+        L37)
+            case "$1" in
+                '  %s%s%s %s old versions%s · %s%s, %s')
+                    _MOLE_T='  %s%s%s %s versões antigas%s · %s%s, %s'
+                    return 0
+                    ;;
+                '  %s%s%s %s · would skip (whitelist)')
+                    _MOLE_T='  %s%s%s %s · seria ignorado (lista de proteção)'
+                    return 0
+                    ;;
+                '  %s%s%s %s%s · %s%s files, %s dry%s')
+                    _MOLE_T='  %s%s%s %s%s · %s%s arquivos, %s prévia%s'
+                    return 0
+                    ;;
+                '  %s%s%s Homebrew cleanup%s · %s%s%s')
+                    _MOLE_T='  %s%s%s Limpeza do Homebrew%s · %s%s%s'
+                    return 0
+                    ;;
+                '  %s%s%s Incomplete backup: %s%s · %s')
+                    _MOLE_T='  %s%s%s Backup incompleto: %s%s · %s'
+                    return 0
+                    ;;
+                '  %s%s%s OrbStack container data · %s')
+                    _MOLE_T='  %s%s%s Dados de contêineres do OrbStack · %s'
+                    return 0
+                    ;;
+                '  %s%s%s Sandboxed app caches%s · %s')
+                    _MOLE_T='  %s%s%s Caches de apps em sandbox%s · %s'
+                    return 0
+                    ;;
+                '  %s%s%s Skipping active download: %s')
+                    _MOLE_T='  %s%s%s Ignorando download ativo: %s'
+                    return 0
+                    ;;
+                '%s Check GitHub access and try again.')
+                    _MOLE_T='%s Verifique o acesso ao GitHub e tente novamente.'
+                    return 0
+                    ;;
+                '%s%s%s Admin access already available')
+                    _MOLE_T='%s%s%s Acesso de administrador já disponível'
+                    return 0
+                    ;;
+                '%sSelect a location to explore:%s\n\n')
+                    _MOLE_T='%sSelecione um local para explorar:%s\n\n'
+                    return 0
+                    ;;
+                '%sTouch ID is not currently enabled%s')
+                    _MOLE_T='%sO Touch ID não está ativado no momento%s'
+                    return 0
+                    ;;
+                '%sUsing custom config with %s paths%s')
+                    _MOLE_T='%sUsando configuração personalizada com %s caminhos%s'
+                    return 0
+                    ;;
+                'Admin required for Homebrew casks: %s')
+                    _MOLE_T='Acesso de administrador necessário para casks do Homebrew: %s'
+                    return 0
+                    ;;
+                'Cannot access your %s directory: %s\n')
+                    _MOLE_T='Não foi possível acessar sua pasta %s: %s\n'
+                    return 0
+                    ;;
+                'Cannot move %s to Trash, size unknown')
+                    _MOLE_T='Não foi possível mover %s para a Lixeira, tamanho desconhecido'
+                    return 0
+                    ;;
+                'Could not remove %s/.cache/spaceclean')
+                    _MOLE_T='Não foi possível remover %s/.cache/spaceclean'
+                    return 0
+                    ;;
+                'Could not remove Fish completions: %s')
+                    _MOLE_T='Não foi possível remover o autocompletar do Fish: %s'
+                    return 0
+                    ;;
+                'Failed to create config directory: %s')
+                    _MOLE_T='Falha ao criar a pasta de configuração: %s'
+                    return 0
+                    ;;
+                'Force reinstall latest stable version')
+                    _MOLE_T='Forçar a reinstalação da última versão estável'
+                    return 0
+                    ;;
+                'Free up space and keep your Mac fast.')
+                    _MOLE_T='Libere espaço e mantenha seu Mac rápido.'
+                    return 0
+                    ;;
+                'Invalid optimize task identity: %s|%s')
+                    _MOLE_T='Identidade de tarefa de otimização inválida: %s|%s'
+                    return 0
+                    ;;
+                'Measuring Xcode DerivedData, %s/%s...')
+                    _MOLE_T='Medindo o Xcode DerivedData, %s/%s...'
+                    return 0
+                    ;;
+                'No process rows · active alert above')
+                    _MOLE_T='Nenhum processo listado · alerta ativo acima'
+                    return 0
+                    ;;
+                'Optimize task outcomes are incomplete')
+                    _MOLE_T='Os resultados das tarefas de otimização estão incompletos'
+                    return 0
+                    ;;
+                'Remove Intel code from universal apps')
+                    _MOLE_T='Remover o código Intel de apps universais'
+                    return 0
+                    ;;
+                'Repairing Space-Clean installation...')
+                    _MOLE_T='Reparando a instalação do Space-Clean...'
+                    return 0
+                    ;;
+                'Run the Homebrew update without sudo.')
+                    _MOLE_T='Execute a atualização do Homebrew sem sudo.'
+                    return 0
+                    ;;
+                'Scanning stale wallpaper downloads...')
+                    _MOLE_T='Procurando downloads antigos de papéis de parede...'
+                    return 0
+                    ;;
+                'Space-Clean uninstalled via Homebrew.')
+                    _MOLE_T='Space-Clean desinstalado via Homebrew.'
+                    return 0
+                    ;;
+                'UNKNOWN · process sample unavailable')
+                    _MOLE_T='DESCONHECIDO · amostra de processos indisponível'
+                    return 0
+                    ;;
+                'protected by Space-Clean safety rules')
+                    _MOLE_T='protegido pelas regras de segurança do Space-Clean'
+                    return 0
+                    ;;
+                'spaceclean executable not found in %s')
+                    _MOLE_T='executável spaceclean não encontrado em %s'
+                    return 0
+                    ;;
+            esac
+            ;;
+        L38)
+            case "$1" in
+                '  %s%s%s %s old versions%s · %s%s, %s')
+                    _MOLE_T='  %s%s%s %s versões antigas%s · %s%s, %s'
+                    return 0
+                    ;;
+                '  %s%s%s %s · skipped (reports in use)')
+                    _MOLE_T='  %s%s%s %s · ignorado (relatórios em uso)'
+                    return 0
+                    ;;
+                '  %s%s%s Codex runtimes · stopped (%s)')
+                    _MOLE_T='  %s%s%s Runtimes do Codex · interrompido (%s)'
+                    return 0
+                    ;;
+                '  %s%s%s Could not remove override: %s')
+                    _MOLE_T='  %s%s%s Não foi possível remover a substituição: %s'
+                    return 0
+                    ;;
+                '  %s%s%s Failed to inspect login items')
+                    _MOLE_T='  %s%s%s Falha ao verificar os itens de login'
+                    return 0
+                    ;;
+                '  %s%s%s Incomplete backup: %s%s · %s')
+                    _MOLE_T='  %s%s%s Backup incompleto: %s%s · %s'
+                    return 0
+                    ;;
+                '  %s%s%s OrbStack container data · %s')
+                    _MOLE_T='  %s%s%s Dados de contêineres do OrbStack · %s'
+                    return 0
+                    ;;
+                '  %s%s%s Xcode DerivedData · %s %s, %s')
+                    _MOLE_T='  %s%s%s Xcode DerivedData · %s %s, %s'
+                    return 0
+                    ;;
+                '  --debug         Enable debug logging')
+                    _MOLE_T='  --debug         Ativa logs de depuração'
+                    return 0
+                    ;;
+                '%s%s Quit %s, then run sc slim again%s')
+                    _MOLE_T='%s%s Feche %s e execute sc slim novamente%s'
+                    return 0
+                    ;;
+                'App updates bring the Intel code back.')
+                    _MOLE_T='Atualizações dos apps trazem o código Intel de volta.'
+                    return 0
+                    ;;
+                'Checking Time Machine configuration...')
+                    _MOLE_T='Verificando a configuração do Time Machine...'
+                    return 0
+                    ;;
+                'Clear it, then retry: sudo chmod -N %s')
+                    _MOLE_T='Remova-a e tente novamente: sudo chmod -N %s'
+                    return 0
+                    ;;
+                'Detecting Space-Clean installations...')
+                    _MOLE_T='Detectando instalações do Space-Clean...'
+                    return 0
+                    ;;
+                'Failed to decode helper id list for %s')
+                    _MOLE_T='Falha ao decodificar a lista de ids de helpers de %s'
+                    return 0
+                    ;;
+                'Unexpected argument for sc history: %s')
+                    _MOLE_T='Argumento inesperado para sc history: %s'
+                    return 0
+                    ;;
+                'Usage: sc update [--force] [--nightly]')
+                    _MOLE_T='Uso: sc update [--force] [--nightly]'
+                    return 0
+                    ;;
+            esac
+            ;;
+        L39)
+            case "$1" in
+                '  %s Space-Clean shell completion in %s')
+                    _MOLE_T='  %s Autocompletar do Space-Clean em %s'
+                    return 0
+                    ;;
+                '  %s%s%s %s old versions · stopped (%s)')
+                    _MOLE_T='  %s%s%s %s versões antigas · interrompido (%s)'
+                    return 0
+                    ;;
+                '  %s%s%s %s · skipped (reports in use)')
+                    _MOLE_T='  %s%s%s %s · ignorado (relatórios em uso)'
+                    return 0
+                    ;;
+                '  %s%s%s Additional sustained pressure:')
+                    _MOLE_T='  %s%s%s Outras pressões contínuas:'
+                    return 0
+                    ;;
+                '  %s%s%s Codex runtimes · stopped (%s)')
+                    _MOLE_T='  %s%s%s Runtimes do Codex · interrompido (%s)'
+                    return 0
+                    ;;
+                '  %s%s%s GitHub CLI cache · would clean')
+                    _MOLE_T='  %s%s%s Cache do GitHub CLI · seria limpo'
+                    return 0
+                    ;;
+                '  %s%s%s Handoff clipboard cache%s · %s')
+                    _MOLE_T='  %s%s%s Cache da área de transferência do Handoff%s · %s'
+                    return 0
+                    ;;
+                '  %s%s%s Homebrew · skipped (whitelist)')
+                    _MOLE_T='  %s%s%s Homebrew · ignorado (lista de proteção)'
+                    return 0
+                    ;;
+                '  %s%s%s Network health check timed out')
+                    _MOLE_T='  %s%s%s A verificação da saúde da rede excedeu o tempo'
+                    return 0
+                    ;;
+                '  %s%s%s Spotlight indexing is disabled')
+                    _MOLE_T='  %s%s%s A indexação do Spotlight está desativada'
+                    return 0
+                    ;;
+                '  %s%s%s Xcode DerivedData · %s %s, %s')
+                    _MOLE_T='  %s%s%s Xcode DerivedData · %s %s, %s'
+                    return 0
+                    ;;
+                '%s requires the official %s uninstaller')
+                    _MOLE_T='%s requer o desinstalador oficial de %s'
+                    return 0
+                    ;;
+                '%s%s%s Missing optimization handler: %s')
+                    _MOLE_T='%s%s%s Rotina de otimização ausente: %s'
+                    return 0
+                    ;;
+                'Browser code signature caches, %s items')
+                    _MOLE_T='Caches de assinatura de código de navegadores, %s itens'
+                    return 0
+                    ;;
+                'External volume path does not exist: %s')
+                    _MOLE_T='O caminho do volume externo não existe: %s'
+                    return 0
+                    ;;
+                'Failed to read decoded file list for %s')
+                    _MOLE_T='Falha ao ler a lista de arquivos decodificada de %s'
+                    return 0
+                    ;;
+                'Inspect it, then retry: sudo ls -lde %s')
+                    _MOLE_T='Inspecione-o e tente novamente: sudo ls -lde %s'
+                    return 0
+                    ;;
+                'Look at it, then retry: sudo ls -lde %s')
+                    _MOLE_T='Verifique-o e tente novamente: sudo ls -lde %s'
+                    return 0
+                    ;;
+                'Previous optimize task was not finished')
+                    _MOLE_T='A tarefa de otimização anterior não terminou'
+                    return 0
+                    ;;
+                'Removed %s%s%s installers, freed %s%s%s')
+                    _MOLE_T='%s%s%s instaladores removidos, %s%s%s liberados'
+                    return 0
+                    ;;
+                'Run: brew link --overwrite spaceclean\n')
+                    _MOLE_T='Execute: brew link --overwrite spaceclean\n'
+                    return 0
+                    ;;
+                'Test mode - no actual cleanup performed')
+                    _MOLE_T='Modo de teste - nenhuma limpeza real realizada'
+                    return 0
+                    ;;
+                'protected system symlink, cannot remove')
+                    _MOLE_T='link simbólico protegido do sistema, não pode ser removido'
+                    return 0
+                    ;;
+            esac
+            ;;
+        L40)
+            case "$1" in
+                '  %s!%s Could not delete from bundle: %s')
+                    _MOLE_T='  %s!%s Não foi possível apagar do pacote: %s'
+                    return 0
+                    ;;
+                '  %s%s%s %s old versions · stopped (%s)')
+                    _MOLE_T='  %s%s%s %s versões antigas · interrompido (%s)'
+                    return 0
+                    ;;
+                '  %s%s%s %s · skipped (scan unavailable)')
+                    _MOLE_T='  %s%s%s %s · ignorado (verificação indisponível)'
+                    return 0
+                    ;;
+                '  %s%s%s Failed to scan old saved states')
+                    _MOLE_T='  %s%s%s Falha ao verificar estados salvos antigos'
+                    return 0
+                    ;;
+                '  %s%s%s GitHub CLI cache · stopped (%s)')
+                    _MOLE_T='  %s%s%s Cache do GitHub CLI · interrompido (%s)'
+                    return 0
+                    ;;
+                '  %s%s%s GitHub CLI cache · would clean')
+                    _MOLE_T='  %s%s%s Cache do GitHub CLI · seria limpo'
+                    return 0
+                    ;;
+                '  %s%s%s Handoff clipboard cache%s · %s')
+                    _MOLE_T='  %s%s%s Cache da área de transferência do Handoff%s · %s'
+                    return 0
+                    ;;
+                '  %s%s%s Homebrew · skipped (whitelist)')
+                    _MOLE_T='  %s%s%s Homebrew · ignorado (lista de proteção)'
+                    return 0
+                    ;;
+                '  %s%s%s NeatDM stale downloads · %s, %s')
+                    _MOLE_T='  %s%s%s Downloads antigos do NeatDM · %s, %s'
+                    return 0
+                    ;;
+                '  %s%s%s Trash · %s could not be removed')
+                    _MOLE_T='  %s%s%s Lixeira · %s não puderam ser removidos'
+                    return 0
+                    ;;
+                '  %sFilter:%s %s%s  %s(%d matches)%s\n\n')
+                    _MOLE_T='  %sFiltro:%s %s%s  %s(%d resultados)%s\n\n'
+                    return 0
+                    ;;
+                '  -h, --help      Show this help message')
+                    _MOLE_T='  -h, --help      Mostra esta ajuda'
+                    return 0
+                    ;;
+                '%s%s%s %s Remaining cleanup was skipped.')
+                    _MOLE_T='%s%s%s %s O restante da limpeza foi ignorado.'
+                    return 0
+                    ;;
+                '%s%s%s Dry run complete, no changes made')
+                    _MOLE_T='%s%s%s Prévia concluída, nenhuma alteração feita'
+                    return 0
+                    ;;
+                '%s%s%s No apps with Intel code to remove')
+                    _MOLE_T='%s%s%s Nenhum app com código Intel para remover'
+                    return 0
+                    ;;
+                '%s%s%s No old project artifacts to clean')
+                    _MOLE_T='%s%s%s Nenhum artefato de projeto antigo para limpar'
+                    return 0
+                    ;;
+                '%sInstaller scan %s%s; no files selected')
+                    _MOLE_T='%sVarredura de instaladores %s%s; nenhum arquivo selecionado'
+                    return 0
+                    ;;
+                '%sNo Space-Clean installation detected%s')
+                    _MOLE_T='%sNenhuma instalação do Space-Clean detectada%s'
+                    return 0
+                    ;;
+                'Accessible rebuildable GPU caches, %s %s')
+                    _MOLE_T='Caches de GPU acessíveis e recriáveis, %s %s'
+                    return 0
+                    ;;
+                'Close it, then retry: sudo chmod go-w %s')
+                    _MOLE_T='Feche-o e tente novamente: sudo chmod go-w %s'
+                    return 0
+                    ;;
+                'Could not write install channel metadata')
+                    _MOLE_T='Não foi possível gravar os metadados do canal de instalação'
+                    return 0
+                    ;;
+                'Kept (shared with another installed app)')
+                    _MOLE_T='Mantido (compartilhado com outro app instalado)'
+                    return 0
+                    ;;
+                'Loaded cached data for %s, refreshing...')
+                    _MOLE_T='Dados em cache de %s carregados, atualizando...'
+                    return 0
+                    ;;
+                'Moved %d items to Trash, some failed: %v')
+                    _MOLE_T='%d itens movidos para a Lixeira, alguns falharam: %v'
+                    return 0
+                    ;;
+                'No applications found for uninstallation')
+                    _MOLE_T='Nenhum aplicativo encontrado para desinstalação'
+                    return 0
+                    ;;
+                'Optimize     Refresh caches and services')
+                    _MOLE_T='Otimizar     Atualizar caches e serviços'
+                    return 0
+                    ;;
+                'Optimize task metadata is incomplete: %s')
+                    _MOLE_T='Os metadados da tarefa de otimização estão incompletos: %s'
+                    return 0
+                    ;;
+                'Optimize task outcome is already set: %s')
+                    _MOLE_T='O resultado da tarefa de otimização já foi definido: %s'
+                    return 0
+                    ;;
+                'Refusing to clean an internal volume: %s')
+                    _MOLE_T='Recusando limpar um volume interno: %s'
+                    return 0
+                    ;;
+                'launch agents: %s judged, %s dead, %ss\n')
+                    _MOLE_T='launch agents: %s judged, %s dead, %ss\n'
+                    return 0
+                    ;;
+                'sc clean %s was removed in this release.')
+                    _MOLE_T='sc clean %s foi removido nesta versão.'
+                    return 0
+                    ;;
+            esac
+            ;;
+        L41)
+            case "$1" in
+                '  %s%s%s %s · removed %s old versions, %s')
+                    _MOLE_T='  %s%s%s %s · %s versões antigas removidas, %s'
+                    return 0
+                    ;;
+                '  %s%s%s %s · skipped (scan unavailable)')
+                    _MOLE_T='  %s%s%s %s · ignorado (verificação indisponível)'
+                    return 0
+                    ;;
+                '  %s%s%s %s · stopped (cache path unsafe)')
+                    _MOLE_T='  %s%s%s %s · interrompido (caminho do cache inseguro)'
+                    return 0
+                    ;;
+                '  %s%s%s %s · would prune dangling images')
+                    _MOLE_T='  %s%s%s %s · removeria imagens órfãs'
+                    return 0
+                    ;;
+                '  %s%s%s Codex runtimes · manual review%s')
+                    _MOLE_T='  %s%s%s Runtimes do Codex · revisão manual%s'
+                    return 0
+                    ;;
+                '  %s%s%s Database optimization incomplete')
+                    _MOLE_T='  %s%s%s Otimização dos bancos de dados incompleta'
+                    return 0
+                    ;;
+                '  %s%s%s Failed to inspect network health')
+                    _MOLE_T='  %s%s%s Falha ao verificar a saúde da rede'
+                    return 0
+                    ;;
+                '  %s%s%s Failed to scan shared file lists')
+                    _MOLE_T='  %s%s%s Falha ao verificar listas de arquivos compartilhados'
+                    return 0
+                    ;;
+                '  %s%s%s GitHub CLI cache · stopped (%s)')
+                    _MOLE_T='  %s%s%s Cache do GitHub CLI · interrompido (%s)'
+                    return 0
+                    ;;
+                '  %s%s%s Homebrew cleanup · would free %s')
+                    _MOLE_T='  %s%s%s Limpeza do Homebrew · liberaria %s'
+                    return 0
+                    ;;
+                '  %s%s%s NeatDM stale downloads · %s, %s')
+                    _MOLE_T='  %s%s%s Downloads antigos do NeatDM · %s, %s'
+                    return 0
+                    ;;
+                '  %s%s%s Sandboxed app caches%s · %sdry%s')
+                    _MOLE_T='  %s%s%s Caches de apps em sandbox%s · %sprévia%s'
+                    return 0
+                    ;;
+                '  %s%s%s Trash · %s could not be removed')
+                    _MOLE_T='  %s%s%s Lixeira · %s não puderam ser removidos'
+                    return 0
+                    ;;
+                '  %s%s%s Xcode DerivedData · stopped (%s)')
+                    _MOLE_T='  %s%s%s Xcode DerivedData · interrompido (%s)'
+                    return 0
+                    ;;
+                '  --json           Output history as JSON')
+                    _MOLE_T='  --json           Gera o histórico em JSON'
+                    return 0
+                    ;;
+                '  -h, --help       Show this help message')
+                    _MOLE_T='  -h, --help       Mostra esta ajuda'
+                    return 0
+                    ;;
+                '%s is writable by someone other than root')
+                    _MOLE_T='%s pode ser alterado por alguém além do root'
+                    return 0
+                    ;;
+                '%sSpace-Clean is installed via Homebrew%s')
+                    _MOLE_T='%sO Space-Clean está instalado via Homebrew%s'
+                    return 0
+                    ;;
+                'Admin required to uninstall selected apps')
+                    _MOLE_T='Acesso de administrador necessário para desinstalar os apps selecionados'
+                    return 0
+                    ;;
+                'Could not move %s to Trash; left in place')
+                    _MOLE_T='Não foi possível mover %s para a Lixeira; mantido no lugar'
+                    return 0
+                    ;;
+                'Could not remove shell completion from %s')
+                    _MOLE_T='Não foi possível remover o autocompletar do shell de %s'
+                    return 0
+                    ;;
+                'External volume path must be absolute: %s')
+                    _MOLE_T='O caminho do volume externo deve ser absoluto: %s'
+                    return 0
+                    ;;
+                'External volume path must be under %s: %s')
+                    _MOLE_T='O caminho do volume externo deve estar em %s: %s'
+                    return 0
+                    ;;
+                'No additional reclaimable space detected.')
+                    _MOLE_T='Nenhum espaço recuperável adicional detectado.'
+                    return 0
+                    ;;
+                'Scanning browser code signature caches...')
+                    _MOLE_T='Verificando caches de assinatura de código de navegadores...'
+                    return 0
+                    ;;
+                'Space-Clean installation needs repair: %s')
+                    _MOLE_T='A instalação do Space-Clean precisa de reparo: %s'
+                    return 0
+                    ;;
+                'Try running again or check file ownership')
+                    _MOLE_T='Tente novamente ou verifique o dono do arquivo'
+                    return 0
+                    ;;
+                'Update Space-Clean to the latest release.')
+                    _MOLE_T='Atualiza o Space-Clean para a versão mais recente.'
+                    return 0
+                    ;;
+                'running-apps osascript failed after %ss\n')
+                    _MOLE_T='running-apps osascript failed after %ss\n'
+                    return 0
+                    ;;
+            esac
+            ;;
+        L42)
+            case "$1" in
+                '  %s%s%s %s · removed %s old versions, %s')
+                    _MOLE_T='  %s%s%s %s · %s versões antigas removidas, %s'
+                    return 0
+                    ;;
+                '  %s%s%s %s · stopped (cache path unsafe)')
+                    _MOLE_T='  %s%s%s %s · interrompido (caminho do cache inseguro)'
+                    return 0
+                    ;;
+                '  %s%s%s %s · would prune dangling images')
+                    _MOLE_T='  %s%s%s %s · removeria imagens órfãs'
+                    return 0
+                    ;;
+                '  %s%s%s Codex runtimes · manual review%s')
+                    _MOLE_T='  %s%s%s Runtimes do Codex · revisão manual%s'
+                    return 0
+                    ;;
+                '  %s%s%s Failed to rebuild Spotlight index')
+                    _MOLE_T='  %s%s%s Falha ao reconstruir o índice do Spotlight'
+                    return 0
+                    ;;
+                '  %s%s%s Homebrew cleanup · would free %s')
+                    _MOLE_T='  %s%s%s Limpeza do Homebrew · liberaria %s'
+                    return 0
+                    ;;
+                '  %s%s%s Likely bottleneck: %s · ~%s%% CPU')
+                    _MOLE_T='  %s%s%s Provável gargalo: %s · ~%s%% de CPU'
+                    return 0
+                    ;;
+                '  %s%s%s Sandboxed app caches%s · %sdry%s')
+                    _MOLE_T='  %s%s%s Caches de apps em sandbox%s · %sprévia%s'
+                    return 0
+                    ;;
+                '  %s%s%s Tart caches · skipped (whitelist)')
+                    _MOLE_T='  %s%s%s Caches do Tart · ignorados (lista de proteção)'
+                    return 0
+                    ;;
+                '  %s%s%s Xcode DerivedData · stopped (%s)')
+                    _MOLE_T='  %s%s%s Xcode DerivedData · interrompido (%s)'
+                    return 0
+                    ;;
+                '  %sIndexing will continue in background%s')
+                    _MOLE_T='  %sA indexação continuará em segundo plano%s'
+                    return 0
+                    ;;
+                '  --whitelist       Manage protected items')
+                    _MOLE_T='  --whitelist       Gerencia itens protegidos'
+                    return 0
+                    ;;
+                '  --whitelist       Manage protected paths')
+                    _MOLE_T='  --whitelist       Gerencia caminhos protegidos'
+                    return 0
+                    ;;
+                '  -h, --help        Show this help message')
+                    _MOLE_T='  -h, --help        Mostra esta ajuda'
+                    return 0
+                    ;;
+                '%s Check network connection and try again.')
+                    _MOLE_T='%s Verifique a conexão de rede e tente novamente.'
+                    return 0
+                    ;;
+                '%s%s%s Touch ID is not configured for sudo')
+                    _MOLE_T='%s%s%s O Touch ID não está configurado para sudo'
+                    return 0
+                    ;;
+                '%s%s%s%s Moving to Trash, please wait...\n')
+                    _MOLE_T='%s%s%s%s Movendo para a Lixeira, aguarde...\n'
+                    return 0
+                    ;;
+                '%sNo eligible project artifacts to purge%s')
+                    _MOLE_T='%sNenhum artefato de projeto elegível para remover%s'
+                    return 0
+                    ;;
+                '%sRun '\''sc purge'\'' to clean with new paths%s')
+                    _MOLE_T='%sExecute '\''sc purge'\'' para limpar com os novos caminhos%s'
+                    return 0
+                    ;;
+                'Check your credentials or restart Terminal')
+                    _MOLE_T='Verifique suas credenciais ou reinicie o Terminal'
+                    return 0
+                    ;;
+                'Error: Failed to create temporary file: %s')
+                    _MOLE_T='Erro: falha ao criar arquivo temporário: %s'
+                    return 0
+                    ;;
+                'Failed to disable Touch ID from sudo_local')
+                    _MOLE_T='Falha ao desativar o Touch ID do sudo_local'
+                    return 0
+                    ;;
+                'Path validation failed for sudo remove: %s')
+                    _MOLE_T='Falha na validação do caminho para remoção com sudo: %s'
+                    return 0
+                    ;;
+                'Refusing to search symlinked directory: %s')
+                    _MOLE_T='Recusando buscar em pasta que é link simbólico: %s'
+                    return 0
+                    ;;
+                'Unable to resolve current Space-Clean path')
+                    _MOLE_T='Não foi possível localizar o caminho atual do Space-Clean'
+                    return 0
+                    ;;
+            esac
+            ;;
+        L43)
+            case "$1" in
+                '  %s%s Would remove: %s/.cache/spaceclean%s')
+                    _MOLE_T='  %s%s Removeria: %s/.cache/spaceclean%s'
+                    return 0
+                    ;;
+                '  %s%s%s Disk verification failed (exit=%s)')
+                    _MOLE_T='  %s%s%s A verificação do disco falhou (saída=%s)'
+                    return 0
+                    ;;
+                '  %s%s%s Failed to inspect active VPN state')
+                    _MOLE_T='  %s%s%s Falha ao verificar o estado da VPN ativa'
+                    return 0
+                    ;;
+                '  %s%s%s Failed to prepare saved state scan')
+                    _MOLE_T='  %s%s%s Falha ao preparar a verificação de estados salvos'
+                    return 0
+                    ;;
+                '  %s%s%s Likely bottleneck: %s · ~%s%% CPU')
+                    _MOLE_T='  %s%s%s Provável gargalo: %s · ~%s%% de CPU'
+                    return 0
+                    ;;
+                '  %s%s%s Orphaned services · cleaned %s, %s')
+                    _MOLE_T='  %s%s%s Serviços órfãos · %s limpos, %s'
+                    return 0
+                    ;;
+                '  %s%s%s Tart caches · pruned, %s reclaimed')
+                    _MOLE_T='  %s%s%s Caches do Tart · limpos, %s recuperados'
+                    return 0
+                    ;;
+                '  %s%s%s Tart caches · skipped (whitelist)')
+                    _MOLE_T='  %s%s%s Caches do Tart · ignorados (lista de proteção)'
+                    return 0
+                    ;;
+                '%%s%s%s%s%s%s%sEnter%s%s%sX Skip%s%s%sQ%s\n')
+                    _MOLE_T='%%s%s%s%s%s%s%sEnter%s%s%sX Ignorar%s%s%sQ%s\n'
+                    return 0
+                    ;;
+                '%s Install curl with: %sbrew install curl%s')
+                    _MOLE_T='%s Instale o curl com: %sbrew install curl%s'
+                    return 0
+                    ;;
+                '%s cannot be trusted for a privileged write')
+                    _MOLE_T='%s não é confiável para uma escrita privilegiada'
+                    return 0
+                    ;;
+                'Admin access required, blocked in test mode')
+                    _MOLE_T='Acesso de administrador necessário, bloqueado no modo de teste'
+                    return 0
+                    ;;
+                'Configure Touch ID for sudo authentication.')
+                    _MOLE_T='Configura o Touch ID para a autenticação do sudo.'
+                    return 0
+                    ;;
+                'Could not resolve shell completion file: %s')
+                    _MOLE_T='Não foi possível localizar o arquivo de autocompletar do shell: %s'
+                    return 0
+                    ;;
+                'Install latest unreleased main branch build')
+                    _MOLE_T='Instalar a build mais recente não lançada da branch main'
+                    return 0
+                    ;;
+                'Invalid type filter: %s, must be '\''f'\'' or '\''d'\''')
+                    _MOLE_T='Filtro de tipo inválido: %s; deve ser '\''f'\'' ou '\''d'\'''
+                    return 0
+                    ;;
+                'No applications selected for uninstallation')
+                    _MOLE_T='Nenhum aplicativo selecionado para desinstalação'
+                    return 0
+                    ;;
+                'Optimize task catalog fields are misaligned')
+                    _MOLE_T='Os campos do catálogo de tarefas de otimização estão desalinhados'
+                    return 0
+                    ;;
+                'Optimize task did not report an outcome: %s')
+                    _MOLE_T='A tarefa de otimização não informou um resultado: %s'
+                    return 0
+                    ;;
+                'Path validation: protected path skipped: %s')
+                    _MOLE_T='Validação de caminho: caminho protegido ignorado: %s'
+                    return 0
+                    ;;
+                'Refusing to clean symlinked volume path: %s')
+                    _MOLE_T='Recusando limpar caminho de volume que é link simbólico: %s'
+                    return 0
+                    ;;
+                'Run sc slim in a terminal to choose apps.\n')
+                    _MOLE_T='Execute sc slim em um terminal para escolher os apps.\n'
+                    return 0
+                    ;;
+                'Too many items to open, max %d, selected %d')
+                    _MOLE_T='Itens demais para abrir, máx. %d, selecionados %d'
+                    return 0
+                    ;;
+                'Use '\''sc purge --help'\'' for usage information')
+                    _MOLE_T='Use '\''sc purge --help'\'' para ver o uso'
+                    return 0
+                    ;;
+                'Use '\''sc slim --help'\'' for supported options.')
+                    _MOLE_T='Use '\''sc slim --help'\'' para ver as opções suportadas.'
+                    return 0
+                    ;;
+                'Would remove %s%s%s installers, free %s%s%s')
+                    _MOLE_T='Removeria %s%s%s instaladores, liberando %s%s%s'
+                    return 0
+                    ;;
+                'selected app metadata changed after preview')
+                    _MOLE_T='os metadados do app selecionado mudaram após a prévia'
+                    return 0
+                    ;;
+            esac
+            ;;
+        L44)
+            case "$1" in
+                '  %s%s%s %s · skipped (metadata unavailable)')
+                    _MOLE_T='  %s%s%s %s · ignorado (metadados indisponíveis)'
+                    return 0
+                    ;;
+                '  %s%s%s %s · stopped (owner cleanup failed)')
+                    _MOLE_T='  %s%s%s %s · interrompido (falha na limpeza pelo próprio app)'
+                    return 0
+                    ;;
+                '  %s%s%s Build artifacts · %s%s%s · %s%s%s%s')
+                    _MOLE_T='  %s%s%s Artefatos de build · %s%s%s · %s%s%s%s'
+                    return 0
+                    ;;
+                '  %s%s%s Failed to clean quarantine database')
+                    _MOLE_T='  %s%s%s Falha ao limpar o banco de dados de quarentena'
+                    return 0
+                    ;;
+                '  %s%s%s Group Containers logs/caches%s · %s')
+                    _MOLE_T='  %s%s%s Logs/caches de Group Containers%s · %s'
+                    return 0
+                    ;;
+                '  %s%s%s Orphaned services · cleaned %s, %s')
+                    _MOLE_T='  %s%s%s Serviços órfãos · %s limpos, %s'
+                    return 0
+                    ;;
+                '  %s%s%s Sandboxed app caches%s · %s %sdry%s')
+                    _MOLE_T='  %s%s%s Caches de apps em sandbox%s · %s %sprévia%s'
+                    return 0
+                    ;;
+                '  %s%s%s Tart caches · pruned, %s reclaimed')
+                    _MOLE_T='  %s%s%s Caches do Tart · limpos, %s recuperados'
+                    return 0
+                    ;;
+                '  %s%s%s mise cache · would skip (whitelist)')
+                    _MOLE_T='  %s%s%s Cache do mise · seria ignorado (lista de proteção)'
+                    return 0
+                    ;;
+                '  %s%s%s pnpm cache · would skip (pnpm busy)')
+                    _MOLE_T='  %s%s%s Cache do pnpm · seria ignorado (pnpm ocupado)'
+                    return 0
+                    ;;
+                '  enable            Enable Touch ID for sudo')
+                    _MOLE_T='  enable            Ativa o Touch ID para sudo'
+                    return 0
+                    ;;
+                '%s%s DRY RUN MODE%s, No apps will be changed')
+                    _MOLE_T='%s%s MODO PRÉVIA%s, nenhum app será alterado'
+                    return 0
+                    ;;
+                '%s%s%s%s | Space | Enter Save | Q Cancel%s\n')
+                    _MOLE_T='%s%s%s%s | Espaço | Enter Salva | Q Cancela%s\n'
+                    return 0
+                    ;;
+                '%sDry Run Mode%s, Preview only, no deletions')
+                    _MOLE_T='%sModo Prévia%s, apenas visualização, nada será apagado'
+                    return 0
+                    ;;
+                'Failed to read decoded helper id list for %s')
+                    _MOLE_T='Falha ao ler a lista de ids de helpers decodificada de %s'
+                    return 0
+                    ;;
+                'Installed %s from %s · v%s not yet published')
+                    _MOLE_T='%s instalado a partir de %s · v%s ainda não publicada'
+                    return 0
+                    ;;
+                'No applications available for uninstallation')
+                    _MOLE_T='Nenhum aplicativo disponível para desinstalação'
+                    return 0
+                    ;;
+                'Take ownership, then retry: sudo chown %s %s')
+                    _MOLE_T='Assuma a propriedade e tente novamente: sudo chown %s %s'
+                    return 0
+                    ;;
+                'Upgrade macOS before installing this release')
+                    _MOLE_T='Atualize o macOS antes de instalar esta versão'
+                    return 0
+                    ;;
+                'Usage: sc uninstall [OPTIONS] [APP_NAME ...]')
+                    _MOLE_T='Uso: sc uninstall [OPÇÕES] [NOME_DO_APP ...]'
+                    return 0
+                    ;;
+                'Use '\''sc status --help'\'' for usage information')
+                    _MOLE_T='Use '\''sc status --help'\'' para ver o uso'
+                    return 0
+                    ;;
+                'brew uninstall failed, package state unknown')
+                    _MOLE_T='brew uninstall falhou, estado do pacote desconhecido'
+                    return 0
+                    ;;
+                'status: collect failed: no metrics collected')
+                    _MOLE_T='status: falha na coleta: nenhuma métrica coletada'
+                    return 0
+                    ;;
+            esac
+            ;;
+        L45)
+            case "$1" in
+                '  %s%s%s %s old versions%s · %s%s, %s %sdry%s')
+                    _MOLE_T='  %s%s%s %s versões antigas%s · %s%s, %s %sprévia%s'
+                    return 0
+                    ;;
+                '  %s%s%s %s · skipped (metadata unavailable)')
+                    _MOLE_T='  %s%s%s %s · ignorado (metadados indisponíveis)'
+                    return 0
+                    ;;
+                '  %s%s%s %s · skipped (process state unknown)')
+                    _MOLE_T='  %s%s%s %s · ignorado (estado do processo desconhecido)'
+                    return 0
+                    ;;
+                '  %s%s%s %s · stopped (owner cleanup failed)')
+                    _MOLE_T='  %s%s%s %s · interrompido (falha na limpeza pelo próprio app)'
+                    return 0
+                    ;;
+                '  %s%s%s %s · stopped (process state unknown)')
+                    _MOLE_T='  %s%s%s %s · interrompido (estado do processo desconhecido)'
+                    return 0
+                    ;;
+                '  %s%s%s %s · stopped (symlinked module root)')
+                    _MOLE_T='  %s%s%s %s · interrompido (raiz de módulos é um link simbólico)'
+                    return 0
+                    ;;
+                '  %s%s%s Codex runtimes · skipped (whitelist)')
+                    _MOLE_T='  %s%s%s Runtimes do Codex · ignorados (lista de proteção)'
+                    return 0
+                    ;;
+                '  %s%s%s External volume cleanup%s · %s%s, %s')
+                    _MOLE_T='  %s%s%s Limpeza de volume externo%s · %s%s, %s'
+                    return 0
+                    ;;
+                '  %s%s%s Group Containers logs/caches%s · %s')
+                    _MOLE_T='  %s%s%s Logs/caches de Group Containers%s · %s'
+                    return 0
+                    ;;
+                '  %s%s%s Incomplete backup: %s%s · %s %sdry%s')
+                    _MOLE_T='  %s%s%s Backup incompleto: %s%s · %s %sprévia%s'
+                    return 0
+                    ;;
+                '  %s%s%s Orphaned services · %s%s found dry%s')
+                    _MOLE_T='  %s%s%s Serviços órfãos · %s%s encontrados prévia%s'
+                    return 0
+                    ;;
+                '  %s%s%s Sandboxed app caches%s · %s %sdry%s')
+                    _MOLE_T='  %s%s%s Caches de apps em sandbox%s · %s %sprévia%s'
+                    return 0
+                    ;;
+                '  %s%s%s Sandboxed app caches%s · %scleaned%s')
+                    _MOLE_T='  %s%s%s Caches de apps em sandbox%s · %slimpo%s'
+                    return 0
+                    ;;
+                '  %s%s%s Tart caches · would skip (whitelist)')
+                    _MOLE_T='  %s%s%s Caches do Tart · seriam ignorados (lista de proteção)'
+                    return 0
+                    ;;
+                '  %s%s%s mise cache · would skip (whitelist)')
+                    _MOLE_T='  %s%s%s Cache do mise · seria ignorado (lista de proteção)'
+                    return 0
+                    ;;
+                '  %s%s%s pnpm cache · would skip (pnpm busy)')
+                    _MOLE_T='  %s%s%s Cache do pnpm · seria ignorado (pnpm ocupado)'
+                    return 0
+                    ;;
+                '  disable           Disable Touch ID for sudo')
+                    _MOLE_T='  disable           Desativa o Touch ID para sudo'
+                    return 0
+                    ;;
+                '  sc clean                     # Deep cleanup')
+                    _MOLE_T='  sc clean                     # Limpeza profunda'
+                    return 0
+                    ;;
+                '%s%s DRY RUN MODE%s, no files will be removed')
+                    _MOLE_T='%s%s MODO PRÉVIA%s, nenhum arquivo será removido'
+                    return 0
+                    ;;
+                '%s%s%s Skipped %s (path changed after review)')
+                    _MOLE_T='%s%s%s %s ignorado (o caminho mudou após a revisão)'
+                    return 0
+                    ;;
+                '%sNo artifacts could be prepared for review%s')
+                    _MOLE_T='%sNenhum artefato pôde ser preparado para revisão%s'
+                    return 0
+                    ;;
+                'Cleaning rebuildable system service caches...')
+                    _MOLE_T='Limpando caches recriáveis de serviços do sistema...'
+                    return 0
+                    ;;
+                'Installed %s from %s · v%s not yet published')
+                    _MOLE_T='%s instalado a partir de %s · v%s ainda não publicada'
+                    return 0
+                    ;;
+                'Only one touchid command is supported per run')
+                    _MOLE_T='Apenas um comando touchid é suportado por execução'
+                    return 0
+                    ;;
+                'Optimize task outcome is already recorded: %s')
+                    _MOLE_T='O resultado da tarefa de otimização já foi registrado: %s'
+                    return 0
+                    ;;
+                'Scanning accessible rebuildable GPU caches...')
+                    _MOLE_T='Verificando caches de GPU acessíveis e recriáveis...'
+                    return 0
+                    ;;
+                'Too many items to reveal, max %d, selected %d')
+                    _MOLE_T='Itens demais para mostrar, máx. %d, selecionados %d'
+                    return 0
+                    ;;
+                'Use '\''sc analyze --help'\'' for usage information')
+                    _MOLE_T='Use '\''sc analyze --help'\'' para ver o uso'
+                    return 0
+                    ;;
+                'launch agent cannot run, claims nothing: %s\n')
+                    _MOLE_T='launch agent cannot run, claims nothing: %s\n'
+                    return 0
+                    ;;
+            esac
+            ;;
+        L46)
+            case "$1" in
+                '  %s%s%s %s old versions%s · %s%s, %s %sdry%s')
+                    _MOLE_T='  %s%s%s %s versões antigas%s · %s%s, %s %sprévia%s'
+                    return 0
+                    ;;
+                '  %s%s%s %s · skipped (process state unknown)')
+                    _MOLE_T='  %s%s%s %s · ignorado (estado do processo desconhecido)'
+                    return 0
+                    ;;
+                '  %s%s%s %s · stopped (process state unknown)')
+                    _MOLE_T='  %s%s%s %s · interrompido (estado do processo desconhecido)'
+                    return 0
+                    ;;
+                '  %s%s%s %s · stopped (symlinked module root)')
+                    _MOLE_T='  %s%s%s %s · interrompido (raiz de módulos é um link simbólico)'
+                    return 0
+                    ;;
+                '  %s%s%s Broken login item: %s (app not found)')
+                    _MOLE_T='  %s%s%s Item de login quebrado: %s (app não encontrado)'
+                    return 0
+                    ;;
+                '  %s%s%s Build artifacts · %s%s%s · %s%s%s%s')
+                    _MOLE_T='  %s%s%s Artefatos de build · %s%s%s · %s%s%s%s'
+                    return 0
+                    ;;
+                '  %s%s%s Codex runtimes · skipped (whitelist)')
+                    _MOLE_T='  %s%s%s Runtimes do Codex · ignorados (lista de proteção)'
+                    return 0
+                    ;;
+                '  %s%s%s External volume cleanup%s · %s%s, %s')
+                    _MOLE_T='  %s%s%s Limpeza de volume externo%s · %s%s, %s'
+                    return 0
+                    ;;
+                '  %s%s%s Failed to enable .DS_Store prevention')
+                    _MOLE_T='  %s%s%s Falha ao ativar a prevenção de .DS_Store'
+                    return 0
+                    ;;
+                '  %s%s%s Failed to inspect quarantine database')
+                    _MOLE_T='  %s%s%s Falha ao verificar o banco de dados de quarentena'
+                    return 0
+                    ;;
+                '  %s%s%s Incomplete backup: %s%s · %s %sdry%s')
+                    _MOLE_T='  %s%s%s Backup incompleto: %s%s · %s %sprévia%s'
+                    return 0
+                    ;;
+                '  %s%s%s Orphaned services · %s%s found dry%s')
+                    _MOLE_T='  %s%s%s Serviços órfãos · %s%s encontrados prévia%s'
+                    return 0
+                    ;;
+                '  %s%s%s Sandboxed app caches%s · %scleaned%s')
+                    _MOLE_T='  %s%s%s Caches de apps em sandbox%s · %slimpo%s'
+                    return 0
+                    ;;
+                '  %s%s%s Tart caches · would skip (whitelist)')
+                    _MOLE_T='  %s%s%s Caches do Tart · seriam ignorados (lista de proteção)'
+                    return 0
+                    ;;
+                '  %s%s%s Xcode DerivedData · %s %s, %s %sdry%s')
+                    _MOLE_T='  %s%s%s Xcode DerivedData · %s %s, %s %sprévia%s'
+                    return 0
+                    ;;
+                '  --debug           Show why apps were skipped')
+                    _MOLE_T='  --debug           Mostra por que apps foram ignorados'
+                    return 0
+                    ;;
+                '  --paths         Edit custom scan directories')
+                    _MOLE_T='  --paths         Edita as pastas de varredura personalizadas'
+                    return 0
+                    ;;
+                '%s%s%s %s  %sEnter%s confirm, %sESC%s cancel: ')
+                    _MOLE_T='%s%s%s %s  %sEnter%s confirma, %sESC%s cancela:'
+                    return 0
+                    ;;
+                'App Nap disabled globally (NSAppSleepDisabled)')
+                    _MOLE_T='App Nap desativado globalmente (NSAppSleepDisabled)'
+                    return 0
+                    ;;
+                'Invalid max depth: %s, must be between 1 and 5')
+                    _MOLE_T='Profundidade máxima inválida: %s; deve estar entre 1 e 5'
+                    return 0
+                    ;;
+                'Manual step: brew uninstall --force spaceclean')
+                    _MOLE_T='Passo manual: brew uninstall --force spaceclean'
+                    return 0
+                    ;;
+                'Per-core data unavailable, using averaged load')
+                    _MOLE_T='Dados por núcleo indisponíveis; usando a carga média'
+                    return 0
+                    ;;
+                'Release attestation verification failed for %s')
+                    _MOLE_T='Falha na verificação de atestado da versão de %s'
+                    return 0
+                    ;;
+                'Touch ID enabled, via sudo_local, try: sudo ls')
+                    _MOLE_T='Touch ID ativado via sudo_local, teste com: sudo ls'
+                    return 0
+                    ;;
+                'Try '\''spaceclean touchid'\'' or check with '\''ls -l'\''')
+                    _MOLE_T='Tente '\''spaceclean touchid'\'' ou verifique com '\''ls -l'\'''
+                    return 0
+                    ;;
+                'Use '\''spaceclean --help'\'' for usage information.')
+                    _MOLE_T='Use '\''spaceclean --help'\'' para ver o uso.'
+                    return 0
+                    ;;
+                'brew cleanup incomplete, manual removal failed')
+                    _MOLE_T='limpeza do brew incompleta, a remoção manual falhou'
+                    return 0
+                    ;;
+                'brew uninstall failed, package still installed')
+                    _MOLE_T='brew uninstall falhou, pacote ainda instalado'
+                    return 0
+                    ;;
+                'the app installation set changed after preview')
+                    _MOLE_T='o conjunto de instalações do app mudou após a prévia'
+                    return 0
+                    ;;
+            esac
+            ;;
+        L47)
+            case "$1" in
+                '  %s%s%s %s Service Worker%s · %s, %s protected')
+                    _MOLE_T='  %s%s%s %s Service Worker%s · %s, %s protegidos'
+                    return 0
+                    ;;
+                '  %s%s%s Application Support logs/caches%s · %s')
+                    _MOLE_T='  %s%s%s Logs/caches de Application Support%s · %s'
+                    return 0
+                    ;;
+                '  %s%s%s Edge updater old versions%s · %s%s, %s')
+                    _MOLE_T='  %s%s%s Versões antigas do atualizador do Edge%s · %s%s, %s'
+                    return 0
+                    ;;
+                '  %s%s%s Failed to remove %s old saved state(s)')
+                    _MOLE_T='  %s%s%s Falha ao remover %s estado(s) salvo(s) antigo(s)'
+                    return 0
+                    ;;
+                '  %s%s%s Handoff clipboard cache%s · %s %sdry%s')
+                    _MOLE_T='  %s%s%s Cache da área de transferência do Handoff%s · %s %sprévia%s'
+                    return 0
+                    ;;
+                '  %s%s%s Xcode DerivedData · %s %s, %s %sdry%s')
+                    _MOLE_T='  %s%s%s Xcode DerivedData · %s %s, %s %sprévia%s'
+                    return 0
+                    ;;
+                '  -n, --dry-run     Preview Space-Clean removal')
+                    _MOLE_T='  -n, --dry-run     Prévia da remoção do Space-Clean'
+                    return 0
+                    ;;
+                '  sc analyze ~/Library       Scan one directory')
+                    _MOLE_T='  sc analyze ~/Library       Varre uma pasta'
+                    return 0
+                    ;;
+                '%sWarning:%s No application found matching '\''%s'\''')
+                    _MOLE_T='%sAviso:%s nenhum aplicativo encontrado com '\''%s'\'''
+                    return 0
+                    ;;
+                'Cloud & Office cleanup failed with exit code %s')
+                    _MOLE_T='A limpeza de Nuvem e Office falhou com o código de saída %s'
+                    return 0
+                    ;;
+                'Could not read shell completion entries from %s')
+                    _MOLE_T='Não foi possível ler as entradas de autocompletar do shell de %s'
+                    return 0
+                    ;;
+                'File list for %s contains null bytes, rejecting')
+                    _MOLE_T='A lista de arquivos de %s contém bytes nulos; rejeitada'
+                    return 0
+                    ;;
+                'Refusing to clean the volumes root directly: %s')
+                    _MOLE_T='Recusando limpar diretamente a raiz de volumes: %s'
+                    return 0
+                    ;;
+                'Retrying with a direct reinstall from GitHub...')
+                    _MOLE_T='Tentando novamente com uma reinstalação direta do GitHub...'
+                    return 0
+                    ;;
+                'Use '\''sc optimize --help'\'' for supported options.')
+                    _MOLE_T='Use '\''sc optimize --help'\'' para ver as opções suportadas.'
+                    return 0
+                    ;;
+                'brew upgrade spaceclean exited with status %s\n')
+                    _MOLE_T='brew upgrade spaceclean terminou com status %s\n'
+                    return 0
+                    ;;
+            esac
+            ;;
+        L48)
+            case "$1" in
+                '  %s System-level cleanup skipped, requires sudo')
+                    _MOLE_T='  %s Limpeza do sistema ignorada, requer sudo'
+                    return 0
+                    ;;
+                '  %s%s%s %s Service Worker%s · %s, %s protected')
+                    _MOLE_T='  %s%s%s %s Service Worker%s · %s, %s protegidos'
+                    return 0
+                    ;;
+                '  %s%s%s Application Support logs/caches%s · %s')
+                    _MOLE_T='  %s%s%s Logs/caches de Application Support%s · %s'
+                    return 0
+                    ;;
+                '  %s%s%s Codex runtimes · would skip (whitelist)')
+                    _MOLE_T='  %s%s%s Runtimes do Codex · seriam ignorados (lista de proteção)'
+                    return 0
+                    ;;
+                '  %s%s%s Edge updater old versions%s · %s%s, %s')
+                    _MOLE_T='  %s%s%s Versões antigas do atualizador do Edge%s · %s%s, %s'
+                    return 0
+                    ;;
+                '  %s%s%s Failed to prepare shared file list scan')
+                    _MOLE_T='  %s%s%s Falha ao preparar a verificação das listas de arquivos compartilhados'
+                    return 0
+                    ;;
+                '  %s%s%s Failed to remove orphan Spotlight rules')
+                    _MOLE_T='  %s%s%s Falha ao remover regras órfãs do Spotlight'
+                    return 0
+                    ;;
+                '  %s%s%s Handoff clipboard cache%s · %s %sdry%s')
+                    _MOLE_T='  %s%s%s Cache da área de transferência do Handoff%s · %s %sprévia%s'
+                    return 0
+                    ;;
+                '  %s%s%s Incomplete APFS backup in %s: %s%s · %s')
+                    _MOLE_T='  %s%s%s Backup APFS incompleto em %s: %s%s · %s'
+                    return 0
+                    ;;
+                '  %s%s%s Mounted image adds assessment overhead:')
+                    _MOLE_T='  %s%s%s Imagem montada aumenta o custo da avaliação:'
+                    return 0
+                    ;;
+                '  %s%s%s Mounted images add assessment overhead:')
+                    _MOLE_T='  %s%s%s Imagens montadas aumentam o custo da avaliação:'
+                    return 0
+                    ;;
+                '  %s%s%s NeatDM stale downloads · %s, %s %sdry%s')
+                    _MOLE_T='  %s%s%s Downloads antigos do NeatDM · %s, %s %sprévia%s'
+                    return 0
+                    ;;
+                '  %s%s%s Project caches · partial coverage in %s')
+                    _MOLE_T='  %s%s%s Caches de projetos · cobertura parcial em %s'
+                    return 0
+                    ;;
+                '  %s%s%s Python bytecode cache · %s%s · %s%s, %s')
+                    _MOLE_T='  %s%s%s Cache de bytecode do Python · %s%s · %s%s, %s'
+                    return 0
+                    ;;
+                '  --debug           Show detailed operation logs')
+                    _MOLE_T='  --debug           Mostra logs detalhados das operações'
+                    return 0
+                    ;;
+                '  sc uninstall slack             Uninstall Slack')
+                    _MOLE_T='  sc uninstall slack             Desinstala o Slack'
+                    return 0
+                    ;;
+                '  status            Show current Touch ID status')
+                    _MOLE_T='  status            Mostra o status atual do Touch ID'
+                    return 0
+                    ;;
+                '%s%s DRY RUN MODE%s, No files will be modified\n')
+                    _MOLE_T='%s%s MODO PRÉVIA%s, nenhum arquivo será alterado\n'
+                    return 0
+                    ;;
+                '%s%s%s Press Enter to continue, or Space to skip')
+                    _MOLE_T='%s%s%s Pressione Enter para continuar, ou Espaço para pular'
+                    return 0
+                    ;;
+                'Admin access to %s is required but not available')
+                    _MOLE_T='Acesso de administrador a %s é necessário, mas não está disponível'
+                    return 0
+                    ;;
+                'Cleanup preview file could not be written safely')
+                    _MOLE_T='Não foi possível gravar com segurança o arquivo de prévia da limpeza'
+                    return 0
+                    ;;
+                'Could not find Touch ID configuration to disable')
+                    _MOLE_T='Não foi possível encontrar a configuração do Touch ID para desativar'
+                    return 0
+                    ;;
+                'Could not resolve the installation directory: %s')
+                    _MOLE_T='Não foi possível localizar a pasta de instalação: %s'
+                    return 0
+                    ;;
+                'Failed to create temporary file for file list %s')
+                    _MOLE_T='Falha ao criar arquivo temporário para a lista de arquivos %s'
+                    return 0
+                    ;;
+                'Path validation failed: critical system path: %s')
+                    _MOLE_T='Falha na validação do caminho: caminho crítico do sistema: %s'
+                    return 0
+                    ;;
+                'Refusing to clean network volume protocol %s: %s')
+                    _MOLE_T='Recusando limpar volume de rede com protocolo %s: %s'
+                    return 0
+                    ;;
+                'Run without %s--dry-run%s to apply these changes')
+                    _MOLE_T='Execute sem %s--dry-run%s para aplicar estas alterações'
+                    return 0
+                    ;;
+                'Space-Clean requires macOS %s or newer; found %s')
+                    _MOLE_T='O Space-Clean requer macOS %s ou mais recente; encontrado %s'
+                    return 0
+                    ;;
+                'Use '\''sc uninstall --help'\'' for supported options.')
+                    _MOLE_T='Use '\''sc uninstall --help'\'' para ver as opções suportadas.'
+                    return 0
+                    ;;
+            esac
+            ;;
+        L49)
+            case "$1" in
+                '  %s%s%s Autodesk Fusion old versions · %s failed')
+                    _MOLE_T='  %s%s%s Versões antigas do Autodesk Fusion · %s falharam'
+                    return 0
+                    ;;
+                '  %s%s%s Codex marketplace staging · stopped (%s)')
+                    _MOLE_T='  %s%s%s Preparação do marketplace do Codex · interrompido (%s)'
+                    return 0
+                    ;;
+                '  %s%s%s Codex runtimes · would skip (whitelist)')
+                    _MOLE_T='  %s%s%s Runtimes do Codex · seriam ignorados (lista de proteção)'
+                    return 0
+                    ;;
+                '  %s%s%s Edge updater old versions · stopped (%s)')
+                    _MOLE_T='  %s%s%s Versões antigas do atualizador do Edge · interrompido (%s)'
+                    return 0
+                    ;;
+                '  %s%s%s Failed to inspect Spotlight search rules')
+                    _MOLE_T='  %s%s%s Falha ao verificar as regras de busca do Spotlight'
+                    return 0
+                    ;;
+                '  %s%s%s Group Containers logs/caches%s · %sdry%s')
+                    _MOLE_T='  %s%s%s Logs/caches de Group Containers%s · %sprévia%s'
+                    return 0
+                    ;;
+                '  %s%s%s Incomplete APFS backup in %s: %s%s · %s')
+                    _MOLE_T='  %s%s%s Backup APFS incompleto em %s: %s%s · %s'
+                    return 0
+                    ;;
+                '  %s%s%s NeatDM stale downloads · %s, %s %sdry%s')
+                    _MOLE_T='  %s%s%s Downloads antigos do NeatDM · %s, %s %sprévia%s'
+                    return 0
+                    ;;
+                '  %s%s%s Project caches · partial coverage in %s')
+                    _MOLE_T='  %s%s%s Caches de projetos · cobertura parcial em %s'
+                    return 0
+                    ;;
+                '  %s%s%s Xcode documentation cache · stopped (%s)')
+                    _MOLE_T='  %s%s%s Cache de documentação do Xcode · interrompido (%s)'
+                    return 0
+                    ;;
+                '  sc                           # Interactive menu')
+                    _MOLE_T='  sc                           # Menu interativo'
+                    return 0
+                    ;;
+                '%s%s Touch ID disabled, removed from sudo_local%s')
+                    _MOLE_T='%s%s Touch ID desativado, removido do sudo_local%s'
+                    return 0
+                    ;;
+                '%s%s%s Press %sEnter%s to enable, %sQ%s to quit: ')
+                    _MOLE_T='%s%s%s Pressione %sEnter%s para ativar, %sQ%s para sair: '
+                    return 0
+                    ;;
+                '%s%s%s Skipped %s (activity changed after review)')
+                    _MOLE_T='%s%s%s %s ignorado (a atividade mudou após a revisão)'
+                    return 0
+                    ;;
+                '%sFirst run: discovering project directories...%s')
+                    _MOLE_T='%sPrimeira execução: descobrindo pastas de projetos...%s'
+                    return 0
+                    ;;
+                'Path validation failed: path must be absolute: %s')
+                    _MOLE_T='Falha na validação do caminho: o caminho deve ser absoluto: %s'
+                    return 0
+                    ;;
+                'Run sc installer in a terminal to choose files.\n')
+                    _MOLE_T='Execute sc installer em um terminal para escolher os arquivos.\n'
+                    return 0
+                    ;;
+                'Run sc uninstall --debug to see which scan failed')
+                    _MOLE_T='Execute sc uninstall --debug para ver qual verificação falhou'
+                    return 0
+                    ;;
+                'Run sc uninstall --debug to see which step failed')
+                    _MOLE_T='Execute sc uninstall --debug para ver qual etapa falhou'
+                    return 0
+                    ;;
+                'Verify sw_vers works, then retry the installation')
+                    _MOLE_T='Verifique se o sw_vers funciona e tente a instalação novamente'
+                    return 0
+                    ;;
+            esac
+            ;;
+        L50)
+            case "$1" in
+                '  %s User-level cleanup will proceed automatically')
+                    _MOLE_T='  %s A limpeza do usuário seguirá automaticamente'
+                    return 0
+                    ;;
+                '  %s%s%s Autodesk Fusion old versions · %s failed')
+                    _MOLE_T='  %s%s%s Versões antigas do Autodesk Fusion · %s falharam'
+                    return 0
+                    ;;
+                '  %s%s%s Autodesk Fusion old versions%s · %s%s, %s')
+                    _MOLE_T='  %s%s%s Versões antigas do Autodesk Fusion%s · %s%s, %s'
+                    return 0
+                    ;;
+                '  %s%s%s Cached device firmware%s · %s%s files, %s')
+                    _MOLE_T='  %s%s%s Firmware de dispositivos em cache%s · %s%s arquivos, %s'
+                    return 0
+                    ;;
+                '  %s%s%s Codex marketplace staging · stopped (%s)')
+                    _MOLE_T='  %s%s%s Preparação do marketplace do Codex · interrompido (%s)'
+                    return 0
+                    ;;
+                '  %s%s%s Edge updater old versions · stopped (%s)')
+                    _MOLE_T='  %s%s%s Versões antigas do atualizador do Edge · interrompido (%s)'
+                    return 0
+                    ;;
+                '  %s%s%s Failed to inspect Knowledge database size')
+                    _MOLE_T='  %s%s%s Falha ao verificar o tamanho do banco de dados Knowledge'
+                    return 0
+                    ;;
+                '  %s%s%s Group Containers logs/caches%s · %sdry%s')
+                    _MOLE_T='  %s%s%s Logs/caches de Group Containers%s · %sprévia%s'
+                    return 0
+                    ;;
+                '  %s%s%s No sustained high-CPU bottleneck detected')
+                    _MOLE_T='  %s%s%s Nenhum gargalo contínuo de CPU alta detectado'
+                    return 0
+                    ;;
+                '  %s%s%s Python bytecode cache · %s%s · %s%s, %s')
+                    _MOLE_T='  %s%s%s Cache de bytecode do Python · %s%s · %s%s, %s'
+                    return 0
+                    ;;
+                '  %s%s%s Xcode documentation cache · stopped (%s)')
+                    _MOLE_T='  %s%s%s Cache de documentação do Xcode · interrompido (%s)'
+                    return 0
+                    ;;
+                '  sc --help                    # Show all commands')
+                    _MOLE_T='  sc --help                    # Mostra todos os comandos'
+                    return 0
+                    ;;
+                '  sc analyze                 Machine-wide overview')
+                    _MOLE_T='  sc analyze                 Visão geral da máquina'
+                    return 0
+                    ;;
+                '%s Try again later or use: %ssc update --nightly%s')
+                    _MOLE_T='%s Tente mais tarde ou use: %ssc update --nightly%s'
+                    return 0
+                    ;;
+                '%s%s%s Press %sEnter%s to disable, %sQ%s to quit: ')
+                    _MOLE_T='%s%s%s Pressione %sEnter%s para desativar, %sQ%s para sair: '
+                    return 0
+                    ;;
+                '%s%s%s Skipped %s (scan root changed after review)')
+                    _MOLE_T='%s%s%s %s ignorado (a raiz da varredura mudou após a revisão)'
+                    return 0
+                    ;;
+                '%sRemove Space-Clean%s, will delete the following:')
+                    _MOLE_T='%sRemover o Space-Clean%s, os seguintes itens serão apagados:'
+                    return 0
+                    ;;
+                '%sShowing cached results while refreshing...%s\n\n')
+                    _MOLE_T='%sMostrando resultados em cache enquanto atualiza...%s\n\n'
+                    return 0
+                    ;;
+                'Check that the external volume is still connected.')
+                    _MOLE_T='Verifique se o volume externo ainda está conectado.'
+                    return 0
+                    ;;
+                'For example, add it to ~/.zshrc or ~/.bash_profile')
+                    _MOLE_T='Por exemplo, adicione em ~/.zshrc ou ~/.bash_profile'
+                    return 0
+                    ;;
+                'Manual step: %sbrew uninstall --force spaceclean%s')
+                    _MOLE_T='Passo manual: %sbrew uninstall --force spaceclean%s'
+                    return 0
+                    ;;
+                'Metadata indexing or import work is consuming CPU.')
+                    _MOLE_T='Indexação ou importação de metadados está consumindo CPU.'
+                    return 0
+                    ;;
+                'recovered. Use --permanent to skip the Trash step.')
+                    _MOLE_T='recuperados. Use --permanent para pular a Lixeira.'
+                    return 0
+                    ;;
+                'unable to verify the reviewed app installation set')
+                    _MOLE_T='não foi possível verificar o conjunto de instalações do app revisado'
+                    return 0
+                    ;;
+            esac
+            ;;
+        L51)
+            case "$1" in
+                '    %start prune --entries caches --older-than %s%s')
+                    _MOLE_T='    %start prune --entries caches --older-than %s%s'
+                    return 0
+                    ;;
+                '  %s%s%s %s mounted images still need manual review')
+                    _MOLE_T='  %s%s%s %s imagens montadas ainda precisam de revisão manual'
+                    return 0
+                    ;;
+                '  %s%s%s %s · %stimed out, cleanup may be partial%s')
+                    _MOLE_T='  %s%s%s %s · %stempo esgotado, a limpeza pode estar incompleta%s'
+                    return 0
+                    ;;
+                '  %s%s%s %s · skipped (crash handler state unknown)')
+                    _MOLE_T='  %s%s%s %s · ignorado (estado do gerenciador de falhas desconhecido)'
+                    return 0
+                    ;;
+                '  %s%s%s %s · skipped (open-file check unavailable)')
+                    _MOLE_T='  %s%s%s %s · ignorado (verificação de arquivos abertos indisponível)'
+                    return 0
+                    ;;
+                '  %s%s%s Autodesk Fusion old versions%s · %s%s, %s')
+                    _MOLE_T='  %s%s%s Versões antigas do Autodesk Fusion%s · %s%s, %s'
+                    return 0
+                    ;;
+                '  %s%s%s Cached device firmware%s · %s%s files, %s')
+                    _MOLE_T='  %s%s%s Firmware de dispositivos em cache%s · %s%s arquivos, %s'
+                    return 0
+                    ;;
+                '  %s%s%s Failed to remove %s Finder cache target(s)')
+                    _MOLE_T='  %s%s%s Falha ao remover %s alvo(s) de cache do Finder'
+                    return 0
+                    ;;
+                '  %s%s%s Spotlight speed check failed (%s probe(s))')
+                    _MOLE_T='  %s%s%s A verificação de velocidade do Spotlight falhou (%s teste(s))'
+                    return 0
+                    ;;
+                '  %s%s%s Would offer detach for %s mounted image(s)')
+                    _MOLE_T='  %s%s%s Ofereceria desmontar %s imagem(ns) montada(s)'
+                    return 0
+                    ;;
+                '  sc analyze                   # Explore disk usage')
+                    _MOLE_T='  sc analyze                   # Explora o uso do disco'
+                    return 0
+                    ;;
+                '%s%s%s Unable to create a safe cleanup preview file')
+                    _MOLE_T='%s%s%s Não foi possível criar um arquivo seguro de prévia da limpeza'
+                    return 0
+                    ;;
+                '%sRemove Space-Clean%s, would delete the following:')
+                    _MOLE_T='%sRemover o Space-Clean%s, os seguintes itens seriam apagados:'
+                    return 0
+                    ;;
+                'Attempting to uninstall Space-Clean via Homebrew...')
+                    _MOLE_T='Tentando desinstalar o Space-Clean via Homebrew...'
+                    return 0
+                    ;;
+                'Installed spaceclean reports %s but %s was expected')
+                    _MOLE_T='O spaceclean instalado informa %s, mas era esperado %s'
+                    return 0
+                    ;;
+                'Kept (agent ownership unverified; review the plist)')
+                    _MOLE_T='Mantido (dono do agente não verificado; revise o plist)'
+                    return 0
+                    ;;
+                'Kept (other copies of the app could not be checked)')
+                    _MOLE_T='Mantido (outras cópias do app não puderam ser verificadas)'
+                    return 0
+                    ;;
+                'Launcher still points at a removed Homebrew version')
+                    _MOLE_T='O launcher ainda aponta para uma versão removida do Homebrew'
+                    return 0
+                    ;;
+                'Try '\''spaceclean touchid'\'' to enable fingerprint auth')
+                    _MOLE_T='Tente '\''spaceclean touchid'\'' para ativar a autenticação por digital'
+                    return 0
+                    ;;
+                'Unable to determine the latest Space-Clean version.')
+                    _MOLE_T='Não foi possível identificar a versão mais recente do Space-Clean.'
+                    return 0
+                    ;;
+                'unable to verify other apps with the same bundle id')
+                    _MOLE_T='não foi possível verificar outros apps com o mesmo bundle id'
+                    return 0
+                    ;;
+            esac
+            ;;
+        L52)
+            case "$1" in
+                '  %s%s%s %s · %stimed out, cleanup may be partial%s')
+                    _MOLE_T='  %s%s%s %s · %stempo esgotado, a limpeza pode estar incompleta%s'
+                    return 0
+                    ;;
+                '  %s%s%s %s · skipped (crash handler state unknown)')
+                    _MOLE_T='  %s%s%s %s · ignorado (estado do gerenciador de falhas desconhecido)'
+                    return 0
+                    ;;
+                '  %s%s%s %s · skipped (open-file check unavailable)')
+                    _MOLE_T='  %s%s%s %s · ignorado (verificação de arquivos abertos indisponível)'
+                    return 0
+                    ;;
+                '  %s%s%s %s · stopped (cache path leaves CARGO_HOME)')
+                    _MOLE_T='  %s%s%s %s · interrompido (o caminho do cache sai do CARGO_HOME)'
+                    return 0
+                    ;;
+                '  %s%s%s Autodesk Fusion old versions · stopped (%s)')
+                    _MOLE_T='  %s%s%s Versões antigas do Autodesk Fusion · interrompido (%s)'
+                    return 0
+                    ;;
+                '  %s%s%s Codex Desktop update staging · stopped (%s)')
+                    _MOLE_T='  %s%s%s Preparação de atualização do Codex Desktop · interrompido (%s)'
+                    return 0
+                    ;;
+                '  %s%s%s Disk verification result was not recognized')
+                    _MOLE_T='  %s%s%s Resultado da verificação do disco não reconhecido'
+                    return 0
+                    ;;
+                '  %s%s%s Failed to inspect Spotlight index (exit=%s)')
+                    _MOLE_T='  %s%s%s Falha ao verificar o índice do Spotlight (saída=%s)'
+                    return 0
+                    ;;
+                '  %s%s%s Group Containers logs/caches%s · %s %sdry%s')
+                    _MOLE_T='  %s%s%s Logs/caches de Group Containers%s · %s %sprévia%s'
+                    return 0
+                    ;;
+                '  %s%s%s JianyingPro generated caches · skipped (%s)')
+                    _MOLE_T='  %s%s%s Caches gerados do JianyingPro · ignorados (%s)'
+                    return 0
+                    ;;
+                '  %s%s%s Trash · removed %s, %s could not be removed')
+                    _MOLE_T='  %s%s%s Lixeira · %s removidos, %s não puderam ser removidos'
+                    return 0
+                    ;;
+                '  %s%s%s Xcode Simulator system cache · stopped (%s)')
+                    _MOLE_T='  %s%s%s Cache de sistema do Simulador do Xcode · interrompido (%s)'
+                    return 0
+                    ;;
+                '  %s-%s Login items unavailable (snapshot timed out)')
+                    _MOLE_T='  %s-%s Itens de login indisponíveis (captura excedeu o tempo)'
+                    return 0
+                    ;;
+                '  sc analyze --json /Volumes Machine-readable output')
+                    _MOLE_T='  sc analyze --json /Volumes Saída legível por máquina'
+                    return 0
+                    ;;
+                '%s HTTP 404 Not Found. The installer may have moved.')
+                    _MOLE_T='%s HTTP 404 Não encontrado. O instalador pode ter mudado de lugar.'
+                    return 0
+                    ;;
+                '%s carries an ACL that grants access beyond its mode')
+                    _MOLE_T='%s tem uma ACL que concede acesso além das suas permissões'
+                    return 0
+                    ;;
+                'Helper id list for %s contains null bytes, rejecting')
+                    _MOLE_T='A lista de ids de helpers de %s contém bytes nulos; rejeitada'
+                    return 0
+                    ;;
+                'Scanning Application Support... %s/%s [%s, %s items]')
+                    _MOLE_T='Verificando Application Support... %s/%s [%s, %s itens]'
+                    return 0
+                    ;;
+                'Scanning Application Support... group [%s, %s items]')
+                    _MOLE_T='Verificando Application Support... grupo [%s, %s itens]'
+                    return 0
+                    ;;
+                'Select the app again and review the new removal plan')
+                    _MOLE_T='Selecione o app novamente e revise o novo plano de remoção'
+                    return 0
+                    ;;
+                'System was already clean; no additional space freed.')
+                    _MOLE_T='O sistema já estava limpo; nenhum espaço adicional liberado.'
+                    return 0
+                    ;;
+            esac
+            ;;
+        L53)
+            case "$1" in
+                '  %s!%s Could not delete: %s · try manually with sudo')
+                    _MOLE_T='  %s!%s Não foi possível apagar: %s · tente manualmente com sudo'
+                    return 0
+                    ;;
+                '  %s%s Would run: brew uninstall --force spaceclean%s')
+                    _MOLE_T='  %s%s Executaria: brew uninstall --force spaceclean%s'
+                    return 0
+                    ;;
+                '  %s%s%s %s · stopped (cache path leaves CARGO_HOME)')
+                    _MOLE_T='  %s%s%s %s · interrompido (o caminho do cache sai do CARGO_HOME)'
+                    return 0
+                    ;;
+                '  %s%s%s Autodesk Fusion old versions · stopped (%s)')
+                    _MOLE_T='  %s%s%s Versões antigas do Autodesk Fusion · interrompido (%s)'
+                    return 0
+                    ;;
+                '  %s%s%s Codex Desktop update staging · stopped (%s)')
+                    _MOLE_T='  %s%s%s Preparação de atualização do Codex Desktop · interrompido (%s)'
+                    return 0
+                    ;;
+                '  %s%s%s Dia Application Support cache · skipped (%s)')
+                    _MOLE_T='  %s%s%s Cache do Dia em Application Support · ignorado (%s)'
+                    return 0
+                    ;;
+                '  %s%s%s External volume cleanup%s · %s%s, %s %sdry%s')
+                    _MOLE_T='  %s%s%s Limpeza de volume externo%s · %s%s, %s %sprévia%s'
+                    return 0
+                    ;;
+                '  %s%s%s Failed to rebuild %s Finder cache service(s)')
+                    _MOLE_T='  %s%s%s Falha ao reconstruir %s serviço(s) de cache do Finder'
+                    return 0
+                    ;;
+                '  %s%s%s Failed to run periodic maintenance (exit=%s)')
+                    _MOLE_T='  %s%s%s Falha ao executar a manutenção periódica (saída=%s)'
+                    return 0
+                    ;;
+                '  %s%s%s Group Containers logs/caches%s · %s %sdry%s')
+                    _MOLE_T='  %s%s%s Logs/caches de Group Containers%s · %s %sprévia%s'
+                    return 0
+                    ;;
+                '  %s%s%s Group Containers logs/caches%s · %scleaned%s')
+                    _MOLE_T='  %s%s%s Logs/caches de Group Containers%s · %slimpo%s'
+                    return 0
+                    ;;
+                '  %s%s%s JianyingPro generated caches · skipped (%s)')
+                    _MOLE_T='  %s%s%s Caches gerados do JianyingPro · ignorados (%s)'
+                    return 0
+                    ;;
+                '  %s%s%s Orphaned app container stubs, %s%s removed%s')
+                    _MOLE_T='  %s%s%s Restos de contêineres de apps órfãos, %s%s removidos%s'
+                    return 0
+                    ;;
+                '  %s%s%s Trash · removed %s, %s could not be removed')
+                    _MOLE_T='  %s%s%s Lixeira · %s removidos, %s não puderam ser removidos'
+                    return 0
+                    ;;
+                '  %s%s%s Xcode Simulator system cache · stopped (%s)')
+                    _MOLE_T='  %s%s%s Cache de sistema do Simulador do Xcode · interrompido (%s)'
+                    return 0
+                    ;;
+                '  %s%s%s Xcode documentation cache · no items removed')
+                    _MOLE_T='  %s%s%s Cache de documentação do Xcode · nenhum item removido'
+                    return 0
+                    ;;
+                '  1. Update via Homebrew: %sbrew upgrade spaceclean%s')
+                    _MOLE_T='  1. Atualize via Homebrew: %sbrew upgrade spaceclean%s'
+                    return 0
+                    ;;
+                '%s Check if you can access GitHub, https://github.com')
+                    _MOLE_T='%s Verifique se você consegue acessar o GitHub, https://github.com'
+                    return 0
+                    ;;
+                '%s Connection timed out. Try again or check firewall.')
+                    _MOLE_T='%s A conexão excedeu o tempo. Tente novamente ou verifique o firewall.'
+                    return 0
+                    ;;
+                '%s System extensions may remain after removal: %s%s%s')
+                    _MOLE_T='%s Extensões do sistema podem permanecer após a remoção: %s%s%s'
+                    return 0
+                    ;;
+                '%s%s Touch ID is already enabled, no changes needed%s')
+                    _MOLE_T='%s%s O Touch ID já está ativado, nenhuma alteração necessária%s'
+                    return 0
+                    ;;
+                '%sNo artifacts found in the completed project scans%s')
+                    _MOLE_T='%sNenhum artefato encontrado nas varreduras de projetos concluídas%s'
+                    return 0
+                    ;;
+                'Could not download %s binary, v%s, trying local build')
+                    _MOLE_T='Não foi possível baixar o binário %s, v%s; tentando build local'
+                    return 0
+                    ;;
+                'Failed to create temporary file for helper id list %s')
+                    _MOLE_T='Falha ao criar arquivo temporário para a lista de ids de helpers %s'
+                    return 0
+                    ;;
+                'Optimize task is not safe for automatic execution: %s')
+                    _MOLE_T='A tarefa de otimização não é segura para execução automática: %s'
+                    return 0
+                    ;;
+                'This is a library file. Source it from other scripts.')
+                    _MOLE_T='Este é um arquivo de biblioteca. Carregue-o a partir de outros scripts.'
+                    return 0
+                    ;;
+                'Trash move failed; item preserved for recovery at: %s')
+                    _MOLE_T='Falha ao mover para a Lixeira; item preservado para recuperação em: %s'
+                    return 0
+                    ;;
+            esac
+            ;;
+        L54)
+            case "$1" in
+                '  %s System-level cleanup enabled, sudo session active')
+                    _MOLE_T='  %s Limpeza do sistema ativada, sessão sudo ativa'
+                    return 0
+                    ;;
+                '  %s!%s Could not delete: %s · try manually with sudo')
+                    _MOLE_T='  %s!%s Não foi possível apagar: %s · tente manualmente com sudo'
+                    return 0
+                    ;;
+                '  %s%s%s Build artifacts · scan skipped · %ssc purge%s')
+                    _MOLE_T='  %s%s%s Artefatos de build · verificação ignorada · %ssc purge%s'
+                    return 0
+                    ;;
+                '  %s%s%s Dia Application Support cache · skipped (%s)')
+                    _MOLE_T='  %s%s%s Cache do Dia em Application Support · ignorado (%s)'
+                    return 0
+                    ;;
+                '  %s%s%s External volume cleanup%s · %s%s, %s %sdry%s')
+                    _MOLE_T='  %s%s%s Limpeza de volume externo%s · %s%s, %s %sprévia%s'
+                    return 0
+                    ;;
+                '  %s%s%s Group Containers logs/caches%s · %scleaned%s')
+                    _MOLE_T='  %s%s%s Logs/caches de Group Containers%s · %slimpo%s'
+                    return 0
+                    ;;
+                '  %s%s%s Mail Downloads · skipped (sizing unavailable)')
+                    _MOLE_T='  %s%s%s Downloads do Mail · ignorados (cálculo de tamanho indisponível)'
+                    return 0
+                    ;;
+                '  %s%s%s Tart caches · skipped (process state unknown)')
+                    _MOLE_T='  %s%s%s Caches do Tart · ignorados (estado do processo desconhecido)'
+                    return 0
+                    ;;
+                '  %s%s%s Tart caches · stopped (process state unknown)')
+                    _MOLE_T='  %s%s%s Caches do Tart · interrompido (estado do processo desconhecido)'
+                    return 0
+                    ;;
+                '  %s%s%s Xcode documentation cache · no items removed')
+                    _MOLE_T='  %s%s%s Cache de documentação do Xcode · nenhum item removido'
+                    return 0
+                    ;;
+                '  %s%s%s Xcode unavailable simulators cleanup failed%s')
+                    _MOLE_T='  %s%s%s A limpeza de simuladores indisponíveis do Xcode falhou%s'
+                    return 0
+                    ;;
+                '  %s%s%s Xcode unavailable simulators · removed %s, %s')
+                    _MOLE_T='  %s%s%s Simuladores indisponíveis do Xcode · %s removidos, %s'
+                    return 0
+                    ;;
+                '  sc status                    # Monitor system health')
+                    _MOLE_T='  sc status                    # Monitora a saúde do sistema'
+                    return 0
+                    ;;
+                '%s Failed to connect. Check network or proxy settings.')
+                    _MOLE_T='%s Falha ao conectar. Verifique a rede ou as configurações de proxy.'
+                    return 0
+                    ;;
+                '%s%s%s Admin access available, system preview included')
+                    _MOLE_T='%s%s%s Acesso de administrador disponível, prévia do sistema incluída'
+                    return 0
+                    ;;
+                '%s%s%s Press %sEnter%s to confirm, %sESC%s to cancel: ')
+                    _MOLE_T='%s%s%s Pressione %sEnter%s para confirmar, %sESC%s para cancelar:'
+                    return 0
+                    ;;
+                '%s%s%s%s Scanning%s: %s%s files%s, %s%s dirs%s, %s%s%s')
+                    _MOLE_T='%s%s%s%s Verificando%s: %s%s arquivos%s, %s%s pastas%s, %s%s%s'
+                    return 0
+                    ;;
+                'Cannot read your %s: invalid path or broken link: %s\n')
+                    _MOLE_T='Não foi possível ler seu %s: caminho inválido ou link quebrado: %s\n'
+                    return 0
+                    ;;
+                'Could not determine version for %s, trying local build')
+                    _MOLE_T='Não foi possível identificar a versão de %s; tentando build local'
+                    return 0
+                    ;;
+                'Path validation failed: path traversal not allowed: %s')
+                    _MOLE_T='Falha na validação do caminho: travessia de caminho não permitida: %s'
+                    return 0
+                    ;;
+                'Scanning Application Support... %s/%s [%s, bulk clean]')
+                    _MOLE_T='Verificando Application Support... %s/%s [%s, limpeza em massa]'
+                    return 0
+                    ;;
+                'Scanning Application Support... group [%s, bulk clean]')
+                    _MOLE_T='Verificando Application Support... grupo [%s, limpeza em massa]'
+                    return 0
+                    ;;
+                'Some artifacts were skipped or could not be processed.')
+                    _MOLE_T='Alguns artefatos foram ignorados ou não puderam ser processados.'
+                    return 0
+                    ;;
+                'Terminal too small. Enlarge the window to view status.')
+                    _MOLE_T='Terminal pequeno demais. Aumente a janela para ver o status.'
+                    return 0
+                    ;;
+                'Unable to check for updates. Check network connection.')
+                    _MOLE_T='Não foi possível verificar atualizações. Verifique a conexão de rede.'
+                    return 0
+                    ;;
+            esac
+            ;;
+        L55)
+            case "$1" in
+                '  %s!%s Time Machine cleanup · skipped (status unknown)')
+                    _MOLE_T='  %s!%s Limpeza do Time Machine · ignorada (estado desconhecido)'
+                    return 0
+                    ;;
+                '  %s%s%s Application Support logs/caches%s · %s %sdry%s')
+                    _MOLE_T='  %s%s%s Logs/caches de Application Support%s · %s %sprévia%s'
+                    return 0
+                    ;;
+                '  %s%s%s Edge updater old versions%s · %s%s, %s %sdry%s')
+                    _MOLE_T='  %s%s%s Versões antigas do atualizador do Edge%s · %s%s, %s %sprévia%s'
+                    return 0
+                    ;;
+                '  %s%s%s Mail Downloads · skipped (sizing unavailable)')
+                    _MOLE_T='  %s%s%s Downloads do Mail · ignorados (cálculo de tamanho indisponível)'
+                    return 0
+                    ;;
+                '  %s%s%s Orphaned app container stubs, %s%s stubs dry%s')
+                    _MOLE_T='  %s%s%s Restos de contêineres de apps órfãos, %s%s restos prévia%s'
+                    return 0
+                    ;;
+                '  %s%s%s Project caches · skipped %s slow/incomplete %s')
+                    _MOLE_T='  %s%s%s Caches de projetos · %s %s lentos/incompletos ignorados'
+                    return 0
+                    ;;
+                '  %s%s%s Skipped: Unable to scan installed applications')
+                    _MOLE_T='  %s%s%s Ignorado: não foi possível verificar os apps instalados'
+                    return 0
+                    ;;
+                '  %s%s%s Tart caches · skipped (process state unknown)')
+                    _MOLE_T='  %s%s%s Caches do Tart · ignorados (estado do processo desconhecido)'
+                    return 0
+                    ;;
+                '  %s%s%s Tart caches · stopped (process state unknown)')
+                    _MOLE_T='  %s%s%s Caches do Tart · interrompido (estado do processo desconhecido)'
+                    return 0
+                    ;;
+                '  %s%s%s User app cache · stopped (DENO_DIR unresolved)')
+                    _MOLE_T='  %s%s%s Cache de apps do usuário · interrompido (DENO_DIR não resolvido)'
+                    return 0
+                    ;;
+                '  %s%s%s Xcode Simulator system cache · removed %s (%s)')
+                    _MOLE_T='  %s%s%s Cache de sistema do Simulador do Xcode · %s removidos (%s)'
+                    return 0
+                    ;;
+                '  %s%s%s Xcode unavailable simulators · removed %s, %s')
+                    _MOLE_T='  %s%s%s Simuladores indisponíveis do Xcode · %s removidos, %s'
+                    return 0
+                    ;;
+                '  %s-%s Quarantine cleanup skipped, sqlite3 unavailable')
+                    _MOLE_T='  %s-%s Limpeza de quarentena ignorada, sqlite3 indisponível'
+                    return 0
+                    ;;
+                '  sc status                       Interactive dashboard')
+                    _MOLE_T='  sc status                       Painel interativo'
+                    return 0
+                    ;;
+                '%s%s DRY RUN MODE%s, No installer files will be removed')
+                    _MOLE_T='%s%s MODO PRÉVIA%s, nenhum arquivo de instalador será removido'
+                    return 0
+                    ;;
+                'Invalid age: %s, must be a non-negative integer of days')
+                    _MOLE_T='Idade inválida: %s; deve ser um número inteiro de dias não negativo'
+                    return 0
+                    ;;
+                'Path validation failed: contains control characters: %s')
+                    _MOLE_T='Falha na validação do caminho: contém caracteres de controle: %s'
+                    return 0
+                    ;;
+                'Path validation failed: protection rules not loaded: %s')
+                    _MOLE_T='Falha na validação do caminho: regras de proteção não carregadas: %s'
+                    return 0
+                    ;;
+                'Restore ownership, then retry: sudo chown root:wheel %s')
+                    _MOLE_T='Restaure o dono e tente novamente: sudo chown root:wheel %s'
+                    return 0
+                    ;;
+                'Unable to resolve current Space-Clean install directory')
+                    _MOLE_T='Não foi possível localizar a pasta de instalação atual do Space-Clean'
+                    return 0
+                    ;;
+            esac
+            ;;
+        L56)
+            case "$1" in
+                '  %s!%s Time Machine cleanup · skipped (status unknown)')
+                    _MOLE_T='  %s!%s Limpeza do Time Machine · ignorada (estado desconhecido)'
+                    return 0
+                    ;;
+                '  %s%s%s %s Service Worker, would clean %s, %s protected')
+                    _MOLE_T='  %s%s%s %s Service Worker, limparia %s, %s protegidos'
+                    return 0
+                    ;;
+                '  %s%s%s %s · would prune, build cache unused for 7 days')
+                    _MOLE_T='  %s%s%s %s · limparia o cache de build sem uso há 7 dias'
+                    return 0
+                    ;;
+                '  %s%s%s Application Support logs/caches%s · %s %sdry%s')
+                    _MOLE_T='  %s%s%s Logs/caches de Application Support%s · %s %sprévia%s'
+                    return 0
+                    ;;
+                '  %s%s%s Build artifacts · scan skipped · %ssc purge%s')
+                    _MOLE_T='  %s%s%s Artefatos de build · verificação ignorada · %ssc purge%s'
+                    return 0
+                    ;;
+                '  %s%s%s Codex daemon old releases · skipped (whitelist)')
+                    _MOLE_T='  %s%s%s Versões antigas do daemon do Codex · ignoradas (lista de proteção)'
+                    return 0
+                    ;;
+                '  %s%s%s Codex marketplace staging · skipped (whitelist)')
+                    _MOLE_T='  %s%s%s Preparação do marketplace do Codex · ignorada (lista de proteção)'
+                    return 0
+                    ;;
+                '  %s%s%s Dropbox cache · skipped (process state unknown)')
+                    _MOLE_T='  %s%s%s Cache do Dropbox · ignorado (estado do processo desconhecido)'
+                    return 0
+                    ;;
+                '  %s%s%s Edge updater old versions%s · %s%s, %s %sdry%s')
+                    _MOLE_T='  %s%s%s Versões antigas do atualizador do Edge%s · %s%s, %s %sprévia%s'
+                    return 0
+                    ;;
+                '  %s%s%s Failed to repair permissions, may not be needed')
+                    _MOLE_T='  %s%s%s Falha ao reparar permissões, talvez não seja necessário'
+                    return 0
+                    ;;
+                '  %s%s%s Incomplete APFS backup in %s: %s%s · %s %sdry%s')
+                    _MOLE_T='  %s%s%s Backup APFS incompleto em %s: %s%s · %s %sprévia%s'
+                    return 0
+                    ;;
+                '  %s%s%s Project caches · skipped %s slow/incomplete %s')
+                    _MOLE_T='  %s%s%s Caches de projetos · %s %s lentos/incompletos ignorados'
+                    return 0
+                    ;;
+                '  %s%s%s Python bytecode cache · %s%s · %s%s, %s %sdry%s')
+                    _MOLE_T='  %s%s%s Cache de bytecode do Python · %s%s · %s%s, %s %sprévia%s'
+                    return 0
+                    ;;
+                '  %s%s%s User app cache · stopped (DENO_DIR unresolved)')
+                    _MOLE_T='  %s%s%s Cache de apps do usuário · interrompido (DENO_DIR não resolvido)'
+                    return 0
+                    ;;
+                '  %s%s%s Xcode Simulator system cache · removed %s (%s)')
+                    _MOLE_T='  %s%s%s Cache de sistema do Simulador do Xcode · %s removidos (%s)'
+                    return 0
+                    ;;
+                '  --limit N        Show the most recent N entries, 1-200')
+                    _MOLE_T='  --limit N        Mostra os N registros mais recentes, 1-200'
+                    return 0
+                    ;;
+                '  -h, --help                      Show this help message')
+                    _MOLE_T='  -h, --help                      Mostra esta ajuda'
+                    return 0
+                    ;;
+                '  sc uninstall                 # Remove apps + leftovers')
+                    _MOLE_T='  sc uninstall                 # Remove apps + restos'
+                    return 0
+                    ;;
+                '%sSpace-Clean Purge%s, Clean old project build artifacts')
+                    _MOLE_T='%sSpace-Clean Purge%s, limpa artefatos antigos de build de projetos'
+                    return 0
+                    ;;
+                'If no command is provided, an interactive menu is shown.')
+                    _MOLE_T='Sem nenhum comando, um menu interativo é exibido.'
+                    return 0
+                    ;;
+                'New nightly commit %s available, run sc update --nightly')
+                    _MOLE_T='Novo commit nightly %s disponível, execute sc update --nightly'
+                    return 0
+                    ;;
+                '\nConfiguration references kept (review manually):\n%s\n')
+                    _MOLE_T='\nReferências de configuração mantidas (revise manualmente):\n%s\n'
+                    return 0
+                    ;;
+            esac
+            ;;
+        L57)
+            case "$1" in
+                '  %s!%s Time Machine snapshots · skipped (status unknown)')
+                    _MOLE_T='  %s!%s Snapshots do Time Machine · ignorados (estado desconhecido)'
+                    return 0
+                    ;;
+                '  %s%s%s %s · would prune, build cache unused for 7 days')
+                    _MOLE_T='  %s%s%s %s · limparia o cache de build sem uso há 7 dias'
+                    return 0
+                    ;;
+                '  %s%s%s Autodesk cache · skipped (process state unknown)')
+                    _MOLE_T='  %s%s%s Cache do Autodesk · ignorado (estado do processo desconhecido)'
+                    return 0
+                    ;;
+                '  %s%s%s Codex daemon old releases · skipped (whitelist)')
+                    _MOLE_T='  %s%s%s Versões antigas do daemon do Codex · ignoradas (lista de proteção)'
+                    return 0
+                    ;;
+                '  %s%s%s Codex marketplace staging · skipped (whitelist)')
+                    _MOLE_T='  %s%s%s Preparação do marketplace do Codex · ignorada (lista de proteção)'
+                    return 0
+                    ;;
+                '  %s%s%s Codex runtimes · skipped (process state unknown)')
+                    _MOLE_T='  %s%s%s Runtimes do Codex · ignorados (estado do processo desconhecido)'
+                    return 0
+                    ;;
+                '  %s%s%s Dropbox cache · skipped (process state unknown)')
+                    _MOLE_T='  %s%s%s Cache do Dropbox · ignorado (estado do processo desconhecido)'
+                    return 0
+                    ;;
+                '  %s%s%s Firefox caches · skipped (process state unknown)')
+                    _MOLE_T='  %s%s%s Caches do Firefox · ignorados (estado do processo desconhecido)'
+                    return 0
+                    ;;
+                '  %s%s%s Gradle targets · skipped (process state unknown)')
+                    _MOLE_T='  %s%s%s Alvos do Gradle · ignorados (estado do processo desconhecido)'
+                    return 0
+                    ;;
+                '  %s%s%s Incomplete APFS backup in %s: %s%s · %s %sdry%s')
+                    _MOLE_T='  %s%s%s Backup APFS incompleto em %s: %s%s · %s %sprévia%s'
+                    return 0
+                    ;;
+                '  %s%s%s OneDrive cache · skipped (process state unknown)')
+                    _MOLE_T='  %s%s%s Cache do OneDrive · ignorado (estado do processo desconhecido)'
+                    return 0
+                    ;;
+                '  %s%s%s Skipped: No permission to access Library folders')
+                    _MOLE_T='  %s%s%s Ignorado: sem permissão para acessar as pastas da Biblioteca'
+                    return 0
+                    ;;
+                '  %s%s%s T3 Code caches · skipped (process state unknown)')
+                    _MOLE_T='  %s%s%s Caches do T3 Code · ignorados (estado do processo desconhecido)'
+                    return 0
+                    ;;
+                '  %s%s%s Xcode unavailable simulators · cleanup timed out')
+                    _MOLE_T='  %s%s%s Simuladores indisponíveis do Xcode · a limpeza excedeu o tempo'
+                    return 0
+                    ;;
+                '  -f, --force       Force reinstall latest stable version')
+                    _MOLE_T='  -f, --force       Força a reinstalação da última versão estável'
+                    return 0
+                    ;;
+                '  sc uninstall slack zoom        Uninstall Slack and Zoom')
+                    _MOLE_T='  sc uninstall slack zoom        Desinstala o Slack e o Zoom'
+                    return 0
+                    ;;
+                '  sc update                    # Update to latest version')
+                    _MOLE_T='  sc update                    # Atualiza para a última versão'
+                    return 0
+                    ;;
+                '%s%s DRY RUN MODE%s, No project artifacts will be removed')
+                    _MOLE_T='%s%s MODO PRÉVIA%s, nenhum artefato de projeto será removido'
+                    return 0
+                    ;;
+                '%s%s%s Skipped %s (scan root target changed after review)')
+                    _MOLE_T='%s%s%s %s ignorado (o destino da raiz da varredura mudou após a revisão)'
+                    return 0
+                    ;;
+                'Cache credentials first, then retry: sudo -v && sc update')
+                    _MOLE_T='Guarde as credenciais antes e tente novamente: sudo -v && sc update'
+                    return 0
+                    ;;
+            esac
+            ;;
+        L58)
+            case "$1" in
+                '  %b Skipped: Unable to scan installed applications (%s)\n')
+                    _MOLE_T='  %b Ignorado: não foi possível verificar os apps instalados (%s)\n'
+                    return 0
+                    ;;
+                '  %s!%s Time Machine snapshots · skipped (status unknown)')
+                    _MOLE_T='  %s!%s Snapshots do Time Machine · ignorados (estado desconhecido)'
+                    return 0
+                    ;;
+                '  %s%s%s %s old versions · skipped (process state unknown)')
+                    _MOLE_T='  %s%s%s %s versões antigas · ignoradas (estado do processo desconhecido)'
+                    return 0
+                    ;;
+                '  %s%s%s Application Support logs/caches%s · %sat least %s')
+                    _MOLE_T='  %s%s%s Logs/caches de Application Support%s · %spelo menos %s'
+                    return 0
+                    ;;
+                '  %s%s%s Autodesk Fusion old versions%s · %s%s, %s %sdry%s')
+                    _MOLE_T='  %s%s%s Versões antigas do Autodesk Fusion%s · %s%s, %s %sprévia%s'
+                    return 0
+                    ;;
+                '  %s%s%s Autodesk cache · skipped (process state unknown)')
+                    _MOLE_T='  %s%s%s Cache do Autodesk · ignorado (estado do processo desconhecido)'
+                    return 0
+                    ;;
+                '  %s%s%s Cached device firmware%s · %s%s files, %s %sdry%s')
+                    _MOLE_T='  %s%s%s Firmware de dispositivos em cache%s · %s%s arquivos, %s %sprévia%s'
+                    return 0
+                    ;;
+                '  %s%s%s Close these apps before database optimization: %s')
+                    _MOLE_T='  %s%s%s Feche estes apps antes da otimização dos bancos de dados: %s'
+                    return 0
+                    ;;
+                '  %s%s%s Codex runtimes · skipped (process state unknown)')
+                    _MOLE_T='  %s%s%s Runtimes do Codex · ignorados (estado do processo desconhecido)'
+                    return 0
+                    ;;
+                '  %s%s%s Failed to repair %s corrupted shared file list(s)')
+                    _MOLE_T='  %s%s%s Falha ao reparar %s lista(s) de arquivos compartilhados corrompida(s)'
+                    return 0
+                    ;;
+                '  %s%s%s Firefox caches · skipped (process state unknown)')
+                    _MOLE_T='  %s%s%s Caches do Firefox · ignorados (estado do processo desconhecido)'
+                    return 0
+                    ;;
+                '  %s%s%s GitHub CLI cache · stopped (owner cleanup failed)')
+                    _MOLE_T='  %s%s%s Cache do GitHub CLI · interrompido (falha na limpeza pelo próprio app)'
+                    return 0
+                    ;;
+                '  %s%s%s Gradle targets · skipped (process state unknown)')
+                    _MOLE_T='  %s%s%s Alvos do Gradle · ignorados (estado do processo desconhecido)'
+                    return 0
+                    ;;
+                '  %s%s%s Homebrew links · restored %s active executable(s)')
+                    _MOLE_T='  %s%s%s Links do Homebrew · %s executável(is) ativo(s) restaurado(s)'
+                    return 0
+                    ;;
+                '  %s%s%s Leaked automation browsers · stopped %s processes')
+                    _MOLE_T='  %s%s%s Navegadores de automação esquecidos · %s processos encerrados'
+                    return 0
+                    ;;
+                '  %s%s%s OneDrive cache · skipped (process state unknown)')
+                    _MOLE_T='  %s%s%s Cache do OneDrive · ignorado (estado do processo desconhecido)'
+                    return 0
+                    ;;
+                '  %s%s%s Orphaned container stubs: %s could not be removed')
+                    _MOLE_T='  %s%s%s Restos de contêineres órfãos: %s não puderam ser removidos'
+                    return 0
+                    ;;
+                '  %s%s%s Python bytecode cache · %s%s · %s%s, %s %sdry%s')
+                    _MOLE_T='  %s%s%s Cache de bytecode do Python · %s%s · %s%s, %s %sprévia%s'
+                    return 0
+                    ;;
+                '  %s%s%s T3 Code caches · skipped (process state unknown)')
+                    _MOLE_T='  %s%s%s Caches do T3 Code · ignorados (estado do processo desconhecido)'
+                    return 0
+                    ;;
+                '  %s%s%s Xcode documentation cache · skipped (sudo denied)')
+                    _MOLE_T='  %s%s%s Cache de documentação do Xcode · ignorado (sudo negado)'
+                    return 0
+                    ;;
+                '  %s%s%s Xcode unavailable simulators · cleanup timed out')
+                    _MOLE_T='  %s%s%s Simuladores indisponíveis do Xcode · a limpeza excedeu o tempo'
+                    return 0
+                    ;;
+                '  %s%s%s Xcode unavailable simulators · would clean %s, %s')
+                    _MOLE_T='  %s%s%s Simuladores indisponíveis do Xcode · limparia %s, %s'
+                    return 0
+                    ;;
+                '  --dry-run, -n     Preview cleanup without making changes')
+                    _MOLE_T='  --dry-run, -n     Prévia da limpeza sem fazer alterações'
+                    return 0
+                    ;;
+                '  sc optimize                  # Check and maintain system')
+                    _MOLE_T='  sc optimize                  # Verifica e mantém o sistema'
+                    return 0
+                    ;;
+                '  sc status --watch --interval 2s Continuous NDJSON stream')
+                    _MOLE_T='  sc status --watch --interval 2s Fluxo NDJSON contínuo'
+                    return 0
+                    ;;
+                '%s%s%s Check if awk, sysctl, and df commands are available')
+                    _MOLE_T='%s%s%s Verifique se os comandos awk, sysctl e df estão disponíveis'
+                    return 0
+                    ;;
+                '%sSelect Installers to Remove%s%%s %s· %s, %s selected%s\n')
+                    _MOLE_T='%sSelecione os Instaladores a Remover%s%%s %s· %s, %s selecionados%s\n'
+                    return 0
+                    ;;
+                '%sUse '\''sc purge --paths'\'' to exclude cloud storage roots.%s')
+                    _MOLE_T='%sUse '\''sc purge --paths'\'' para excluir as raízes de armazenamento em nuvem.%s'
+                    return 0
+                    ;;
+                'Path validation: endpoint-security agent cache skipped: %s')
+                    _MOLE_T='Validação de caminho: cache de agente de segurança ignorado: %s'
+                    return 0
+                    ;;
+                'Refusing to clean a volume diskutil could not describe: %s')
+                    _MOLE_T='Recusando limpar um volume que o diskutil não conseguiu descrever: %s'
+                    return 0
+                    ;;
+                'Review recent Space-Clean operation and deletion activity.')
+                    _MOLE_T='Revisa a atividade recente de operações e exclusões do Space-Clean.'
+                    return 0
+                    ;;
+                'Trash move interrupted; item preserved for recovery at: %s')
+                    _MOLE_T='Mudança para a Lixeira interrompida; item preservado para recuperação em: %s'
+                    return 0
+                    ;;
+                'Use '\''spaceclean remove [--dry-run]'\'' for supported options.')
+                    _MOLE_T='Use '\''spaceclean remove [--dry-run]'\'' para ver as opções suportadas.'
+                    return 0
+                    ;;
+            esac
+            ;;
+        L59)
+            case "$1" in
+                '  %s!%s Time Machine cleanup · skipped (backup in progress)')
+                    _MOLE_T='  %s!%s Limpeza do Time Machine · ignorada (backup em andamento)'
+                    return 0
+                    ;;
+                '  %s%s Would remove: Space-Clean shell completion from %s%s')
+                    _MOLE_T='  %s%s Removeria: autocompletar do Space-Clean de %s%s'
+                    return 0
+                    ;;
+                '  %s%s%s %s old versions · skipped (Current symlink broken)')
+                    _MOLE_T='  %s%s%s %s versões antigas · ignoradas (link Current quebrado)'
+                    return 0
+                    ;;
+                '  %s%s%s %s old versions · skipped (process state unknown)')
+                    _MOLE_T='  %s%s%s %s versões antigas · ignoradas (estado do processo desconhecido)'
+                    return 0
+                    ;;
+                '  %s%s%s %sDetach now?%s %sEnter confirm / Space cancel%s: ')
+                    _MOLE_T='  %s%s%s %sDesmontar agora?%s %sEnter confirma / Espaço cancela%s:'
+                    return 0
+                    ;;
+                '  %s%s%s Application Support logs/caches%s · %sat least %s')
+                    _MOLE_T='  %s%s%s Logs/caches de Application Support%s · %spelo menos %s'
+                    return 0
+                    ;;
+                '  %s%s%s Autodesk Fusion old versions%s · %s%s, %s %sdry%s')
+                    _MOLE_T='  %s%s%s Versões antigas do Autodesk Fusion%s · %s%s, %s %sprévia%s'
+                    return 0
+                    ;;
+                '  %s%s%s Cached device firmware%s · %s%s files, %s %sdry%s')
+                    _MOLE_T='  %s%s%s Firmware de dispositivos em cache%s · %s%s arquivos, %s %sprévia%s'
+                    return 0
+                    ;;
+                '  %s%s%s Codex Desktop update staging · skipped (whitelist)')
+                    _MOLE_T='  %s%s%s Preparação de atualização do Codex Desktop · ignorada (lista de proteção)'
+                    return 0
+                    ;;
+                '  %s%s%s Codex daemon old releases · would skip (whitelist)')
+                    _MOLE_T='  %s%s%s Versões antigas do daemon do Codex · seriam ignoradas (lista de proteção)'
+                    return 0
+                    ;;
+                '  %s%s%s Codex marketplace staging · would skip (whitelist)')
+                    _MOLE_T='  %s%s%s Preparação do marketplace do Codex · seria ignorada (lista de proteção)'
+                    return 0
+                    ;;
+                '  %s%s%s GitHub CLI cache · stopped (owner cleanup failed)')
+                    _MOLE_T='  %s%s%s Cache do GitHub CLI · interrompido (falha na limpeza pelo próprio app)'
+                    return 0
+                    ;;
+                '  %s%s%s Homebrew links · restored %s active executable(s)')
+                    _MOLE_T='  %s%s%s Links do Homebrew · %s executável(is) ativo(s) restaurado(s)'
+                    return 0
+                    ;;
+                '  %s%s%s Leaked automation browsers · stopped %s processes')
+                    _MOLE_T='  %s%s%s Navegadores de automação esquecidos · %s processos encerrados'
+                    return 0
+                    ;;
+                '  %s%s%s Simulator caches · skipped (process state unknown)')
+                    _MOLE_T='  %s%s%s Caches de simuladores · ignorados (estado do processo desconhecido)'
+                    return 0
+                    ;;
+                '  %s%s%s Tart caches · would prune items older than %s days')
+                    _MOLE_T='  %s%s%s Caches do Tart · limparia itens com mais de %s dias'
+                    return 0
+                    ;;
+                '  %s%s%s Xcode documentation cache · removed %s old indexes')
+                    _MOLE_T='  %s%s%s Cache de documentação do Xcode · %s índices antigos removidos'
+                    return 0
+                    ;;
+                '  %s%s%s Xcode documentation cache · skipped (sudo denied)')
+                    _MOLE_T='  %s%s%s Cache de documentação do Xcode · ignorado (sudo negado)'
+                    return 0
+                    ;;
+                '  %s%s%s Xcode unavailable simulators · would clean %s, %s')
+                    _MOLE_T='  %s%s%s Simuladores indisponíveis do Xcode · limparia %s, %s'
+                    return 0
+                    ;;
+                '%s Could not resolve host. Check DNS or network connection.')
+                    _MOLE_T='%s Não foi possível resolver o host. Verifique o DNS ou a conexão de rede.'
+                    return 0
+                    ;;
+                '%s Kept %s system-level %s, which Space-Clean never removes')
+                    _MOLE_T='%s %s %s de nível de sistema mantidos; o Space-Clean nunca os remove'
+                    return 0
+                    ;;
+                '%s System  %%s/%%s GB RAM | %%s/%%s GB Disk | Uptime %%sd\n')
+                    _MOLE_T='%s Sistema  %%s/%%s GB RAM | %%s/%%s GB Disco | Ligado há %%sd\n'
+                    return 0
+                    ;;
+                '%sRunning apps are skipped, quit them before you confirm.%s')
+                    _MOLE_T='%sApps em execução são ignorados; feche-os antes de confirmar.%s'
+                    return 0
+                    ;;
+                '%sSelect Installers to Remove%s%%s %s· %s, %s selected%s\n')
+                    _MOLE_T='%sSelecione os Instaladores a Remover%s%%s %s· %s, %s selecionados%s\n'
+                    return 0
+                    ;;
+                'Installed Space-Clean did not answer the bounded help probe')
+                    _MOLE_T='O Space-Clean instalado não respondeu ao teste de ajuda'
+                    return 0
+                    ;;
+                'Interactively remove applications and their leftover files.')
+                    _MOLE_T='Remove aplicativos e seus arquivos restantes de forma interativa.'
+                    return 0
+                    ;;
+                'Kept (selected app path exists again; select the app again)')
+                    _MOLE_T='Mantido (o caminho do app selecionado existe de novo; selecione o app novamente)'
+                    return 0
+                    ;;
+                'Remove the Intel code from universal apps on Apple Silicon.')
+                    _MOLE_T='Remove o código Intel de apps universais em Macs Apple Silicon.'
+                    return 0
+                    ;;
+                'Space-Clean was installed via Nix. Self-update is disabled.')
+                    _MOLE_T='O Space-Clean foi instalado via Nix. A autoatualização está desativada.'
+                    return 0
+                    ;;
+            esac
+            ;;
+        L60)
+            case "$1" in
+                '  %s!%s Incomplete backup: %s · skipped (tmutil unavailable)')
+                    _MOLE_T='  %s!%s Backup incompleto: %s · ignorado (tmutil indisponível)'
+                    return 0
+                    ;;
+                '  %s!%s Time Machine cleanup · skipped (backup in progress)')
+                    _MOLE_T='  %s!%s Limpeza do Time Machine · ignorada (backup em andamento)'
+                    return 0
+                    ;;
+                '  %s%s%s %s old versions · skipped (Current symlink broken)')
+                    _MOLE_T='  %s%s%s %s versões antigas · ignoradas (link Current quebrado)'
+                    return 0
+                    ;;
+                '  %s%s%s Codex Desktop update staging · skipped (whitelist)')
+                    _MOLE_T='  %s%s%s Preparação de atualização do Codex Desktop · ignorada (lista de proteção)'
+                    return 0
+                    ;;
+                '  %s%s%s Codex daemon old releases · would skip (whitelist)')
+                    _MOLE_T='  %s%s%s Versões antigas do daemon do Codex · seriam ignoradas (lista de proteção)'
+                    return 0
+                    ;;
+                '  %s%s%s Codex marketplace staging · would skip (whitelist)')
+                    _MOLE_T='  %s%s%s Preparação do marketplace do Codex · seria ignorada (lista de proteção)'
+                    return 0
+                    ;;
+                '  %s%s%s Failed to inspect Notification Center database size')
+                    _MOLE_T='  %s%s%s Falha ao verificar o tamanho do banco de dados da Central de Notificações'
+                    return 0
+                    ;;
+                '  %s%s%s Python bytecode cache · %s%s · %s%s, %s, %s skipped')
+                    _MOLE_T='  %s%s%s Cache de bytecode do Python · %s%s · %s%s, %s, %s ignorados'
+                    return 0
+                    ;;
+                '  %s%s%s Simulator caches · skipped (process state unknown)')
+                    _MOLE_T='  %s%s%s Caches de simuladores · ignorados (estado do processo desconhecido)'
+                    return 0
+                    ;;
+                '  %s%s%s Tart caches · would prune items older than %s days')
+                    _MOLE_T='  %s%s%s Caches do Tart · limparia itens com mais de %s dias'
+                    return 0
+                    ;;
+                '  %s%s%s Xcode DerivedData · skipped (process state unknown)')
+                    _MOLE_T='  %s%s%s Xcode DerivedData · ignorado (estado do processo desconhecido)'
+                    return 0
+                    ;;
+                '  %s%s%s Xcode Simulator system cache · skipped %s protected')
+                    _MOLE_T='  %s%s%s Cache de sistema do Simulador do Xcode · %s protegidos ignorados'
+                    return 0
+                    ;;
+                '  %s%s%s Xcode documentation cache · removed %s old indexes')
+                    _MOLE_T='  %s%s%s Cache de documentação do Xcode · %s índices antigos removidos'
+                    return 0
+                    ;;
+                '  sc touchid                   # Configure Touch ID for sudo')
+                    _MOLE_T='  sc touchid                   # Configura o Touch ID para sudo'
+                    return 0
+                    ;;
+                'For leftovers from apps that are already gone, use sc clean.')
+                    _MOLE_T='Para restos de apps que já foram removidos, use sc clean.'
+                    return 0
+                    ;;
+                'Space-Clean was installed via Nix. Self-removal is disabled.')
+                    _MOLE_T='O Space-Clean foi instalado via Nix. A autorremoção está desativada.'
+                    return 0
+                    ;;
+                'Take ownership, then retry: sudo chown -R %s %s && sc update')
+                    _MOLE_T='Assuma a propriedade e tente novamente: sudo chown -R %s %s && sc update'
+                    return 0
+                    ;;
+            esac
+            ;;
+        L61)
+            case "$1" in
+                '  %s!%s Incomplete backup: %s · skipped (tmutil unavailable)')
+                    _MOLE_T='  %s!%s Backup incompleto: %s · ignorado (tmutil indisponível)'
+                    return 0
+                    ;;
+                '  %s!%s Time Machine snapshots · skipped (backup in progress)')
+                    _MOLE_T='  %s!%s Snapshots do Time Machine · ignorados (backup em andamento)'
+                    return 0
+                    ;;
+                '  %s%s%s %s · %stime limit reached, skipped remaining items%s')
+                    _MOLE_T='  %s%s%s %s · %slimite de tempo atingido, itens restantes ignorados%s'
+                    return 0
+                    ;;
+                '  %s%s%s Failed to inspect login items (snapshot interrupted)')
+                    _MOLE_T='  %s%s%s Falha ao verificar os itens de login (captura interrompida)'
+                    return 0
+                    ;;
+                '  %s%s%s Google Drive cache · skipped (process state unknown)')
+                    _MOLE_T='  %s%s%s Cache do Google Drive · ignorado (estado do processo desconhecido)'
+                    return 0
+                    ;;
+                '  %s%s%s Skipped: No permission to access Application Support')
+                    _MOLE_T='  %s%s%s Ignorado: sem permissão para acessar Application Support'
+                    return 0
+                    ;;
+                '  %s%s%s Xcode DerivedData · skipped (process state unknown)')
+                    _MOLE_T='  %s%s%s Xcode DerivedData · ignorado (estado do processo desconhecido)'
+                    return 0
+                    ;;
+                '  %s%s%s Xcode Simulator system cache · skipped %s protected')
+                    _MOLE_T='  %s%s%s Cache de sistema do Simulador do Xcode · %s protegidos ignorados'
+                    return 0
+                    ;;
+                '  %s%s%s Xcode Simulator system cache · skipped (sudo denied)')
+                    _MOLE_T='  %s%s%s Cache de sistema do Simulador do Xcode · ignorado (sudo negado)'
+                    return 0
+                    ;;
+                '  %s%s%s Xcode unavailable simulators · cleanup completed, %s')
+                    _MOLE_T='  %s%s%s Simuladores indisponíveis do Xcode · limpeza concluída, %s'
+                    return 0
+                    ;;
+                '  %s%s%s conda index/tarball/log caches · skipped (whitelist)')
+                    _MOLE_T='  %s%s%s Caches de índice/tarball/log do conda · ignorados (lista de proteção)'
+                    return 0
+                    ;;
+                '  --include-empty Show zero-size project artifact directories')
+                    _MOLE_T='  --include-empty Mostra pastas de artefatos de projeto com tamanho zero'
+                    return 0
+                    ;;
+                '  --permanent       Bypass macOS Trash and rm -rf immediately')
+                    _MOLE_T='  --permanent       Ignora a Lixeira do macOS e apaga com rm -rf imediatamente'
+                    return 0
+                    ;;
+                '  sc uninstall --dry-run slack   Preview Slack uninstallation')
+                    _MOLE_T='  sc uninstall --dry-run slack   Prévia da desinstalação do Slack'
+                    return 0
+                    ;;
+                '%s cannot be removed safely by Space-Clean from this location')
+                    _MOLE_T='%s não pode ser removido com segurança pelo Space-Clean deste local'
+                    return 0
+                    ;;
+                '%s%d local %s · snapshot-only space is not listed below%s%s\n')
+                    _MOLE_T='%s%d %s locais · o espaço só de snapshots não aparece abaixo%s%s\n'
+                    return 0
+                    ;;
+                '%sAuthentication failed%s, continuing with user-level cleanup')
+                    _MOLE_T='%sFalha na autenticação%s, continuando com a limpeza no nível do usuário'
+                    return 0
+                    ;;
+                '%smacOS will request permissions to access Library folders.%s')
+                    _MOLE_T='%sO macOS vai pedir permissão para acessar as pastas da Biblioteca.%s'
+                    return 0
+                    ;;
+                'Apps protected by ~/.config/spaceclean/whitelist are skipped.')
+                    _MOLE_T='Apps protegidos por ~/.config/spaceclean/whitelist são ignorados.'
+                    return 0
+                    ;;
+                'Check mounted volumes and application folders, then try again')
+                    _MOLE_T='Verifique os volumes montados e as pastas de aplicativos e tente novamente'
+                    return 0
+                    ;;
+                'Could not determine a supported macOS version (probe exit %s)')
+                    _MOLE_T='Não foi possível identificar uma versão suportada do macOS (saída do teste %s)'
+                    return 0
+                    ;;
+                'Could not remove %s: admin access is unavailable in test mode')
+                    _MOLE_T='Não foi possível remover %s: acesso de administrador indisponível no modo de teste'
+                    return 0
+                    ;;
+            esac
+            ;;
+        L62)
+            case "$1" in
+                '  %s!%s Time Machine snapshots · skipped (backup in progress)')
+                    _MOLE_T='  %s!%s Snapshots do Time Machine · ignorados (backup em andamento)'
+                    return 0
+                    ;;
+                '  %s%s%s %s · %stime limit reached, skipped remaining items%s')
+                    _MOLE_T='  %s%s%s %s · %slimite de tempo atingido, itens restantes ignorados%s'
+                    return 0
+                    ;;
+                '  %s%s%s Codex Desktop update staging · would skip (whitelist)')
+                    _MOLE_T='  %s%s%s Preparação de atualização do Codex Desktop · seria ignorada (lista de proteção)'
+                    return 0
+                    ;;
+                '  %s%s%s External volume cleanup · %sscan failed, no changes%s')
+                    _MOLE_T='  %s%s%s Limpeza de volume externo · %sa verificação falhou, nada alterado%s'
+                    return 0
+                    ;;
+                '  %s%s%s Google Drive cache · skipped (process state unknown)')
+                    _MOLE_T='  %s%s%s Cache do Google Drive · ignorado (estado do processo desconhecido)'
+                    return 0
+                    ;;
+                '  %s%s%s Python bytecode cache · %s%s · %s%s, %s, %s skipped')
+                    _MOLE_T='  %s%s%s Cache de bytecode do Python · %s%s · %s%s, %s, %s ignorados'
+                    return 0
+                    ;;
+                '  %s%s%s Xcode Simulator system cache · skipped (sudo denied)')
+                    _MOLE_T='  %s%s%s Cache de sistema do Simulador do Xcode · ignorado (sudo negado)'
+                    return 0
+                    ;;
+                '  %s%s%s Xcode XCTestDevices · skipped (process state unknown)')
+                    _MOLE_T='  %s%s%s Xcode XCTestDevices · ignorado (estado do processo desconhecido)'
+                    return 0
+                    ;;
+                '  %s%s%s Xcode unavailable simulators · cleanup completed, %s')
+                    _MOLE_T='  %s%s%s Simuladores indisponíveis do Xcode · limpeza concluída, %s'
+                    return 0
+                    ;;
+                '  %s%s%s Xcode unavailable simulators · simctl probe timed out')
+                    _MOLE_T='  %s%s%s Simuladores indisponíveis do Xcode · teste do simctl excedeu o tempo'
+                    return 0
+                    ;;
+                '  %s%s%s conda index/tarball/log caches · skipped (whitelist)')
+                    _MOLE_T='  %s%s%s Caches de índice/tarball/log do conda · ignorados (lista de proteção)'
+                    return 0
+                    ;;
+                '  --dry-run       Preview purge actions without making changes')
+                    _MOLE_T='  --dry-run       Prévia das ações de purge sem fazer alterações'
+                    return 0
+                    ;;
+                '  sc uninstall                   Open interactive app selector')
+                    _MOLE_T='  sc uninstall                   Abre o seletor interativo de apps'
+                    return 0
+                    ;;
+                '%s%d local %s · snapshot-only space is not listed below%s%s\n')
+                    _MOLE_T='%s%d %s locais · o espaço só de snapshots não aparece abaixo%s%s\n'
+                    return 0
+                    ;;
+                '%s%s DRY RUN MODE%s, No app files or settings will be modified')
+                    _MOLE_T='%s%s MODO PRÉVIA%s, nenhum arquivo ou configuração de app será alterado'
+                    return 0
+                    ;;
+                '%s%s%s Remove %s %s, %s%s  %sEnter%s confirm, %sESC%s cancel: ')
+                    _MOLE_T='%s%s%s Remover %s %s, %s%s  %sEnter%s confirma, %sESC%s cancela:'
+                    return 0
+                    ;;
+                '%s%s%s%s Moving to Trash: %s%s items%s moved, please wait...\n')
+                    _MOLE_T='%s%s%s%s Movendo para a Lixeira: %s%s itens%s movidos, aguarde...\n'
+                    return 0
+                    ;;
+                'Failed to fetch source files. Ensure curl or git is available.')
+                    _MOLE_T='Falha ao obter os arquivos-fonte. Verifique se curl ou git estão disponíveis.'
+                    return 0
+                    ;;
+                'Gatekeeper and code-signature assessment activity is elevated.')
+                    _MOLE_T='A atividade de avaliação do Gatekeeper e de assinaturas de código está elevada.'
+                    return 0
+                    ;;
+                'This is a testing version; use '\''sc update'\'' to switch to stable')
+                    _MOLE_T='Esta é uma versão de teste; use '\''sc update'\'' para voltar à estável'
+                    return 0
+                    ;;
+            esac
+            ;;
+        L63)
+            case "$1" in
+                '  %s%s%s Cleaned %s mail attachments older than %sd, about %sMB')
+                    _MOLE_T='  %s%s%s %s anexos de e-mail com mais de %sd limpos, cerca de %sMB'
+                    return 0
+                    ;;
+                '  %s%s%s Codex Desktop caches · skipped (process state unknown)')
+                    _MOLE_T='  %s%s%s Caches do Codex Desktop · ignorados (estado do processo desconhecido)'
+                    return 0
+                    ;;
+                '  %s%s%s Codex Desktop update staging · would skip (whitelist)')
+                    _MOLE_T='  %s%s%s Preparação de atualização do Codex Desktop · seria ignorada (lista de proteção)'
+                    return 0
+                    ;;
+                '  %s%s%s External volume cleanup · %sscan failed, no changes%s')
+                    _MOLE_T='  %s%s%s Limpeza de volume externo · %sa verificação falhou, nada alterado%s'
+                    return 0
+                    ;;
+                '  %s%s%s Xcode XCTestDevices · skipped (process state unknown)')
+                    _MOLE_T='  %s%s%s Xcode XCTestDevices · ignorado (estado do processo desconhecido)'
+                    return 0
+                    ;;
+                '  %s%s%s Xcode documentation cache · skipped %s protected items')
+                    _MOLE_T='  %s%s%s Cache de documentação do Xcode · %s itens protegidos ignorados'
+                    return 0
+                    ;;
+                '  %s%s%s Xcode unavailable simulators · simctl probe timed out')
+                    _MOLE_T='  %s%s%s Simuladores indisponíveis do Xcode · teste do simctl excedeu o tempo'
+                    return 0
+                    ;;
+                '  --dry-run, -n     Preview optimization without making changes')
+                    _MOLE_T='  --dry-run, -n     Prévia da otimização sem fazer alterações'
+                    return 0
+                    ;;
+                '  --nightly         Install latest unreleased main branch build')
+                    _MOLE_T='  --nightly         Instala a build mais recente não lançada da branch main'
+                    return 0
+                    ;;
+                '  sc status --json                One machine-readable snapshot')
+                    _MOLE_T='  sc status --json                Uma captura legível por máquina'
+                    return 0
+                    ;;
+                '%sRe-run with '\''sc purge --debug'\'' to inspect the scan failure.%s')
+                    _MOLE_T='%sExecute novamente com '\''sc purge --debug'\'' para investigar a falha da varredura.%s'
+                    return 0
+                    ;;
+                'Find and remove installer files (.dmg, .pkg, .iso, .xip, .zip).')
+                    _MOLE_T='Encontra e remove arquivos de instalação (.dmg, .pkg, .iso, .xip, .zip).'
+                    return 0
+                    ;;
+                'Inspect it, then retry: sudo ls -lde %s/.spaceclean-update.lock')
+                    _MOLE_T='Inspecione-o e tente novamente: sudo ls -lde %s/.spaceclean-update.lock'
+                    return 0
+                    ;;
+                'Optionally specify one or more app names to uninstall directly.')
+                    _MOLE_T='Opcionalmente, informe um ou mais nomes de apps para desinstalar diretamente.'
+                    return 0
+                    ;;
+                'Run sc remove from an interactive terminal; nothing was changed')
+                    _MOLE_T='Execute sc remove em um terminal interativo; nada foi alterado'
+                    return 0
+                    ;;
+            esac
+            ;;
+        L64)
+            case "$1" in
+                '  %s%s%s Chrome profile caches · skipped (process state unknown)')
+                    _MOLE_T='  %s%s%s Caches de perfis do Chrome · ignorados (estado do processo desconhecido)'
+                    return 0
+                    ;;
+                '  %s%s%s Codex Desktop caches · skipped (process state unknown)')
+                    _MOLE_T='  %s%s%s Caches do Codex Desktop · ignorados (estado do processo desconhecido)'
+                    return 0
+                    ;;
+                '  %s%s%s Network stack refresh · skipped (admin access required)')
+                    _MOLE_T='  %s%s%s Atualização da pilha de rede · ignorada (requer acesso de administrador)'
+                    return 0
+                    ;;
+                '  %s%s%s Playwright MCP caches · skipped (process state unknown)')
+                    _MOLE_T='  %s%s%s Caches do Playwright MCP · ignorados (estado do processo desconhecido)'
+                    return 0
+                    ;;
+                '  %s%s%s Preference scan hit its time budget, repaired %s so far')
+                    _MOLE_T='  %s%s%s A verificação de preferências atingiu o limite de tempo, %s reparados até agora'
+                    return 0
+                    ;;
+                '  %s%s%s Rust dependency cache · stopped (process state unknown)')
+                    _MOLE_T='  %s%s%s Cache de dependências do Rust · interrompido (estado do processo desconhecido)'
+                    return 0
+                    ;;
+                '  %s%s%s Tart caches · would prune items older than %s days (%s)')
+                    _MOLE_T='  %s%s%s Caches do Tart · limparia itens com mais de %s dias (%s)'
+                    return 0
+                    ;;
+                '  %s%s%s Xcode documentation cache · skipped %s protected items')
+                    _MOLE_T='  %s%s%s Cache de documentação do Xcode · %s itens protegidos ignorados'
+                    return 0
+                    ;;
+                '  %s%s%s conda index/tarball/log caches · would skip (whitelist)')
+                    _MOLE_T='  %s%s%s Caches de índice/tarball/log do conda · seriam ignorados (lista de proteção)'
+                    return 0
+                    ;;
+                '%sSave and exit to apply changes. Leave empty to use defaults.%s')
+                    _MOLE_T='%sSalve e saia para aplicar as alterações. Deixe vazio para usar o padrão.%s'
+                    return 0
+                    ;;
+                'Could not read the uninstall confirmation; no apps were removed.')
+                    _MOLE_T='Não foi possível ler a confirmação da desinstalação; nenhum app foi removido.'
+                    return 0
+                    ;;
+                'Explore disk usage. Without PATH, scans a machine-wide overview.')
+                    _MOLE_T='Explora o uso do disco. Sem PATH, faz uma visão geral da máquina inteira.'
+                    return 0
+                    ;;
+                'No significant reclaimable space detected, system already clean.')
+                    _MOLE_T='Nenhum espaço recuperável significativo detectado; o sistema já está limpo.'
+                    return 0
+                    ;;
+            esac
+            ;;
+        L65)
+            case "$1" in
+                '  %s%s%s Chrome profile caches · skipped (process state unknown)')
+                    _MOLE_T='  %s%s%s Caches de perfis do Chrome · ignorados (estado do processo desconhecido)'
+                    return 0
+                    ;;
+                '  %s%s%s Disk issues detected · run: sudo diskutil repairVolume /')
+                    _MOLE_T='  %s%s%s Problemas no disco detectados · execute: sudo diskutil repairVolume /'
+                    return 0
+                    ;;
+                '  %s%s%s External volume cleanup · %sscan timed out, no changes%s')
+                    _MOLE_T='  %s%s%s Limpeza de volume externo · %sverificação excedeu o tempo, nada alterado%s'
+                    return 0
+                    ;;
+                '  %s%s%s Network stack refresh · skipped (admin access required)')
+                    _MOLE_T='  %s%s%s Atualização da pilha de rede · ignorada (requer acesso de administrador)'
+                    return 0
+                    ;;
+                '  %s%s%s Playwright MCP caches · skipped (process state unknown)')
+                    _MOLE_T='  %s%s%s Caches do Playwright MCP · ignorados (estado do processo desconhecido)'
+                    return 0
+                    ;;
+                '  %s%s%s Rust dependency cache · stopped (process state unknown)')
+                    _MOLE_T='  %s%s%s Cache de dependências do Rust · interrompido (estado do processo desconhecido)'
+                    return 0
+                    ;;
+                '  %s%s%s Tart caches · would prune items older than %s days (%s)')
+                    _MOLE_T='  %s%s%s Caches do Tart · limparia itens com mais de %s dias (%s)'
+                    return 0
+                    ;;
+                '  %s%s%s Trash · skipped, grant Full Disk Access to your terminal')
+                    _MOLE_T='  %s%s%s Lixeira · ignorada, conceda Acesso Total ao Disco ao seu terminal'
+                    return 0
+                    ;;
+                '  %s%s%s conda index/tarball/log caches · would skip (whitelist)')
+                    _MOLE_T='  %s%s%s Caches de índice/tarball/log do conda · seriam ignorados (lista de proteção)'
+                    return 0
+                    ;;
+                'Cannot inspect your %s: the system Perl runtime is unavailable.\n')
+                    _MOLE_T='Não foi possível inspecionar seu %s: o Perl do sistema está indisponível.\n'
+                    return 0
+                    ;;
+                'Failed to install sc alias to %s (admin access missing or denied)')
+                    _MOLE_T='Falha ao instalar o atalho sc em %s (acesso de administrador ausente ou negado)'
+                    return 0
+                    ;;
+                'Homebrew itself failed: %s; fix Homebrew, then retry sc uninstall')
+                    _MOLE_T='O próprio Homebrew falhou: %s; corrija o Homebrew e tente sc uninstall novamente'
+                    return 0
+                    ;;
+                'Unable to resolve latest nightly commit. No update was installed.')
+                    _MOLE_T='Não foi possível identificar o commit nightly mais recente. Nenhuma atualização foi instalada.'
+                    return 0
+                    ;;
+                'checks before it replaces the original, which moves to the Trash.')
+                    _MOLE_T='verificações antes de substituir o original, que vai para a Lixeira.'
+                    return 0
+                    ;;
+                'switches to a single JSON snapshot when stdout is not a terminal.')
+                    _MOLE_T='passa a gerar uma única captura em JSON quando a saída não é um terminal.'
+                    return 0
+                    ;;
+            esac
+            ;;
+        L66)
+            case "$1" in
+                '  %s%s%s Application Support logs/caches%s · %sat least %s %sdry%s')
+                    _MOLE_T='  %s%s%s Logs/caches de Application Support%s · %spelo menos %s %sprévia%s'
+                    return 0
+                    ;;
+                '  %s%s%s Disk issues detected · run: sudo diskutil repairVolume /')
+                    _MOLE_T='  %s%s%s Problemas no disco detectados · execute: sudo diskutil repairVolume /'
+                    return 0
+                    ;;
+                '  %s%s%s Disk permissions repair · skipped (admin access required)')
+                    _MOLE_T='  %s%s%s Reparo de permissões do disco · ignorado (requer acesso de administrador)'
+                    return 0
+                    ;;
+                '  %s%s%s External volume cleanup · %sscan timed out, no changes%s')
+                    _MOLE_T='  %s%s%s Limpeza de volume externo · %sverificação excedeu o tempo, nada alterado%s'
+                    return 0
+                    ;;
+                '  %s%s%s Network stack refresh incomplete (%s operation(s) failed)')
+                    _MOLE_T='  %s%s%s Atualização da pilha de rede incompleta (%s operação(ões) falharam)'
+                    return 0
+                    ;;
+                '  %s%s%s Power telemetry database · %s%s%s · %sactive, kept · %s%s')
+                    _MOLE_T='  %s%s%s Banco de telemetria de energia · %s%s%s · %sativo, mantido · %s%s'
+                    return 0
+                    ;;
+                '  %s%s%s Spotlight index rebuild · skipped (admin access required)')
+                    _MOLE_T='  %s%s%s Reconstrução do índice do Spotlight · ignorada (requer acesso de administrador)'
+                    return 0
+                    ;;
+                '  %s%s%s Spotlight search rules changed or could not be read; kept')
+                    _MOLE_T='  %s%s%s As regras de busca do Spotlight mudaram ou não puderam ser lidas; mantidas'
+                    return 0
+                    ;;
+                '  %s%s%s Trash · skipped, grant Full Disk Access to your terminal')
+                    _MOLE_T='  %s%s%s Lixeira · ignorada, conceda Acesso Total ao Disco ao seu terminal'
+                    return 0
+                    ;;
+                '  %s-%s Database optimization already optimal, sqlite3 unavailable')
+                    _MOLE_T='  %s-%s Otimização dos bancos de dados já ideal, sqlite3 indisponível'
+                    return 0
+                    ;;
+                '  --yes           Confirm unattended cleanup of eligible artifacts')
+                    _MOLE_T='  --yes           Confirma a limpeza automática dos artefatos elegíveis'
+                    return 0
+                    ;;
+                '%s To explicitly reinstall anyway: %ssc update --nightly --force%s')
+                    _MOLE_T='%s Para reinstalar mesmo assim: %ssc update --nightly --force%s'
+                    return 0
+                    ;;
+                '%s%s DRY RUN MODE%s, No sudo authentication files will be modified')
+                    _MOLE_T='%s%s MODO PRÉVIA%s, nenhum arquivo de autenticação do sudo será alterado'
+                    return 0
+                    ;;
+                '%sType to filter  |  Enter Apply  |  Esc Clear  |  Ctrl+C Quit%s\n')
+                    _MOLE_T='%sDigite para filtrar  |  Enter Aplica  |  Esc Limpa  |  Ctrl+C Sai%s\n'
+                    return 0
+                    ;;
+                'Admin access cannot be handed to the installer in this environment')
+                    _MOLE_T='O acesso de administrador não pode ser repassado ao instalador neste ambiente'
+                    return 0
+                    ;;
+                'By default, uninstalled files go to the macOS Trash so they can be')
+                    _MOLE_T='Por padrão, os arquivos desinstalados vão para a Lixeira do macOS para que possam ser'
+                    return 0
+                    ;;
+                'Could not prepare a temporary file to clean shell completion in %s')
+                    _MOLE_T='Não foi possível preparar um arquivo temporário para limpar o autocompletar do shell em %s'
+                    return 0
+                    ;;
+                'External cleanup only supports mounted paths directly under %s: %s')
+                    _MOLE_T='A limpeza externa só suporta caminhos montados diretamente em %s: %s'
+                    return 0
+                    ;;
+                'Run sc uninstall from an interactive terminal; nothing was changed')
+                    _MOLE_T='Execute sc uninstall em um terminal interativo; nada foi alterado'
+                    return 0
+                    ;;
+                'The uninstall scan timed out before finishing; nothing was removed')
+                    _MOLE_T='A verificação da desinstalação excedeu o tempo antes de terminar; nada foi removido'
+                    return 0
+                    ;;
+            esac
+            ;;
+        L67)
+            case "$1" in
+                '  %s%s%s Application Support logs/caches%s · %sat least %s %sdry%s')
+                    _MOLE_T='  %s%s%s Logs/caches de Application Support%s · %spelo menos %s %sprévia%s'
+                    return 0
+                    ;;
+                '  %s%s%s Disk permissions repair · skipped (admin access required)')
+                    _MOLE_T='  %s%s%s Reparo de permissões do disco · ignorado (requer acesso de administrador)'
+                    return 0
+                    ;;
+                '  %s%s%s External volume cleanup · %sscan interrupted, no changes%s')
+                    _MOLE_T='  %s%s%s Limpeza de volume externo · %sverificação interrompida, nada alterado%s'
+                    return 0
+                    ;;
+                '  %s%s%s Failed to inspect active apps before database optimization')
+                    _MOLE_T='  %s%s%s Falha ao verificar os apps abertos antes da otimização dos bancos de dados'
+                    return 0
+                    ;;
+                '  %s%s%s Homebrew cleanup timed out · run %sbrew cleanup%s manually')
+                    _MOLE_T='  %s%s%s A limpeza do Homebrew excedeu o tempo · execute %sbrew cleanup%s manualmente'
+                    return 0
+                    ;;
+                '  %s%s%s Spotlight index rebuild · skipped (admin access required)')
+                    _MOLE_T='  %s%s%s Reconstrução do índice do Spotlight · ignorada (requer acesso de administrador)'
+                    return 0
+                    ;;
+                '  %s%s%s Would clean %s mail attachments older than %sd, about %sMB')
+                    _MOLE_T='  %s%s%s Limparia %s anexos de e-mail com mais de %sd, cerca de %sMB'
+                    return 0
+                    ;;
+                '  %s%s%s Xcode Simulator system cache · could not remove %s entries')
+                    _MOLE_T='  %s%s%s Cache de sistema do Simulador do Xcode · não foi possível remover %s entradas'
+                    return 0
+                    ;;
+                '  %s%s%s Xcode unavailable simulators · DEVELOPER_DIR has no simctl')
+                    _MOLE_T='  %s%s%s Simuladores indisponíveis do Xcode · DEVELOPER_DIR não tem simctl'
+                    return 0
+                    ;;
+                '  --dry-run, -n     List apps and reclaimable space without changes')
+                    _MOLE_T='  --dry-run, -n     Lista apps e espaço recuperável sem alterações'
+                    return 0
+                    ;;
+                '%s is a symlink, so a privileged write through it cannot be trusted')
+                    _MOLE_T='%s é um link simbólico, então uma escrita privilegiada por ele não é confiável'
+                    return 0
+                    ;;
+                '%sTip: run %ssc touchid%s to use Touch ID instead of the password%s')
+                    _MOLE_T='%sDica: execute %ssc touchid%s para usar o Touch ID em vez da senha%s'
+                    return 0
+                    ;;
+                'Failed to install spaceclean to %s (admin access missing or denied)')
+                    _MOLE_T='Falha ao instalar o spaceclean em %s (acesso de administrador ausente ou negado)'
+                    return 0
+                    ;;
+                'Refresh system caches and services, repair safe maintenance issues.')
+                    _MOLE_T='Atualiza caches e serviços do sistema e corrige problemas de manutenção seguros.'
+                    return 0
+                    ;;
+                '\r%sPress Enter to return to the app list, press q to exit (%%d)%s ')
+                    _MOLE_T='\r%sPressione Enter para voltar à lista de apps, q para sair (%%d)%s'
+                    return 0
+                    ;;
+            esac
+            ;;
+        L68)
+            case "$1" in
+                '  %s%s%s %s has burned %sh CPU over %sh of runtime (~%s%% sustained)')
+                    _MOLE_T='  %s%s%s %s consumiu %sh de CPU em %sh de execução (~%s%% contínuo)'
+                    return 0
+                    ;;
+                '  %s%s%s Antigravity/Gemini caches · skipped (process state unknown)')
+                    _MOLE_T='  %s%s%s Caches do Antigravity/Gemini · ignorados (estado do processo desconhecido)'
+                    return 0
+                    ;;
+                '  %s%s%s Codex marketplace staging · skipped (process state unknown)')
+                    _MOLE_T='  %s%s%s Preparação do marketplace do Codex · ignorada (estado do processo desconhecido)'
+                    return 0
+                    ;;
+                '  %s%s%s Edge updater old versions · skipped (process state unknown)')
+                    _MOLE_T='  %s%s%s Versões antigas do atualizador do Edge · ignoradas (estado do processo desconhecido)'
+                    return 0
+                    ;;
+                '  %s%s%s External volume cleanup · %sscan interrupted, no changes%s')
+                    _MOLE_T='  %s%s%s Limpeza de volume externo · %sverificação interrompida, nada alterado%s'
+                    return 0
+                    ;;
+                '  %s%s%s Failed to enable .DS_Store prevention for %s volume type(s)')
+                    _MOLE_T='  %s%s%s Falha ao ativar a prevenção de .DS_Store em %s tipo(s) de volume'
+                    return 0
+                    ;;
+                '  %s%s%s Homebrew cleanup timed out · run %sbrew cleanup%s manually')
+                    _MOLE_T='  %s%s%s A limpeza do Homebrew excedeu o tempo · execute %sbrew cleanup%s manualmente'
+                    return 0
+                    ;;
+                '  %s%s%s Python bytecode cache · %s%s · %s%s, %s %sdry, %s skipped%s')
+                    _MOLE_T='  %s%s%s Cache de bytecode do Python · %s%s · %s%s, %s %sprévia, %s ignorados%s'
+                    return 0
+                    ;;
+                '  %s%s%s Stale login item · %s · %s%s: %s · review before removing%s')
+                    _MOLE_T='  %s%s%s Item de login antigo · %s · %s%s: %s · revise antes de remover%s'
+                    return 0
+                    ;;
+                '  %s%s%s User app cache · stopped (Deno root changed during cleanup)')
+                    _MOLE_T='  %s%s%s Cache de apps do usuário · interrompido (raiz do Deno mudou durante a limpeza)'
+                    return 0
+                    ;;
+                '  %s%s%s Xcode Simulator system cache · could not remove %s entries')
+                    _MOLE_T='  %s%s%s Cache de sistema do Simulador do Xcode · não foi possível remover %s entradas'
+                    return 0
+                    ;;
+                '  %s%s%s Xcode Simulator system cache · would remove %s entries (%s)')
+                    _MOLE_T='  %s%s%s Cache de sistema do Simulador do Xcode · removeria %s entradas (%s)'
+                    return 0
+                    ;;
+                '  %s%s%s Xcode documentation cache · could not remove %s old indexes')
+                    _MOLE_T='  %s%s%s Cache de documentação do Xcode · não foi possível remover %s índices antigos'
+                    return 0
+                    ;;
+                '  %s%s%s Xcode documentation cache · skipped (process state unknown)')
+                    _MOLE_T='  %s%s%s Cache de documentação do Xcode · ignorado (estado do processo desconhecido)'
+                    return 0
+                    ;;
+                '  %s%s%s Xcode unavailable simulators · DEVELOPER_DIR has no simctl')
+                    _MOLE_T='  %s%s%s Simuladores indisponíveis do Xcode · DEVELOPER_DIR não tem simctl'
+                    return 0
+                    ;;
+                '  %s%s%s Xcode unavailable simulators · simctl could not be resolved')
+                    _MOLE_T='  %s%s%s Simuladores indisponíveis do Xcode · não foi possível localizar o simctl'
+                    return 0
+                    ;;
+                '  %s-%s Database optimization unavailable, process probe unavailable')
+                    _MOLE_T='  %s-%s Otimização dos bancos de dados indisponível, verificação de processos indisponível'
+                    return 0
+                    ;;
+                '  %s-%s Notification Center database unavailable (no supported path)')
+                    _MOLE_T='  %s-%s Banco de dados da Central de Notificações indisponível (nenhum caminho suportado)'
+                    return 0
+                    ;;
+                '  --dry-run         Preview installer cleanup without making changes')
+                    _MOLE_T='  --dry-run         Prévia da limpeza de instaladores sem fazer alterações'
+                    return 0
+                    ;;
+                '  --external PATH   Clean OS metadata from a mounted external volume')
+                    _MOLE_T='  --external PATH   Limpa metadados do sistema de um volume externo montado'
+                    return 0
+                    ;;
+                '  --whitelist       Not supported for uninstall (use clean/optimize)')
+                    _MOLE_T='  --whitelist       Não suportado no uninstall (use clean/optimize)'
+                    return 0
+                    ;;
+                ' If this shell runs in a sandbox, run sc clean in your own terminal.')
+                    _MOLE_T=' Se este shell roda em uma sandbox, execute sc clean no seu próprio terminal.'
+                    return 0
+                    ;;
+                '%s%s%s Skipped %s project scan %s because scanning did not complete:')
+                    _MOLE_T='%s%s%s %s %s de projetos ignoradas porque a varredura não terminou:'
+                    return 0
+                    ;;
+                '%s%s%s System caches need sudo. %sEnter%s continue, %sSpace%s skip: ')
+                    _MOLE_T='%s%s%s Os caches do sistema precisam de sudo. %sEnter%s continua, %sEspaço%s pula:'
+                    return 0
+                    ;;
+                'Cannot update Homebrew-managed Space-Clean without full installation')
+                    _MOLE_T='Não é possível atualizar o Space-Clean gerenciado pelo Homebrew sem a instalação completa'
+                    return 0
+                    ;;
+                'Try moving the item to Trash in Finder. Run with --debug for details')
+                    _MOLE_T='Tente mover o item para a Lixeira no Finder. Execute com --debug para detalhes'
+                    return 0
+                    ;;
+                'Use '\''spaceclean update [--force] [--nightly]'\'' for supported options.')
+                    _MOLE_T='Use '\''spaceclean update [--force] [--nightly]'\'' para ver as opções suportadas.'
+                    return 0
+                    ;;
+                '\n  %s%s%s Kept mounted, whitelist via %ssc optimize --whitelist%s%s')
+                    _MOLE_T='\n  %s%s%s Mantido montado; proteja via %ssc optimize --whitelist%s%s'
+                    return 0
+                    ;;
+            esac
+            ;;
+        L69)
+            case "$1" in
+                '  %s%s%s Antigravity/Gemini caches · skipped (process state unknown)')
+                    _MOLE_T='  %s%s%s Caches do Antigravity/Gemini · ignorados (estado do processo desconhecido)'
+                    return 0
+                    ;;
+                '  %s%s%s Autodesk Fusion old versions · skipped (inventory timed out)')
+                    _MOLE_T='  %s%s%s Versões antigas do Autodesk Fusion · ignoradas (inventário excedeu o tempo)'
+                    return 0
+                    ;;
+                '  %s%s%s Chrome DevTools MCP caches · skipped (process state unknown)')
+                    _MOLE_T='  %s%s%s Caches do Chrome DevTools MCP · ignorados (estado do processo desconhecido)'
+                    return 0
+                    ;;
+                '  %s%s%s Codex marketplace staging · skipped (process state unknown)')
+                    _MOLE_T='  %s%s%s Preparação do marketplace do Codex · ignorada (estado do processo desconhecido)'
+                    return 0
+                    ;;
+                '  %s%s%s Edge updater old versions · skipped (process state unknown)')
+                    _MOLE_T='  %s%s%s Versões antigas do atualizador do Edge · ignoradas (estado do processo desconhecido)'
+                    return 0
+                    ;;
+                '  %s%s%s Knowledge database cleanup skipped (database busy or locked)')
+                    _MOLE_T='  %s%s%s Limpeza do banco de dados Knowledge ignorada (banco ocupado ou bloqueado)'
+                    return 0
+                    ;;
+                '  %s%s%s Power telemetry database · %s%s%s · %sactive, kept · %s%s')
+                    _MOLE_T='  %s%s%s Banco de telemetria de energia · %s%s%s · %sativo, mantido · %s%s'
+                    return 0
+                    ;;
+                '  %s%s%s Skipping incomplete download after final open-file check: %s')
+                    _MOLE_T='  %s%s%s Ignorando download incompleto após a verificação final de arquivos abertos: %s'
+                    return 0
+                    ;;
+                '  %s%s%s Time Machine backups · %sscan unavailable, skipped cleanup%s')
+                    _MOLE_T='  %s%s%s Backups do Time Machine · %sverificação indisponível, limpeza ignorada%s'
+                    return 0
+                    ;;
+                '  %s%s%s User app cache · stopped (Deno root changed during cleanup)')
+                    _MOLE_T='  %s%s%s Cache de apps do usuário · interrompido (raiz do Deno mudou durante a limpeza)'
+                    return 0
+                    ;;
+                '  %s%s%s Xcode Simulator system cache · would remove %s entries (%s)')
+                    _MOLE_T='  %s%s%s Cache de sistema do Simulador do Xcode · removeria %s entradas (%s)'
+                    return 0
+                    ;;
+                '  %s%s%s Xcode cache/build products · skipped (process state unknown)')
+                    _MOLE_T='  %s%s%s Cache/produtos de build do Xcode · ignorados (estado do processo desconhecido)'
+                    return 0
+                    ;;
+                '  %s%s%s Xcode documentation cache · could not remove %s old indexes')
+                    _MOLE_T='  %s%s%s Cache de documentação do Xcode · não foi possível remover %s índices antigos'
+                    return 0
+                    ;;
+                '  %s%s%s Xcode documentation cache · skipped (process state unknown)')
+                    _MOLE_T='  %s%s%s Cache de documentação do Xcode · ignorado (estado do processo desconhecido)'
+                    return 0
+                    ;;
+                '  %s%s%s Xcode unavailable simulators · simctl could not be resolved')
+                    _MOLE_T='  %s%s%s Simuladores indisponíveis do Xcode · não foi possível localizar o simctl'
+                    return 0
+                    ;;
+                '  %s%s%s Xcode unavailable simulators · simctl probe failed (exit=%s)')
+                    _MOLE_T='  %s%s%s Simuladores indisponíveis do Xcode · teste do simctl falhou (saída=%s)'
+                    return 0
+                    ;;
+                '  --dry-run         Preview app uninstallation without making changes')
+                    _MOLE_T='  --dry-run         Prévia da desinstalação sem fazer alterações'
+                    return 0
+                    ;;
+                '  --json                          Output one metrics snapshot as JSON')
+                    _MOLE_T='  --json                          Gera uma captura de métricas em JSON'
+                    return 0
+                    ;;
+                '%s%s%s Cloud-synced artifacts may also be removed from other devices.')
+                    _MOLE_T='%s%s%s Artefatos sincronizados na nuvem também podem ser removidos de outros dispositivos.'
+                    return 0
+                    ;;
+                'Another install or update is running, wait for it to finish and retry')
+                    _MOLE_T='Outra instalação ou atualização está em andamento; aguarde terminar e tente novamente'
+                    return 0
+                    ;;
+                'Could not read the removal confirmation; Space-Clean was not removed.')
+                    _MOLE_T='Não foi possível ler a confirmação da remoção; o Space-Clean não foi removido.'
+                    return 0
+                    ;;
+                'To use spaceclean from anywhere, add this line to your shell profile:')
+                    _MOLE_T='Para usar o spaceclean de qualquer lugar, adicione esta linha ao perfil do seu shell:'
+                    return 0
+                    ;;
+                'Uninstall stopped at %s: %s timed out; apps after it were not touched')
+                    _MOLE_T='A desinstalação parou em %s: %s excedeu o tempo; os apps seguintes não foram alterados'
+                    return 0
+                    ;;
+            esac
+            ;;
+        L70)
+            case "$1" in
+                '  %s!%s Time Machine cleanup · skipped (configuration check timed out)')
+                    _MOLE_T='  %s!%s Limpeza do Time Machine · ignorada (verificação da configuração excedeu o tempo)'
+                    return 0
+                    ;;
+                '  %s%s%s Autodesk Fusion old versions · skipped (inventory incomplete)')
+                    _MOLE_T='  %s%s%s Versões antigas do Autodesk Fusion · ignoradas (inventário incompleto)'
+                    return 0
+                    ;;
+                '  %s%s%s Autodesk Fusion old versions · skipped (inventory timed out)')
+                    _MOLE_T='  %s%s%s Versões antigas do Autodesk Fusion · ignoradas (inventário excedeu o tempo)'
+                    return 0
+                    ;;
+                '  %s%s%s Chrome DevTools MCP caches · skipped (process state unknown)')
+                    _MOLE_T='  %s%s%s Caches do Chrome DevTools MCP · ignorados (estado do processo desconhecido)'
+                    return 0
+                    ;;
+                '  %s%s%s Notification Center cleanup skipped (database busy or locked)')
+                    _MOLE_T='  %s%s%s Limpeza da Central de Notificações ignorada (banco ocupado ou bloqueado)'
+                    return 0
+                    ;;
+                '  %s%s%s Python bytecode cache · %s%s · %s%s, %s %sdry, %s skipped%s')
+                    _MOLE_T='  %s%s%s Cache de bytecode do Python · %s%s · %s%s, %s %sprévia, %s ignorados%s'
+                    return 0
+                    ;;
+                '  %s%s%s Review these mounted images and detach any you no longer need')
+                    _MOLE_T='  %s%s%s Revise estas imagens montadas e desmonte as que não precisa mais'
+                    return 0
+                    ;;
+                '  %s%s%s Time Machine backups · %sscan unavailable, skipped cleanup%s')
+                    _MOLE_T='  %s%s%s Backups do Time Machine · %sverificação indisponível, limpeza ignorada%s'
+                    return 0
+                    ;;
+                '  %s%s%s Xcode cache/build products · skipped (process state unknown)')
+                    _MOLE_T='  %s%s%s Cache/produtos de build do Xcode · ignorados (estado do processo desconhecido)'
+                    return 0
+                    ;;
+                '  %s%s%s Xcode unavailable simulators · simctl probe failed (exit=%s)')
+                    _MOLE_T='  %s%s%s Simuladores indisponíveis do Xcode · teste do simctl falhou (saída=%s)'
+                    return 0
+                    ;;
+                '%s is not owned by root, so a privileged write there cannot be trusted')
+                    _MOLE_T='%s não pertence ao root, então uma escrita privilegiada ali não é confiável'
+                    return 0
+                    ;;
+                '%s%s Use --dry-run to preview, --whitelist to manage protected paths%s')
+                    _MOLE_T='%s%s Use --dry-run para ver uma prévia, --whitelist para gerenciar caminhos protegidos%s'
+                    return 0
+                    ;;
+                '%sMove to Trash:%s %s, %s  %sPress Enter to confirm  |  ESC cancel%s\n')
+                    _MOLE_T='%sMover para a Lixeira:%s %s, %s  %sPressione Enter para confirmar  |  ESC cancela%s\n'
+                    return 0
+                    ;;
+                'Could not finish the uninstall scan (%s, exit %s); nothing was removed')
+                    _MOLE_T='Não foi possível terminar a verificação da desinstalação (%s, saída %s); nada foi removido'
+                    return 0
+                    ;;
+                'Dry run complete; the list above is the plan and no apps were removed.')
+                    _MOLE_T='Prévia concluída; a lista acima é o plano e nenhum app foi removido.'
+                    return 0
+                    ;;
+                'To remove the Homebrew copy instead: brew uninstall --force spaceclean')
+                    _MOLE_T='Para remover a cópia do Homebrew: brew uninstall --force spaceclean'
+                    return 0
+                    ;;
+                '\n%d application(s)  |  Remove with: sc uninstall <UNINSTALL NAME>\n\n')
+                    _MOLE_T='\n%d aplicativo(s)  |  Remova com: sc uninstall <NOME PARA DESINSTALAR>\n\n'
+                    return 0
+                    ;;
+            esac
+            ;;
+        L71)
+            case "$1" in
+                '  %s!%s Time Machine cleanup · skipped (configuration check timed out)')
+                    _MOLE_T='  %s!%s Limpeza do Time Machine · ignorada (verificação da configuração excedeu o tempo)'
+                    return 0
+                    ;;
+                '  %s%s%s %s · would remove %s old versions (%s), keeping %s most recent')
+                    _MOLE_T='  %s%s%s %s · removeria %s versões antigas (%s), mantendo as %s mais recentes'
+                    return 0
+                    ;;
+                '  %s%s%s Autodesk Fusion old versions · skipped (inventory incomplete)')
+                    _MOLE_T='  %s%s%s Versões antigas do Autodesk Fusion · ignoradas (inventário incompleto)'
+                    return 0
+                    ;;
+                '  %s%s%s Autodesk Fusion old versions · skipped (process state unknown)')
+                    _MOLE_T='  %s%s%s Versões antigas do Autodesk Fusion · ignoradas (estado do processo desconhecido)'
+                    return 0
+                    ;;
+                '  %s%s%s Codex Desktop update staging · skipped (process state unknown)')
+                    _MOLE_T='  %s%s%s Preparação de atualização do Codex Desktop · ignorada (estado do processo desconhecido)'
+                    return 0
+                    ;;
+                '  %s%s%s Codex Desktop update staging · skipped (updater state unknown)')
+                    _MOLE_T='  %s%s%s Preparação de atualização do Codex Desktop · ignorada (estado do atualizador desconhecido)'
+                    return 0
+                    ;;
+                '  %s%s%s Skipping incomplete download (open-file check unavailable): %s')
+                    _MOLE_T='  %s%s%s Ignorando download incompleto (verificação de arquivos abertos indisponível): %s'
+                    return 0
+                    ;;
+                '  %s%s%s Spotlight search is slow, rebuilding index, may take 1-2 hours')
+                    _MOLE_T='  %s%s%s A busca do Spotlight está lenta, reconstruindo o índice; pode levar 1-2 horas'
+                    return 0
+                    ;;
+                '  %s%s%s Stale login item · %s · %s%s: %s · review before removing%s')
+                    _MOLE_T='  %s%s%s Item de login antigo · %s · %s%s: %s · revise antes de remover%s'
+                    return 0
+                    ;;
+                '  %s%s%s Xcode Simulator system cache · skipped (process state unknown)')
+                    _MOLE_T='  %s%s%s Cache de sistema do Simulador do Xcode · ignorado (estado do processo desconhecido)'
+                    return 0
+                    ;;
+                '  sc uninstall --with-data slack Uninstall Slack with its data selected')
+                    _MOLE_T='  sc uninstall --with-data slack Desinstala o Slack com seus dados selecionados'
+                    return 0
+                    ;;
+                '%sOriginals move to the Trash. App updates bring the Intel code back.%s')
+                    _MOLE_T='%sOs originais vão para a Lixeira. Atualizações dos apps trazem o código Intel de volta.%s'
+                    return 0
+                    ;;
+                'A Homebrew Space-Clean is also installed, but the active launcher is %s')
+                    _MOLE_T='Um Space-Clean do Homebrew também está instalado, mas o launcher ativo é %s'
+                    return 0
+                    ;;
+                'Error: invalid MOLE_DELETE_MODE: %s (expected "permanent" or "trash")\n')
+                    _MOLE_T='Erro: MOLE_DELETE_MODE inválido: %s (esperado "permanent" ou "trash")\n'
+                    return 0
+                    ;;
+            esac
+            ;;
+        L72)
+            case "$1" in
+                '  %s%s%s %s · would remove %s old versions (%s), keeping %s most recent')
+                    _MOLE_T='  %s%s%s %s · removeria %s versões antigas (%s), mantendo as %s mais recentes'
+                    return 0
+                    ;;
+                '  %s%s%s Autodesk Fusion old versions · skipped (process state unknown)')
+                    _MOLE_T='  %s%s%s Versões antigas do Autodesk Fusion · ignoradas (estado do processo desconhecido)'
+                    return 0
+                    ;;
+                '  %s%s%s Cleaned %s stale Codex crash reports older than %sd, about %sMB')
+                    _MOLE_T='  %s%s%s %s relatórios de falha antigos do Codex com mais de %sd limpos, cerca de %sMB'
+                    return 0
+                    ;;
+                '  %s%s%s Codex Desktop update staging · skipped (process state unknown)')
+                    _MOLE_T='  %s%s%s Preparação de atualização do Codex Desktop · ignorada (estado do processo desconhecido)'
+                    return 0
+                    ;;
+                '  %s%s%s Codex Desktop update staging · skipped (updater state unknown)')
+                    _MOLE_T='  %s%s%s Preparação de atualização do Codex Desktop · ignorada (estado do atualizador desconhecido)'
+                    return 0
+                    ;;
+                '  %s%s%s Orphaned system services · %sscan incomplete, skipped cleanup%s')
+                    _MOLE_T='  %s%s%s Serviços de sistema órfãos · %sverificação incompleta, limpeza ignorada%s'
+                    return 0
+                    ;;
+                '  %s%s%s Xcode Simulator system cache · skipped (process state unknown)')
+                    _MOLE_T='  %s%s%s Cache de sistema do Simulador do Xcode · ignorado (estado do processo desconhecido)'
+                    return 0
+                    ;;
+                '%s↑↓→ | Enter | R Refresh | O Open | P Preview | F File | Esc/Q Quit%s\n')
+                    _MOLE_T='%s↑↓→ | Enter | R Atualiza | O Abre | P Prévia | F Arquivo | Esc/Q Sai%s\n'
+                    return 0
+                    ;;
+                'Each app is slimmed on a copy that must pass code signing and Gatekeeper')
+                    _MOLE_T='Cada app é enxugado em uma cópia que precisa passar pela assinatura de código e pelo Gatekeeper'
+                    return 0
+                    ;;
+                'Remove it, then retry: sudo rm -f %s/.spaceclean-update.lock/kernel.lock')
+                    _MOLE_T='Remova-o e tente novamente: sudo rm -f %s/.spaceclean-update.lock/kernel.lock'
+                    return 0
+                    ;;
+            esac
+            ;;
+        L73)
+            case "$1" in
+                '  %s%s%s Autodesk Fusion old versions · skipped (current version unknown)')
+                    _MOLE_T='  %s%s%s Versões antigas do Autodesk Fusion · ignoradas (versão atual desconhecida)'
+                    return 0
+                    ;;
+                '  %s%s%s Cloud & Office · %stime limit reached, skipped remaining items%s')
+                    _MOLE_T='  %s%s%s Nuvem e Office · %slimite de tempo atingido, itens restantes ignorados%s'
+                    return 0
+                    ;;
+                '  %s%s%s External volume cleanup · %scould not prepare scan, no changes%s')
+                    _MOLE_T='  %s%s%s Limpeza de volume externo · %snão foi possível preparar a verificação, nada alterado%s'
+                    return 0
+                    ;;
+                '  %s%s%s Orphaned system services · %sscan incomplete, skipped cleanup%s')
+                    _MOLE_T='  %s%s%s Serviços de sistema órfãos · %sverificação incompleta, limpeza ignorada%s'
+                    return 0
+                    ;;
+                '%s could not be inspected, so it cannot be cleared for a privileged write')
+                    _MOLE_T='%s não pôde ser inspecionado, então não pode ser liberado para uma escrita privilegiada'
+                    return 0
+                    ;;
+                'Check that it is still mounted with diskutil info -plist "%s", then retry')
+                    _MOLE_T='Verifique se ainda está montado com diskutil info -plist "%s" e tente novamente'
+                    return 0
+                    ;;
+                'Space-Clean is not currently installed in %s. Running fresh installation.')
+                    _MOLE_T='O Space-Clean não está instalado em %s. Fazendo uma instalação nova.'
+                    return 0
+                    ;;
+            esac
+            ;;
+        L74)
+            case "$1" in
+                '  %s%s%s Autodesk Fusion old versions · skipped (current version unknown)')
+                    _MOLE_T='  %s%s%s Versões antigas do Autodesk Fusion · ignoradas (versão atual desconhecida)'
+                    return 0
+                    ;;
+                '  %s%s%s Cloud & Office · %stime limit reached, skipped remaining items%s')
+                    _MOLE_T='  %s%s%s Nuvem e Office · %slimite de tempo atingido, itens restantes ignorados%s'
+                    return 0
+                    ;;
+                '  %s%s%s Codex daemon old releases · skipped (open-file check unavailable)')
+                    _MOLE_T='  %s%s%s Versões antigas do daemon do Codex · ignoradas (verificação de arquivos abertos indisponível)'
+                    return 0
+                    ;;
+                '  %s%s%s Codex marketplace staging · skipped (open-file check unavailable)')
+                    _MOLE_T='  %s%s%s Preparação do marketplace do Codex · ignorada (verificação de arquivos abertos indisponível)'
+                    return 0
+                    ;;
+                '  %s%s%s External volume cleanup · %scould not prepare scan, no changes%s')
+                    _MOLE_T='  %s%s%s Limpeza de volume externo · %snão foi possível preparar a verificação, nada alterado%s'
+                    return 0
+                    ;;
+                '  %s%s%s Orphaned system services · %sremoval timed out, stopped cleanup%s')
+                    _MOLE_T='  %s%s%s Serviços de sistema órfãos · %sremoção excedeu o tempo, limpeza interrompida%s'
+                    return 0
+                    ;;
+                '  %s%s%s Steam launcher only; game files managed by Steam are not included')
+                    _MOLE_T='  %s%s%s Apenas o launcher do Steam; os arquivos de jogos gerenciados pelo Steam não estão incluídos'
+                    return 0
+                    ;;
+                '  %s%s%s Xcode Simulator system cache · skipped %s protected, none removed')
+                    _MOLE_T='  %s%s%s Cache de sistema do Simulador do Xcode · %s protegidos ignorados, nada removido'
+                    return 0
+                    ;;
+                '  --dry-run         Preview Touch ID changes without modifying sudo config')
+                    _MOLE_T='  --dry-run         Prévia das mudanças do Touch ID sem alterar a configuração do sudo'
+                    return 0
+                    ;;
+                '%s%s%s Disk still %s%% full, run %ssc analyze%s to see the biggest folders')
+                    _MOLE_T='%s%s%s Disco ainda %s%% cheio; execute %ssc analyze%s para ver as maiores pastas'
+                    return 0
+                    ;;
+                '%s%s%s Skipped %s (in use; stop what has it open, then run sc purge again)')
+                    _MOLE_T='%s%s%s %s ignorado (em uso; feche o que o mantém aberto e execute sc purge novamente)'
+                    return 0
+                    ;;
+                'See where it points, install under a real directory, then retry: ls -ld %s')
+                    _MOLE_T='Veja para onde aponta, instale em uma pasta real e tente novamente: ls -ld %s'
+                    return 0
+                    ;;
+            esac
+            ;;
+        L75)
+            case "$1" in
+                '  %s%s%s Codex daemon old releases · skipped (open-file check unavailable)')
+                    _MOLE_T='  %s%s%s Versões antigas do daemon do Codex · ignoradas (verificação de arquivos abertos indisponível)'
+                    return 0
+                    ;;
+                '  %s%s%s Codex marketplace staging · skipped (open-file check unavailable)')
+                    _MOLE_T='  %s%s%s Preparação do marketplace do Codex · ignorada (verificação de arquivos abertos indisponível)'
+                    return 0
+                    ;;
+                '  %s%s%s Orphaned system services · %sremoval timed out, stopped cleanup%s')
+                    _MOLE_T='  %s%s%s Serviços de sistema órfãos · %sremoção excedeu o tempo, limpeza interrompida%s'
+                    return 0
+                    ;;
+                '  %s%s%s Orphaned system services · %stime limit reached, stopped cleanup%s')
+                    _MOLE_T='  %s%s%s Serviços de sistema órfãos · %slimite de tempo atingido, limpeza interrompida%s'
+                    return 0
+                    ;;
+                '  %s%s%s Xcode Simulator system cache · skipped %s protected, none removed')
+                    _MOLE_T='  %s%s%s Cache de sistema do Simulador do Xcode · %s protegidos ignorados, nada removido'
+                    return 0
+                    ;;
+                '  %s%s%s Xcode build products/DerivedData · stopped (process state unknown)')
+                    _MOLE_T='  %s%s%s Produtos de build/DerivedData do Xcode · interrompido (estado do processo desconhecido)'
+                    return 0
+                    ;;
+                '  --keep-data       Start with no personal data selected; press D to choose')
+                    _MOLE_T='  --keep-data       Começa sem dados pessoais selecionados; pressione D para escolher'
+                    return 0
+                    ;;
+                'Run Space-Clean without sudo; it requests administrator access when needed.')
+                    _MOLE_T='Execute o Space-Clean sem sudo; ele pede acesso de administrador quando necessário.'
+                    return 0
+                    ;;
+                'Uninstall confirmation needs an interactive terminal; no apps were removed.')
+                    _MOLE_T='A confirmação da desinstalação precisa de um terminal interativo; nenhum app foi removido.'
+                    return 0
+                    ;;
+                'Uninstall stopped at %s during %s (exit %s); apps after it were not touched')
+                    _MOLE_T='A desinstalação parou em %s durante %s (saída %s); os apps seguintes não foram alterados'
+                    return 0
+                    ;;
+            esac
+            ;;
+        L76)
+            case "$1" in
+                '  %s%s%s Homebrew unused dependencies · %s · remove with %sbrew autoremove%s')
+                    _MOLE_T='  %s%s%s Dependências sem uso do Homebrew · %s · remova com %sbrew autoremove%s'
+                    return 0
+                    ;;
+                '  %s%s%s Orphaned system services · %stime limit reached, stopped cleanup%s')
+                    _MOLE_T='  %s%s%s Serviços de sistema órfãos · %slimite de tempo atingido, limpeza interrompida%s'
+                    return 0
+                    ;;
+                '  %s%s%s Would clean %s stale Codex crash reports older than %sd, about %sMB')
+                    _MOLE_T='  %s%s%s Limparia %s relatórios de falha antigos do Codex com mais de %sd, cerca de %sMB'
+                    return 0
+                    ;;
+                '  %s%s%s Xcode build products/DerivedData · stopped (process state unknown)')
+                    _MOLE_T='  %s%s%s Produtos de build/DerivedData do Xcode · interrompido (estado do processo desconhecido)'
+                    return 0
+                    ;;
+                '  --json          Output the analysis as JSON instead of the interactive TUI')
+                    _MOLE_T='  --json          Gera a análise em JSON em vez da interface interativa'
+                    return 0
+                    ;;
+                '  --proc-cpu-threshold PERCENT    Alert above this CPU percent (default 100)')
+                    _MOLE_T='  --proc-cpu-threshold PERCENT    Alerta acima deste percentual de CPU (padrão 100)'
+                    return 0
+                    ;;
+                '  --watch                         Stream snapshots as newline-delimited JSON')
+                    _MOLE_T='  --watch                         Transmite capturas como JSON delimitado por linha'
+                    return 0
+                    ;;
+                '%s%s%s Could not save purge paths to %s, using discovered paths for this run')
+                    _MOLE_T='%s%s%s Não foi possível salvar os caminhos de purge em %s; usando os caminhos descobertos nesta execução'
+                    return 0
+                    ;;
+                '%s%s%s Repaired stale launcher, now pointing at the current Homebrew install')
+                    _MOLE_T='%s%s%s Launcher desatualizado reparado; agora aponta para a instalação atual do Homebrew'
+                    return 0
+                    ;;
+                '%sMove to Trash:%s %d items, %s  %sPress Enter to confirm  |  ESC cancel%s\n')
+                    _MOLE_T='%sMover para a Lixeira:%s %d itens, %s  %sPressione Enter para confirmar  |  ESC cancela%s\n'
+                    return 0
+                    ;;
+                'Space-Clean cannot safely use elevated deletion below a user-writable parent')
+                    _MOLE_T='O Space-Clean não pode usar exclusão elevada com segurança abaixo de uma pasta pai gravável pelo usuário'
+                    return 0
+                    ;;
+            esac
+            ;;
+        L77)
+            case "$1" in
+                '  %s%s%s Autodesk Fusion old versions · skipped (production root not trusted)')
+                    _MOLE_T='  %s%s%s Versões antigas do Autodesk Fusion · ignoradas (pasta de produção não confiável)'
+                    return 0
+                    ;;
+                '  %s%s%s Claude Desktop bundled Claude Code · skipped (process state unknown)')
+                    _MOLE_T='  %s%s%s Claude Code embutido no Claude Desktop · ignorado (estado do processo desconhecido)'
+                    return 0
+                    ;;
+                '  %s%s%s Codex Desktop update staging · skipped (open-file check unavailable)')
+                    _MOLE_T='  %s%s%s Preparação de atualização do Codex Desktop · ignorada (verificação de arquivos abertos indisponível)'
+                    return 0
+                    ;;
+                '  %s%s%s Xcode Simulator system cache · removed %s (%s), skipped %s protected')
+                    _MOLE_T='  %s%s%s Cache de sistema do Simulador do Xcode · %s removidos (%s), %s protegidos ignorados'
+                    return 0
+                    ;;
+                '  2. Switch to manual: %sbrew uninstall --force spaceclean%s then re-run this')
+                    _MOLE_T='  2. Mude para instalação manual: %sbrew uninstall --force spaceclean%s e execute isto novamente'
+                    return 0
+                    ;;
+                '%s To try main: brew uninstall spaceclean && brew install --HEAD spaceclean\n')
+                    _MOLE_T='%s Para testar a main: brew uninstall spaceclean && brew install --HEAD spaceclean\n'
+                    return 0
+                    ;;
+                'Fix the owner of the files this lists, then run sc update: find %s ! -user %s')
+                    _MOLE_T='Corrija o dono dos arquivos listados por este comando e execute sc update: find %s ! -user %s'
+                    return 0
+                    ;;
+            esac
+            ;;
+        L78)
+            case "$1" in
+                '  %s%s%s Autodesk Fusion old versions · skipped (production root not trusted)')
+                    _MOLE_T='  %s%s%s Versões antigas do Autodesk Fusion · ignoradas (pasta de produção não confiável)'
+                    return 0
+                    ;;
+                '  %s%s%s Claude Desktop bundled Claude Code · skipped (process state unknown)')
+                    _MOLE_T='  %s%s%s Claude Code embutido no Claude Desktop · ignorado (estado do processo desconhecido)'
+                    return 0
+                    ;;
+                '  %s%s%s Codex Desktop update staging · skipped (open-file check unavailable)')
+                    _MOLE_T='  %s%s%s Preparação de atualização do Codex Desktop · ignorada (verificação de arquivos abertos indisponível)'
+                    return 0
+                    ;;
+                '  %s%s%s Homebrew unused dependencies · %s · remove with %sbrew autoremove%s')
+                    _MOLE_T='  %s%s%s Dependências sem uso do Homebrew · %s · remova com %sbrew autoremove%s'
+                    return 0
+                    ;;
+                '  %s%s%s System cleanup · %stime limit reached, skipped remaining slow scans%s')
+                    _MOLE_T='  %s%s%s Limpeza do sistema · %slimite de tempo atingido, verificações lentas restantes ignoradas%s'
+                    return 0
+                    ;;
+                '  %s%s%s Time Machine backups · %sscan incomplete, skipped remaining cleanup%s')
+                    _MOLE_T='  %s%s%s Backups do Time Machine · %sverificação incompleta, limpeza restante ignorada%s'
+                    return 0
+                    ;;
+                '  %s%s%s Xcode Simulator system cache · removed %s (%s), skipped %s protected')
+                    _MOLE_T='  %s%s%s Cache de sistema do Simulador do Xcode · %s removidos (%s), %s protegidos ignorados'
+                    return 0
+                    ;;
+                '  --with-data       Start with all personal data selected; press D to keep any')
+                    _MOLE_T='  --with-data       Começa com todos os dados pessoais selecionados; pressione D para manter algum'
+                    return 0
+                    ;;
+                '%s↑↓→ | Enter | R Refresh | O Open | P Preview | F File | Esc/Q Quit%s\n')
+                    _MOLE_T='%s↑↓→ | Enter | R Atualiza | O Abre | P Prévia | F Arquivo | Esc/Q Sai%s\n'
+                    return 0
+                    ;;
+                'Monitor system health. Without options it opens the interactive dashboard, and')
+                    _MOLE_T='Monitora a saúde do sistema. Sem opções, abre o painel interativo, e'
+                    return 0
+                    ;;
+                'Warning: audit log unavailable (%s). Forensic trail incomplete this session.\n')
+                    _MOLE_T='Aviso: log de auditoria indisponível (%s). O rastro desta sessão ficará incompleto.\n'
+                    return 0
+                    ;;
+            esac
+            ;;
+        L79)
+            case "$1" in
+                '  %s%s%s Autoremove preview failed · run %sbrew autoremove --dry-run%s manually')
+                    _MOLE_T='  %s%s%s A prévia do autoremove falhou · execute %sbrew autoremove --dry-run%s manualmente'
+                    return 0
+                    ;;
+                '  %s%s%s System cleanup · %stime limit reached, skipped remaining slow scans%s')
+                    _MOLE_T='  %s%s%s Limpeza do sistema · %slimite de tempo atingido, verificações lentas restantes ignoradas%s'
+                    return 0
+                    ;;
+                '  %s%s%s Time Machine backups · %sscan incomplete, skipped remaining cleanup%s')
+                    _MOLE_T='  %s%s%s Backups do Time Machine · %sverificação incompleta, limpeza restante ignorada%s'
+                    return 0
+                    ;;
+                '  --proc-cpu-alerts               Enable high-CPU process alerts (default true)')
+                    _MOLE_T='  --proc-cpu-alerts               Ativa alertas de processos com CPU alta (padrão true)'
+                    return 0
+                    ;;
+                '%s Still running during uninstall, files removed but process kept alive: %s%s%s')
+                    _MOLE_T='%s Ainda em execução durante a desinstalação; arquivos removidos, mas o processo continua ativo: %s%s%s'
+                    return 0
+                    ;;
+                'Could not replace Space-Clean files in %s, an earlier sudo install may own them')
+                    _MOLE_T='Não foi possível substituir os arquivos do Space-Clean em %s; uma instalação anterior com sudo pode ser dona deles'
+                    return 0
+                    ;;
+                'Could not resolve the latest release tag; installing from main (nightly source)')
+                    _MOLE_T='Não foi possível identificar a tag da última versão; instalando a partir da main (código nightly)'
+                    return 0
+                    ;;
+                'sc clean cannot remove files from this shell: writing to %s was refused (%s).\n')
+                    _MOLE_T='sc clean não consegue remover arquivos deste shell: a escrita em %s foi recusada (%s).\n'
+                    return 0
+                    ;;
+                'the selected app path exists again. Select the app and review its removal plan.')
+                    _MOLE_T='o caminho do app selecionado existe de novo. Selecione o app e revise o plano de remoção.'
+                    return 0
+                    ;;
+            esac
+            ;;
+        L80)
+            case "$1" in
+                '  %s%s%s Autoremove preview failed · run %sbrew autoremove --dry-run%s manually')
+                    _MOLE_T='  %s%s%s A prévia do autoremove falhou · execute %sbrew autoremove --dry-run%s manualmente'
+                    return 0
+                    ;;
+                '  %s%s%s External volume cleanup · %scould not bind mounted volume, no changes%s')
+                    _MOLE_T='  %s%s%s Limpeza de volume externo · %snão foi possível vincular o volume montado, nada alterado%s'
+                    return 0
+                    ;;
+                '  --interval DURATION             With --watch, collection interval (default 1s)')
+                    _MOLE_T='  --interval DURATION             Com --watch, intervalo de coleta (padrão 1s)'
+                    return 0
+                    ;;
+                '  --list            List installed apps with the exact name sc uninstall accepts')
+                    _MOLE_T='  --list            Lista os apps instalados com o nome exato que sc uninstall aceita'
+                    return 0
+                    ;;
+                'Removal confirmation needs an interactive terminal; Space-Clean was not removed.')
+                    _MOLE_T='A confirmação da remoção precisa de um terminal interativo; o Space-Clean não foi removido.'
+                    return 0
+                    ;;
+            esac
+            ;;
+        L81)
+            case "$1" in
+                '  %s%s%s Autodesk Fusion old versions · skipped (current version probe timed out)')
+                    _MOLE_T='  %s%s%s Versões antigas do Autodesk Fusion · ignoradas (verificação da versão atual excedeu o tempo)'
+                    return 0
+                    ;;
+                '  %s%s%s External volume cleanup · %scould not bind mounted volume, no changes%s')
+                    _MOLE_T='  %s%s%s Limpeza de volume externo · %snão foi possível vincular o volume montado, nada alterado%s'
+                    return 0
+                    ;;
+                '%s%s%s Skipped %s cloud-synced %s in non-interactive mode (confirmation required)')
+                    _MOLE_T='%s%s%s %s %s sincronizados na nuvem ignorados no modo não interativo (requer confirmação)'
+                    return 0
+                    ;;
+                'Check this path'\''s permissions and your terminal'\''s disk access in System Settings.')
+                    _MOLE_T='Verifique as permissões deste caminho e o acesso ao disco do seu terminal em Ajustes do Sistema.'
+                    return 0
+                    ;;
+                'Homebrew command not found. Please ensure Homebrew is installed and in your PATH.')
+                    _MOLE_T='Comando do Homebrew não encontrado. Verifique se o Homebrew está instalado e no seu PATH.'
+                    return 0
+                    ;;
+                'Run sc remove from an interactive terminal, or use sc remove --dry-run to preview')
+                    _MOLE_T='Execute sc remove em um terminal interativo, ou use sc remove --dry-run para ver a prévia'
+                    return 0
+                    ;;
+            esac
+            ;;
+        L82)
+            case "$1" in
+                '  %s%s%s Autodesk Fusion old versions · skipped (current version probe timed out)')
+                    _MOLE_T='  %s%s%s Versões antigas do Autodesk Fusion · ignoradas (verificação da versão atual excedeu o tempo)'
+                    return 0
+                    ;;
+                '  %s%s%s Autoremove preview timed out · run %sbrew autoremove --dry-run%s manually')
+                    _MOLE_T='  %s%s%s A prévia do autoremove excedeu o tempo · execute %sbrew autoremove --dry-run%s manualmente'
+                    return 0
+                    ;;
+                '%%s%s%s%s  |  Space Select  |  Enter Confirm  |  A All  |  I Invert  |  Q Quit%s\n')
+                    _MOLE_T='%%s%s%s%s  |  Espaço Seleciona  |  Enter Confirma  |  A Todos  |  I Inverte  |  Q Sai%s\n'
+                    return 0
+                    ;;
+                '%s%s%s Skipped %s (could not inspect contents; re-run sc purge to review it again)')
+                    _MOLE_T='%s%s%s %s ignorado (não foi possível inspecionar o conteúdo; execute sc purge novamente para revisar)'
+                    return 0
+                    ;;
+                '%s%s%s Skipped %s (final removal check failed; re-run sc purge to review it again)')
+                    _MOLE_T='%s%s%s %s ignorado (a verificação final da remoção falhou; execute sc purge novamente para revisar)'
+                    return 0
+                    ;;
+            esac
+            ;;
+        L83)
+            case "$1" in
+                '  %s%s%s Autoremove preview timed out · run %sbrew autoremove --dry-run%s manually')
+                    _MOLE_T='  %s%s%s A prévia do autoremove excedeu o tempo · execute %sbrew autoremove --dry-run%s manualmente'
+                    return 0
+                    ;;
+                '  %s%s%s Login items audit incomplete (probe interrupted; no conclusions published)')
+                    _MOLE_T='  %s%s%s Auditoria dos itens de login incompleta (verificação interrompida; nenhuma conclusão publicada)'
+                    return 0
+                    ;;
+                '  %s%s%s Orphaned simulator runtime · %s %s%s%s · no devices · remove with %s%s%s\n')
+                    _MOLE_T='  %s%s%s Runtime de simulador órfão · %s %s%s%s · sem dispositivos · remova com %s%s%s\n'
+                    return 0
+                    ;;
+                'Leaving the Homebrew install untouched; this run installs the manual copy beside it')
+                    _MOLE_T='A instalação do Homebrew não será alterada; esta execução instala a cópia manual ao lado dela'
+                    return 0
+                    ;;
+                'Verification failed for %s; aborting instead of falling back to an unverified build')
+                    _MOLE_T='Falha na verificação de %s; abortando em vez de usar uma build não verificada'
+                    return 0
+                    ;;
+                'the agent file changed or could not be inspected. Review the plist before retrying.')
+                    _MOLE_T='o arquivo do agente mudou ou não pôde ser inspecionado. Revise o plist antes de tentar novamente.'
+                    return 0
+                    ;;
+            esac
+            ;;
+        L84)
+            case "$1" in
+                '  %s%s%s Login items audit incomplete (time limit reached; no conclusions published)')
+                    _MOLE_T='  %s%s%s Auditoria dos itens de login incompleta (limite de tempo atingido; nenhuma conclusão publicada)'
+                    return 0
+                    ;;
+                '  %s%s%s Xcode unavailable simulators · multiple Xcode apps found; set DEVELOPER_DIR')
+                    _MOLE_T='  %s%s%s Simuladores indisponíveis do Xcode · vários apps do Xcode encontrados; defina DEVELOPER_DIR'
+                    return 0
+                    ;;
+                'Check that /bin and /usr/bin are intact, then retry: ls -l /bin/mkdir /usr/bin/lockf')
+                    _MOLE_T='Verifique se /bin e /usr/bin estão intactos e tente novamente: ls -l /bin/mkdir /usr/bin/lockf'
+                    return 0
+                    ;;
+                'The entry script at %s/spaceclean was not replaced; retry with: sudo -v && sc update')
+                    _MOLE_T='O script de entrada em %s/spaceclean não foi substituído; tente novamente com: sudo -v && sc update'
+                    return 0
+                    ;;
+            esac
+            ;;
+        L85)
+            case "$1" in
+                '  %s%s%s Homebrew cleanup preview timed out · run %sbrew cleanup --dry-run%s manually')
+                    _MOLE_T='  %s%s%s A prévia da limpeza do Homebrew excedeu o tempo · execute %sbrew cleanup --dry-run%s manualmente'
+                    return 0
+                    ;;
+                '  %s%s%s Login items audit incomplete (owner state unknown; no conclusions published)')
+                    _MOLE_T='  %s%s%s Auditoria dos itens de login incompleta (estado do dono desconhecido; nenhuma conclusão publicada)'
+                    return 0
+                    ;;
+                '  %s%s%s Xcode unavailable simulators · multiple Xcode apps found; set DEVELOPER_DIR')
+                    _MOLE_T='  %s%s%s Simuladores indisponíveis do Xcode · vários apps do Xcode encontrados; defina DEVELOPER_DIR'
+                    return 0
+                    ;;
+            esac
+            ;;
+        L86)
+            case "$1" in
+                '  %s%s%s Homebrew cleanup preview timed out · run %sbrew cleanup --dry-run%s manually')
+                    _MOLE_T='  %s%s%s A prévia da limpeza do Homebrew excedeu o tempo · execute %sbrew cleanup --dry-run%s manualmente'
+                    return 0
+                    ;;
+                '  %s%s%s Orphaned simulator runtime · %s %s%s%s · no devices · remove with %s%s%s\n')
+                    _MOLE_T='  %s%s%s Runtime de simulador órfão · %s %s%s%s · sem dispositivos · remova com %s%s%s\n'
+                    return 0
+                    ;;
+                '  %s%s%s Orphaned system services · %sauthorization check timed out, skipped cleanup%s')
+                    _MOLE_T='  %s%s%s Serviços de sistema órfãos · %sverificação de autorização excedeu o tempo, limpeza ignorada%s'
+                    return 0
+                    ;;
+                '  %s%s%s Virtual machine holding %s with no running containers (likely Docker Desktop)')
+                    _MOLE_T='  %s%s%s Máquina virtual ocupando %s sem contêineres em execução (provavelmente Docker Desktop)'
+                    return 0
+                    ;;
+                '%s%s System caches need sudo, run %ssudo -v && sc clean --dry-run%s for full preview%s')
+                    _MOLE_T='%s%s Os caches do sistema precisam de sudo; execute %ssudo -v && sc clean --dry-run%s para a prévia completa%s'
+                    return 0
+                    ;;
+                '%s%s%s %sGrant Full Disk Access to your terminal in System Settings for best results%s')
+                    _MOLE_T='%s%s%s %sConceda Acesso Total ao Disco ao seu terminal em Ajustes do Sistema para melhores resultados%s'
+                    return 0
+                    ;;
+            esac
+            ;;
+        L87)
+            case "$1" in
+                '  %s%s%s %s Launch Agent(s) point at a missing program · left in ~/Library/LaunchAgents')
+                    _MOLE_T='  %s%s%s %s Launch Agent(s) apontam para um programa ausente · mantidos em ~/Library/LaunchAgents'
+                    return 0
+                    ;;
+                '  %s%s%s Orphaned system services · %sauthorization check timed out, skipped cleanup%s')
+                    _MOLE_T='  %s%s%s Serviços de sistema órfãos · %sverificação de autorização excedeu o tempo, limpeza ignorada%s'
+                    return 0
+                    ;;
+                '  --proc-cpu-window DURATION      Time above the threshold before alerting (default 5m)')
+                    _MOLE_T='  --proc-cpu-window DURATION      Tempo acima do limite antes de alertar (padrão 5m)'
+                    return 0
+                    ;;
+                '  Space-Clean stops so nothing you protected is cleaned by mistake. Run: chmod u+r %q\n')
+                    _MOLE_T='  O Space-Clean parou para que nada que você protegeu seja limpo por engano. Execute: chmod u+r %q\n'
+                    return 0
+                    ;;
+                '  sc uninstall --list            Show installed apps and the names sc uninstall accepts')
+                    _MOLE_T='  sc uninstall --list            Mostra os apps instalados e os nomes que sc uninstall aceita'
+                    return 0
+                    ;;
+                '%s↑↓←→ | Enter | R Refresh | O Open | P Preview | F File | Esc Back | Q/Ctrl+C Quit%s\n')
+                    _MOLE_T='%s↑↓←→ | Enter | R Atualiza | O Abre | P Prévia | F Arquivo | Esc Volta | Q/Ctrl+C Sai%s\n'
+                    return 0
+                    ;;
+                'Remove Space-Clean from this Mac. Operation logs in ~/Library/Logs/spaceclean are kept.')
+                    _MOLE_T='Remove o Space-Clean deste Mac. Os logs de operação em ~/Library/Logs/spaceclean são mantidos.'
+                    return 0
+                    ;;
+                'Retry when it is, or confirm the tag exists on the releases page if the network is fine')
+                    _MOLE_T='Tente novamente quando estiver, ou confirme se a tag existe na página de versões se a rede estiver ok'
+                    return 0
+                    ;;
+                '\nCheck that the scan locations are readable and responsive, then retry sc installer.\n')
+                    _MOLE_T='\nVerifique se os locais de varredura estão legíveis e respondendo e execute sc installer novamente.\n'
+                    return 0
+                    ;;
+            esac
+            ;;
+        L88)
+            case "$1" in
+                '  %s%s%s %s Launch Agent(s) point at a missing program · left in ~/Library/LaunchAgents')
+                    _MOLE_T='  %s%s%s %s Launch Agent(s) apontam para um programa ausente · mantidos em ~/Library/LaunchAgents'
+                    return 0
+                    ;;
+                '  %s%s%s Check Docker Desktop, UTM, or other virtualization tools for reclaimable memory')
+                    _MOLE_T='  %s%s%s Verifique Docker Desktop, UTM ou outras ferramentas de virtualização para liberar memória'
+                    return 0
+                    ;;
+                '  Space-Clean stops so nothing you protected is cleaned by mistake. Run: chmod u+rx %q\n')
+                    _MOLE_T='  O Space-Clean parou para que nada que você protegeu seja limpo por engano. Execute: chmod u+rx %q\n'
+                    return 0
+                    ;;
+                'Move it to Trash in Finder; Space-Clean left protected containers and app data untouched')
+                    _MOLE_T='Mova-o para a Lixeira no Finder; o Space-Clean não mexeu nos contêineres protegidos nem nos dados dos apps'
+                    return 0
+                    ;;
+                'Use '\''sc clean --dry-run'\'' to preview cleanup and '\''sc clean --whitelist'\'' to protect paths.')
+                    _MOLE_T='Use '\''sc clean --dry-run'\'' para ver a prévia da limpeza e '\''sc clean --whitelist'\'' para proteger caminhos.'
+                    return 0
+                    ;;
+            esac
+            ;;
+        L89)
+            case "$1" in
+                '  %s%s%s Login items audit incomplete (app inventory timed out; no conclusions published)')
+                    _MOLE_T='  %s%s%s Auditoria dos itens de login incompleta (inventário de apps excedeu o tempo; nenhuma conclusão publicada)'
+                    return 0
+                    ;;
+                '  %s-%s Shared file lists not readable (check directory permissions and Full Disk Access)')
+                    _MOLE_T='  %s-%s Listas de arquivos compartilhados ilegíveis (verifique as permissões da pasta e o Acesso Total ao Disco)'
+                    return 0
+                    ;;
+                'Run sc uninstall from an interactive terminal, or use sc uninstall --list to inspect apps')
+                    _MOLE_T='Execute sc uninstall em um terminal interativo, ou use sc uninstall --list para inspecionar os apps'
+                    return 0
+                    ;;
+            esac
+            ;;
+        L90)
+            case "$1" in
+                '  %s%s%s Sustained for its whole lifetime; if it is not doing real work: %skill -TERM %s%s')
+                    _MOLE_T='  %s%s%s Contínuo durante toda a execução; se não estiver fazendo trabalho útil: %skill -TERM %s%s'
+                    return 0
+                    ;;
+                '%s Run %ssc update%s from a terminal, or cache credentials first: %ssudo -v && sc update%s')
+                    _MOLE_T='%s Execute %ssc update%s em um terminal, ou guarde as credenciais antes: %ssudo -v && sc update%s'
+                    return 0
+                    ;;
+                '%s%s%s A file check timed out, so later selections were left in place. Retry sc installer.')
+                    _MOLE_T='%s%s%s Uma verificação de arquivo excedeu o tempo, então as seleções seguintes foram mantidas. Execute sc installer novamente.'
+                    return 0
+                    ;;
+                '%sApp bundle: only the bundle moves to Trash. Use %s to also remove its support files.%s\n')
+                    _MOLE_T='%sPacote do app: apenas o pacote vai para a Lixeira. Use %s para remover também os arquivos de suporte.%s\n'
+                    return 0
+                    ;;
+            esac
+            ;;
+        L91)
+            case "$1" in
+                '  %s%s%s Login items audit incomplete (app inventory interrupted; no conclusions published)')
+                    _MOLE_T='  %s%s%s Auditoria dos itens de login incompleta (inventário de apps interrompido; nenhuma conclusão publicada)'
+                    return 0
+                    ;;
+                '  %s%s%s Login items audit incomplete (app inventory unavailable; no conclusions published)')
+                    _MOLE_T='  %s%s%s Auditoria dos itens de login incompleta (inventário de apps indisponível; nenhuma conclusão publicada)'
+                    return 0
+                    ;;
+                'Verification failed for %s from %s; aborting instead of falling back to an unverified build')
+                    _MOLE_T='Falha na verificação de %s a partir de %s; abortando em vez de usar uma build não verificada'
+                    return 0
+                    ;;
+                'sc slim needs an Apple Silicon Mac; on an Intel Mac the Intel code is the code that runs.\n')
+                    _MOLE_T='sc slim precisa de um Mac Apple Silicon; em um Mac Intel, o código Intel é o que roda.\n'
+                    return 0
+                    ;;
+            esac
+            ;;
+        L92)
+            case "$1" in
+                'Neither /usr/bin/lockf nor /bin/mkdir is usable, so concurrent installs cannot be kept apart')
+                    _MOLE_T='Nem /usr/bin/lockf nem /bin/mkdir podem ser usados, então instalações simultâneas não podem ser separadas'
+                    return 0
+                    ;;
+            esac
+            ;;
+        L93)
+            case "$1" in
+                '  %s%s%s Xcode unavailable simulators · cleanup completed, unable to verify remaining devices')
+                    _MOLE_T='  %s%s%s Simuladores indisponíveis do Xcode · limpeza concluída, não foi possível verificar os dispositivos restantes'
+                    return 0
+                    ;;
+                '%s%s%s Quit the app to free its in-memory copy; reinstalling before quitting may behave oddly')
+                    _MOLE_T='%s%s%s Feche o app para liberar a cópia em memória; reinstalar antes de fechar pode causar comportamento estranho'
+                    return 0
+                    ;;
+                'Error: Trash unavailable; refusing permanent delete. Use --permanent to delete immediately.\n')
+                    _MOLE_T='Erro: Lixeira indisponível; exclusão permanente recusada. Use --permanent para apagar imediatamente.\n'
+                    return 0
+                    ;;
+            esac
+            ;;
+        L94)
+            case "$1" in
+                '  %s%s%s Xcode unavailable simulators · cleanup completed, unable to verify remaining devices')
+                    _MOLE_T='  %s%s%s Simuladores indisponíveis do Xcode · limpeza concluída, não foi possível verificar os dispositivos restantes'
+                    return 0
+                    ;;
+                '%sOnly the app bundle moves to Trash. Use sc uninstall <App> to also remove support files.%s\n')
+                    _MOLE_T='%sApenas o pacote do app vai para a Lixeira. Use sc uninstall <App> para remover também os arquivos de suporte.%s\n'
+                    return 0
+                    ;;
+                'Whitelist management is currently supported by: sc clean --whitelist / sc optimize --whitelist')
+                    _MOLE_T='O gerenciamento da lista de proteção é suportado por: sc clean --whitelist / sc optimize --whitelist'
+                    return 0
+                    ;;
+            esac
+            ;;
+        L95)
+            case "$1" in
+                '%s To remove Space-Clean: nix profile remove spaceclean or remove from your Nix configuration\n')
+                    _MOLE_T='%s Para remover o Space-Clean: nix profile remove spaceclean ou remova da sua configuração do Nix\n'
+                    return 0
+                    ;;
+                '%s↑↓←→ | Enter | R Refresh | O Open | P Preview | F File | Esc Back | Q/Ctrl+C Quit%s\n')
+                    _MOLE_T='%s↑↓←→ | Enter | R Atualiza | O Abre | P Prévia | F Arquivo | Esc Volta | Q/Ctrl+C Sai%s\n'
+                    return 0
+                    ;;
+            esac
+            ;;
+        L97)
+            case "$1" in
+                '  %s%s%s Login items audit incomplete (could not prepare app inventory; no conclusions published)')
+                    _MOLE_T='  %s%s%s Auditoria dos itens de login incompleta (não foi possível preparar o inventário de apps; nenhuma conclusão publicada)'
+                    return 0
+                    ;;
+            esac
+            ;;
+        L99)
+            case "$1" in
+                '%s%s%s Check %sSystem Settings > General > Login Items & Extensions%s to remove leftover extensions')
+                    _MOLE_T='%s%s%s Verifique %sAjustes do Sistema > Geral > Itens de Início e Extensões%s para remover extensões restantes'
+                    return 0
+                    ;;
+                '%s↑↓← | Space Select | / Edit | Esc Clear filter | O Open | P Preview | F File | ⌫ Del | Q Quit%s\n')
+                    _MOLE_T='%s↑↓← | Espaço Seleciona | / Edita | Esc Limpa filtro | O Abre | P Prévia | F Arquivo | ⌫ Apaga | Q Sai%s\n'
+                    return 0
+                    ;;
+                'Could not download Space-Clean %s from GitHub. Check that github.com is reachable from this network')
+                    _MOLE_T='Não foi possível baixar o Space-Clean %s do GitHub. Verifique se github.com está acessível nesta rede'
+                    return 0
+                    ;;
+                'Move the app to Trash in Finder; Space-Clean will leave protected containers and app data untouched')
+                    _MOLE_T='Mova o app para a Lixeira no Finder; o Space-Clean não vai mexer nos contêineres protegidos nem nos dados do app'
+                    return 0
+                    ;;
+            esac
+            ;;
+        L100)
+            case "$1" in
+                '%s%s%s Skipped %s (referenced by a LaunchAgent; unload or update the plist, then run sc purge again)')
+                    _MOLE_T='%s%s%s %s ignorado (referenciado por um LaunchAgent; descarregue ou atualize o plist e execute sc purge novamente)'
+                    return 0
+                    ;;
+                'Nightly update is only available for script installations. Homebrew installs follow stable releases.')
+                    _MOLE_T='A atualização nightly só está disponível para instalações por script. Instalações pelo Homebrew seguem as versões estáveis.'
+                    return 0
+                    ;;
+            esac
+            ;;
+        L101)
+            case "$1" in
+                '  %s%s%s If this is Docker Desktop, quitting it reclaims all of it; it reserves memory even when idle')
+                    _MOLE_T='  %s%s%s Se for o Docker Desktop, fechá-lo libera tudo isso; ele reserva memória mesmo ocioso'
+                    return 0
+                    ;;
+            esac
+            ;;
+        L102)
+            case "$1" in
+                '  %s%s%s Only system-managed CoreSimulator images are mounted, informational only, not a detach target')
+                    _MOLE_T='  %s%s%s Apenas imagens do CoreSimulator gerenciadas pelo sistema estão montadas; apenas informativo, não serão desmontadas'
+                    return 0
+                    ;;
+            esac
+            ;;
+        L103)
+            case "$1" in
+                '  Space-Clean stops because absence could not be verified. Check access to this path before retrying.\n')
+                    _MOLE_T='  O Space-Clean parou porque não foi possível confirmar a ausência. Verifique o acesso a este caminho antes de tentar novamente.\n'
+                    return 0
+                    ;;
+            esac
+            ;;
+        L105)
+            case "$1" in
+                'Error: macOS denied Trash access. Try moving the item to Trash in Finder. Run with --debug for details.\n')
+                    _MOLE_T='Erro: o macOS negou acesso à Lixeira. Tente mover o item para a Lixeira no Finder. Execute com --debug para detalhes.\n'
+                    return 0
+                    ;;
+            esac
+            ;;
+        L106)
+            case "$1" in
+                '%s Background item still running for %s%s%s, turn it off in %sSystem Settings > Login Items & Extensions%s')
+                    _MOLE_T='%s Item em segundo plano ainda ativo para %s%s%s; desative em %sAjustes do Sistema > Itens de Início e Extensões%s'
+                    return 0
+                    ;;
+            esac
+            ;;
+        L107)
+            case "$1" in
+                '%s↑↓← | Space Select | / Edit | Esc Clear filter | O Open | P Preview | F File | ⌫ Del | Q Quit%s\n')
+                    _MOLE_T='%s↑↓← | Espaço Seleciona | / Edita | Esc Limpa filtro | O Abre | P Prévia | F Arquivo | ⌫ Apaga | Q Sai%s\n'
+                    return 0
+                    ;;
+            esac
+            ;;
+        L108)
+            case "$1" in
+                '  Space-Clean stops so nothing you protected is cleaned by mistake. Restore /usr/bin/perl before retrying.\n')
+                    _MOLE_T='  O Space-Clean parou para que nada que você protegeu seja limpo por engano. Restaure /usr/bin/perl antes de tentar novamente.\n'
+                    return 0
+                    ;;
+                '%s↑↓←→ | Enter | Space Select | / Edit | Esc Clear filter | O Open | P Preview | F File | ⌫ Del | Q Quit%s\n')
+                    _MOLE_T='%s↑↓←→ | Enter | Espaço Seleciona | / Edita | Esc Limpa filtro | O Abre | P Prévia | F Arquivo | ⌫ Apaga | Q Sai%s\n'
+                    return 0
+                    ;;
+            esac
+            ;;
+        L111)
+            case "$1" in
+                'Clean up disk space by removing caches, logs, temporary files, and app leftovers from already-uninstalled apps.')
+                    _MOLE_T='Libera espaço em disco removendo caches, logs, arquivos temporários e restos de apps já desinstalados.'
+                    return 0
+                    ;;
+            esac
+            ;;
+        L112)
+            case "$1" in
+                '%s↑↓← | Space Select | / Filter | R Refresh | O Open | P Preview | F File | ⌫ Del | Esc Back | Q/Ctrl+C Quit%s\n')
+                    _MOLE_T='%s↑↓← | Espaço Seleciona | / Filtra | R Atualiza | O Abre | P Prévia | F Arquivo | ⌫ Apaga | Esc Volta | Q/Ctrl+C Sai%s\n'
+                    return 0
+                    ;;
+            esac
+            ;;
+        L116)
+            case "$1" in
+                '%s↑↓← | Space Select | / Filter | R Refresh | O Open | P Preview | F File | ⌫ Del %d | Esc Clear | Q/Ctrl+C Quit%s\n')
+                    _MOLE_T='%s↑↓← | Espaço Seleciona | / Filtra | R Atualiza | O Abre | P Prévia | F Arquivo | ⌫ Apaga %d | Esc Limpa | Q/Ctrl+C Sai%s\n'
+                    return 0
+                    ;;
+            esac
+            ;;
+        L117)
+            case "$1" in
+                '%s To update Space-Clean: nix profile upgrade spaceclean, or update the Space-Clean input in your Nix configuration\n')
+                    _MOLE_T='%s Para atualizar o Space-Clean: nix profile upgrade spaceclean, ou atualize a entrada do Space-Clean na sua configuração do Nix\n'
+                    return 0
+                    ;;
+            esac
+            ;;
+        L118)
+            case "$1" in
+                '%s↑↓←→ | Enter | Space Select | / Edit | Esc Clear filter | O Open | P Preview | F File | ⌫ Del | Q Quit%s\n')
+                    _MOLE_T='%s↑↓←→ | Enter | Espaço Seleciona | / Edita | Esc Limpa filtro | O Abre | P Prévia | F Arquivo | ⌫ Apaga | Q Sai%s\n'
+                    return 0
+                    ;;
+            esac
+            ;;
+        L120)
+            case "$1" in
+                '%s↑↓← | Space Select | / Filter | R Refresh | O Open | P Preview | F File | ⌫ Del | Esc Back | Q/Ctrl+C Quit%s\n')
+                    _MOLE_T='%s↑↓← | Espaço Seleciona | / Filtra | R Atualiza | O Abre | P Prévia | F Arquivo | ⌫ Apaga | Esc Volta | Q/Ctrl+C Sai%s\n'
+                    return 0
+                    ;;
+            esac
+            ;;
+        L121)
+            case "$1" in
+                '%s↑↓←→ | Space Select | Enter | / Filter | R Refresh | O Open | P Preview | F File | ⌫ Del | Esc Back | Q/Ctrl+C Quit%s\n')
+                    _MOLE_T='%s↑↓←→ | Espaço Seleciona | Enter | / Filtra | R Atualiza | O Abre | P Prévia | F Arquivo | ⌫ Apaga | Esc Volta | Q/Ctrl+C Sai%s\n'
+                    return 0
+                    ;;
+            esac
+            ;;
+        L123)
+            case "$1" in
+                '  Space-Clean stops so nothing you protected is cleaned by mistake. Restore this path or its link target before retrying.\n')
+                    _MOLE_T='  O Space-Clean parou para que nada que você protegeu seja limpo por engano. Restaure este caminho ou o destino do link antes de tentar novamente.\n'
+                    return 0
+                    ;;
+            esac
+            ;;
+        L124)
+            case "$1" in
+                '%s↑↓← | Space Select | / Filter | R Refresh | O Open | P Preview | F File | ⌫ Del %d | Esc Clear | Q/Ctrl+C Quit%s\n')
+                    _MOLE_T='%s↑↓← | Espaço Seleciona | / Filtra | R Atualiza | O Abre | P Prévia | F Arquivo | ⌫ Apaga %d | Esc Limpa | Q/Ctrl+C Sai%s\n'
+                    return 0
+                    ;;
+                ''\''%s'\'' matches a Homebrew cask brew cannot read; run brew info --cask <cask>, fix or untap it, then retry sc uninstall --debug')
+                    _MOLE_T=''\''%s'\'' corresponde a um cask do Homebrew que o brew não consegue ler; execute brew info --cask <cask>, corrija ou remova o tap e tente sc uninstall --debug novamente'
+                    return 0
+                    ;;
+            esac
+            ;;
+        L125)
+            case "$1" in
+                '%s↑↓←→ | Space Select | Enter | / Filter | R Refresh | O Open | P Preview | F File | ⌫ Del %d | Esc Clear | Q/Ctrl+C Quit%s\n')
+                    _MOLE_T='%s↑↓←→ | Espaço Seleciona | Enter | / Filtra | R Atualiza | O Abre | P Prévia | F Arquivo | ⌫ Apaga %d | Esc Limpa | Q/Ctrl+C Sai%s\n'
+                    return 0
+                    ;;
+                'Purge requires confirmation. Run sc purge in a terminal, or use --dry-run to preview and --yes to confirm unattended cleanup.')
+                    _MOLE_T='O purge requer confirmação. Execute sc purge em um terminal, ou use --dry-run para ver a prévia e --yes para confirmar a limpeza automática.'
+                    return 0
+                    ;;
+            esac
+            ;;
+        L128)
+            case "$1" in
+                '%s%s%s Project discovery was incomplete; using completed roots without saving them. Run sc purge --paths to review search paths.')
+                    _MOLE_T='%s%s%s A descoberta de projetos ficou incompleta; usando as raízes concluídas sem salvá-las. Execute sc purge --paths para revisar os caminhos de busca.'
+                    return 0
+                    ;;
+                'Its release download from github.com did not complete, so %s stays unavailable; run sc update again once github.com is reachable')
+                    _MOLE_T='O download da versão em github.com não terminou, então %s continua indisponível; execute sc update novamente quando github.com estiver acessível'
+                    return 0
+                    ;;
+            esac
+            ;;
+        L131)
+            case "$1" in
+                '%s↑↓←→ | Space Select | Enter | / Filter | R Refresh | O Open | P Preview | F File | ⌫ Del | Esc Back | Q/Ctrl+C Quit%s\n')
+                    _MOLE_T='%s↑↓←→ | Espaço Seleciona | Enter | / Filtra | R Atualiza | O Abre | P Prévia | F Arquivo | ⌫ Apaga | Esc Volta | Q/Ctrl+C Sai%s\n'
+                    return 0
+                    ;;
+            esac
+            ;;
+        L132)
+            case "$1" in
+                '%s↑↓←→ | Space Select | Enter | / Filter | R Refresh | O Open | P Preview | F File | ⌫ Del | T Top %d | Esc Back | Q/Ctrl+C Quit%s\n')
+                    _MOLE_T='%s↑↓←→ | Espaço Seleciona | Enter | / Filtra | R Atualiza | O Abre | P Prévia | F Arquivo | ⌫ Apaga | T Top %d | Esc Volta | Q/Ctrl+C Sai%s\n'
+                    return 0
+                    ;;
+            esac
+            ;;
+        L135)
+            case "$1" in
+                '%s↑↓←→ | Space Select | Enter | / Filter | R Refresh | O Open | P Preview | F File | ⌫ Del %d | Esc Clear | Q/Ctrl+C Quit%s\n')
+                    _MOLE_T='%s↑↓←→ | Espaço Seleciona | Enter | / Filtra | R Atualiza | O Abre | P Prévia | F Arquivo | ⌫ Apaga %d | Esc Limpa | Q/Ctrl+C Sai%s\n'
+                    return 0
+                    ;;
+            esac
+            ;;
+        L136)
+            case "$1" in
+                '%s↑↓←→ | Space Select | Enter | / Filter | R Refresh | O Open | P Preview | F File | ⌫ Del %d | T Top %d | Esc Clear | Q/Ctrl+C Quit%s\n')
+                    _MOLE_T='%s↑↓←→ | Espaço Seleciona | Enter | / Filtra | R Atualiza | O Abre | P Prévia | F Arquivo | ⌫ Apaga %d | T Top %d | Esc Limpa | Q/Ctrl+C Sai%s\n'
+                    return 0
+                    ;;
+            esac
+            ;;
+        L142)
+            case "$1" in
+                '%s↑↓←→ | Space Select | Enter | / Filter | R Refresh | O Open | P Preview | F File | ⌫ Del | T Top %d | Esc Back | Q/Ctrl+C Quit%s\n')
+                    _MOLE_T='%s↑↓←→ | Espaço Seleciona | Enter | / Filtra | R Atualiza | O Abre | P Prévia | F Arquivo | ⌫ Apaga | T Top %d | Esc Volta | Q/Ctrl+C Sai%s\n'
+                    return 0
+                    ;;
+            esac
+            ;;
+        L146)
+            case "$1" in
+                '%s↑↓←→ | Space Select | Enter | / Filter | R Refresh | O Open | P Preview | F File | ⌫ Del %d | T Top %d | Esc Clear | Q/Ctrl+C Quit%s\n')
+                    _MOLE_T='%s↑↓←→ | Espaço Seleciona | Enter | / Filtra | R Atualiza | O Abre | P Prévia | F Arquivo | ⌫ Apaga %d | T Top %d | Esc Limpa | Q/Ctrl+C Sai%s\n'
+                    return 0
+                    ;;
+            esac
+            ;;
+        L164)
+            case "$1" in
+                'External enterprise agent pressure detected. Space-Clean will not terminate enterprise security processes; restart or policy checks must happen outside Space-Clean.')
+                    _MOLE_T='Pressão de agente corporativo externo detectada. O Space-Clean não encerra processos de segurança corporativos; reinicializações ou verificações de política devem ser feitas fora do Space-Clean.'
+                    return 0
+                    ;;
             esac
             ;;
     esac

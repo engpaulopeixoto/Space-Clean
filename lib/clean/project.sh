@@ -1,7 +1,16 @@
 #!/bin/bash
 # Project Purge Module (sc purge).
 # Removes heavy project build artifacts and dependencies.
-declare -F mole_tr > /dev/null 2>&1 || source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../core/i18n.sh" 2> /dev/null || { mole_tr() { printf '%s' "$1"; }; mole_t() { local f="${1//\\/\\\\}"; shift; printf -- "$f" "$@"; }; } # shellcheck disable=SC2059 # i18n: mole_tr/mole_t, English fallback when sourced without its directory
+# i18n: mole_tr/mole_t, with an English fallback when sourced without its directory
+declare -F mole_tr > /dev/null 2>&1 || source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../core/i18n.sh" 2> /dev/null || {
+    mole_tr() { printf '%s' "$1"; }
+    mole_t() {
+        local f="${1//\\/\\\\}"
+        shift
+        # shellcheck disable=SC2059 # the format is the translated message
+        printf -- "$f" "$@"
+    }
+}
 set -euo pipefail
 
 PROJECT_LIB_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -989,6 +998,7 @@ _purge_launch_agent_fingerprint() {
     local deadline="${1:-}"
     local launch_agents_dir="${_MOLE_PURGE_LAUNCH_AGENTS_DIR:-$HOME/Library/LaunchAgents}"
     if [[ ! -e "$launch_agents_dir" && ! -L "$launch_agents_dir" ]]; then
+        # shellcheck disable=SC2059 # the format is a translated message
         printf "$(mole_tr 'absent\n')"
         return 0
     fi
@@ -2649,6 +2659,7 @@ select_purge_categories() {
             current_full_path="${PURGE_CATEGORY_FULL_PATHS_ARRAY[current_index]}"
         fi
         if [[ -n "$current_full_path" ]]; then
+            # shellcheck disable=SC2059 # the format is a translated message
             printf "$(mole_t '%%s%sPath:%s %%s\n' "${GRAY}" "${NC}")" "$clear_line" "$(compact_purge_menu_path "$current_full_path" "$((_term_w - 6))")"
             printf "%s\n" "$clear_line"
         fi
@@ -2682,6 +2693,7 @@ select_purge_categories() {
                     printf "%s${_l2}${NC}\n" "$clear_line"
                 else
                     # Level 3 (minimal): ↑↓ | Enter | X Skip | Q
+                    # shellcheck disable=SC2059 # the format is a translated message
                     printf "$(mole_t '%%s%s%s%s%s%s%sEnter%s%s%sX Skip%s%s%sQ%s\n' "${GRAY}" "${ICON_NAV_UP}" "${ICON_NAV_DOWN}" "${NC}" "${_sep}" "${GRAY}" "${NC}" "${_sep}" "${GRAY}" "${NC}" "${_sep}" "${GRAY}" "${NC}")" "$clear_line"
                 fi
             fi

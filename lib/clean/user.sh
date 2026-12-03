@@ -1,6 +1,15 @@
 #!/bin/bash
 # User Data Cleanup Module
-declare -F mole_tr > /dev/null 2>&1 || source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../core/i18n.sh" 2> /dev/null || { mole_tr() { printf '%s' "$1"; }; mole_t() { local f="${1//\\/\\\\}"; shift; printf -- "$f" "$@"; }; } # shellcheck disable=SC2059 # i18n: mole_tr/mole_t, English fallback when sourced without its directory
+# i18n: mole_tr/mole_t, with an English fallback when sourced without its directory
+declare -F mole_tr > /dev/null 2>&1 || source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../core/i18n.sh" 2> /dev/null || {
+    mole_tr() { printf '%s' "$1"; }
+    mole_t() {
+        local f="${1//\\/\\\\}"
+        shift
+        # shellcheck disable=SC2059 # the format is the translated message
+        printf -- "$f" "$@"
+    }
+}
 set -euo pipefail
 
 _mole_user_module_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -3717,6 +3726,7 @@ docker_df_review_segment() {
         "Local Volumes") label="Volumes" ;;
     esac
     if [[ "$contradicts" == "true" ]]; then
+        # shellcheck disable=SC2059 # the format is a translated message
         printf "$(mole_tr '%s %s, %s/%s in use\n')" "$label" "$size" "$active" "$total"
         return 0
     fi

@@ -20,8 +20,8 @@ teardown_file() {
 @test "help is Portuguese by default and English with SPACECLEAN_LANG=en" {
     run env -u SPACECLEAN_LANG HOME="$HOME" "$PROJECT_ROOT/spaceclean" clean --help
     [ "$status" -eq 0 ]
-    [[ "$output" == *"Uso: sc clean"* ]]
-    [[ "$output" == *"Prévia da limpeza sem fazer alterações"* ]]
+    [[ "$output" == *"Uso: sc clean"* ]] || return 1
+    [[ "$output" == *"Prévia da limpeza sem fazer alterações"* ]] || return 1
 
     run env SPACECLEAN_LANG=en HOME="$HOME" "$PROJECT_ROOT/spaceclean" clean --help
     [ "$status" -eq 0 ]
@@ -38,6 +38,7 @@ teardown_file() {
 }
 
 @test "mole_t keeps placeholders, backslashes and argument order" {
+    # shellcheck disable=SC2016  # the inner bash expands $1
     run env SPACECLEAN_LANG=pt HOME="$HOME" bash -c '
         source "$1/lib/core/i18n.sh"
         mole_t "  %s%s%s Trash · emptied, %s" "<" "*" ">" "3 items"

@@ -1,6 +1,15 @@
 #!/bin/bash
 # User GUI Applications Cleanup Module (desktop apps, media, utilities).
-declare -F mole_tr > /dev/null 2>&1 || source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../core/i18n.sh" 2> /dev/null || { mole_tr() { printf '%s' "$1"; }; mole_t() { local f="${1//\\/\\\\}"; shift; printf -- "$f" "$@"; }; } # shellcheck disable=SC2059 # i18n: mole_tr/mole_t, English fallback when sourced without its directory
+# i18n: mole_tr/mole_t, with an English fallback when sourced without its directory
+declare -F mole_tr > /dev/null 2>&1 || source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../core/i18n.sh" 2> /dev/null || {
+    mole_tr() { printf '%s' "$1"; }
+    mole_t() {
+        local f="${1//\\/\\\\}"
+        shift
+        # shellcheck disable=SC2059 # the format is the translated message
+        printf -- "$f" "$@"
+    }
+}
 set -euo pipefail
 
 _xcode_cleanup_process_state() {
@@ -23,8 +32,10 @@ _simulator_cleanup_process_state() {
 
 _xcode_cleanup_skip_reason() {
     if [[ "$1" -eq 0 ]]; then
+        # shellcheck disable=SC2059 # the format is a translated message
         printf "$(mole_tr 'Xcode or build tooling running\n')"
     else
+        # shellcheck disable=SC2059 # the format is a translated message
         printf "$(mole_tr 'process state unknown\n')"
     fi
 }

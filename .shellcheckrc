@@ -7,3 +7,7 @@ disable=SC2155  # Declare and assign separately
 disable=SC2034  # Unused variables
 disable=SC1091  # Not following sourced files
 disable=SC2038  # Use find -print0 | xargs -0 pattern
+# The i18n wrapping prints messages as echo "$(mole_tr '...')", which keeps
+# echo's trailing newline and a translated text on one line; SC2005 only
+# suggests the form without the echo.
+disable=SC2005  # Useless echo

@@ -1,6 +1,15 @@
 #!/bin/bash
 # Application Data Cleanup Module
-declare -F mole_tr > /dev/null 2>&1 || source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../core/i18n.sh" 2> /dev/null || { mole_tr() { printf '%s' "$1"; }; mole_t() { local f="${1//\\/\\\\}"; shift; printf -- "$f" "$@"; }; } # shellcheck disable=SC2059 # i18n: mole_tr/mole_t, English fallback when sourced without its directory
+# i18n: mole_tr/mole_t, with an English fallback when sourced without its directory
+declare -F mole_tr > /dev/null 2>&1 || source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../core/i18n.sh" 2> /dev/null || {
+    mole_tr() { printf '%s' "$1"; }
+    mole_t() {
+        local f="${1//\\/\\\\}"
+        shift
+        # shellcheck disable=SC2059 # the format is the translated message
+        printf -- "$f" "$@"
+    }
+}
 set -euo pipefail
 
 readonly ORPHAN_AGE_THRESHOLD=${MOLE_ORPHAN_AGE_DAYS:-30}
@@ -700,9 +709,11 @@ scan_installed_apps() {
                 printf '%s\n' "$running_apps" | tr ',' '\n' |
                     sed -e 's/^ *//;s/ *$//' -e '/^$/d' -e '/^missing value$/d' > "$scan_tmp_dir/running.txt"
                 running_probe_succeeded=1
+                # shellcheck disable=SC2059 # the format is a translated message
                 printf "$(mole_tr 'running-apps osascript: %ss\n')" "$((SECONDS - osascript_started_at))" \
                     >> "$scan_tmp_dir/perf.list"
             else
+                # shellcheck disable=SC2059 # the format is a translated message
                 printf "$(mole_tr 'running-apps osascript failed after %ss\n')" "$((SECONDS - osascript_started_at))" \
                     >> "$scan_tmp_dir/perf.list"
             fi
@@ -717,6 +728,7 @@ scan_installed_apps() {
                 printf '%s\n' "$lsappinfo_output" |
                     sed -n 's/.*"CFBundleIdentifier"="\([^"]*\)".*/\1/p' >> "$scan_tmp_dir/running.txt"
                 running_probe_succeeded=1
+                # shellcheck disable=SC2059 # the format is a translated message
                 printf "$(mole_tr 'running-apps lsappinfo: %ss\n')" "$((SECONDS - lsappinfo_started_at))" \
                     >> "$scan_tmp_dir/perf.list"
             fi
@@ -746,6 +758,7 @@ scan_installed_apps() {
                 agents_judged=$((agents_judged + 1))
                 if ! _mole_launch_agent_job_can_run "$agent_path"; then
                     agents_dead=$((agents_dead + 1))
+                    # shellcheck disable=SC2059 # the format is a translated message
                     printf "$(mole_tr 'launch agent cannot run, claims nothing: %s\n')" "$agent_path" \
                         >> "$scan_tmp_dir/perf.list"
                     continue
@@ -753,6 +766,7 @@ scan_installed_apps() {
             fi
             basename "$agent_path" .plist
         done < "$agent_paths_file" > "$scan_tmp_dir/agents.txt"
+        # shellcheck disable=SC2059 # the format is a translated message
         printf "$(mole_tr 'launch agents: %s judged, %s dead, %ss\n')" "$agents_judged" "$agents_dead" \
             "$((SECONDS - agents_started_at))" >> "$scan_tmp_dir/perf.list"
     ) < /dev/null &
@@ -1107,6 +1121,7 @@ clean_orphaned_app_data() {
         stop_section_spinner
         local scan_detail="${MOLE_APP_SCAN_FAILURE_DETAIL:-}"
         if [[ -n "$scan_detail" ]]; then
+            # shellcheck disable=SC2059 # the format is a translated message
             printf "$(mole_tr '  %b Skipped: Unable to scan installed applications (%s)\n')" \
                 "${GRAY}${ICON_WARNING}${NC}" "$scan_detail"
         else

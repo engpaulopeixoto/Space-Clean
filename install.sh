@@ -1072,21 +1072,21 @@ get_installed_version() {
 resolve_install_channel() {
     case "${MOLE_VERSION:-}" in
         main | latest)
-            printf "$(mole_tr 'nightly\n')"
+            printf 'nightly\n'
             return 0
             ;;
         dev)
-            printf "$(mole_tr 'dev\n')"
+            printf 'dev\n'
             return 0
             ;;
     esac
 
     if [[ "${MOLE_EDGE_INSTALL:-}" == "true" ]]; then
-        printf "$(mole_tr 'nightly\n')"
+        printf 'nightly\n'
         return 0
     fi
 
-    printf "$(mole_tr 'stable\n')"
+    printf 'stable\n'
 }
 
 write_install_channel_metadata() {
