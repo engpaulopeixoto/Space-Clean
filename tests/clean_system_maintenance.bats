@@ -1016,8 +1016,8 @@ set -euo pipefail
 source "$PROJECT_ROOT/lib/core/common.sh"
 source "$PROJECT_ROOT/lib/clean/brew.sh"
 
-mkdir -p "$HOME/.cache/mole"
-date +%s > "$HOME/.cache/mole/brew_last_cleanup"
+mkdir -p "$HOME/.cache/spaceclean"
+date +%s > "$HOME/.cache/spaceclean/brew_last_cleanup"
 
 brew() { return 0; }
 
@@ -1055,8 +1055,8 @@ set -euo pipefail
 source "$PROJECT_ROOT/lib/core/common.sh"
 source "$PROJECT_ROOT/lib/clean/brew.sh"
 
-mkdir -p "$HOME/.cache/mole"
-rm -f "$HOME/.cache/mole/brew_last_cleanup"
+mkdir -p "$HOME/.cache/spaceclean"
+rm -f "$HOME/.cache/spaceclean/brew_last_cleanup"
 
     start_inline_spinner(){ :; }
     stop_inline_spinner(){ :; }
@@ -1103,8 +1103,8 @@ set -euo pipefail
 source "$PROJECT_ROOT/lib/core/common.sh"
 source "$PROJECT_ROOT/lib/clean/brew.sh"
 
-mkdir -p "$HOME/.cache/mole" "$HOME/Library/Caches/Homebrew"
-rm -f "$HOME/.cache/mole/brew_last_cleanup"
+mkdir -p "$HOME/.cache/spaceclean" "$HOME/Library/Caches/Homebrew"
+rm -f "$HOME/.cache/spaceclean/brew_last_cleanup"
 
     start_inline_spinner(){ :; }
     stop_inline_spinner(){ :; }
@@ -1129,7 +1129,7 @@ rm -f "$HOME/.cache/mole/brew_last_cleanup"
     }
 
     clean_homebrew
-    [[ -s "$HOME/.cache/mole/brew_last_cleanup" ]] || { echo "no timestamp after success"; exit 1; }
+    [[ -s "$HOME/.cache/spaceclean/brew_last_cleanup" ]] || { echo "no timestamp after success"; exit 1; }
 EOF
 
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
@@ -1144,8 +1144,8 @@ set -euo pipefail
 source "$PROJECT_ROOT/lib/core/common.sh"
 source "$PROJECT_ROOT/lib/clean/brew.sh"
 
-mkdir -p "$HOME/.cache/mole"
-rm -f "$HOME/.cache/mole/brew_last_cleanup"
+mkdir -p "$HOME/.cache/spaceclean"
+rm -f "$HOME/.cache/spaceclean/brew_last_cleanup"
 
 start_inline_spinner() { :; }
 stop_inline_spinner() { :; }
@@ -1187,8 +1187,8 @@ set -euo pipefail
 source "$PROJECT_ROOT/lib/core/common.sh"
 source "$PROJECT_ROOT/lib/clean/brew.sh"
 
-mkdir -p "$HOME/.cache/mole"
-rm -f "$HOME/.cache/mole/brew_last_cleanup"
+mkdir -p "$HOME/.cache/spaceclean"
+rm -f "$HOME/.cache/spaceclean/brew_last_cleanup"
 
 start_inline_spinner() { :; }
 stop_inline_spinner() { :; }
@@ -1226,8 +1226,8 @@ set -euo pipefail
 source "$PROJECT_ROOT/lib/core/common.sh"
 source "$PROJECT_ROOT/lib/clean/brew.sh"
 
-mkdir -p "$HOME/.cache/mole"
-rm -f "$HOME/.cache/mole/brew_last_cleanup"
+mkdir -p "$HOME/.cache/spaceclean"
+rm -f "$HOME/.cache/spaceclean/brew_last_cleanup"
 
 start_inline_spinner() { :; }
 stop_inline_spinner() { :; }
@@ -1292,8 +1292,8 @@ set -euo pipefail
 source "$PROJECT_ROOT/lib/core/common.sh"
 source "$PROJECT_ROOT/lib/clean/brew.sh"
 
-mkdir -p "$HOME/.cache/mole"
-rm -f "$HOME/.cache/mole/brew_last_cleanup"
+mkdir -p "$HOME/.cache/spaceclean"
+rm -f "$HOME/.cache/spaceclean/brew_last_cleanup"
 
     start_inline_spinner(){ :; }
     stop_inline_spinner(){ :; }
@@ -1308,7 +1308,7 @@ rm -f "$HOME/.cache/mole/brew_last_cleanup"
     brew() { return 0; }
 
     clean_homebrew
-    [[ ! -e "$HOME/.cache/mole/brew_last_cleanup" ]] || { echo "a timed-out cleanup was stamped"; exit 1; }
+    [[ ! -e "$HOME/.cache/spaceclean/brew_last_cleanup" ]] || { echo "a timed-out cleanup was stamped"; exit 1; }
 EOF
 
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
@@ -1329,7 +1329,7 @@ source "$PROJECT_ROOT/lib/clean/brew.sh"
 TEST_BREW_PREFIX="$HOME/homebrew-interrupt"
 TEST_BREW_CELLAR="$TEST_BREW_PREFIX/Cellar"
 TEST_TRACE="$HOME/homebrew-interrupt.trace"
-mkdir -p "$TEST_BREW_PREFIX/bin" "$TEST_BREW_CELLAR/node/26.4.0/bin" "$HOME/Library/Caches/Homebrew" "$HOME/.cache/mole"
+mkdir -p "$TEST_BREW_PREFIX/bin" "$TEST_BREW_CELLAR/node/26.4.0/bin" "$HOME/Library/Caches/Homebrew" "$HOME/.cache/spaceclean"
 printf '#!/bin/sh\n' > "$TEST_BREW_CELLAR/node/26.4.0/bin/node"
 
 start_inline_spinner() { :; }
@@ -1352,7 +1352,7 @@ brew() {
 }
 
 for BREW_CLEANUP_RC in 130 143 1 124; do
-    rm -f "$HOME/.cache/mole/brew_last_cleanup" "$TEST_TRACE" "$TEST_BREW_PREFIX/bin/node"
+    rm -f "$HOME/.cache/spaceclean/brew_last_cleanup" "$TEST_TRACE" "$TEST_BREW_PREFIX/bin/node"
     : > "$TEST_TRACE"
     ln -s ../Cellar/node/26.4.0/bin/node "$TEST_BREW_PREFIX/bin/node"
     MOLE_CLEAN_CANCEL_STATUS=0
@@ -1361,7 +1361,7 @@ for BREW_CLEANUP_RC in 130 143 1 124; do
     restored=no
     [[ -L "$TEST_BREW_PREFIX/bin/node" ]] && restored=yes
     stamped=no
-    [[ -e "$HOME/.cache/mole/brew_last_cleanup" ]] && stamped=yes
+    [[ -e "$HOME/.cache/spaceclean/brew_last_cleanup" ]] && stamped=yes
     printf 'BREW=%s RC=%s CANCEL=%s RESTORED=%s STAMPED=%s AUTOREMOVE=%s\n' \
         "$BREW_CLEANUP_RC" "$rc" "$MOLE_CLEAN_CANCEL_STATUS" "$restored" "$stamped" \
         "$(grep -c '^autoremove$' "$TEST_TRACE" || true)"
@@ -1406,7 +1406,7 @@ brew() { return 0; }
 MO_TIMEOUT_BIN=/usr/bin/timeout
 for DRY_RUN in true false; do
     for BREW_RC in 0 130; do
-        rm -f "$HOME/.cache/mole/brew_last_cleanup"
+        rm -f "$HOME/.cache/spaceclean/brew_last_cleanup"
         : > "$TRACE"
         MOLE_CLEAN_CANCEL_STATUS=0
         rc=0
@@ -1430,8 +1430,8 @@ set -euo pipefail
 source "$PROJECT_ROOT/lib/core/common.sh"
 source "$PROJECT_ROOT/lib/clean/brew.sh"
 
-mkdir -p "$HOME/.cache/mole" "$HOME/Library/Caches/Homebrew"
-rm -f "$HOME/.cache/mole/brew_last_cleanup"
+mkdir -p "$HOME/.cache/spaceclean" "$HOME/Library/Caches/Homebrew"
+rm -f "$HOME/.cache/spaceclean/brew_last_cleanup"
 calls="$HOME/brew_calls.log"
 : > "$calls"
 
@@ -1500,7 +1500,7 @@ printf '#!/bin/sh\n' > "$npx_target"
 printf '#!/bin/sh\n' > "$replacement_npx_target"
 ln -s ../Cellar/node/26.4.0/bin/node "$TEST_BREW_PREFIX/bin/node"
 ln -s ../Cellar/node/26.4.0/bin/npx "$TEST_BREW_PREFIX/bin/npx"
-rm -f "$HOME/.cache/mole/brew_last_cleanup"
+rm -f "$HOME/.cache/spaceclean/brew_last_cleanup"
 
 start_inline_spinner() { :; }
 stop_inline_spinner() { :; }
@@ -1553,7 +1553,7 @@ node_target="$TEST_BREW_CELLAR/node/26.4.0/bin/node"
 mkdir -p "$TEST_BREW_PREFIX/bin" "$TEST_BREW_CELLAR/node/26.4.0/bin" "$HOME/Library/Caches/Homebrew"
 printf '#!/bin/sh\n' > "$node_target"
 ln -s ../Cellar/node/26.4.0/bin/node "$TEST_BREW_PREFIX/bin/node"
-rm -f "$HOME/.cache/mole/brew_last_cleanup"
+rm -f "$HOME/.cache/spaceclean/brew_last_cleanup"
 
 start_inline_spinner() { :; }
 stop_inline_spinner() { :; }
@@ -1599,7 +1599,7 @@ external_target="$HOME/custom-tools/node"
 mkdir -p "$TEST_BREW_PREFIX/bin" "$TEST_BREW_CELLAR" "$(dirname "$external_target")" "$HOME/Library/Caches/Homebrew"
 printf '#!/bin/sh\n' > "$external_target"
 ln -s "$external_target" "$TEST_BREW_PREFIX/bin/node"
-rm -f "$HOME/.cache/mole/brew_last_cleanup"
+rm -f "$HOME/.cache/spaceclean/brew_last_cleanup"
 
 start_inline_spinner() { :; }
 stop_inline_spinner() { :; }
@@ -1730,7 +1730,7 @@ source "$PROJECT_ROOT/lib/clean/brew.sh"
 
 calls="$HOME/brew_dry_run_calls.log"
 : > "$calls"
-rm -f "$HOME/.cache/mole/brew_last_cleanup"
+rm -f "$HOME/.cache/spaceclean/brew_last_cleanup"
 
 DRY_RUN=true
 run_with_timeout() {
@@ -1793,8 +1793,8 @@ set -euo pipefail
 source "$PROJECT_ROOT/lib/core/common.sh"
 source "$PROJECT_ROOT/lib/clean/brew.sh"
 
-mkdir -p "$HOME/.cache/mole"
-date +%s > "$HOME/.cache/mole/brew_last_cleanup"
+mkdir -p "$HOME/.cache/spaceclean"
+date +%s > "$HOME/.cache/spaceclean/brew_last_cleanup"
 
 DRY_RUN=true
 calls="$HOME/brew-calls.log"
@@ -1840,7 +1840,7 @@ set -euo pipefail
 source "$PROJECT_ROOT/lib/core/common.sh"
 source "$PROJECT_ROOT/lib/clean/brew.sh"
 
-rm -f "$HOME/.cache/mole/brew_last_cleanup"
+rm -f "$HOME/.cache/spaceclean/brew_last_cleanup"
 DRY_RUN=true
 run_with_timeout() {
     local duration="$1"

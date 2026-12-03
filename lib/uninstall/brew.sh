@@ -1,5 +1,5 @@
 #!/bin/bash
-# Mole - Homebrew Cask Uninstallation Support
+# Space-Clean - Homebrew Cask Uninstallation Support
 # Detects Homebrew-managed casks via Caskroom linkage and uninstalls them via brew
 
 set -euo pipefail
@@ -48,7 +48,7 @@ _mole_brew_probe() {
     fi
 
     HOMEBREW_NO_ENV_HINTS=1 run_with_timeout "$duration" \
-        /bin/bash --noprofile --norc -c 'brew "$@"' mole-brew-probe "$@"
+        /bin/bash --noprofile --norc -c 'brew "$@"' spaceclean-brew-probe "$@"
 }
 
 # First line Homebrew printed when `brew list --cask` itself failed, so an
@@ -111,7 +111,7 @@ _mole_brew_detection_list() {
     _mole_brew_probe "$MOLE_TIMEOUT_PKG_LIST_SEC" list --cask
 }
 
-# `mo uninstall --list` asks `brew info --cask` about one chunk of candidate
+# `sc uninstall --list` asks `brew info --cask` about one chunk of candidate
 # tokens at a time instead of once per Homebrew app (0.1-1.4s each). Each
 # token's block is stored in its own file, so an ownership check for one cask
 # never reads another cask's output. A chunk whose output does not split into
@@ -607,7 +607,7 @@ brew_uninstall_cask() {
     # Success: uninstall worked and both are gone, or already uninstalled
     if $cask_gone && $app_gone; then
         debug_log "Successfully uninstalled cask '$cask_name'"
-        # Homebrew removed the bundle, so no Mole sink logged it.
+        # Homebrew removed the bundle, so no Space-Clean sink logged it.
         log_operation "${MOLE_CURRENT_COMMAND:-uninstall}" "REMOVED" \
             "${app_path:-$cask_name}" "brew uninstall $cask_name"
         return 0

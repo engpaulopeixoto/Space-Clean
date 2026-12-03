@@ -455,16 +455,16 @@ func TestUninstallCommandForApp(t *testing.T) {
 		input string
 		want  string
 	}{
-		{name: "simple", input: "Safari.app", want: "mo uninstall Safari"},
-		{name: "space", input: "Google Chrome.app", want: "mo uninstall 'Google Chrome'"},
-		{name: "dollar", input: "My$App.app", want: "mo uninstall 'My$App'"},
-		{name: "command substitution", input: "Unsafe$(printf HACKED).app", want: "mo uninstall 'Unsafe$(printf HACKED)'"},
-		{name: "semicolon", input: "Foo;Bar.app", want: "mo uninstall 'Foo;Bar'"},
-		{name: "backtick", input: "My`App.app", want: "mo uninstall 'My`App'"},
-		{name: "single quote", input: "Bob's App.app", want: `mo uninstall 'Bob'\''s App'`},
-		{name: "leading dash", input: "-Example.app", want: "mo uninstall <App>"},
-		{name: "tab", input: "Tabbed\tApp.app", want: "mo uninstall <App>"},
-		{name: "newline", input: "Split\nApp.app", want: "mo uninstall <App>"},
+		{name: "simple", input: "Safari.app", want: "sc uninstall Safari"},
+		{name: "space", input: "Google Chrome.app", want: "sc uninstall 'Google Chrome'"},
+		{name: "dollar", input: "My$App.app", want: "sc uninstall 'My$App'"},
+		{name: "command substitution", input: "Unsafe$(printf HACKED).app", want: "sc uninstall 'Unsafe$(printf HACKED)'"},
+		{name: "semicolon", input: "Foo;Bar.app", want: "sc uninstall 'Foo;Bar'"},
+		{name: "backtick", input: "My`App.app", want: "sc uninstall 'My`App'"},
+		{name: "single quote", input: "Bob's App.app", want: `sc uninstall 'Bob'\''s App'`},
+		{name: "leading dash", input: "-Example.app", want: "sc uninstall <App>"},
+		{name: "tab", input: "Tabbed\tApp.app", want: "sc uninstall <App>"},
+		{name: "newline", input: "Split\nApp.app", want: "sc uninstall <App>"},
 	}
 
 	for _, tt := range tests {
@@ -486,7 +486,7 @@ func TestViewDeleteConfirmShowsUninstallHintForAppBundle(t *testing.T) {
 	}
 
 	view := m.View()
-	if !strings.Contains(view, "mo uninstall Safari") {
+	if !strings.Contains(view, "sc uninstall Safari") {
 		t.Fatalf("expected app-specific uninstall command, got:\n%s", view)
 	}
 	if !strings.Contains(view, "only the bundle moves to Trash") {
@@ -504,7 +504,7 @@ func TestViewDeleteConfirmNoHintForRegularDirectory(t *testing.T) {
 	}
 
 	view := m.View()
-	if strings.Contains(view, "mo uninstall") {
+	if strings.Contains(view, "sc uninstall") {
 		t.Fatalf("did not expect uninstall hint for a regular directory, got:\n%s", view)
 	}
 }
@@ -521,7 +521,7 @@ func TestViewDeleteConfirmMultiSelectShowsGenericHint(t *testing.T) {
 	}
 
 	view := m.View()
-	if !strings.Contains(view, "mo uninstall <App>") {
+	if !strings.Contains(view, "sc uninstall <App>") {
 		t.Fatalf("expected generic uninstall hint for multi-select containing an app bundle, got:\n%s", view)
 	}
 }
@@ -901,7 +901,7 @@ func TestPruneAnalyzerCacheDirEnforcesByteCap(t *testing.T) {
 	}
 }
 
-// The legacy flat store shares `~/.cache/mole` with shell-side state, so the
+// The legacy flat store shares `~/.cache/spaceclean` with shell-side state, so the
 // sweep is scoped to the two names the analyzer ever wrote there.
 func TestSweepLegacyAnalyzerCacheRemovesOnlyAnalyzerFiles(t *testing.T) {
 	root := t.TempDir()
@@ -1406,7 +1406,7 @@ func TestScanPathConcurrentWarmsChildDirectoryCache(t *testing.T) {
 
 // A cache file costs a 4KB block plus an inode to memoize what one readdir
 // returns, so cheap subtrees must not get one. Unbounded admission is what grew
-// ~/.cache/mole to 1.88M files / 7.82GB on a user's Mac.
+// ~/.cache/spaceclean to 1.88M files / 7.82GB on a user's Mac.
 func TestScanPathConcurrentSkipsCacheForCheapSubdir(t *testing.T) {
 	home := t.TempDir()
 	t.Setenv("HOME", home)
@@ -3066,14 +3066,14 @@ func TestIsHandledByMoClean(t *testing.T) {
 		path string
 		want bool
 	}{
-		// Paths mo clean handles.
+		// Paths sc clean handles.
 		{"user caches", "/Users/test/Library/Caches/com.example", true},
 		{"user logs", "/Users/test/Library/Logs/DiagnosticReports", true},
 		{"saved app state", "/Users/test/Library/Saved Application State/com.example", true},
 		{"user trash", "/Users/test/.Trash/deleted-file", true},
 		{"diagnostic reports", "/Users/test/Library/DiagnosticReports/crash.log", true},
 
-		// Paths mo clean does NOT handle.
+		// Paths sc clean does NOT handle.
 		{"project node_modules", "/Users/test/project/node_modules", false},
 		{"project build", "/Users/test/project/build", false},
 		{"home directory", "/Users/test", false},
@@ -3120,7 +3120,7 @@ func TestIsCleanableDir(t *testing.T) {
 		{"coverage", "/Users/test/project/coverage", true},
 		{"terraform", "/Users/test/infra/.terraform", true},
 
-		// Paths handled by mo clean (should NOT be cleanable).
+		// Paths handled by sc clean (should NOT be cleanable).
 		{"user caches", "/Users/test/Library/Caches/com.example", false},
 		{"user logs", "/Users/test/Library/Logs/app.log", false},
 		{"trash", "/Users/test/.Trash/deleted", false},
@@ -4350,7 +4350,7 @@ func countTickMsgs(t *testing.T, cmd tea.Cmd) int {
 func TestOverviewRefillsKeepOneTickLoop(t *testing.T) {
 	m := model{path: "/", isOverview: true}
 	for i := range maxConcurrentOverview + 4 {
-		m.entries = append(m.entries, dirEntry{Path: fmt.Sprintf("/nonexistent-mole-fixture/%d", i), Size: -1})
+		m.entries = append(m.entries, dirEntry{Path: fmt.Sprintf("/nonexistent-spaceclean-fixture/%d", i), Size: -1})
 	}
 	t.Cleanup(func() { m.cancelOverviewScans(nil) })
 	if got := countTickMsgs(t, m.scheduleOverviewScans()); got != 1 {

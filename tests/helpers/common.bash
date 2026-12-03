@@ -10,7 +10,7 @@
 # owner of the family's name folders. Point that probe at a folder that never
 # exists, so results never depend on the host's /Applications; a test that
 # needs a sibling sets its own root.
-export MOLE_TEST_APP_FAMILY_ROOT="${MOLE_TEST_APP_FAMILY_ROOT:-${BATS_RUN_TMPDIR:-/tmp}/mole-test-no-app-family}"
+export MOLE_TEST_APP_FAMILY_ROOT="${MOLE_TEST_APP_FAMILY_ROOT:-${BATS_RUN_TMPDIR:-/tmp}/spaceclean-test-no-app-family}"
 
 # PROJECT_ROOT for files that need nothing else from the shared setup.
 mole_test_setup_project_root() {
@@ -67,14 +67,14 @@ export -f mole_source_installer
 # as /usr/bin/sudo bypasses these stubs by design.
 MOLE_TEST_UNSTUBBED_COMMANDS=(sudo osascript launchctl mdfind brew xcrun docker micromamba)
 
-# `micromamba shell init` exports where the binary and its root live. Mole
+# `micromamba shell init` exports where the binary and its root live. Space-Clean
 # reads MAMBA_EXE to find micromamba, and micromamba honors the root, so a
 # test that inherited either would ask the host's micromamba about the host's
 # package caches. Tests that need micromamba set their own.
 unset MAMBA_EXE MAMBA_ROOT_PREFIX
 
 # Put an executable test double for <name> first on PATH for the rest of this
-# test, including `run env ... /bin/bash` children and `mole` subprocesses.
+# test, including `run env ... /bin/bash` children and `spaceclean` subprocesses.
 # Use it where a shell-function mock cannot reach: run_with_timeout hands its
 # command to gtimeout, which execs a binary and never sees shell functions.
 # The optional body is the script after the shebang; the default answers
@@ -96,7 +96,7 @@ mole_test_install_unstubbed_path() {
 	# The first load happens while Bats counts tests, before any file tmpdir
 	# exists; the setup_file and per-test loads follow with one set.
 	[[ -n "${BATS_FILE_TMPDIR:-}" ]] || return 0
-	local stub_dir="$BATS_FILE_TMPDIR/mole-unstubbed-bin"
+	local stub_dir="$BATS_FILE_TMPDIR/spaceclean-unstubbed-bin"
 	local cmd
 	if [[ ! -d "$stub_dir" ]]; then
 		mkdir -p "$stub_dir"
@@ -119,9 +119,9 @@ STUB
 
 mole_test_install_unstubbed_path
 
-# A test that never sets HOME runs Mole against the real one, and every
+# A test that never sets HOME runs Space-Clean against the real one, and every
 # operations.log / deletions.log row it writes lands in the user's
-# ~/Library/Logs/mole, which Mole Mac and support read as real history:
+# ~/Library/Logs/spaceclean, which Mole Mac and support read as real history:
 # about 2,900 rows naming tests/tmp-* paths were found in one such log.
 # Point a file that keeps the account's own HOME at a per-file scratch HOME.
 # Files that set their own HOME (mole_test_setup_home, setup, `env HOME=`)
@@ -149,13 +149,13 @@ mole_test_isolate_account_home() {
 
 mole_test_isolate_account_home
 
-# Mole's temp registry and stale-temp pruning otherwise inherit the account's
+# Space-Clean's temp registry and stale-temp pruning otherwise inherit the account's
 # system temp directory even when HOME is isolated. Keep every ordinary Bats
 # scratch file under the runner-owned per-file tree; tests may still override
 # TMPDIR explicitly after loading this helper to exercise fallback behavior.
 mole_test_isolate_tmpdir() {
     [[ -n "${BATS_FILE_TMPDIR:-}" ]] || return 0
-    TMPDIR="$BATS_FILE_TMPDIR/mole-tmp"
+    TMPDIR="$BATS_FILE_TMPDIR/spaceclean-tmp"
     mkdir -p "$TMPDIR"
     export TMPDIR
     unset MOLE_RESOLVED_TMPDIR MOLE_TEMP_REGISTRY_FILE

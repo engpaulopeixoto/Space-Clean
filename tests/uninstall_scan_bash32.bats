@@ -425,8 +425,8 @@ printf '%s|1|org.example.App|First|%s\n' "$HOME/First.app" "$MOLE_UNINSTALL_LANG
 disown() { :; }
 start_uninstall_metadata_refresh "$HOME/refresh" || exit 1
 wait "$!" || true
-grep -q 'metadata-refresh\] Cache file not writable' "$HOME/Library/Logs/mole/mole_debug_session.log" || { printf 'refresh debug line missing from session log\n'; exit 1; }
-[[ ! -e "$HOME/.config/mole/mole_debug_session.log" ]] || { printf 'refresh debug line went to the config dir\n'; exit 1; }
+grep -q 'metadata-refresh\] Cache file not writable' "$HOME/Library/Logs/spaceclean/mole_debug_session.log" || { printf 'refresh debug line missing from session log\n'; exit 1; }
+[[ ! -e "$HOME/.config/spaceclean/mole_debug_session.log" ]] || { printf 'refresh debug line went to the config dir\n'; exit 1; }
 printf 'refresh-debug-in-session-log\n'
 EOF
     run /bin/bash "$HOME/refresh-debug.sh"
@@ -1397,7 +1397,7 @@ EOF
 create_playcover_fixture() {
 	local apps="$HOME/Library/Containers/io.playcover.PlayCover/Applications"
 	local bundle="$apps/fit.mole.probe.app"
-	mkdir -p "$bundle/en.lproj" "$HOME/Applications/PlayCover/Mole Probe.app"
+	mkdir -p "$bundle/en.lproj" "$HOME/Applications/PlayCover/Space-Clean Probe.app"
 	cat > "$bundle/Info.plist" <<'PLIST'
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -1406,14 +1406,14 @@ create_playcover_fixture() {
     <key>CFBundleIdentifier</key>
     <string>fit.mole.probe</string>
     <key>CFBundleDisplayName</key>
-    <string>Mole Probe</string>
+    <string>Space-Clean Probe</string>
 </dict>
 </plist>
 PLIST
 	: > "$bundle/MoleProbe"
 	local entry
 	for entry in Info.plist MoleProbe en.lproj; do
-		ln -s "$bundle/$entry" "$HOME/Applications/PlayCover/Mole Probe.app/$entry"
+		ln -s "$bundle/$entry" "$HOME/Applications/PlayCover/Space-Clean Probe.app/$entry"
 	done
 }
 
@@ -1428,7 +1428,7 @@ set -euo pipefail
 source "$SRC_PATH"
 apps="$HOME/Library/Containers/io.playcover.PlayCover/Applications"
 bundle="$apps/fit.mole.probe.app"
-alias_app="$HOME/Applications/PlayCover/Mole Probe.app"
+alias_app="$HOME/Applications/PlayCover/Space-Clean Probe.app"
 uninstall_print_app_search_dirs | grep -qxF "$apps" && echo "ROOT=yes"
 echo "ID=$(uninstall_resolve_bundle_id "$bundle")"
 echo "NAME=$(uninstall_resolve_display_name "$bundle" "fit.mole.probe")"
@@ -1446,7 +1446,7 @@ EOF
 	[ "$status" -eq 0 ] || { echo "$output"; return 1; }
 	[[ "$output" == *"ROOT=yes"* ]] || return 1
 	[[ "$output" == *"ID=fit.mole.probe"* ]] || return 1
-	[[ "$output" == *"NAME=Mole Probe"* ]] || return 1
+	[[ "$output" == *"NAME=Space-Clean Probe"* ]] || return 1
 	[[ "$output" == *"ALIAS=skipped"* ]] || return 1
 	[[ "$output" == *"FOREIGN=listed"* ]] || return 1
 	[[ "$output" == *"FLAT=unknown"* ]]

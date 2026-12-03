@@ -19,7 +19,7 @@ setup() {
 	fi
 	mkdir -p "$HOME/www"
 	mkdir -p "$HOME/dev"
-	mkdir -p "$HOME/.cache/mole"
+	mkdir -p "$HOME/.cache/spaceclean"
 
 	rm -rf "${HOME:?}/www"/* "${HOME:?}/dev"/*
 	rm -rf "${HOME:?}/Library/CloudStorage" "${HOME:?}/Library/Mobile Documents"
@@ -205,7 +205,7 @@ EOF
 }
 
 @test "purge filter asks xcode-select once for its workers and never without a repository" {
-    # Outside the checkout, so plain/build is not inside Mole's own repository.
+    # Outside the checkout, so plain/build is not inside Space-Clean's own repository.
     local filter_home="$BATS_TEST_TMPDIR/filter-home"
     mkdir -p "$filter_home"
     run env HOME="$filter_home" PROJECT_ROOT="$PROJECT_ROOT" /bin/bash --noprofile --norc <<'EOF'
@@ -959,7 +959,7 @@ EOF
 set -euo pipefail
 source "$PROJECT_ROOT/lib/clean/project.sh"
 save_discovered_paths "$HOME/Projects"
-grep -q "^~/" "$HOME/.config/mole/purge_paths"
+grep -q "^~/" "$HOME/.config/spaceclean/purge_paths"
 EOF
 
 	[ "$status" -eq 0 ]
@@ -1212,7 +1212,7 @@ EOF
 
 	[ "$status" -eq 0 ] || return 1
 	[[ "$output" == *"Cloud-synced artifacts may also be removed from other devices."* ]] || return 1
-	[[ "$output" == *"mo purge --paths"* ]] || return 1
+	[[ "$output" == *"sc purge --paths"* ]] || return 1
 	local warning_count
 	warning_count=$(printf '%s\n' "$output" | grep -cF "Cloud-synced artifacts may also be removed from other devices.")
 	[ "$warning_count" -eq 1 ] || return 1
@@ -1556,8 +1556,8 @@ purge_node_modules_is_protected() { return 1; }
 }
 
 @test "scan_purge_targets: trusts empty fd result without falling back to find" {
-	mkdir -p "$HOME/.config/mole" "$HOME/www/empty-project"
-	printf '%s\n' "$HOME/www" > "$HOME/.config/mole/purge_paths"
+	mkdir -p "$HOME/.config/spaceclean" "$HOME/www/empty-project"
+	printf '%s\n' "$HOME/www" > "$HOME/.config/spaceclean/purge_paths"
 
 	local mock_bin="$HOME/mock-bin"
 	mkdir -p "$mock_bin"
@@ -1591,8 +1591,8 @@ EOF
 }
 
 @test "scan_purge_targets: prunes matched artifacts from target and tag scans" {
-	mkdir -p "$HOME/.config/mole" "$HOME/www/test-project/node_modules"
-	printf '%s\n' "$HOME/www" > "$HOME/.config/mole/purge_paths"
+	mkdir -p "$HOME/.config/spaceclean" "$HOME/www/test-project/node_modules"
+	printf '%s\n' "$HOME/www" > "$HOME/.config/spaceclean/purge_paths"
 
 	local mock_bin="$HOME/mock-pruned-fd"
 	mkdir -p "$mock_bin"
@@ -1637,8 +1637,8 @@ EOF
 }
 
 @test "scan_purge_targets: removes nested candidates before physical safety checks" {
-	mkdir -p "$HOME/.config/mole" "$HOME/www/test-project/node_modules/nested/dist"
-	printf '%s\n' "$HOME/www" > "$HOME/.config/mole/purge_paths"
+	mkdir -p "$HOME/.config/spaceclean" "$HOME/www/test-project/node_modules/nested/dist"
+	printf '%s\n' "$HOME/www" > "$HOME/.config/spaceclean/purge_paths"
 
 	local mock_bin="$HOME/mock-nested-fd"
 	mkdir -p "$mock_bin"
@@ -1676,8 +1676,8 @@ EOF
 }
 
 @test "scan_purge_targets: discards a failed find target scan prefix" {
-	mkdir -p "$HOME/.config/mole" "$HOME/www/test-project/node_modules"
-	printf '%s\n' "$HOME/www" > "$HOME/.config/mole/purge_paths"
+	mkdir -p "$HOME/.config/spaceclean" "$HOME/www/test-project/node_modules"
+	printf '%s\n' "$HOME/www" > "$HOME/.config/spaceclean/purge_paths"
 
 	local mock_bin="$HOME/mock-find-target-failure"
 	mkdir -p "$mock_bin"
@@ -1709,8 +1709,8 @@ EOF
 }
 
 @test "scan_purge_targets: discards target results when the tag scan fails" {
-	mkdir -p "$HOME/.config/mole" "$HOME/www/test-project/node_modules"
-	printf '%s\n' "$HOME/www" > "$HOME/.config/mole/purge_paths"
+	mkdir -p "$HOME/.config/spaceclean" "$HOME/www/test-project/node_modules"
+	printf '%s\n' "$HOME/www" > "$HOME/.config/spaceclean/purge_paths"
 
 	local mock_bin="$HOME/mock-find-tag-failure"
 	mkdir -p "$mock_bin"
@@ -1746,8 +1746,8 @@ EOF
 }
 
 @test "scan_purge_targets: shares one deadline across fd stages and fallback" {
-	mkdir -p "$HOME/.config/mole" "$HOME/www/test-project/node_modules"
-	printf '%s\n' "$HOME/www" > "$HOME/.config/mole/purge_paths"
+	mkdir -p "$HOME/.config/spaceclean" "$HOME/www/test-project/node_modules"
+	printf '%s\n' "$HOME/www" > "$HOME/.config/spaceclean/purge_paths"
 
 	local mock_bin="$HOME/mock-shared-scan-deadline"
 	mkdir -p "$mock_bin"
@@ -1852,8 +1852,8 @@ EOF
 }
 
 @test "scan_purge_targets: bounds nested filtering within the shared deadline" {
-	mkdir -p "$HOME/.config/mole" "$HOME/www/test-project/node_modules"
-	printf '%s\n' "$HOME/www" > "$HOME/.config/mole/purge_paths"
+	mkdir -p "$HOME/.config/spaceclean" "$HOME/www/test-project/node_modules"
+	printf '%s\n' "$HOME/www" > "$HOME/.config/spaceclean/purge_paths"
 
 	local mock_bin="$HOME/mock-slow-nested-filter"
 	mkdir -p "$mock_bin"
@@ -2126,7 +2126,7 @@ EOF
 set -euo pipefail
 source "$PROJECT_ROOT/lib/clean/project.sh"
 _MOLE_PURGE_FIND=find  # route the purge walk through the stub
-mkdir -p "$HOME/probe/project/node_modules" "$HOME/.cache/mole"
+mkdir -p "$HOME/probe/project/node_modules" "$HOME/.cache/spaceclean"
 touch "$HOME/probe/project/package.json"
 fd() { :; }
 export MO_USE_FIND=0
@@ -2189,7 +2189,7 @@ EOF
 @test "purge size pass kills active workers when its parent receives TERM" {
 	local purge_home="$HOME/terminated-purge-sizes"
 	local artifact="$purge_home/www/app/node_modules"
-	mkdir -p "$artifact" "$purge_home/.cache/mole"
+	mkdir -p "$artifact" "$purge_home/.cache/spaceclean"
 	touch "$purge_home/www/app/package.json"
 	local driver="$purge_home/driver.sh"
 
@@ -2320,7 +2320,7 @@ good_root="$HOME/www"
 failed_root="$HOME/dev"
 good_artifact="$good_root/good-project/node_modules"
 failed_artifact="$failed_root/failed-project/node_modules"
-mkdir -p "$good_artifact" "$failed_artifact" "$HOME/.cache/mole"
+mkdir -p "$good_artifact" "$failed_artifact" "$HOME/.cache/spaceclean"
 touch "$good_root/good-project/package.json" "$failed_root/failed-project/package.json"
 
 PURGE_SEARCH_PATHS=("$good_root" "$failed_root")
@@ -2402,7 +2402,7 @@ source "$PROJECT_ROOT/lib/clean/project.sh"
 first_root="$HOME/root-1"
 second_root="$HOME/root-2"
 third_root="$HOME/root-3"
-mkdir -p "$first_root" "$second_root" "$third_root" "$HOME/.cache/mole"
+mkdir -p "$first_root" "$second_root" "$third_root" "$HOME/.cache/spaceclean"
 PURGE_SEARCH_PATHS=("$first_root" "$second_root" "$third_root")
 get_optimal_parallel_jobs() { printf '1\n'; }
 scan_purge_targets() {
@@ -2431,7 +2431,7 @@ outer_root="$HOME/projects"
 inner_root="$outer_root/app"
 parent_artifact="$inner_root/node_modules"
 nested_artifact="$parent_artifact/package/.cache"
-mkdir -p "$nested_artifact" "$HOME/.cache/mole"
+mkdir -p "$nested_artifact" "$HOME/.cache/spaceclean"
 touch "$inner_root/package.json"
 PURGE_SEARCH_PATHS=("$outer_root" "$inner_root")
 get_optimal_parallel_jobs() { echo 1; }
@@ -2468,7 +2468,7 @@ source "$PROJECT_ROOT/lib/clean/project.sh"
 unrelated_root="$HOME/unrelated"
 owner_root="$HOME/projects"
 artifact="$owner_root/app/node_modules"
-mkdir -p "$unrelated_root" "$artifact" "$HOME/.cache/mole"
+mkdir -p "$unrelated_root" "$artifact" "$HOME/.cache/spaceclean"
 touch "$owner_root/app/package.json"
 PURGE_SEARCH_PATHS=("$unrelated_root" "$owner_root")
 get_optimal_parallel_jobs() { echo 1; }
@@ -2518,7 +2518,7 @@ second_root="$HOME/dev"
 first_artifact="$first_root/first-project/node_modules"
 second_artifact="$second_root/second-project/node_modules"
 scan_lock="$HOME/scan-active"
-mkdir -p "$first_artifact" "$second_artifact" "$HOME/.cache/mole"
+mkdir -p "$first_artifact" "$second_artifact" "$HOME/.cache/spaceclean"
 touch "$first_root/first-project/package.json" "$second_root/second-project/package.json"
 
 PURGE_SEARCH_PATHS=("$first_root" "$second_root")
@@ -2561,7 +2561,7 @@ source "$PROJECT_ROOT/lib/clean/project.sh"
 
 failed_root="$HOME/www"
 failed_artifact="$failed_root/failed-project/node_modules"
-mkdir -p "$failed_artifact" "$HOME/.cache/mole"
+mkdir -p "$failed_artifact" "$HOME/.cache/spaceclean"
 touch "$failed_root/failed-project/package.json"
 
 PURGE_SEARCH_PATHS=("$failed_root")
@@ -2631,8 +2631,8 @@ set -euo pipefail
 source "$PROJECT_ROOT/bin/purge.sh"
 clean_project_artifacts() {
     PURGE_RUN_OUTCOME=incomplete
-    printf '0\n' > "$HOME/.cache/mole/purge_stats"
-    printf '0\n' > "$HOME/.cache/mole/purge_count"
+    printf '0\n' > "$HOME/.cache/spaceclean/purge_stats"
+    printf '0\n' > "$HOME/.cache/spaceclean/purge_count"
 }
 perform_purge </dev/null
 EOF
@@ -2649,8 +2649,8 @@ source "$PROJECT_ROOT/bin/purge.sh"
 clean_project_artifacts() {
     PURGE_RUN_OUTCOME=completed
     PURGE_UNKNOWN_SIZE_COUNT=1
-    printf '0\n' > "$HOME/.cache/mole/purge_stats"
-    printf '1\n' > "$HOME/.cache/mole/purge_count"
+    printf '0\n' > "$HOME/.cache/spaceclean/purge_stats"
+    printf '1\n' > "$HOME/.cache/spaceclean/purge_count"
 }
 perform_purge </dev/null
 EOF
@@ -2660,7 +2660,7 @@ EOF
 	[[ "$output" != *"No artifacts were removed"* ]] || return 1
 }
 
-@test "purge colors its row and summary sizes by unit, like mo clean" {
+@test "purge colors its row and summary sizes by unit, like sc clean" {
 	run env -u NO_COLOR HOME="$HOME" PROJECT_ROOT="$PROJECT_ROOT" MOLE_TEST_MODE=1 /bin/bash --noprofile --norc <<'EOF'
 set -euo pipefail
 source "$PROJECT_ROOT/lib/core/common.sh"
@@ -2699,8 +2699,8 @@ source "$PROJECT_ROOT/bin/purge.sh"
 export MOLE_DRY_RUN="$DRY"
 clean_project_artifacts() {
     PURGE_RUN_OUTCOME=completed
-    printf '5000\n' > "$HOME/.cache/mole/purge_stats"
-    printf '1\n' > "$HOME/.cache/mole/purge_count"
+    printf '5000\n' > "$HOME/.cache/spaceclean/purge_stats"
+    printf '1\n' > "$HOME/.cache/spaceclean/purge_count"
 }
 perform_purge < /dev/null
 EOF
@@ -2740,8 +2740,8 @@ source "$PROJECT_ROOT/lib/core/common.sh"
 source "$PROJECT_ROOT/lib/clean/project.sh"
 purge_node_modules_is_protected() { return 1; }
 
-mkdir -p "$HOME/.cache/mole"
-echo "0" > "$HOME/.cache/mole/purge_stats"
+mkdir -p "$HOME/.cache/spaceclean"
+echo "0" > "$HOME/.cache/spaceclean/purge_stats"
 
 mkdir -p "$HOME/www/test-project/node_modules"
 touch "$HOME/www/test-project/package.json"
@@ -2754,7 +2754,7 @@ export MOLE_PURGE_INCLUDE_EMPTY=1
 export MOLE_DRY_RUN=1
 clean_project_artifacts </dev/null
 
-stats_dir="${XDG_CACHE_HOME:-$HOME/.cache}/mole"
+stats_dir="${XDG_CACHE_HOME:-$HOME/.cache}/spaceclean"
 echo "COUNT=$(cat "$stats_dir/purge_count" 2> /dev/null || echo missing)"
 echo "SIZE=$(cat "$stats_dir/purge_stats" 2> /dev/null || echo missing)"
 [[ -d "$HOME/www/test-project/node_modules" ]]
@@ -2894,7 +2894,7 @@ set -euo pipefail
 source "$PROJECT_ROOT/lib/clean/project.sh"
 purge_node_modules_is_protected() { return 1; }
 artifact="$HOME/www/uncertain-project/node_modules"
-mkdir -p "$artifact" "$HOME/.cache/mole"
+mkdir -p "$artifact" "$HOME/.cache/spaceclean"
 printf 'payload\n' > "$artifact/file"
 touch "$HOME/www/uncertain-project/package.json"
 touch -t 202001010101 "$artifact" "$artifact/file"
@@ -2935,11 +2935,11 @@ source "$PROJECT_ROOT/lib/core/common.sh"
 source "$PROJECT_ROOT/lib/clean/project.sh"
 purge_node_modules_is_protected() { return 1; }
 
-mkdir -p "$HOME/.cache/mole"
-echo "0" > "$HOME/.cache/mole/purge_stats"
+mkdir -p "$HOME/.cache/spaceclean"
+echo "0" > "$HOME/.cache/spaceclean/purge_stats"
 # purge_count must be seeded too: without it this reads a previous test's file
 # through the shared HOME, or reports "missing" when run alone.
-echo "0" > "$HOME/.cache/mole/purge_count"
+echo "0" > "$HOME/.cache/spaceclean/purge_count"
 
 mkdir -p "$HOME/www/test-project/node_modules"
 echo "test data" > "$HOME/www/test-project/node_modules/file.js"
@@ -2957,14 +2957,14 @@ safe_remove() { return 1; }
 export MOLE_DRY_RUN=1
 clean_project_artifacts
 
-stats_dir="${XDG_CACHE_HOME:-$HOME/.cache}/mole"
+stats_dir="${XDG_CACHE_HOME:-$HOME/.cache}/spaceclean"
 echo "COUNT=$(cat "$stats_dir/purge_count" 2> /dev/null || echo missing)"
 echo "SIZE=$(cat "$stats_dir/purge_stats" 2> /dev/null || echo missing)"
 [[ -d "$HOME/www/test-project/node_modules" ]]
 EOF
 
 	[ "$status" -eq 0 ]
-	[[ "$output" == *"Skipped ~/www/test-project/node_modules (final removal check failed; re-run mo purge to review it again)"* ]] || return 1
+	[[ "$output" == *"Skipped ~/www/test-project/node_modules (final removal check failed; re-run sc purge to review it again)"* ]] || return 1
 	[[ "$output" == *"COUNT=0"* ]] || return 1
 	[[ "$output" == *"SIZE=0"* ]]
 }
@@ -2978,7 +2978,7 @@ purge_node_modules_is_protected() { return 1; }
 
 external_root="$BATS_TEST_TMPDIR/var-www"
 artifact="$external_root/site/node_modules"
-mkdir -p "$artifact" "$HOME/.cache/mole"
+mkdir -p "$artifact" "$HOME/.cache/spaceclean"
 touch "$external_root/site/package.json"
 
 PURGE_SEARCH_PATHS=("$external_root")
@@ -3010,7 +3010,7 @@ original_root="$HOME/www-original"
 redirected_root="$HOME/redirected"
 artifact="$configured_root/project/node_modules"
 redirected_artifact="$redirected_root/project/node_modules"
-mkdir -p "$artifact" "$redirected_artifact" "$HOME/.cache/mole"
+mkdir -p "$artifact" "$redirected_artifact" "$HOME/.cache/spaceclean"
 touch "$configured_root/project/package.json" "$redirected_root/project/package.json"
 
 PURGE_SEARCH_PATHS=("$configured_root")
@@ -3052,7 +3052,7 @@ configured_root="$HOME/www"
 physical_root="$HOME/www-target"
 original_root="$HOME/www-original"
 artifact="$configured_root/project/node_modules"
-mkdir -p "$physical_root/project/node_modules" "$HOME/.cache/mole"
+mkdir -p "$physical_root/project/node_modules" "$HOME/.cache/spaceclean"
 touch "$physical_root/project/package.json"
 /bin/rmdir "$configured_root"
 ln -s "$physical_root" "$configured_root"
@@ -3095,7 +3095,7 @@ configured_root="$HOME/www"
 artifact="$configured_root/project/node_modules"
 original_artifact="$configured_root/project/node_modules-original"
 replacement="$HOME/replacement-node-modules"
-mkdir -p "$artifact" "$replacement" "$HOME/.cache/mole"
+mkdir -p "$artifact" "$replacement" "$HOME/.cache/spaceclean"
 touch "$configured_root/project/package.json"
 
 PURGE_SEARCH_PATHS=("$configured_root")
@@ -3131,7 +3131,7 @@ configured_root="$HOME/www"
 artifact="$configured_root/project/node_modules"
 original_artifact="$configured_root/project/node_modules-original"
 replacement="$HOME/replacement-node-modules"
-mkdir -p "$artifact" "$replacement" "$HOME/.cache/mole"
+mkdir -p "$artifact" "$replacement" "$HOME/.cache/spaceclean"
 touch "$configured_root/project/package.json"
 
 PURGE_SEARCH_PATHS=("$configured_root")
@@ -3179,7 +3179,7 @@ source "$PROJECT_ROOT/lib/clean/project.sh"
 
 cloud_root="$HOME/Library/CloudStorage"
 cloud_artifact="$cloud_root/TestProvider/SampleProject/target"
-mkdir -p "$cloud_artifact" "$HOME/.cache/mole"
+mkdir -p "$cloud_artifact" "$HOME/.cache/spaceclean"
 touch "$cloud_root/TestProvider/SampleProject/Cargo.toml"
 
 PURGE_SEARCH_PATHS=("$cloud_root")
@@ -3218,7 +3218,7 @@ cloud_root="$HOME/Library/CloudStorage"
 cloud_artifact="$cloud_root/TestProvider/CloudProject/target"
 local_root="$HOME/www"
 local_artifact="$local_root/LocalProject/node_modules"
-mkdir -p "$cloud_artifact" "$local_artifact" "$HOME/.cache/mole"
+mkdir -p "$cloud_artifact" "$local_artifact" "$HOME/.cache/spaceclean"
 touch "$cloud_root/TestProvider/CloudProject/Cargo.toml"
 touch "$local_root/LocalProject/package.json"
 
@@ -3281,32 +3281,32 @@ EOF
 		[[ "$output" == *"Great"* ]] || return 1
 }
 
-@test "mo purge: command exists and is executable" {
-	[ -x "$PROJECT_ROOT/mole" ]
+@test "sc purge: command exists and is executable" {
+	[ -x "$PROJECT_ROOT/spaceclean" ]
 	[ -f "$PROJECT_ROOT/bin/purge.sh" ]
 }
 
-@test "mo purge: shows in help text" {
-	run env HOME="$HOME" "$PROJECT_ROOT/mole" --help
+@test "sc purge: shows in help text" {
+	run env HOME="$HOME" "$PROJECT_ROOT/spaceclean" --help
 	[ "$status" -eq 0 ]
-	[[ "$output" == *"mo purge"* ]]
+	[[ "$output" == *"sc purge"* ]]
 }
 
-@test "mo purge --help includes include-empty option" {
-	run env HOME="$HOME" "$PROJECT_ROOT/mole" purge --help
+@test "sc purge --help includes include-empty option" {
+	run env HOME="$HOME" "$PROJECT_ROOT/spaceclean" purge --help
 	[ "$status" -eq 0 ]
 	[[ "$output" == *"--include-empty"* ]] || return 1
 	[[ "$output" == *"Show zero-size project artifact directories"* ]]
 }
 
-@test "mo purge -h shows usage and exits 0" {
-	run env HOME="$HOME" "$PROJECT_ROOT/mole" purge -h
+@test "sc purge -h shows usage and exits 0" {
+	run env HOME="$HOME" "$PROJECT_ROOT/spaceclean" purge -h
 	[ "$status" -eq 0 ]
-	[[ "$output" == *"Usage:"* && "$output" == *"mo purge [options]"* ]] || return 1
+	[[ "$output" == *"Usage:"* && "$output" == *"sc purge [options]"* ]] || return 1
 	[[ "$output" == *"-h, --help"* ]]
 }
 
-@test "mo purge: accepts --debug flag" {
+@test "sc purge: accepts --debug flag" {
 	if ! command -v gtimeout >/dev/null 2>&1 && ! command -v timeout >/dev/null 2>&1; then
 		skip "gtimeout/timeout not available"
 	fi
@@ -3316,12 +3316,12 @@ EOF
 
 	run /bin/bash -c "
         export HOME='$HOME'
-        $timeout_cmd 10 '$PROJECT_ROOT/mole' purge --debug < /dev/null 2>&1 || true
+        $timeout_cmd 10 '$PROJECT_ROOT/spaceclean' purge --debug < /dev/null 2>&1 || true
     "
 	true
 }
 
-@test "mo purge: accepts --dry-run flag" {
+@test "sc purge: accepts --dry-run flag" {
 	if ! command -v gtimeout >/dev/null 2>&1 && ! command -v timeout >/dev/null 2>&1; then
 		skip "gtimeout/timeout not available"
 	fi
@@ -3331,13 +3331,13 @@ EOF
 
 	run /bin/bash -c "
         export HOME='$HOME'
-        $timeout_cmd 10 '$PROJECT_ROOT/mole' purge --dry-run < /dev/null 2>&1 || true
+        $timeout_cmd 10 '$PROJECT_ROOT/spaceclean' purge --dry-run < /dev/null 2>&1 || true
     "
 
 	[[ "$output" == *"DRY RUN MODE"* ]] || [[ "$output" == *"Dry run complete"* ]]
 }
 
-@test "mo purge: accepts --include-empty flag" {
+@test "sc purge: accepts --include-empty flag" {
 	if ! command -v gtimeout >/dev/null 2>&1 && ! command -v timeout >/dev/null 2>&1; then
 		skip "gtimeout/timeout not available"
 	fi
@@ -3347,14 +3347,14 @@ EOF
 
 	run /bin/bash -c "
         export HOME='$HOME'
-        $timeout_cmd 10 '$PROJECT_ROOT/mole' purge --include-empty --dry-run < /dev/null 2>&1
+        $timeout_cmd 10 '$PROJECT_ROOT/spaceclean' purge --include-empty --dry-run < /dev/null 2>&1
     "
 
 	[ "$status" -eq 0 ] || [ "$status" -eq 2 ]
 	[[ "$output" != *"Unknown option"* ]]
 }
 
-@test "mo purge: creates cache directory for stats" {
+@test "sc purge: creates cache directory for stats" {
 	if ! command -v gtimeout >/dev/null 2>&1 && ! command -v timeout >/dev/null 2>&1; then
 		skip "gtimeout/timeout not available"
 	fi
@@ -3364,26 +3364,26 @@ EOF
 
 	/bin/bash -c "
         export HOME='$HOME'
-        $timeout_cmd 10 '$PROJECT_ROOT/mole' purge < /dev/null 2>&1 || true
+        $timeout_cmd 10 '$PROJECT_ROOT/spaceclean' purge < /dev/null 2>&1 || true
     "
 
-	[ -d "$HOME/.cache/mole" ] || [ -d "${XDG_CACHE_HOME:-$HOME/.cache}/mole" ]
+	[ -d "$HOME/.cache/spaceclean" ] || [ -d "${XDG_CACHE_HOME:-$HOME/.cache}/spaceclean" ]
 }
 
-@test "mo purge skips whitelisted project artifacts (#1427)" {
+@test "sc purge skips whitelisted project artifacts (#1427)" {
 	run env HOME="$HOME" PROJECT_ROOT="$PROJECT_ROOT" /bin/bash --noprofile --norc <<'EOF'
 set -euo pipefail
 
 protected="$HOME/www/protected/node_modules"
 unprotected="$HOME/www/unprotected/node_modules"
-mkdir -p "$protected" "$unprotected" "$HOME/.config/mole" "$HOME/.cache/mole"
+mkdir -p "$protected" "$unprotected" "$HOME/.config/spaceclean" "$HOME/.cache/spaceclean"
 printf 'keep\n' > "$protected/keep.js"
 printf 'remove\n' > "$unprotected/remove.js"
 touch "$HOME/www/protected/package.json" "$HOME/www/unprotected/package.json"
 touch -t 202001010101 \
     "$protected/keep.js" "$protected" "$HOME/www/protected/package.json" "$HOME/www/protected" \
     "$unprotected/remove.js" "$unprotected" "$HOME/www/unprotected/package.json" "$HOME/www/unprotected"
-printf '%s\n' "$protected" > "$HOME/.config/mole/whitelist"
+printf '%s\n' "$protected" > "$HOME/.config/spaceclean/whitelist"
 
 export MOLE_SKIP_MAIN=1
 export MOLE_TEST_NO_AUTH=1
@@ -3522,7 +3522,7 @@ EOF
 # array (menu_options, item_paths, item_sizes, …) was in size order.
 # Effect: the "Full path" footer showed the wrong project for the highlighted
 # item, and the confirmation dialog listed paths that did not match the
-# selection. See https://github.com/tw93/Mole/issues/647
+# selection. See https://github.com/engpaulopeixoto/Space-Clean/issues/647
 #
 # These tests run clean_project_artifacts under a pseudo-terminal (so the
 # interactive code path is taken and select_purge_categories is called).
@@ -3559,7 +3559,7 @@ _run_in_pty() {
 set -euo pipefail
 source "$PROJECT_ROOT/lib/clean/project.sh"
 purge_node_modules_is_protected() { return 1; }
-mkdir -p "$HOME/.cache/mole"
+mkdir -p "$HOME/.cache/spaceclean"
 export XDG_CACHE_HOME="$HOME/.cache"
 export TERM="dumb"
 PURGE_SEARCH_PATHS=("$HOME/www")
@@ -3624,7 +3624,7 @@ SCRIPT
 set -euo pipefail
 source "$PROJECT_ROOT/lib/clean/project.sh"
 purge_node_modules_is_protected() { return 1; }
-mkdir -p "$HOME/.cache/mole"
+mkdir -p "$HOME/.cache/spaceclean"
 export XDG_CACHE_HOME="$HOME/.cache"
 export TERM="dumb"
 PURGE_SEARCH_PATHS=("$HOME/www")
@@ -3719,7 +3719,7 @@ SCRIPT
 set -euo pipefail
 source "$PROJECT_ROOT/lib/clean/project.sh"
 purge_node_modules_is_protected() { return 1; }
-mkdir -p "$HOME/.cache/mole"
+mkdir -p "$HOME/.cache/spaceclean"
 export XDG_CACHE_HOME="$HOME/.cache"
 export TERM="dumb"
 PURGE_SEARCH_PATHS=("$HOME/www")
@@ -3782,7 +3782,7 @@ SCRIPT
 set -euo pipefail
 source "$PROJECT_ROOT/lib/clean/project.sh"
 purge_node_modules_is_protected() { return 1; }
-mkdir -p "$HOME/.cache/mole"
+mkdir -p "$HOME/.cache/spaceclean"
 export XDG_CACHE_HOME="$HOME/.cache"
 export TERM="dumb"
 PURGE_SEARCH_PATHS=("$HOME/www")
@@ -3838,7 +3838,7 @@ SCRIPT
 	cat > "$script_file" << SCRIPT
 set -euo pipefail
 source "$PROJECT_ROOT/lib/clean/project.sh"
-mkdir -p "$HOME/.cache/mole"
+mkdir -p "$HOME/.cache/spaceclean"
 export XDG_CACHE_HOME="$HOME/.cache"
 export TERM="dumb"
 PURGE_SEARCH_PATHS=("$HOME/www" "$HOME/Library/CloudStorage")
@@ -4965,7 +4965,7 @@ EOF
 set -euo pipefail
 mkdir -p "$HOME/www/a/node_modules" "$HOME/www/b/node_modules"
 HOME=$(cd "$HOME" && pwd -P)
-mkdir -p "$HOME/.cache/mole"
+mkdir -p "$HOME/.cache/spaceclean"
 touch "$HOME/www/a/package.json" "$HOME/www/b/package.json"
 source "$PROJECT_ROOT/lib/clean/project.sh"
 purge_node_modules_is_protected() { return 1; }
@@ -5141,7 +5141,7 @@ EOF
 set -euo pipefail
 source "$PROJECT_ROOT/lib/clean/project.sh"
 _MOLE_PURGE_FIND=find  # route the purge walk through the stub
-mkdir -p "$HOME/.cache/mole" "$HOME/projects/app/node_modules"
+mkdir -p "$HOME/.cache/spaceclean" "$HOME/projects/app/node_modules"
 touch "$HOME/projects/app/package.json"
 run_with_timeout() { shift; "$@"; }
 fd() { return 1; }
@@ -5208,7 +5208,7 @@ set -euo pipefail
 source "$PROJECT_ROOT/lib/core/common.sh"
 source "$PROJECT_ROOT/lib/clean/project.sh"
 purge_node_modules_is_protected() { return 1; }
-mkdir -p "$HOME/.cache/mole"
+mkdir -p "$HOME/.cache/spaceclean"
 _MOLE_PURGE_FIND="$STUB"  # route the purge walk through the stub
 PURGE_SEARCH_PATHS=("$ROOT")
 get_optimal_parallel_jobs() { echo 2; }
@@ -5244,7 +5244,7 @@ set -euo pipefail
 source "$PROJECT_ROOT/lib/core/common.sh"
 source "$PROJECT_ROOT/lib/clean/project.sh"
 purge_node_modules_is_protected() { return 1; }
-mkdir -p "$HOME/.cache/mole"
+mkdir -p "$HOME/.cache/spaceclean"
 _MOLE_PURGE_FIND="$STUB"  # route the purge walk through the stub
 PURGE_SEARCH_PATHS=("$ROOT")
 eval "$FLOW"
@@ -5306,7 +5306,7 @@ set -euo pipefail
 source "$PROJECT_ROOT/lib/core/common.sh"
 source "$PROJECT_ROOT/lib/clean/project.sh"
 purge_node_modules_is_protected() { return 1; }
-mkdir -p "$HOME/.cache/mole"
+mkdir -p "$HOME/.cache/spaceclean"
 _MOLE_PURGE_FIND="$STUB"  # route the purge walk through the stub
 PURGE_SEARCH_PATHS=("$BOX/container" "$BOX/project")
 eval "$FLOW"
@@ -5337,7 +5337,7 @@ set -euo pipefail
 source "$PROJECT_ROOT/lib/core/common.sh"
 source "$PROJECT_ROOT/lib/clean/project.sh"
 purge_node_modules_is_protected() { return 1; }
-mkdir -p "$HOME/.cache/mole"
+mkdir -p "$HOME/.cache/spaceclean"
 PURGE_SEARCH_PATHS=("$ROOT")
 eval "$FLOW"
 EOF
@@ -5384,7 +5384,7 @@ set -euo pipefail
 source "$PROJECT_ROOT/lib/core/common.sh"
 source "$PROJECT_ROOT/lib/clean/project.sh"
 purge_node_modules_is_protected() { return 1; }
-mkdir -p "$HOME/.cache/mole"
+mkdir -p "$HOME/.cache/spaceclean"
 _MOLE_PURGE_FIND="$STUB"  # route the purge walk through the stub
 PURGE_SEARCH_PATHS=("$ROOT")
 eval "$FLOW"
@@ -5417,7 +5417,7 @@ EOF
 set -euo pipefail
 source "$PROJECT_ROOT/lib/core/common.sh"
 source "$PROJECT_ROOT/lib/clean/project.sh"
-mkdir -p "$HOME/.cache/mole"
+mkdir -p "$HOME/.cache/spaceclean"
 PURGE_SEARCH_PATHS=("$ROOT")
 get_optimal_parallel_jobs() { echo 2; }
 scan_purge_targets() {
@@ -5437,8 +5437,8 @@ clean_rc=0
 clean_project_artifacts </dev/null || clean_rc=$?
 printf 'RC=%s\n' "$clean_rc"
 printf 'UNITS=%s\n' "$(paste -sd, "$HOME/cancel-1666-units")"
-# mole.registry.* is the process-wide temp registry that bin/purge.sh removes on exit.
-printf 'LEFT=%s\n' "$(find "$TMPDIR" -type f ! -name 'mole.registry.*' | wc -l | tr -d ' ')"
+# spaceclean.registry.* is the process-wide temp registry that bin/purge.sh removes on exit.
+printf 'LEFT=%s\n' "$(find "$TMPDIR" -type f ! -name 'spaceclean.registry.*' | wc -l | tr -d ' ')"
 EOF
 
 	rm -rf "$box" "$HOME/cancel-1666-units"
@@ -5464,7 +5464,7 @@ set -euo pipefail
 source "$PROJECT_ROOT/lib/core/common.sh"
 source "$PROJECT_ROOT/lib/clean/project.sh"
 purge_node_modules_is_protected() { return 1; }
-mkdir -p "$HOME/.cache/mole"
+mkdir -p "$HOME/.cache/spaceclean"
 PURGE_SEARCH_PATHS=("$ROOT")
 get_optimal_parallel_jobs() { echo 1; }
 # The root's single scan times out at once. One job and a 2 s budget give its
@@ -5503,7 +5503,7 @@ EOF
 set -euo pipefail
 source "$PROJECT_ROOT/lib/core/common.sh"
 source "$PROJECT_ROOT/lib/clean/project.sh"
-mkdir -p "$HOME/.cache/mole"
+mkdir -p "$HOME/.cache/spaceclean"
 PURGE_SEARCH_PATHS=("$BOX/first" "$BOX/second")
 get_optimal_parallel_jobs() { echo 2; }
 scan_purge_targets() {
@@ -5525,7 +5525,7 @@ clean_project_artifacts </dev/null || rc=$?
 printf 'RC=%s\n' "$rc"
 sleep 3.5
 printf 'FINISHED=%s\n' "$([[ -e "$BOX/unit-finished" ]] && echo yes || echo no)"
-printf 'LEFT=%s\n' "$(find "$TMPDIR" -type f ! -name 'mole.registry.*' | wc -l | tr -d ' ')"
+printf 'LEFT=%s\n' "$(find "$TMPDIR" -type f ! -name 'spaceclean.registry.*' | wc -l | tr -d ' ')"
 EOF
 
 	rm -rf "$box"
@@ -5547,7 +5547,7 @@ EOF
 set -euo pipefail
 source "$PROJECT_ROOT/lib/core/common.sh"
 source "$PROJECT_ROOT/lib/clean/project.sh"
-mkdir -p "$HOME/.cache/mole"
+mkdir -p "$HOME/.cache/spaceclean"
 PURGE_SEARCH_PATHS=("$ROOT")
 scan_purge_targets() { : > "$2"; return 124; }
 eval "$FLOW"
@@ -5650,7 +5650,7 @@ SCRIPT
     [[ "$output" == *"RC=0"* ]] || { echo "$output"; return 1; }
 }
 
-@test "purge node project process check ignores Mole's own process tree" {
+@test "purge node project process check ignores Space-Clean's own process tree" {
     local project="$HOME/www/own-tree"
     mkdir -p "$project"
     run env HOME="$HOME" PROJECT_ROOT="$PROJECT_ROOT" PROJECT_PATH="$project" \
@@ -5658,7 +5658,7 @@ SCRIPT
 set -euo pipefail
 source "$PROJECT_ROOT/lib/clean/project.sh"
 project=$(cd "$PROJECT_PATH" && /bin/pwd -P)
-# Started from the project, as `cd project && mo purge` is.
+# Started from the project, as `cd project && sc purge` is.
 cd "$project"
 rc=0
 purge_node_project_running "$project" || rc=$?
@@ -5734,7 +5734,7 @@ rc=0
 purge_node_project_running "$(cd "$PROJECT_PATH" && /bin/pwd -P)" || rc=$?
 echo "RC=$rc"
 SCRIPT
-    # A dev app in the project whose integrated terminal moved away and runs Mole.
+    # A dev app in the project whose integrated terminal moved away and runs Space-Clean.
     cat > "$HOME/launch.sh" <<'SCRIPT'
 cd "$PROJECT_PATH"
 exec /usr/bin/perl -e 'system("/bin/bash", "--noprofile", "--norc", "-c", "cd / && exec /bin/bash --noprofile --norc \"$ENV{HOME}/probe.sh\""); exit($? >> 8)'
@@ -5775,10 +5775,10 @@ SCRIPT
 }
 
 @test "purge node project process check matches the spellings a command line uses" {
-    local root="/private/tmp/mole-argv-$$"
+    local root="/private/tmp/spaceclean-argv-$$"
     mkdir -p "$root/app"
     local arg holder
-    for arg in "$root/app:/other" "$root/app,/other" "'$root/app'" "$root/APP/server.js" "/tmp/mole-argv-$$/app/server.js"; do
+    for arg in "$root/app:/other" "$root/app,/other" "'$root/app'" "$root/APP/server.js" "/tmp/spaceclean-argv-$$/app/server.js"; do
         (cd / && exec /bin/sh -c 'sleep 30; : '"$arg") &
         holder=$!
         sleep 0.3
@@ -5867,9 +5867,9 @@ SCRIPT
     [[ "$output" == *"RC=1"* ]] || { echo "$output"; return 1; }
 }
 
-@test "mo purge run from inside a project still offers that project's node_modules" {
+@test "sc purge run from inside a project still offers that project's node_modules" {
     local project="$HOME/www/inside"
-    mkdir -p "$project/node_modules/pkg" "$HOME/.config/mole" "$HOME/.cache/mole"
+    mkdir -p "$project/node_modules/pkg" "$HOME/.config/spaceclean" "$HOME/.cache/spaceclean"
     printf '{"name":"inside"}\n' > "$project/package.json"
     printf '{"lockfileVersion":3}\n' > "$project/package-lock.json"
     printf 'x\n' > "$project/node_modules/pkg/index.js"
@@ -5877,10 +5877,10 @@ SCRIPT
     touch -t 202001010101 "$project/package.json" "$project/package-lock.json" \
         "$project/node_modules/pkg/index.js" "$project/node_modules/pkg"
     touch -t 202001010102 "$project/node_modules/.package-lock.json" "$project/node_modules" "$project"
-    printf '%s\n' "$HOME/www" > "$HOME/.config/mole/purge_paths"
+    printf '%s\n' "$HOME/www" > "$HOME/.config/spaceclean/purge_paths"
     local from output_from
     for from in / "$project"; do
-        output_from=$(cd "$from" && HOME="$HOME" MOLE_TEST_NO_AUTH=1 "$PROJECT_ROOT/mole" purge --dry-run < /dev/null 2>&1) || true
+        output_from=$(cd "$from" && HOME="$HOME" MOLE_TEST_NO_AUTH=1 "$PROJECT_ROOT/spaceclean" purge --dry-run < /dev/null 2>&1) || true
         [[ "$output_from" == *"inside/node_modules"* ]] || { echo "from $from: $output_from"; return 1; }
     done
     [ -f "$project/node_modules/pkg/index.js" ]
@@ -5888,7 +5888,7 @@ SCRIPT
 
 @test "purge node project process check reads an idle project as idle under --debug" {
     # The real run_with_timeout, so its debug notice reaches the lsof capture
-    # the way it does in `mo purge --debug`; the stubbed case above cannot see it.
+    # the way it does in `sc purge --debug`; the stubbed case above cannot see it.
     mkdir -p "$HOME/fake-timeout" "$HOME/www/idle-project"
     cat > "$HOME/fake-timeout/timeout" <<'SCRIPT'
 #!/bin/bash
@@ -6159,7 +6159,7 @@ _MOLE_PURGE_FINAL_EXPECTED_TARGET_ID="$_MOLE_PATH_SNAPSHOT_TARGET_ID"
 _MOLE_SAFE_REMOVE_FINAL_GUARD=_mole_purge_final_remove_guard
 
 # Hold an open file descriptor inside build/ from an unrelated cwd (/). Started
-# through a subshell that exits, so the holder is not one of Mole's descendants.
+# through a subshell that exits, so the holder is not one of Space-Clean's descendants.
 holder_pid=$(
     ( cd / && exec 9<"$fixture_entry/output.lock" && exec >/dev/null 2>&1 </dev/null && exec sleep 30 ) &
     printf '%s' "$!"
@@ -6333,12 +6333,12 @@ SCRIPT
 
 @test "a whitelisted SwiftPM scratch root keeps its decomposed outputs" {
     local project="$HOME/www/kept"
-    mkdir -p "$project/.build/checkouts/dep/.git" "$project/.build/out/Products" "$HOME/.config/mole" "$HOME/.cache/mole"
+    mkdir -p "$project/.build/checkouts/dep/.git" "$project/.build/out/Products" "$HOME/.config/spaceclean" "$HOME/.cache/spaceclean"
     touch "$project/Package.swift"
     printf '{}\n' > "$project/.build/workspace-state.json"
     head -c 4096 /dev/zero > "$project/.build/out/Products/app"
     touch -t 202001010000 "$project/.build/out/Products/app" "$project/.build/out/Products" "$project/.build/out" "$project/Package.swift"
-    printf '%s\n' "$HOME/www" > "$HOME/.config/mole/purge_paths"
+    printf '%s\n' "$HOME/www" > "$HOME/.config/spaceclean/purge_paths"
 
     run env HOME="$HOME" PROJECT_ROOT="$PROJECT_ROOT" PATTERN="$HOME/www/*/.build" /bin/bash --noprofile --norc <<'SCRIPT'
 set -euo pipefail
@@ -6402,7 +6402,7 @@ SCRIPT
     [[ "$output" == *"IDLE=1"* ]] || { echo "$output"; return 1; }
 }
 
-@test "purge_artifact_in_use ignores Mole's own shell and a holder that has exited" {
+@test "purge_artifact_in_use ignores Space-Clean's own shell and a holder that has exited" {
     local artifact="$HOME/www/own/dist"
     mkdir -p "$artifact"
     run env HOME="$HOME" PROJECT_ROOT="$PROJECT_ROOT" ARTIFACT="$artifact" /bin/bash --noprofile --norc <<'SCRIPT'
@@ -6434,7 +6434,7 @@ SCRIPT
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
     [[ "$output" == *"OWN_CWD_RC=1"* ]] || { echo "$output"; return 1; }
     [[ "$output" == *"EXITED_RC=1"* ]] || { echo "$output"; return 1; }
-    # What Mole itself started is Mole's, the same rule as the project probe.
+    # What Space-Clean itself started is Space-Clean's, the same rule as the project probe.
     [[ "$output" == *"CHILD_RC=1"* ]] || { echo "$output"; return 1; }
 }
 
@@ -6549,11 +6549,11 @@ SCRIPT
 
 @test "a selected build folder refused because its project runs says so" {
     local project="$HOME/www/rusty"
-    mkdir -p "$project/target/debug" "$HOME/.config/mole" "$HOME/.cache/mole"
+    mkdir -p "$project/target/debug" "$HOME/.config/spaceclean" "$HOME/.cache/spaceclean"
     touch "$project/Cargo.toml"
     head -c 4096 /dev/zero > "$project/target/debug/app"
     touch -t 202001010000 "$project/target/debug/app" "$project/target/debug" "$project/target" "$project/Cargo.toml"
-    printf '%s\n' "$HOME/www" > "$HOME/.config/mole/purge_paths"
+    printf '%s\n' "$HOME/www" > "$HOME/.config/spaceclean/purge_paths"
     (cd "$project" && exec sleep 30) &
     local holder=$!
     sleep 0.3
@@ -6584,11 +6584,11 @@ SCRIPT
 
 @test "purge dry run and real run refuse an in-use artifact the same way" {
     local project="$HOME/www/busy"
-    mkdir -p "$project/dist" "$HOME/.config/mole" "$HOME/.cache/mole"
+    mkdir -p "$project/dist" "$HOME/.config/spaceclean" "$HOME/.cache/spaceclean"
     touch "$project/package.json"
     head -c 4096 /dev/zero > "$project/dist/bundle.js"
     touch -t 202001010000 "$project/dist/bundle.js" "$project/dist" "$project/package.json"
-    printf '%s\n' "$HOME/www" > "$HOME/.config/mole/purge_paths"
+    printf '%s\n' "$HOME/www" > "$HOME/.config/spaceclean/purge_paths"
     (
         cd /
         exec 9< "$project/dist/bundle.js"
@@ -7040,11 +7040,11 @@ SCRIPT
 @test "a selected build folder refused because a LaunchAgent references it says so" {
     local la_dir="$HOME/Library/LaunchAgents"
     local project="$HOME/www/la-selected"
-    mkdir -p "$la_dir" "$project/dist" "$HOME/.config/mole" "$HOME/.cache/mole"
+    mkdir -p "$la_dir" "$project/dist" "$HOME/.config/spaceclean" "$HOME/.cache/spaceclean"
     touch "$project/package.json"
     head -c 4096 /dev/zero > "$project/dist/server.js"
     touch -t 202001010000 "$project/dist/server.js" "$project/dist" "$project/package.json"
-    printf '%s\n' "$HOME/www" > "$HOME/.config/mole/purge_paths"
+    printf '%s\n' "$HOME/www" > "$HOME/.config/spaceclean/purge_paths"
     rm -f "$la_dir"/*.plist
     cat > "$la_dir/com.example.selected.plist" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
@@ -7094,9 +7094,9 @@ SCRIPT
     # The final check printed "final removal check failed" for an artifact a
     # LaunchAgent started to reference between review and removal.
     local count
-    count=$(grep -c 'referenced by a LaunchAgent; unload or update the plist, then run mo purge again' "$PROJECT_ROOT/lib/clean/project.sh")
+    count=$(grep -c 'referenced by a LaunchAgent; unload or update the plist, then run sc purge again' "$PROJECT_ROOT/lib/clean/project.sh")
     [ "$count" -eq 2 ] || { echo "sites: $count"; return 1; }
-    run grep -B2 'final removal check failed; re-run mo purge to review it again' "$PROJECT_ROOT/lib/clean/project.sh"
+    run grep -B2 'final removal check failed; re-run sc purge to review it again' "$PROJECT_ROOT/lib/clean/project.sh"
     [ "$status" -eq 0 ] || return 1
     [[ "$output" == *"referenced by a LaunchAgent"* ]] || { echo "$output"; return 1; }
 }

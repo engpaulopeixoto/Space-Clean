@@ -972,7 +972,7 @@ time_machine_candidate_identity() {
 }
 
 # Recheck every destructive predicate immediately before tmutil sees the path.
-# tmutil remains the owner of backup deletion, but Mole must not hand it a path
+# tmutil remains the owner of backup deletion, but Space-Clean must not hand it a path
 # that changed identity/age or became active after the completed scan.
 time_machine_candidate_still_eligible() {
     local path="$1"

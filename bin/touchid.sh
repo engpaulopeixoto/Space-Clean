@@ -1,5 +1,5 @@
 #!/bin/bash
-# Mole - Touch ID command.
+# Space-Clean - Touch ID command.
 # Configures sudo with Touch ID.
 # Guided toggle with safety checks.
 
@@ -8,7 +8,7 @@ set -euo pipefail
 # User state and installed tools must never run with inherited root privileges.
 # Individual maintenance operations request administrator access themselves.
 if [[ "$EUID" -eq 0 ]]; then
-    printf '%s\n' 'Run Mole without sudo; it requests administrator access when needed.' >&2
+    printf '%s\n' 'Run Space-Clean without sudo; it requests administrator access when needed.' >&2
     exit 1
 fi
 
@@ -186,8 +186,8 @@ enable_touchid() {
     fi
 
     # Create backup only if it doesn't exist to preserve original state
-    if [[ ! -f "${PAM_SUDO_FILE}.mole-backup" ]]; then
-        if ! sudo cp "$PAM_SUDO_FILE" "${PAM_SUDO_FILE}.mole-backup" 2> /dev/null; then
+    if [[ ! -f "${PAM_SUDO_FILE}.spaceclean-backup" ]]; then
+        if ! sudo cp "$PAM_SUDO_FILE" "${PAM_SUDO_FILE}.spaceclean-backup" 2> /dev/null; then
             log_error "Failed to create backup"
             return 1
         fi
@@ -270,8 +270,8 @@ disable_touchid() {
     # Fallback to sudo file (legacy)
     if mole_pam_enables_touchid "$PAM_SUDO_FILE"; then
         # Create backup only if it doesn't exist
-        if [[ ! -f "${PAM_SUDO_FILE}.mole-backup" ]]; then
-            if ! sudo cp "$PAM_SUDO_FILE" "${PAM_SUDO_FILE}.mole-backup" 2> /dev/null; then
+        if [[ ! -f "${PAM_SUDO_FILE}.spaceclean-backup" ]]; then
+            if ! sudo cp "$PAM_SUDO_FILE" "${PAM_SUDO_FILE}.spaceclean-backup" 2> /dev/null; then
                 log_error "Failed to create backup"
                 return 1
             fi

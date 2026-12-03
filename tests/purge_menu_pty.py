@@ -15,7 +15,7 @@ import unicodedata
 from pathlib import Path
 
 root = Path(__file__).resolve().parents[1]
-fixture = tempfile.TemporaryDirectory(prefix="mole-purge-menu-")
+fixture = tempfile.TemporaryDirectory(prefix="spaceclean-purge-menu-")
 home = Path(fixture.name)
 env = dict(
     os.environ,
@@ -159,7 +159,7 @@ print('PASS: focus survives resize; rows fit; paging/project jumps work; quit an
 
 def check_activity_poll_interrupt(root: Path) -> None:
     import sys
-    with tempfile.TemporaryDirectory(prefix='mole-purge-activity-pty-') as directory:
+    with tempfile.TemporaryDirectory(prefix='spaceclean-purge-activity-pty-') as directory:
         case_home = Path(directory)
         case_env = dict(os.environ, HOME=directory, TEST_ROOT=str(root),
                         TERM='xterm-256color', MOLE_TEST_NO_AUTH='1',

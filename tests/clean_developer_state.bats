@@ -113,13 +113,13 @@ source "$PROJECT_ROOT/bin/clean.sh"
 berry="$HOME/.yarn/berry/cache"
 classic="$HOME/Library/Caches/Yarn/v6/package.tgz"
 neighbor="$HOME/.yarn/berry/cache-backup/package.zip"
-mkdir -p "$berry/nested" "$(dirname "$classic")" "$(dirname "$neighbor")" "$HOME/.config/mole"
+mkdir -p "$berry/nested" "$(dirname "$classic")" "$(dirname "$neighbor")" "$HOME/.config/spaceclean"
 printf 'installed PnP dependency\n' > "$berry/package.zip"
 printf 'installed PnP dependency\n' > "$berry/nested/package.zip"
 printf 'download cache\n' > "$classic"
 printf 'neighbor control\n' > "$neighbor"
 if [[ "$VARIANT" == custom ]]; then
-    printf '%s\n' "$HOME/keep-unrelated/*" > "$HOME/.config/mole/whitelist"
+    printf '%s\n' "$HOME/keep-unrelated/*" > "$HOME/.config/spaceclean/whitelist"
 fi
 load_mole_whitelist "$HOME"
 npm() { return 1; }

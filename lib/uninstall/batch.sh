@@ -2064,7 +2064,7 @@ _batch_scan_app_details_impl() {
         elif [[ $live_sibling_rc -eq $MOLE_UNINSTALL_SCAN_PARTIAL ]]; then
             # The scan ran but could not read every path, so it cannot rule a
             # sibling out. Treat that exactly like finding one: narrow the plan
-            # and keep going. Aborting here is what left `mo uninstall` exiting
+            # and keep going. Aborting here is what left `sc uninstall` exiting
             # 1 with a debug-only line for apps whose scan touched anything TCC
             # protects (#1339, #1340).
             live_sibling_present=true
@@ -2401,8 +2401,8 @@ _batch_scan_app_details_impl() {
     if [[ ${#manual_removal_apps[@]} -gt 0 ]]; then
         local manual_name
         for manual_name in "${manual_removal_apps[@]}"; do
-            log_warning "$(_uninstall_display_text "$manual_name") cannot be removed safely by Mole from this location"
-            log_info "Move it to Trash in Finder; Mole left protected containers and app data untouched"
+            log_warning "$(_uninstall_display_text "$manual_name") cannot be removed safely by Space-Clean from this location"
+            log_info "Move it to Trash in Finder; Space-Clean left protected containers and app data untouched"
         done
     fi
 }
@@ -2538,7 +2538,7 @@ _batch_preview_and_confirm() {
                 return 4
             fi
             log_error "Uninstall confirmation needs an interactive terminal; no apps were removed."
-            log_info "Run mo uninstall from an interactive terminal, or use mo uninstall --list to inspect apps"
+            log_info "Run sc uninstall from an interactive terminal, or use sc uninstall --list to inspect apps"
             return 3
         fi
 
@@ -2556,7 +2556,7 @@ _batch_preview_and_confirm() {
             else
                 echo ""
                 log_error "Could not read the uninstall confirmation; no apps were removed."
-                log_info "Run mo uninstall from an interactive terminal; nothing was changed"
+                log_info "Run sc uninstall from an interactive terminal; nothing was changed"
                 return 3
             fi
         fi
@@ -2595,7 +2595,7 @@ _batch_preview_and_confirm() {
 
     # Establish sudo once before uninstalling apps that need admin access.
     # Homebrew cask removal can prompt via sudo during uninstall hooks, which
-    # does not work reliably under Mole's timed non-interactive execution path.
+    # does not work reliably under Space-Clean's timed non-interactive execution path.
     if [[ "${MOLE_DRY_RUN:-0}" != "1" ]] &&
         { [[ ${#sudo_apps[@]} -gt 0 ]] || [[ ${#brew_cask_apps[@]} -gt 0 ]]; }; then
         local admin_prompt="Admin required to uninstall selected apps"
@@ -2845,7 +2845,7 @@ _batch_execute_removals() {
                     [[ -t 2 ]] && printf '\r\033[2K' >&2
                     printf '%s\n' "${_phase_prefix}Removing $(_uninstall_display_text "$app_name") (${_phase_size})..." >&2
                 fi
-                # Mole removes only the reviewed paths below. A cask zap can
+                # Space-Clean removes only the reviewed paths below. A cask zap can
                 # reach data that was not selected or even discovered.
                 # Use brew_uninstall_cask helper (handles env vars, timeout, verification)
                 local brew_uninstall_rc=0
@@ -2858,7 +2858,7 @@ _batch_execute_removals() {
                 else
                     # Only fall back to manual app removal when Homebrew no longer
                     # tracks the cask. Otherwise we would recreate the mismatch
-                    # where brew still reports the app as installed after Mole
+                    # where brew still reports the app as installed after Space-Clean
                     # removes the bundle manually.
                     local cask_state=2
                     if command -v is_brew_cask_installed > /dev/null 2>&1; then
@@ -3133,7 +3133,7 @@ _batch_execute_removals() {
                     done
                     local kept_label="Could not remove"
                     case "$kept_reason" in
-                        protected) kept_label="Kept (protected by Mole)" ;;
+                        protected) kept_label="Kept (protected by Space-Clean)" ;;
                         live-cache) kept_label="Kept (app may be active)" ;;
                         access-denied) kept_label="macOS denied access" ;;
                         ownership-unverified) kept_label="Kept (agent ownership unverified; review the plist)" ;;
@@ -3341,7 +3341,7 @@ _batch_render_summary() {
         local kept_count=${#review_only_system_leftovers[@]}
         local kept_label="paths"
         [[ $kept_count -eq 1 ]] && kept_label="path"
-        summary_details+=("${ICON_REVIEW} Kept ${kept_count} system-level ${kept_label}, which Mole never removes")
+        summary_details+=("${ICON_REVIEW} Kept ${kept_count} system-level ${kept_label}, which Space-Clean never removes")
     fi
 
     if [[ ${#system_extension_warning_apps[@]} -gt 0 ]]; then
@@ -3412,7 +3412,7 @@ _batch_log_brew_autoremove() {
 
 # An app's system extension outlives the app: macOS keeps it activated under
 # /Library/SystemExtensions/<UUID>/ until it is removed in System Settings or
-# with systemextensionsctl, and Mole only says so. Driver extensions end in
+# with systemextensionsctl, and Space-Clean only says so. Driver extensions end in
 # .dext, not .systemextension: Logitech G HUB's HID filter and audio override
 # stayed activated with no warning (#2131).
 _uninstall_leaves_system_extension() {
@@ -3509,11 +3509,11 @@ batch_uninstall_applications() {
         local brew_failure=""
         if [[ "$_batch_scan_stage" == "Homebrew ownership check" ]] &&
             brew_failure=$(_mole_brew_failure_line 2> /dev/null); then
-            log_info "Homebrew itself failed: $brew_failure; fix Homebrew, then retry mo uninstall"
+            log_info "Homebrew itself failed: $brew_failure; fix Homebrew, then retry sc uninstall"
         elif [[ "$_batch_scan_stage" == "Homebrew ownership check" ]]; then
-            log_info "'$_batch_scan_app_name' matches a Homebrew cask brew cannot read; run brew info --cask <cask>, fix or untap it, then retry mo uninstall --debug"
+            log_info "'$_batch_scan_app_name' matches a Homebrew cask brew cannot read; run brew info --cask <cask>, fix or untap it, then retry sc uninstall --debug"
         else
-            log_info "Run mo uninstall --debug to see which scan failed"
+            log_info "Run sc uninstall --debug to see which scan failed"
         fi
         return 1
     fi
@@ -3589,7 +3589,7 @@ batch_uninstall_applications() {
         else
             log_error "Uninstall stopped at ${_batch_exec_app_name} during ${_batch_exec_stage} (exit ${_execute_rc}); apps after it were not touched"
         fi
-        log_info "Run mo uninstall --debug to see which step failed"
+        log_info "Run sc uninstall --debug to see which step failed"
         return 1
     fi
 
@@ -3654,7 +3654,7 @@ batch_uninstall_applications() {
 
     total_size_cleaned=$((total_size_cleaned + total_size_freed))
     # Callers turn this into the exit status, so a script that runs
-    # `mo uninstall` sees a failed app (Mole CLI (Windows) exits 1 the same way).
+    # `sc uninstall` sees a failed app (Space-Clean CLI (Windows) exits 1 the same way).
     MOLE_UNINSTALL_FAILED_APPS=$((${MOLE_UNINSTALL_FAILED_APPS:-0} + failed_count))
     unset failed_items
 }

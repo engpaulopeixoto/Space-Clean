@@ -31,7 +31,7 @@ Past shapes:
 - `mdfind` missed Homebrew casks and embedded SMJobBless helpers (`6a055de4`).
 - `command -v` plus LaunchAgents missed a GUI Proton Mail Bridge owner and called `~/.bridge` orphaned (`28ee58c9`).
 - Any UP `utun*` interface was treated as VPN, including iCloud Private Relay (`37a446c9`).
-- `brew list mole` answered an ownership question but reset the user's sudo timestamp. Replacing it with a Cellar check removed the side effect, then initially missed custom prefixes until the prefix was also derived from the installed brew path (`cb4a3d66`, `73f89841`).
+- `brew list spaceclean` answered an ownership question but reset the user's sudo timestamp. Replacing it with a Cellar check removed the side effect, then initially missed custom prefixes until the prefix was also derived from the installed brew path (`cb4a3d66`, `73f89841`).
 - A `playwright-cli` daemon is normally `ppid 1` for the life of an active session, because `cli-client/session.js` spawns `cliDaemon.js` detached and unref'd; matching on it kills a live session. Leaked automation browsers are a `playwright_chromiumdev_profile` root whose `pgrep -f` returns exactly 1. Any other status is unknown and keeps the profile (`9e67a3ff`, `#1518`).
 
 ```bash
@@ -80,7 +80,7 @@ Signals and cancellations are part of the evidence chain. Preserve statuses `>=1
 
 Recursive discovery must not descend through the artifact it is meant to offer. If `node_modules`, `vendor`, or `Pods` is accepted as a project container, package-internal manifests become false project roots, the scan starts below the real target, and nested `dist` or `build` directories reach the delete list. The parent artifact is never available for nested-target collapsing, so removing the children can leave the package manager believing the incomplete tree is installed (#1459). In that report a stray `~/node_modules` matched the container probe on its first package's `package.json`, every package became a project root, and `filter_nested_artifacts` never saw the parent to collapse into, so package-internal `dist/` and `build/` reached the delete list. Removing them left `package.json` in place, npm reported the tree as up to date, and recovery needed `npm ci`, the network restore purge promises never to require.
 
-Treat the target list itself as the excluded-container namespace instead of maintaining a second hand-written denylist; `vendor/` and `Pods/` have the same shape as `node_modules/`. Review every scan-root entry point separately: maintainer defaults, user-configured roots, automatic discovery, and the consumer of discovery may intentionally have different trust contracts. In `lib/clean/project.sh` the other three are a maintainer-authored default list, the user config file, and the consumer of discovery, so the `is_project_container` probe is the whole surface. Mole's explicit `purge_paths` is the escape hatch for a real project whose basename happens to match a target, which is why the fix needed no new flag; do not weaken automatic discovery to support it.
+Treat the target list itself as the excluded-container namespace instead of maintaining a second hand-written denylist; `vendor/` and `Pods/` have the same shape as `node_modules/`. Review every scan-root entry point separately: maintainer defaults, user-configured roots, automatic discovery, and the consumer of discovery may intentionally have different trust contracts. In `lib/clean/project.sh` the other three are a maintainer-authored default list, the user config file, and the consumer of discovery, so the `is_project_container` probe is the whole surface. Space-Clean's explicit `purge_paths` is the escape hatch for a real project whose basename happens to match a target, which is why the fix needed no new flag; do not weaken automatic discovery to support it.
 
 A regression needs a package-shaped descendant whose internal artifact would be offered before the fix. Assert that the parent container is not entered and that the explicit configured-root path remains reachable.
 
@@ -94,7 +94,7 @@ Before deriving deletion from owner metadata, answer:
 
 - Does the owner call the data an inventory, journal, cache, or best-effort index?
 - Can every supported profile, installation, and concurrent writer be enumerated?
-- Does Mole share the owner's lock, generation, or machine-readable garbage-collection command?
+- Does Space-Clean share the owner's lock, generation, or machine-readable garbage-collection command?
 - Can a new owner reference appear after the keep-set is built but before the sink?
 - Is interruption equivalent to a cache miss, or can it leave installed/session/authored state incomplete?
 
@@ -108,7 +108,7 @@ macOS creates every App Sandbox container with well-known names under `Data/`. T
 - `Data/Documents` is a real directory inside the container. It holds user documents the app wrote without going through `~/Documents`.
 - On a current Mac, every container `Data/Downloads` and `Data/Desktop` resolved to the home-folder symlink; every `Data/Documents` was a real in-container directory.
 
-`#1578` asked Mole to clean `~/Library/Containers/com.kingsoft.wpsoffice.mac/Data/Downloads/*` while leaving that Downloads directory itself. WPS ships `com.apple.security.files.downloads.read-write`, so writes through that path land in the user's `~/Downloads`. Kingsoft's own download location is the user-set `文档/WPS/下载`, not this alias. Clearing the glob would empty the real Downloads folder.
+`#1578` asked Space-Clean to clean `~/Library/Containers/com.kingsoft.wpsoffice.mac/Data/Downloads/*` while leaving that Downloads directory itself. WPS ships `com.apple.security.files.downloads.read-write`, so writes through that path land in the user's `~/Downloads`. Kingsoft's own download location is the user-set `文档/WPS/下载`, not this alias. Clearing the glob would empty the real Downloads folder.
 
 The same illusion shows up as "container leftover" proposals for Desktop and Pictures. The lexical path sits under `Library/Containers`, so it looks disposable. Physically it is user documents.
 

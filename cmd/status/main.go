@@ -1,4 +1,4 @@
-// Package main provides the mo status command for real-time system monitoring.
+// Package main provides the sc status command for real-time system monitoring.
 package main
 
 import (
@@ -170,7 +170,7 @@ func (m model) View() string {
 		termWidth = 80
 	}
 
-	header, mole := renderHeader(m.metrics, m.errMessage, m.animFrame, termWidth, m.catHidden)
+	header, spaceclean := renderHeader(m.metrics, m.errMessage, m.animFrame, termWidth, m.catHidden)
 	alertBar := renderProcessAlertBar(
 		m.metrics.ProcessAlerts,
 		m.metrics.ProcessStale,
@@ -201,13 +201,13 @@ func (m model) View() string {
 			cardContent = renderTwoColumns(cards, termWidth)
 		}
 
-		// Combine header, mole, and cards with consistent spacing
+		// Combine header, spaceclean, and cards with consistent spacing
 		parts := []string{header}
 		if alertBar != "" {
 			parts = append(parts, alertBar)
 		}
-		if mole != "" {
-			parts = append(parts, mole)
+		if spaceclean != "" {
+			parts = append(parts, spaceclean)
 		}
 		parts = append(parts, cardContent)
 		return lipgloss.JoinVertical(lipgloss.Left, parts...)
@@ -327,10 +327,10 @@ func parseWatchInterval(raw string) (time.Duration, error) {
 	return d, nil
 }
 
-// usageText is the help every other Mole subcommand prints by hand. The Go flag
+// usageText is the help every other Space-Clean subcommand prints by hand. The Go flag
 // package would otherwise render "Usage of /usr/local/bin/status-go:", naming a
 // bundled binary the user never typed, so the text is written out here instead.
-const usageText = `Usage: mo status [OPTIONS]
+const usageText = `Usage: sc status [OPTIONS]
 
 Monitor system health. Without options it opens the interactive dashboard, and
 switches to a single JSON snapshot when stdout is not a terminal.
@@ -345,17 +345,17 @@ Options:
   -h, --help                      Show this help message
 
 Examples:
-  mo status                       Interactive dashboard
-  mo status --json                One machine-readable snapshot
-  mo status --watch --interval 2s Continuous NDJSON stream
+  sc status                       Interactive dashboard
+  sc status --json                One machine-readable snapshot
+  sc status --watch --interval 2s Continuous NDJSON stream
 `
 
-// parseArgs applies Mole's CLI conventions to the flag package: help goes to
+// parseArgs applies Space-Clean's CLI conventions to the flag package: help goes to
 // stdout and exits 0, and a bad invocation goes to stderr and exits 1 the way
 // every bash subcommand does, rather than the flag package's stderr-and-2.
 // It returns the exit code and whether main should keep running.
 func parseArgs(args []string, stdout, stderr io.Writer) (int, bool) {
-	flag.CommandLine.Init("mo status", flag.ContinueOnError)
+	flag.CommandLine.Init("sc status", flag.ContinueOnError)
 	// Parse must not print: this function decides which stream each message
 	// belongs on, and the default handler writes usage to stderr for both.
 	flag.CommandLine.SetOutput(io.Discard)
@@ -368,13 +368,13 @@ func parseArgs(args []string, stdout, stderr io.Writer) (int, bool) {
 		return 0, false
 	case err != nil:
 		_, _ = fmt.Fprintln(stderr, err)
-		_, _ = fmt.Fprintln(stderr, "Use 'mo status --help' for usage information")
+		_, _ = fmt.Fprintln(stderr, "Use 'sc status --help' for usage information")
 		return 1, false
 	}
 
 	if err := validateFlags(); err != nil {
 		_, _ = fmt.Fprintln(stderr, err)
-		_, _ = fmt.Fprintln(stderr, "Use 'mo status --help' for usage information")
+		_, _ = fmt.Fprintln(stderr, "Use 'sc status --help' for usage information")
 		return 1, false
 	}
 	return 0, true
@@ -389,7 +389,7 @@ func main() {
 		interval, err := parseWatchInterval(*watchInterval)
 		if err != nil {
 			fmt.Fprintln(os.Stderr, err)
-			fmt.Fprintln(os.Stderr, "Use 'mo status --help' for usage information")
+			fmt.Fprintln(os.Stderr, "Use 'sc status --help' for usage information")
 			os.Exit(1)
 		}
 		runWatchMode(interval)

@@ -1,5 +1,5 @@
 #!/bin/bash
-# Mole - Logging System
+# Space-Clean - Logging System
 # Centralized logging with rotation support
 
 set -euo pipefail
@@ -21,9 +21,9 @@ fi
 # Logging Configuration
 # ============================================================================
 
-readonly LOG_FILE="${HOME}/Library/Logs/mole/mole.log"
-readonly DEBUG_LOG_FILE="${HOME}/Library/Logs/mole/mole_debug_session.log"
-readonly OPERATIONS_LOG_FILE="${HOME}/Library/Logs/mole/operations.log"
+readonly LOG_FILE="${HOME}/Library/Logs/spaceclean/spaceclean.log"
+readonly DEBUG_LOG_FILE="${HOME}/Library/Logs/spaceclean/mole_debug_session.log"
+readonly OPERATIONS_LOG_FILE="${HOME}/Library/Logs/spaceclean/operations.log"
 readonly LOG_MAX_SIZE_DEFAULT=1048576   # 1MB
 readonly OPLOG_MAX_SIZE_DEFAULT=5242880 # 5MB
 
@@ -180,7 +180,7 @@ log_warning() {
     fi
 }
 
-# Record a warning in mole.log without printing it, for diagnostics the
+# Record a warning in spaceclean.log without printing it, for diagnostics the
 # terminal deliberately stays quiet about, such as a skipped owner timeout.
 log_warning_to_file() {
     local timestamp
@@ -296,7 +296,7 @@ _MOLE_OPLOG_RUN_DRY="${_MOLE_OPLOG_RUN_DRY:-}"
 # Write the command field into the caller's variable without a per-record
 # subshell. Session markers and batched operations share this same format.
 # A dry-run session names its command `<command>-dry-run`, so a preview never
-# reads as a real run in mo history, Mole Mac or a support diagnostic. Every
+# reads as a real run in sc history, Mole Mac or a support diagnostic. Every
 # reader accepts that token as a command name; a word added anywhere else in
 # the marker would break their fixed marker grammar.
 operation_log_command() {
@@ -343,7 +343,7 @@ log_operation_session_start() {
     export _MOLE_OPLOG_RUN_ID="" _MOLE_OPLOG_RUN_COMMAND="" _MOLE_OPLOG_RUN_DRY=""
     oplog_enabled || return 0
 
-    local command="${1:-mole}"
+    local command="${1:-spaceclean}"
     local timestamp
     timestamp=$(get_timestamp)
     # Timestamp, shell pid and native random values avoid a new dependency or
@@ -362,7 +362,7 @@ log_operation_session_start() {
 
 # shellcheck disable=SC2329
 log_operation_session_end() {
-    local command="${1:-mole}" log_command
+    local command="${1:-spaceclean}" log_command
     operation_log_command log_command "$command"
     # Ownership ends even when the optional end marker is disabled or fails.
     if [[ "$command" == "$_MOLE_OPLOG_RUN_COMMAND" ]]; then
@@ -483,7 +483,7 @@ log_system_info() {
     # Start block in debug log file
     {
         echo "----------------------------------------------------------------------"
-        echo "Mole Debug Session, $(date '+%Y-%m-%d %H:%M:%S')"
+        echo "Space-Clean Debug Session, $(date '+%Y-%m-%d %H:%M:%S')"
         echo "----------------------------------------------------------------------"
         echo "User: $USER"
         echo "Hostname: $(hostname)"

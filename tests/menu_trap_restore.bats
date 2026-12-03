@@ -100,7 +100,7 @@ EOF
 }
 
 @test "simple paginated_multi_select keeps the caller's cleanup and interrupt handlers" {
-    # lib/ui/menu_simple.sh backs `mo clean --whitelist`, where bin/clean.sh
+    # lib/ui/menu_simple.sh backs `sc clean --whitelist`, where bin/clean.sh
     # has already armed `trap 'cleanup EXIT $?' EXIT` with its own cleanup().
     run env PROJECT_ROOT="$PROJECT_ROOT" /bin/bash --noprofile --norc <<'EOF'
 set -euo pipefail
@@ -143,7 +143,7 @@ EOF
 set -euo pipefail
 
 # The footer is the only place that teaches multi-select. Dropping it on a
-# narrow terminal made `mo uninstall` read as single-select (#1382), so every
+# narrow terminal made `sc uninstall` read as single-select (#1382), so every
 # control-footer variant except the filter-mode one must keep it.
 awk '
     /^[[:space:]]*#/ { next }

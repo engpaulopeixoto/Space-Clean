@@ -1,5 +1,5 @@
 #!/bin/bash
-# Mole - Installer command
+# Space-Clean - Installer command
 # Find and remove installer files - .dmg, .pkg, .mpkg, .iso, .xip, .zip
 
 set -euo pipefail
@@ -7,7 +7,7 @@ set -euo pipefail
 # User state and installed tools must never run with inherited root privileges.
 # Individual maintenance operations request administrator access themselves.
 if [[ "$EUID" -eq 0 ]]; then
-    printf '%s\n' 'Run Mole without sudo; it requests administrator access when needed.' >&2
+    printf '%s\n' 'Run Space-Clean without sudo; it requests administrator access when needed.' >&2
     exit 1
 fi
 
@@ -910,7 +910,7 @@ perform_installers() {
             if [[ -n "$INSTALLER_SCAN_FAILURE_PATH" ]]; then
                 printf ' (%s)' "$(installer_display_text "$INSTALLER_SCAN_FAILURE_PATH")" >&2
             fi
-            printf '\nCheck that the scan locations are readable and responsive, then retry mo installer.\n' >&2
+            printf '\nCheck that the scan locations are readable and responsive, then retry sc installer.\n' >&2
             return "$collect_status"
         fi
         echo -e "${GREEN}${ICON_SUCCESS}${NC} No installer files to clean"
@@ -930,7 +930,7 @@ perform_installers() {
         done
         printf '\n'
         if [[ "${MOLE_DRY_RUN:-0}" != "1" ]]; then
-            printf 'Run mo installer in a terminal to choose files.\n'
+            printf 'Run sc installer in a terminal to choose files.\n'
         fi
         return 2
     fi
@@ -1073,7 +1073,7 @@ main() {
             if [[ $total_delete_failed -gt 0 ]]; then
                 show_summary
                 if mole_rc_timeout "$exit_code"; then
-                    echo -e "${YELLOW}${ICON_WARNING}${NC} A file check timed out, so later selections were left in place. Retry mo installer."
+                    echo -e "${YELLOW}${ICON_WARNING}${NC} A file check timed out, so later selections were left in place. Retry sc installer."
                 fi
             fi
             return "$exit_code"

@@ -141,7 +141,7 @@ stat() {
         /usr/bin/stat "$@"
     fi
 }
-# Mole calls BSD stat through STAT_BSD; point it at the fixture stub.
+# Space-Clean calls BSD stat through STAT_BSD; point it at the fixture stub.
 STAT_BSD=stat
 case "$SCAN_CASE" in
     mounted) survivor="$snapshots/Survivor.app" ;;
@@ -241,7 +241,7 @@ stat() {
         /usr/bin/stat "$@"
     fi
 }
-# Mole calls BSD stat through STAT_BSD; point it at the fixture stub.
+# Space-Clean calls BSD stat through STAT_BSD; point it at the fixture stub.
 STAT_BSD=stat
 
 export MO_DEBUG=1
@@ -734,9 +734,9 @@ EOF
 
 # Homebrew zap stanzas name folders in the user's own folders: Audacity's
 # rmdirs ~/Documents/Audacity4 and every Ableton Live cask trashes ~/Music/Ableton
-# (136 casks in the 2026-11 catalog, none under Downloads yet). Mole never reads
+# (136 casks in the 2026-11 catalog, none under Downloads yet). Space-Clean never reads
 # zap stanzas and always runs `brew uninstall --cask` without --zap, so neither
-# Mole's list nor Homebrew may reach those folders, even with every data row
+# Space-Clean's list nor Homebrew may reach those folders, even with every data row
 # selected and folders named after the app sitting in all six user roots.
 @test "batch uninstall of a cask whose zap names user folders never lists or removes them" {
     local fixture_home
@@ -1023,7 +1023,7 @@ EOF
     }
     [[ "$(grep -c "^DELETE:$fixture_home/Applications/RootOwned.app:false$" "$trace" 2> /dev/null || true)" -eq 1 ]] || return 1
     [[ "$output" != *"UNEXPECTED_SUDO"* ]] || return 1
-    [[ "$output" != *"cannot be removed safely by Mole"* ]]
+    [[ "$output" != *"cannot be removed safely by Space-Clean"* ]]
 }
 
 @test "batch uninstall continues when best-effort teardown steps time out" {
@@ -1133,18 +1133,18 @@ set -uo pipefail
 source "$PROJECT_ROOT/lib/core/common.sh"
 source "$PROJECT_ROOT/lib/uninstall/batch.sh"
 root="$HOME/vols-1735"
-rm -rf "$root"; mkdir -p "$root/Readable/Good.app" "$root/Backups of mole-test"
-chmod 000 "$root/Backups of mole-test"
+rm -rf "$root"; mkdir -p "$root/Readable/Good.app" "$root/Backups of spaceclean-test"
+chmod 000 "$root/Backups of spaceclean-test"
 out="$HOME/scan-1735.out"
 _MOLE_UNINSTALL_SCAN_UNREADABLE=""
 rc=0
 _uninstall_materialize_complete_find0 "$out" "$((SECONDS + 30))" "$root" -mindepth 1 -maxdepth 2 -iname '*.app' || rc=$?
-chmod 755 "$root/Backups of mole-test"
+chmod 755 "$root/Backups of spaceclean-test"
 echo "RC=$rc"
 echo "UNREADABLE=${_MOLE_UNINSTALL_SCAN_UNREADABLE}"
 tr '\0' '\n' < "$out"
 # A fully readable tree leaves it empty.
-rm -rf "$root/Backups of mole-test"
+rm -rf "$root/Backups of spaceclean-test"
 _MOLE_UNINSTALL_SCAN_UNREADABLE=""
 rc=0
 _uninstall_materialize_complete_find0 "$out" "$((SECONDS + 30))" "$root" -mindepth 1 -maxdepth 2 -iname '*.app' || rc=$?
@@ -1152,7 +1152,7 @@ echo "CLEAN_RC=$rc CLEAN_UNREADABLE=[${_MOLE_UNINSTALL_SCAN_UNREADABLE}]"
 EOF
 	[ "$status" -eq 0 ] || { echo "$output"; return 1; }
 	[[ "$output" == *"RC=$MOLE_UNINSTALL_SCAN_PARTIAL"* || "$output" == *"RC=3"* ]] || { echo "$output"; return 1; }
-	[[ "$output" == *"UNREADABLE=$HOME/vols-1735/Backups of mole-test"* ]] || { echo "$output"; return 1; }
+	[[ "$output" == *"UNREADABLE=$HOME/vols-1735/Backups of spaceclean-test"* ]] || { echo "$output"; return 1; }
 	[[ "$output" == *"Good.app"* ]] || { echo "$output"; return 1; }
 	[[ "$output" == *"CLEAN_RC=0 CLEAN_UNREADABLE=[]"* ]] || { echo "$output"; return 1; }
 }
@@ -1164,7 +1164,7 @@ EOF
 	# would carry into the preview as part of the name.
 	cat > "$stub_bin/find" << 'STUB'
 #!/bin/bash
-printf "find: \xe2\x80\x98%s/Backups of mole-test\xe2\x80\x99: Permission denied\n" "$1" >&2
+printf "find: \xe2\x80\x98%s/Backups of spaceclean-test\xe2\x80\x99: Permission denied\n" "$1" >&2
 exit 1
 STUB
 	chmod +x "$stub_bin/find"
@@ -1173,18 +1173,18 @@ set -uo pipefail
 source "$PROJECT_ROOT/lib/core/common.sh"
 source "$PROJECT_ROOT/lib/uninstall/batch.sh"
 root="$HOME/vols-gnu-1735"
-rm -rf "$root"; mkdir -p "$root/Readable/Good.app" "$root/Backups of mole-test"
-chmod 000 "$root/Backups of mole-test"
+rm -rf "$root"; mkdir -p "$root/Readable/Good.app" "$root/Backups of spaceclean-test"
+chmod 000 "$root/Backups of spaceclean-test"
 _MOLE_UNINSTALL_SCAN_UNREADABLE=""
 rc=0
 _uninstall_materialize_complete_find0 "$HOME/scan-gnu-1735.out" "$((SECONDS + 30))" "$root" -mindepth 1 -maxdepth 2 -iname '*.app' || rc=$?
-chmod 755 "$root/Backups of mole-test"
+chmod 755 "$root/Backups of spaceclean-test"
 echo "UNREADABLE=[${_MOLE_UNINSTALL_SCAN_UNREADABLE}]"
 tr '\0' '\n' < "$HOME/scan-gnu-1735.out"
 EOF
 	rm -rf "$stub_bin"
 	[ "$status" -eq 0 ] || { echo "$output"; return 1; }
-	[[ "$output" == *"UNREADABLE=[$HOME/vols-gnu-1735/Backups of mole-test]"* ]] || { echo "$output"; return 1; }
+	[[ "$output" == *"UNREADABLE=[$HOME/vols-gnu-1735/Backups of spaceclean-test]"* ]] || { echo "$output"; return 1; }
 	[[ "$output" == *"Good.app"* ]] || { echo "$output"; return 1; }
 }
 
@@ -1268,7 +1268,7 @@ ensure_sudo_session() { return 1; }
 uninstall_live_bundle_has_other_install() {
 	_MOLE_UNINSTALL_LIVE_SIBLING_FINGERPRINT=""
 	_MOLE_UNINSTALL_LIVE_SIBLING_PATHS=()
-	_MOLE_UNINSTALL_SCAN_UNREADABLE='/Volumes/Backups of mole-test\new'
+	_MOLE_UNINSTALL_SCAN_UNREADABLE='/Volumes/Backups of spaceclean-test\new'
 	return "$MOLE_UNINSTALL_SCAN_PARTIAL"
 }
 stop_launch_services() { :; }
@@ -1297,7 +1297,7 @@ EOF
     local header_line app_line note_line
     header_line=$(printf '%s\n' "$output" | grep -n 'Files to be removed' | head -1 | cut -d: -f1)
     app_line=$(printf '%s\n' "$output" | grep -n ' Managed .*0B' | head -1 | cut -d: -f1)
-    note_line=$(printf '%s\n' "$output" | grep -nF 'Shared leftovers kept (cannot read /Volumes/Backups of mole-test\new)' | head -1 | cut -d: -f1)
+    note_line=$(printf '%s\n' "$output" | grep -nF 'Shared leftovers kept (cannot read /Volumes/Backups of spaceclean-test\new)' | head -1 | cut -d: -f1)
     [[ -n "$header_line" && -n "$app_line" && -n "$note_line" ]] || { echo "$output"; return 1; }
     [[ $app_line -gt $header_line && $note_line -eq $((app_line + 1)) ]] || { echo "$output"; return 1; }
     [[ "$output" != *"UNEXPECTED_"* ]] || return 1
@@ -1477,7 +1477,7 @@ EOF
     [[ -s "$fixture_home/inventory.trace" ]] || { echo "$output"; return 1; }
 
     [ "$status" -eq 0 ] || return 1
-    [[ "$output" == *"cannot be removed safely by Mole from this location"* ]] || return 1
+    [[ "$output" == *"cannot be removed safely by Space-Clean from this location"* ]] || return 1
     [[ "$output" == *"Move it to Trash in Finder"* ]] || return 1
     [[ "$output" == *"protected containers and app data untouched"* ]] || return 1
     [[ "$output" != *"UNEXPECTED_"* ]]
@@ -1525,7 +1525,7 @@ EOF
         echo "$output"
         return 1
     }
-    [[ "$output" == *"cannot be removed safely by Mole from this location"* ]] || return 1
+    [[ "$output" == *"cannot be removed safely by Space-Clean from this location"* ]] || return 1
     [[ "$output" != *"UNEXPECTED_"* ]]
 }
 
@@ -2804,7 +2804,7 @@ grep -q "Review only: ~/system/com.example.review.helper" "$HOME/output.log"
 # The summary states the count, not the paths: they were already listed above
 # the confirmation prompt, so the path must appear exactly once in the run.
 [[ "$(grep -cF "~/system/com.example.review.helper" "$HOME/output.log")" -eq 1 ]] || exit 1
-grep -q "Kept 1 system-level path, which Mole never removes" "$HOME/output.log"
+grep -q "Kept 1 system-level path, which Space-Clean never removes" "$HOME/output.log"
 # Keeping system paths is the designed outcome, so the run is not "incomplete".
 ! grep -q "Uninstall incomplete" "$HOME/output.log" || exit 1
 grep -q "Uninstall complete" "$HOME/output.log"
@@ -3166,7 +3166,7 @@ cat > "$app_path/Contents/Info.plist" << 'PLIST'
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
   <key>CFBundleExecutable</key><string>TestApp</string>
-  <key>CFBundleIdentifier</key><string>com.example.TestApp&quot; to display dialog &quot;mole</string>
+  <key>CFBundleIdentifier</key><string>com.example.TestApp&quot; to display dialog &quot;spaceclean</string>
 </dict></plist>
 PLIST
 
@@ -3360,7 +3360,7 @@ EOF
 @test "batch_uninstall_applications proceeds with deletion when force_kill_app fails" {
     local fixture_home
     fixture_home=$(mktemp -d "$HOME/inventory-fixture.XXXXXX")
-    # Reproduces the issue where uninstalling a still-running app (e.g. Mole.app
+    # Reproduces the issue where uninstalling a still-running app (e.g. Space-Clean.app
     # with a watchdog or XPC helper that ignores SIGKILL) used to abort with
     # "still running" and leave the bundle on disk. macOS allows deleting a
     # running app's bundle; we should warn the user but proceed.
@@ -3928,7 +3928,7 @@ EOF
 }
 
 # A bundle whose folder name is not its product name reaches the user as an
-# unrecognizable string: #1520 reported almost uninstalling CapCut because Mole
+# unrecognizable string: #1520 reported almost uninstalling CapCut because Space-Clean
 # listed it as "VideoFusion-macOS" while Finder showed the Chinese name. The
 # name Finder shows comes from Contents/Resources/<lang>.lproj/InfoPlist.strings.
 _write_display_name_fixture() {
@@ -4159,7 +4159,7 @@ sys.exit(proc.wait())
 ' /bin/bash --noprofile --norc "$HOME/list-case.sh"
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
     # NAME starts the row clean; UNINSTALL NAME keeps the bytes so a copied
-    # value still matches exactly in `mo uninstall <name>`.
+    # value still matches exactly in `sc uninstall <name>`.
     local row
     row=$(printf '%s\n' "$output" | grep 'net.whatsapp.WhatsApp') || { echo "$output"; return 1; }
     [[ "$row" == "WhatsApp "*" net.whatsapp.WhatsApp "*$'\xe2\x80\x8e'"WhatsApp "* ]] || { printf '%s' "$row" | xxd; return 1; }
@@ -4335,10 +4335,10 @@ EOF
     [ "$(printf '%s\n' "$output" | grep -c '^CALL:')" -eq 1 ]
 }
 
-@test "remove_mole preserves unrelated commands named mo and mole without executing them" {
+@test "remove_mole preserves unrelated commands named sc and spaceclean without executing them" {
     local iso="$BATS_TEST_TMPDIR/foreign-remove"
     mkdir -p "$iso/.local/bin"
-    for name in mo mole; do
+    for name in sc spaceclean; do
         # shellcheck disable=SC2016 # The fixture script expands its own HOME.
         printf '%s\n' '#!/bin/bash' 'touch "$HOME/EXECUTED"' > "$iso/.local/bin/$name"
         chmod +x "$iso/.local/bin/$name"
@@ -4353,18 +4353,18 @@ EOF
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
     [[ "$output" != *"Would remove: $iso/.local/bin/"* ]] || return 1
     [ ! -e "$iso/EXECUTED" ] || return 1
-    [ -f "$iso/.local/bin/mo" ] || return 1
-    [ -f "$iso/.local/bin/mole" ]
+    [ -f "$iso/.local/bin/sc" ] || return 1
+    [ -f "$iso/.local/bin/spaceclean" ]
 }
 
 @test "remove_mole deletes manual binaries and caches but keeps the operation logs" {
     mkdir -p "$HOME/.local/bin"
-    cp "$PROJECT_ROOT/mole" "$HOME/.local/bin/mole"
-    cp "$PROJECT_ROOT/mo" "$HOME/.local/bin/mo"
-    mkdir -p "$HOME/.config/mole" "$HOME/.cache/mole" "$HOME/Library/Logs/mole"
-    echo "protected-entry" > "$HOME/.config/mole/whitelist"
-    echo "[2026-10-16 09:00:00] [clean] REMOVED /tmp/x (1KB)" > "$HOME/Library/Logs/mole/operations.log"
-    printf '2026-10-16T09:00:00+0800\ttrash\t1\tok\t/tmp/x\n' > "$HOME/Library/Logs/mole/deletions.log"
+    cp "$PROJECT_ROOT/spaceclean" "$HOME/.local/bin/spaceclean"
+    cp "$PROJECT_ROOT/sc" "$HOME/.local/bin/sc"
+    mkdir -p "$HOME/.config/spaceclean" "$HOME/.cache/spaceclean" "$HOME/Library/Logs/spaceclean"
+    echo "protected-entry" > "$HOME/.config/spaceclean/whitelist"
+    echo "[2026-10-16 09:00:00] [clean] REMOVED /tmp/x (1KB)" > "$HOME/Library/Logs/spaceclean/operations.log"
+    printf '2026-10-16T09:00:00+0800\ttrash\t1\tok\t/tmp/x\n' > "$HOME/Library/Logs/spaceclean/deletions.log"
 
     run env HOME="$HOME" PROJECT_ROOT="$PROJECT_ROOT" PATH="/usr/bin:/bin" MOLE_TEST_MODE=1 /bin/bash --noprofile --norc << 'EOF'
 set -euo pipefail
@@ -4398,34 +4398,34 @@ sudo() {
     return 0
 }
 export -f start_inline_spinner stop_inline_spinner rm sudo
-printf '\n' | "$PROJECT_ROOT/mole" remove
+printf '\n' | "$PROJECT_ROOT/spaceclean" remove
 EOF
 
     [ "$status" -eq 0 ]
-    [ ! -f "$HOME/.local/bin/mole" ] || return 1
-    [ ! -f "$HOME/.local/bin/mo" ] || return 1
-    [ ! -d "$HOME/.config/mole" ] || return 1
-    [ ! -d "$HOME/.cache/mole" ] || return 1
-    # The audit logs are the only record of what Mole removed, and Mole Mac
+    [ ! -f "$HOME/.local/bin/spaceclean" ] || return 1
+    [ ! -f "$HOME/.local/bin/sc" ] || return 1
+    [ ! -d "$HOME/.config/spaceclean" ] || return 1
+    [ ! -d "$HOME/.cache/spaceclean" ] || return 1
+    # The audit logs are the only record of what Space-Clean removed, and Mole Mac
     # reads the same folder; removing the CLI must not erase them.
-    grep -Fq "REMOVED /tmp/x" "$HOME/Library/Logs/mole/operations.log" || return 1
-    grep -Fq "/tmp/x" "$HOME/Library/Logs/mole/deletions.log" || return 1
-    [[ "$output" == *"Library/Logs/mole (kept, operation history)"* ]] || return 1
+    grep -Fq "REMOVED /tmp/x" "$HOME/Library/Logs/spaceclean/operations.log" || return 1
+    grep -Fq "/tmp/x" "$HOME/Library/Logs/spaceclean/deletions.log" || return 1
+    [[ "$output" == *"Library/Logs/spaceclean (kept, operation history)"* ]] || return 1
     # Config is user-authored state and must survive in the Trash (#1346).
-    [ -f "$HOME/.Trash/mole-config/whitelist" ] || return 1
+    [ -f "$HOME/.Trash/spaceclean-config/whitelist" ] || return 1
 }
 
 @test "remove_mole removes a legacy launcher and its symlink alias" {
     local iso="$BATS_TEST_TMPDIR/legacy-remove"
     mkdir -p "$iso/.local/bin"
     # Released V1.10.0 used this header and the pre-core common.sh location.
-    cat > "$iso/.local/bin/mole" <<'EOF'
+    cat > "$iso/.local/bin/spaceclean" <<'EOF'
 #!/bin/bash
-# Mole - Main Entry Point
+# Space-Clean - Main Entry Point
 source "$SCRIPT_DIR/lib/common.sh"
 VERSION="1.10.0"
 EOF
-    ln -s mole "$iso/.local/bin/mo"
+    ln -s spaceclean "$iso/.local/bin/sc"
     run env HOME="$iso" PROJECT_ROOT="$PROJECT_ROOT" MOLE_TEST_MODE=1 MOLE_TEST_NO_AUTH=1 \
         /bin/bash --noprofile --norc <<'EOF'
 set -euo pipefail
@@ -4435,26 +4435,26 @@ drain_pending_input() { :; }
 remove_mole false < <(printf '\n')
 EOF
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [ ! -e "$iso/.local/bin/mole" ] || return 1
-    [ ! -L "$iso/.local/bin/mo" ]
+    [ ! -e "$iso/.local/bin/spaceclean" ] || return 1
+    [ ! -L "$iso/.local/bin/sc" ]
 }
 
 @test "remove_mole rechecks launcher ownership after confirmation" {
     local iso="$BATS_TEST_TMPDIR/changed-remove"
     mkdir -p "$iso/.local/bin"
-    cp "$PROJECT_ROOT/mole" "$iso/.local/bin/mole"
-    cp "$PROJECT_ROOT/mo" "$iso/.local/bin/mo"
+    cp "$PROJECT_ROOT/spaceclean" "$iso/.local/bin/spaceclean"
+    cp "$PROJECT_ROOT/sc" "$iso/.local/bin/sc"
     run env HOME="$iso" PROJECT_ROOT="$PROJECT_ROOT" MOLE_TEST_MODE=1 MOLE_TEST_NO_AUTH=1 \
         /bin/bash --noprofile --norc <<'EOF'
 set -euo pipefail
 source "$PROJECT_ROOT/lib/core/common.sh"
 source "$PROJECT_ROOT/lib/manage/remove.sh"
-drain_pending_input() { printf '%s\n' '#!/bin/bash' '# unrelated replacement' > "$HOME/.local/bin/mo"; }
+drain_pending_input() { printf '%s\n' '#!/bin/bash' '# unrelated replacement' > "$HOME/.local/bin/sc"; }
 remove_mole false < <(printf '\n')
 EOF
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [ ! -e "$iso/.local/bin/mole" ] || return 1
-    grep -q 'unrelated replacement' "$iso/.local/bin/mo"
+    [ ! -e "$iso/.local/bin/spaceclean" ] || return 1
+    grep -q 'unrelated replacement' "$iso/.local/bin/sc"
 }
 
 # Dry-run remove_mole against a fixture HOME in the UTF-8 locale a macOS
@@ -4473,13 +4473,13 @@ EOF
     # U+4E09 and U+00C9 carry UTF-8 continuation bytes in 0x80-0x9F, which bash
     # 3.2 printf %q writes in a UTF-8 locale as a raw lead byte plus a \NNN
     # escape. The pinned line was then invalid UTF-8 and awk refused the whole
-    # launcher, so remove kept mole and still reported success. The ASCII case
+    # launcher, so remove kept spaceclean and still reported success. The ASCII case
     # is the control.
     local name iso config_dir launcher pinned loc
     for name in ascii utf8; do
         iso="$BATS_TEST_TMPDIR/pin-$name"
         mkdir -p "$iso/source" "$iso/.local/bin"
-        cp "$PROJECT_ROOT/mole" "$PROJECT_ROOT/mo" "$iso/source/"
+        cp "$PROJECT_ROOT/spaceclean" "$PROJECT_ROOT/sc" "$iso/source/"
         if [[ "$name" == utf8 ]]; then
             config_dir="$iso/三/É"
         else
@@ -4503,7 +4503,7 @@ install_files
 EOF
         [ "$status" -eq 0 ] || { echo "install failed ($name): $output"; return 1; }
 
-        launcher="$iso/.local/bin/mole"
+        launcher="$iso/.local/bin/spaceclean"
         [ "$(LC_ALL=C grep -c '^SCRIPT_DIR=' "$launcher")" -eq 1 ] || return 1
         # The pinned line stays pure ASCII, so no locale can misread it.
         LC_ALL=C /usr/bin/awk '/^SCRIPT_DIR=/ { if ($0 ~ /[^ -~]/) bad = 1 } END { exit bad }' "$launcher" ||
@@ -4519,8 +4519,8 @@ EOF
 
         remove_dry_run_utf8 "$iso"
         [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-        [[ "$output" == *"Would remove: $iso/.local/bin/mole"* ]] || { echo "mole not listed ($name): $output"; return 1; }
-        [[ "$output" == *"Would remove: $iso/.local/bin/mo"* ]] || return 1
+        [[ "$output" == *"Would remove: $iso/.local/bin/spaceclean"* ]] || { echo "spaceclean not listed ($name): $output"; return 1; }
+        [[ "$output" == *"Would remove: $iso/.local/bin/sc"* ]] || return 1
     done
 }
 
@@ -4533,7 +4533,7 @@ EOF
         iso="$BATS_TEST_TMPDIR/hybrid-$name"
         mkdir -p "$iso/.local/bin"
         {
-            printf '%s\n' '#!/bin/bash' '# Mole - Main CLI entrypoint.'
+            printf '%s\n' '#!/bin/bash' '# Space-Clean - Main CLI entrypoint.'
             if [[ "$name" == hybrid ]]; then
                 # shellcheck disable=SC2016 # The pinned line is data, not an expansion.
                 printf 'SCRIPT_DIR=$'\''%s/\344\270\\211'\''\n' "$iso"
@@ -4542,59 +4542,59 @@ EOF
             fi
             # shellcheck disable=SC2016  # The launcher expands $SCRIPT_DIR when it runs.
             printf '%s\n' 'source "$SCRIPT_DIR/lib/core/common.sh"' 'VERSION="1.59.0"'
-        } > "$iso/.local/bin/mole"
+        } > "$iso/.local/bin/spaceclean"
 
         remove_dry_run_utf8 "$iso"
         [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-        [[ "$output" == *"Would remove: $iso/.local/bin/mole"* ]] || { echo "mole not listed ($name): $output"; return 1; }
+        [[ "$output" == *"Would remove: $iso/.local/bin/spaceclean"* ]] || { echo "spaceclean not listed ($name): $output"; return 1; }
     done
 }
 
 @test "remove_mole preserves custom config and unrelated default settings (#1589)" {
     local iso="$HOME/custom-remove"
     mkdir -p "$iso/.local/bin" "$iso/.local/lib/core" "$iso/.local/lib/python3"
-    mkdir -p "$iso/.config/mole"
-    cp "$PROJECT_ROOT/mole" "$iso/.local/bin/mole"
-    cp "$PROJECT_ROOT/mo" "$iso/.local/bin/mo"
+    mkdir -p "$iso/.config/spaceclean"
+    cp "$PROJECT_ROOT/spaceclean" "$iso/.local/bin/spaceclean"
+    cp "$PROJECT_ROOT/sc" "$iso/.local/bin/sc"
     touch "$iso/.local/lib/core/common.sh" "$iso/.local/install_channel"
     echo foreign > "$iso/.local/bin/other-tool"
     echo foreign > "$iso/.local/lib/python3/user-data"
     echo custom > "$iso/.local/whitelist"
-    echo default > "$iso/.config/mole/whitelist"
+    echo default > "$iso/.config/spaceclean/whitelist"
 
     run env HOME="$iso" PROJECT_ROOT="$PROJECT_ROOT" PATH="/usr/bin:/bin" MOLE_TEST_MODE=1 \
         MOLE_CONFIG_DIR="$iso/.local" /bin/bash --noprofile --norc << 'EOF'
 set -euo pipefail
-printf '\n' | "$PROJECT_ROOT/mole" remove
+printf '\n' | "$PROJECT_ROOT/spaceclean" remove
 EOF
 
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
     [ -f "$iso/.local/bin/other-tool" ] || return 1
     [ -f "$iso/.local/lib/python3/user-data" ] || return 1
     [ -f "$iso/.local/whitelist" ] || return 1
-    [ -f "$iso/.config/mole/whitelist" ] || return 1
-    [ ! -e "$iso/.local/bin/mole" ] || return 1
+    [ -f "$iso/.config/spaceclean/whitelist" ] || return 1
+    [ ! -e "$iso/.local/bin/spaceclean" ] || return 1
     [[ "$output" == *"$iso/.local (kept for manual review)"* ]]
 }
 
 @test "remove_mole custom config preview never promises a whole-directory move (#1589)" {
     local iso="$HOME/custom-preview"
-    local custom="$iso/Library/Application Support/mole"
-    mkdir -p "$iso/.local/bin" "$custom/lib/core" "$iso/.config/mole"
-    cp "$PROJECT_ROOT/mole" "$iso/.local/bin/mole"
+    local custom="$iso/Library/Application Support/spaceclean"
+    mkdir -p "$iso/.local/bin" "$custom/lib/core" "$iso/.config/spaceclean"
+    cp "$PROJECT_ROOT/spaceclean" "$iso/.local/bin/spaceclean"
     touch "$custom/lib/core/common.sh"
     echo custom > "$custom/whitelist"
-    echo default > "$iso/.config/mole/whitelist"
+    echo default > "$iso/.config/spaceclean/whitelist"
 
     run env HOME="$iso" PROJECT_ROOT="$PROJECT_ROOT" PATH="/usr/bin:/bin" MOLE_TEST_MODE=1 \
-        MOLE_CONFIG_DIR="$custom" /bin/bash "$PROJECT_ROOT/mole" remove --dry-run
+        MOLE_CONFIG_DIR="$custom" /bin/bash "$PROJECT_ROOT/spaceclean" remove --dry-run
 
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
     [[ "$output" == *"$custom (kept for manual review)"* ]] || return 1
     [[ "$output" != *"Would move to Trash:"* ]] || return 1
-    [ -f "$iso/.local/bin/mole" ] || return 1
+    [ -f "$iso/.local/bin/spaceclean" ] || return 1
     [ -f "$custom/whitelist" ] || return 1
-    [ -f "$iso/.config/mole/whitelist" ]
+    [ -f "$iso/.config/spaceclean/whitelist" ]
 }
 
 @test "remove config resolution distinguishes pinned installs from source and Homebrew" {
@@ -4603,61 +4603,61 @@ set -euo pipefail
 source "$PROJECT_ROOT/lib/manage/remove.sh"
 is_homebrew_install() { return 1; }
 unset MOLE_CONFIG_DIR
-SCRIPT_PATH="$PROJECT_ROOT/mole"
+SCRIPT_PATH="$PROJECT_ROOT/spaceclean"
 SCRIPT_DIR="$PROJECT_ROOT"
 printf 'SOURCE=%s\n' "$(_remove_config_dir)"
-SCRIPT_PATH="$HOME/.local/bin/mole"
+SCRIPT_PATH="$HOME/.local/bin/spaceclean"
 SCRIPT_DIR="$HOME/custom-config"
 printf 'CUSTOM=%s\n' "$(_remove_config_dir)"
-SCRIPT_PATH="$HOME/custom-config/mole"
+SCRIPT_PATH="$HOME/custom-config/spaceclean"
 printf 'COLOCATED=%s\n' "$(_remove_config_dir)"
 is_homebrew_install() { return 0; }
 printf 'BREW=%s\n' "$(_remove_config_dir)"
 EOF
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [[ "$output" == *"SOURCE=$HOME/.config/mole"* ]] || return 1
+    [[ "$output" == *"SOURCE=$HOME/.config/spaceclean"* ]] || return 1
     [[ "$output" == *"CUSTOM=$HOME/custom-config"* ]] || return 1
     [[ "$output" == *"COLOCATED=$HOME/custom-config"* ]] || return 1
-    [[ "$output" == *"BREW=$HOME/.config/mole"* ]]
+    [[ "$output" == *"BREW=$HOME/.config/spaceclean"* ]]
 }
 
 @test "remove_mole dry-run keeps manual binaries and caches" {
     mkdir -p "$HOME/.local/bin"
-    cp "$PROJECT_ROOT/mole" "$HOME/.local/bin/mole"
-    cp "$PROJECT_ROOT/mo" "$HOME/.local/bin/mo"
-    mkdir -p "$HOME/.config/mole" "$HOME/.cache/mole" "$HOME/Library/Logs/mole"
+    cp "$PROJECT_ROOT/spaceclean" "$HOME/.local/bin/spaceclean"
+    cp "$PROJECT_ROOT/sc" "$HOME/.local/bin/sc"
+    mkdir -p "$HOME/.config/spaceclean" "$HOME/.cache/spaceclean" "$HOME/Library/Logs/spaceclean"
 
     run env HOME="$HOME" PROJECT_ROOT="$PROJECT_ROOT" PATH="/usr/bin:/bin" MOLE_TEST_MODE=1 /bin/bash --noprofile --norc << 'EOF'
 set -euo pipefail
 start_inline_spinner() { :; }
 stop_inline_spinner() { :; }
 export -f start_inline_spinner stop_inline_spinner
-printf '\n' | "$PROJECT_ROOT/mole" remove --dry-run
+printf '\n' | "$PROJECT_ROOT/spaceclean" remove --dry-run
 EOF
 
     [ "$status" -eq 0 ]
     [[ "$output" == *"DRY RUN MODE"* ]] || return 1
-    [ -f "$HOME/.local/bin/mole" ]
-    [ -f "$HOME/.local/bin/mo" ]
-    [ -d "$HOME/.config/mole" ]
-    [ -d "$HOME/.cache/mole" ]
-    [ -d "$HOME/Library/Logs/mole" ]
-    [[ "$output" == *"Library/Logs/mole (kept, operation history)"* ]] || return 1
-    [[ "$output" != *"Would remove: $HOME/Library/Logs/mole"* ]] || return 1
+    [ -f "$HOME/.local/bin/spaceclean" ]
+    [ -f "$HOME/.local/bin/sc" ]
+    [ -d "$HOME/.config/spaceclean" ]
+    [ -d "$HOME/.cache/spaceclean" ]
+    [ -d "$HOME/Library/Logs/spaceclean" ]
+    [[ "$output" == *"Library/Logs/spaceclean (kept, operation history)"* ]] || return 1
+    [[ "$output" != *"Would remove: $HOME/Library/Logs/spaceclean"* ]] || return 1
 }
 
 @test "remove_mole test mode ignores PATH installs outside test HOME" {
-    mkdir -p "$HOME/.local/bin" "$HOME/.config/mole" "$HOME/.cache/mole" "$HOME/Library/Logs/mole"
-    cp "$PROJECT_ROOT/mole" "$HOME/.local/bin/mole"
-    cp "$PROJECT_ROOT/mo" "$HOME/.local/bin/mo"
+    mkdir -p "$HOME/.local/bin" "$HOME/.config/spaceclean" "$HOME/.cache/spaceclean" "$HOME/Library/Logs/spaceclean"
+    cp "$PROJECT_ROOT/spaceclean" "$HOME/.local/bin/spaceclean"
+    cp "$PROJECT_ROOT/sc" "$HOME/.local/bin/sc"
 
     # Executable genuine launchers first on PATH: empty or non-executable files
     # are invisible to command -v, so they could not tell a skipped lookup from
     # a lookup whose result was ignored.
     fake_global_bin="$(mktemp -d "${BATS_TEST_DIRNAME}/tmp-remove-path.XXXXXX")"
-    cp "$PROJECT_ROOT/mole" "$fake_global_bin/mole"
-    cp "$PROJECT_ROOT/mo" "$fake_global_bin/mo"
-    chmod +x "$fake_global_bin/mole" "$fake_global_bin/mo"
+    cp "$PROJECT_ROOT/spaceclean" "$fake_global_bin/spaceclean"
+    cp "$PROJECT_ROOT/sc" "$fake_global_bin/sc"
+    chmod +x "$fake_global_bin/spaceclean" "$fake_global_bin/sc"
     cat > "$fake_global_bin/brew" << 'EOF'
 #!/bin/bash
 exit 0
@@ -4669,28 +4669,28 @@ set -euo pipefail
 start_inline_spinner() { :; }
 stop_inline_spinner() { :; }
 export -f start_inline_spinner stop_inline_spinner
-printf '\n' | "$PROJECT_ROOT/mole" remove --dry-run
+printf '\n' | "$PROJECT_ROOT/spaceclean" remove --dry-run
 EOF
 
     rm -rf "$fake_global_bin"
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"$HOME/.local/bin/mole"* ]] || return 1
-    [[ "$output" == *"$HOME/.local/bin/mo"* ]] || return 1
-    [[ "$output" != *"$fake_global_bin/mole"* ]] || return 1
-    [[ "$output" != *"$fake_global_bin/mo"* ]] || return 1
-    [[ "$output" != *"brew uninstall --force mole"* ]]
+    [[ "$output" == *"$HOME/.local/bin/spaceclean"* ]] || return 1
+    [[ "$output" == *"$HOME/.local/bin/sc"* ]] || return 1
+    [[ "$output" != *"$fake_global_bin/spaceclean"* ]] || return 1
+    [[ "$output" != *"$fake_global_bin/sc"* ]] || return 1
+    [[ "$output" != *"brew uninstall --force spaceclean"* ]]
 }
 
 @test "remove_mole PATH discovery lists genuine launchers and never foreign commands" {
     # Outside test mode command -v feeds the preview. A foreign executable named
-    # mo or mole that wins the PATH lookup must be neither listed nor run, and a
+    # sc or spaceclean that wins the PATH lookup must be neither listed nor run, and a
     # genuine launcher in a directory no fallback path covers is the control.
     local iso="$BATS_TEST_TMPDIR/path-discovery"
     local foreign="$iso/foreign-bin" genuine="$iso/genuine-bin"
     local name first_on_path lookup_path
     mkdir -p "$iso" "$foreign" "$genuine"
-    for name in mo mole; do
+    for name in sc spaceclean; do
         # shellcheck disable=SC2016 # The fixture script expands its own HOME.
         printf '%s\n' '#!/bin/bash' 'touch "$HOME/EXECUTED"' > "$foreign/$name"
         chmod +x "$foreign/$name"
@@ -4717,8 +4717,8 @@ EOF
         [ ! -e "$iso/EXECUTED" ] || { echo "foreign command ran ($first_on_path first)"; return 1; }
         [[ "$output" != *"Would remove: $foreign/"* ]] || { echo "foreign listed ($first_on_path first): $output"; return 1; }
         if [[ "$first_on_path" == genuine ]]; then
-            [[ "$output" == *"Would remove: $genuine/mole"* ]] || { echo "genuine mole not listed: $output"; return 1; }
-            printf '%s\n' "$output" | grep -Eq "Would remove: $genuine/mo([^l]|\$)" || { echo "genuine mo not listed: $output"; return 1; }
+            [[ "$output" == *"Would remove: $genuine/spaceclean"* ]] || { echo "genuine spaceclean not listed: $output"; return 1; }
+            printf '%s\n' "$output" | grep -Eq "Would remove: $genuine/sc([^l]|\$)" || { echo "genuine sc not listed: $output"; return 1; }
         fi
     done
 }
@@ -6440,7 +6440,7 @@ EOF
 }
 
 @test "match_apps_by_name joins multi-word args into one exact app name (#1365)" {
-    # `mo uninstall Tor Browser` arrives as two words; "Tor" alone
+    # `sc uninstall Tor Browser` arrives as two words; "Tor" alone
     # substring-matched WebSTORm. The joined words exactly name an
     # installed app, so that must be the single match.
     run env HOME="$HOME" PROJECT_ROOT="$PROJECT_ROOT" /bin/bash --noprofile --norc << 'EOF'
@@ -6515,7 +6515,7 @@ EOF
 }
 
 @test "match_apps_by_name takes the app whose name holds the joined words before matching each word" {
-    # zsh cannot pass "T3 Code (Beta)" unquoted, so `mo uninstall T3 Code`
+    # zsh cannot pass "T3 Code (Beta)" unquoted, so `sc uninstall T3 Code`
     # arrives as two words; "Code" alone also matched Xcode and CrommaCode.
     run env HOME="$HOME" PROJECT_ROOT="$PROJECT_ROOT" /bin/bash --noprofile --norc << 'EOF'
 set -euo pipefail
@@ -6542,7 +6542,7 @@ EOF
 }
 
 @test "match_apps_by_name selects nothing for blank words" {
-    # A blank word is a substring of every name: `mo uninstall ""` put every
+    # A blank word is a substring of every name: `sc uninstall ""` put every
     # installed app into one confirmation, and " " every name with a space.
     run env HOME="$HOME" PROJECT_ROOT="$PROJECT_ROOT" /bin/bash --noprofile --norc << 'EOF'
 set -euo pipefail
@@ -7489,13 +7489,13 @@ set -euo pipefail
 source "$PROJECT_ROOT/lib/core/common.sh"
 source "$PROJECT_ROOT/lib/manage/update.sh"
 source "$PROJECT_ROOT/lib/manage/remove.sh"
-SCRIPT_DIR=/nix/store/0123456789-mole/share/mole
+SCRIPT_DIR=/nix/store/0123456789-spaceclean/share/spaceclean
 _remove_config_dir() { touch "$HOME/discovery-called"; }
 ensure_sudo_session() { touch "$HOME/auth-called"; return 97; }
 remove_mole "$DRY_RUN"
 SCRIPT
         [ "$status" -eq 1 ] || { echo "$output"; return 1; }
-        [[ "$output" == *'nix profile remove mole'* ]] || return 1
+        [[ "$output" == *'nix profile remove spaceclean'* ]] || return 1
         [ ! -e "$HOME/discovery-called" ] || return 1
         [ ! -e "$HOME/auth-called" ] || return 1
     done
@@ -7663,27 +7663,27 @@ INNER
 
 @test "remove_mole clears shell completion integration and follows rc symlinks" {
     mkdir -p "$HOME/.local/bin" "$HOME/dotfiles" "$HOME/.config/fish/completions"
-    cp "$PROJECT_ROOT/mole" "$HOME/.local/bin/mole"
-    cp "$PROJECT_ROOT/mo" "$HOME/.local/bin/mo"
+    cp "$PROJECT_ROOT/spaceclean" "$HOME/.local/bin/spaceclean"
+    cp "$PROJECT_ROOT/sc" "$HOME/.local/bin/sc"
     cat > "$HOME/.zshrc" << 'RC'
 # user zsh setting
-# Mole shell completion
-if output="$(mole completion zsh 2>/dev/null)"; then eval "$output"; fi
+# Space-Clean shell completion
+if output="$(spaceclean completion zsh 2>/dev/null)"; then eval "$output"; fi
 export PATH="$HOME/.local/bin:$PATH"
 RC
     cat > "$HOME/dotfiles/bashrc" << 'RC'
 # user bash setting
-# Mole shell completion
-if output="$(mole completion bash 2>/dev/null)"; then eval "$output"; fi
+# Space-Clean shell completion
+if output="$(spaceclean completion bash 2>/dev/null)"; then eval "$output"; fi
 RC
     ln -s dotfiles/bashrc "$HOME/.bashrc"
     cat > "$HOME/.config/fish/config.fish" << 'RC'
 # user fish setting
-# Mole shell completion
-set -l output (mole completion fish 2>/dev/null); and echo "$output" | source
+# Space-Clean shell completion
+set -l output (spaceclean completion fish 2>/dev/null); and echo "$output" | source
 RC
-    printf '# generated\n# Mole completions for mole\n' > "$HOME/.config/fish/completions/mole.fish"
-    printf '# generated\nsource %s\n' "$HOME/.config/fish/completions/mole.fish" > "$HOME/.config/fish/completions/mo.fish"
+    printf '# generated\n# Space-Clean completions for spaceclean\n' > "$HOME/.config/fish/completions/spaceclean.fish"
+    printf '# generated\nsource %s\n' "$HOME/.config/fish/completions/spaceclean.fish" > "$HOME/.config/fish/completions/sc.fish"
 
     run env HOME="$HOME" PROJECT_ROOT="$PROJECT_ROOT" MOLE_TEST_MODE=1 MOLE_TEST_NO_AUTH=1 \
         /bin/bash --noprofile --norc << 'EOF'
@@ -7698,34 +7698,34 @@ EOF
         echo "$output"
         return 1
     }
-    ! grep -Fq 'Mole shell completion' "$HOME/.zshrc" || return 1
+    ! grep -Fq 'Space-Clean shell completion' "$HOME/.zshrc" || return 1
     grep -Fq '# user zsh setting' "$HOME/.zshrc" || return 1
     grep -Fq "export PATH=\"\$HOME/.local/bin:\$PATH\"" "$HOME/.zshrc" || return 1
     [ -L "$HOME/.bashrc" ] || return 1
-    ! grep -Fq 'Mole shell completion' "$HOME/dotfiles/bashrc" || return 1
+    ! grep -Fq 'Space-Clean shell completion' "$HOME/dotfiles/bashrc" || return 1
     grep -Fq '# user bash setting' "$HOME/dotfiles/bashrc" || return 1
-    ! grep -Fq 'Mole shell completion' "$HOME/.config/fish/config.fish" || return 1
+    ! grep -Fq 'Space-Clean shell completion' "$HOME/.config/fish/config.fish" || return 1
     ! grep -Fq 'completion fish' "$HOME/.config/fish/config.fish" || return 1
     grep -Fq '# user fish setting' "$HOME/.config/fish/config.fish" || return 1
-    [ ! -e "$HOME/.config/fish/completions/mole.fish" ] || return 1
-    [ ! -e "$HOME/.config/fish/completions/mo.fish" ] || return 1
+    [ ! -e "$HOME/.config/fish/completions/spaceclean.fish" ] || return 1
+    [ ! -e "$HOME/.config/fish/completions/sc.fish" ] || return 1
     [[ "$output" == *"Removed shell completion"* ]] || return 1
 }
 
 @test "remove_mole preserves multi-level rc links and unrelated completion tools" {
-    mkdir -p "$HOME/.local/bin" "$HOME/dotfiles" "$HOME/.config/fish/completions" "$HOME/.cache/mole" "$HOME/Library/Logs/mole"
+    mkdir -p "$HOME/.local/bin" "$HOME/dotfiles" "$HOME/.config/fish/completions" "$HOME/.cache/spaceclean" "$HOME/Library/Logs/spaceclean"
     rm -f "$HOME/.zshrc" "$HOME/.bashrc" "$HOME/.bash_profile"
-    cp "$PROJECT_ROOT/mole" "$HOME/.local/bin/mole"
-    cp "$PROJECT_ROOT/mo" "$HOME/.local/bin/mo"
+    cp "$PROJECT_ROOT/spaceclean" "$HOME/.local/bin/spaceclean"
+    cp "$PROJECT_ROOT/sc" "$HOME/.local/bin/sc"
     cat > "$HOME/dotfiles/real-zshrc" << 'RC'
 # user setting
-# Mole shell completion
-if output="$(mole completion zsh 2>/dev/null)"; then eval "$output"; fi
+# Space-Clean shell completion
+if output="$(spaceclean completion zsh 2>/dev/null)"; then eval "$output"; fi
 gizmo completion zsh
 RC
     ln -s "$HOME/dotfiles/real-zshrc" "$HOME/dotfiles/link-zshrc"
     ln -s dotfiles/link-zshrc "$HOME/.zshrc"
-    printf '# Mole shell completion\n' > "$HOME/.config/fish/completions/mole.fish"
+    printf '# Space-Clean shell completion\n' > "$HOME/.config/fish/completions/spaceclean.fish"
 
     run env HOME="$HOME" PROJECT_ROOT="$PROJECT_ROOT" MOLE_TEST_MODE=1 MOLE_TEST_NO_AUTH=1 \
         /bin/bash --noprofile --norc << 'EOF'
@@ -7742,26 +7742,26 @@ EOF
     }
     [ -L "$HOME/.zshrc" ] || return 1
     [ -L "$HOME/dotfiles/link-zshrc" ] || return 1
-    ! grep -Fq 'Mole shell completion' "$HOME/dotfiles/real-zshrc" || return 1
+    ! grep -Fq 'Space-Clean shell completion' "$HOME/dotfiles/real-zshrc" || return 1
     grep -Fq 'gizmo completion zsh' "$HOME/dotfiles/real-zshrc" || return 1
-    ! grep -Fq 'Mole shell completion' "$HOME/.config/fish/completions/mole.fish" 2> /dev/null || return 1
-    [ ! -e "$HOME/.config/fish/completions/mole.fish" ] || return 1
-    grep -Fq "REMOVED $HOME/.zshrc (shell completion)" "$HOME/Library/Logs/mole/operations.log" || return 1
-    grep -Fq "REMOVED $HOME/.config/fish/completions/mole.fish (fish completion)" "$HOME/Library/Logs/mole/operations.log" || return 1
-    grep -Fq "REMOVED $HOME/.cache/mole (cache)" "$HOME/Library/Logs/mole/operations.log" || return 1
-    grep -Fq "REMOVED $HOME/.local/bin/mole (launcher)" "$HOME/Library/Logs/mole/operations.log" || return 1
-    grep -Fq "REMOVED $HOME/.local/bin/mo (launcher)" "$HOME/Library/Logs/mole/operations.log" || return 1
+    ! grep -Fq 'Space-Clean shell completion' "$HOME/.config/fish/completions/spaceclean.fish" 2> /dev/null || return 1
+    [ ! -e "$HOME/.config/fish/completions/spaceclean.fish" ] || return 1
+    grep -Fq "REMOVED $HOME/.zshrc (shell completion)" "$HOME/Library/Logs/spaceclean/operations.log" || return 1
+    grep -Fq "REMOVED $HOME/.config/fish/completions/spaceclean.fish (fish completion)" "$HOME/Library/Logs/spaceclean/operations.log" || return 1
+    grep -Fq "REMOVED $HOME/.cache/spaceclean (cache)" "$HOME/Library/Logs/spaceclean/operations.log" || return 1
+    grep -Fq "REMOVED $HOME/.local/bin/spaceclean (launcher)" "$HOME/Library/Logs/spaceclean/operations.log" || return 1
+    grep -Fq "REMOVED $HOME/.local/bin/sc (launcher)" "$HOME/Library/Logs/spaceclean/operations.log" || return 1
 }
 
 @test "remove_mole dry run lists shell completion without deleting it" {
     mkdir -p "$HOME/.local/bin" "$HOME/.config/fish/completions"
     rm -f "$HOME/.zshrc" "$HOME/.bashrc" "$HOME/.bash_profile"
-    cp "$PROJECT_ROOT/mole" "$HOME/.local/bin/mole"
+    cp "$PROJECT_ROOT/spaceclean" "$HOME/.local/bin/spaceclean"
     cat > "$HOME/.zshrc" << 'RC'
-# Mole shell completion
-if output="$(mole completion zsh 2>/dev/null)"; then eval "$output"; fi
+# Space-Clean shell completion
+if output="$(spaceclean completion zsh 2>/dev/null)"; then eval "$output"; fi
 RC
-    printf '# generated\n' > "$HOME/.config/fish/completions/mole.fish"
+    printf '# generated\n' > "$HOME/.config/fish/completions/spaceclean.fish"
 
     run env HOME="$HOME" PROJECT_ROOT="$PROJECT_ROOT" MOLE_TEST_MODE=1 MOLE_TEST_NO_AUTH=1 \
         /bin/bash --noprofile --norc << 'EOF'
@@ -7775,19 +7775,19 @@ EOF
         echo "$output"
         return 1
     }
-    grep -Fq '# Mole shell completion' "$HOME/.zshrc" || return 1
-    [ -e "$HOME/.config/fish/completions/mole.fish" ] || return 1
+    grep -Fq '# Space-Clean shell completion' "$HOME/.zshrc" || return 1
+    [ -e "$HOME/.config/fish/completions/spaceclean.fish" ] || return 1
     [[ "$output" == *"shell completion"* ]] || return 1
-    [ -f "$HOME/.local/bin/mole" ] || return 1
+    [ -f "$HOME/.local/bin/spaceclean" ] || return 1
 }
 
 @test "remove_mole names each shell completion file it cannot clean and exits nonzero" {
     mkdir -p "$HOME/.local/bin"
     rm -f "$HOME/.zshrc" "$HOME/.bashrc" "$HOME/.bash_profile"
-    cp "$PROJECT_ROOT/mole" "$HOME/.local/bin/mole"
+    cp "$PROJECT_ROOT/spaceclean" "$HOME/.local/bin/spaceclean"
     cat > "$HOME/.zshrc" << 'RC'
-# Mole shell completion
-if output="$(mole completion zsh 2>/dev/null)"; then eval "$output"; fi
+# Space-Clean shell completion
+if output="$(spaceclean completion zsh 2>/dev/null)"; then eval "$output"; fi
 RC
 
     run env HOME="$HOME" PROJECT_ROOT="$PROJECT_ROOT" MOLE_TEST_MODE=1 MOLE_TEST_NO_AUTH=1 \
@@ -7811,7 +7811,7 @@ EOF
         return 1
     }
     [[ "$output" == *"Could not remove shell completion from $HOME/.zshrc"* ]] || return 1
-    grep -Fq '# Mole shell completion' "$HOME/.zshrc" || return 1
+    grep -Fq '# Space-Clean shell completion' "$HOME/.zshrc" || return 1
 }
 
 @test "batch preview display names are terminal-safe" {
@@ -7898,19 +7898,19 @@ EOF
 
 @test "completion removal preserves quoted and mixed commands byte for byte" {
     cat > "$HOME/expected-user-lines" <<'RC'
-export NOTE="mo completion zsh"
-alias setup='mo completion zsh; echo keep'
-if command -v mole; then source <(mole completion zsh); export KEEP=yes; fi
-# Run mole completion zsh to inspect the script
+export NOTE="sc completion zsh"
+alias setup='sc completion zsh; echo keep'
+if command -v spaceclean; then source <(spaceclean completion zsh); export KEEP=yes; fi
+# Run spaceclean completion zsh to inspect the script
 RC
     cat "$HOME/expected-user-lines" > "$HOME/.zshrc"
     cat >> "$HOME/.zshrc" <<'RC'
-# Mole shell completion
-if output="$(mole completion zsh 2>/dev/null)"; then eval "$output"; fi
-eval "$(mo completion bash)"
-source <(mole completion zsh)
-set -l output (mo completion fish 2>/dev/null); and echo "$output" | source
-mo completion fish | source
+# Space-Clean shell completion
+if output="$(spaceclean completion zsh 2>/dev/null)"; then eval "$output"; fi
+eval "$(sc completion bash)"
+source <(spaceclean completion zsh)
+set -l output (sc completion fish 2>/dev/null); and echo "$output" | source
+sc completion fish | source
 RC
     run env HOME="$HOME" PROJECT_ROOT="$PROJECT_ROOT" MOLE_TEST_NO_AUTH=1 \
         /bin/bash --noprofile --norc <<'EOF'
@@ -7925,9 +7925,9 @@ EOF
 
 @test "remove_mole without a terminal exits nonzero and removes nothing" {
     local iso="$BATS_TEST_TMPDIR/no-tty-remove"
-    mkdir -p "$iso/.local/bin" "$iso/.config/mole" "$iso/.cache/mole"
-    cp "$PROJECT_ROOT/mole" "$iso/.local/bin/mole"
-    cp "$PROJECT_ROOT/mo" "$iso/.local/bin/mo"
+    mkdir -p "$iso/.local/bin" "$iso/.config/spaceclean" "$iso/.cache/spaceclean"
+    cp "$PROJECT_ROOT/spaceclean" "$iso/.local/bin/spaceclean"
+    cp "$PROJECT_ROOT/sc" "$iso/.local/bin/sc"
 
     run env -u MOLE_TEST_MODE HOME="$iso" PROJECT_ROOT="$PROJECT_ROOT" \
         /bin/bash --noprofile --norc << 'EOF'
@@ -7940,10 +7940,10 @@ EOF
 
     [ "$status" -ne 0 ] || { echo "$output"; return 1; }
     [[ "$output" == *"interactive terminal"* ]] || { echo "$output"; return 1; }
-    [ -f "$iso/.local/bin/mole" ] || return 1
-    [ -f "$iso/.local/bin/mo" ] || return 1
-    [ -d "$iso/.config/mole" ] || return 1
-    [ -d "$iso/.cache/mole" ] || return 1
+    [ -f "$iso/.local/bin/spaceclean" ] || return 1
+    [ -f "$iso/.local/bin/sc" ] || return 1
+    [ -d "$iso/.config/spaceclean" ] || return 1
+    [ -d "$iso/.cache/spaceclean" ] || return 1
 }
 
 @test "uninstall summary states Trash bytes without calling them freed" {

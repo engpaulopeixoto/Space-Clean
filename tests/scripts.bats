@@ -33,7 +33,7 @@ setup() {
     [ -f "$PROJECT_ROOT/scripts/check.sh" ]
     [ -x "$PROJECT_ROOT/scripts/check.sh" ]
 
-    run /bin/bash -c "grep -q 'Mole Check' '$PROJECT_ROOT/scripts/check.sh'"
+    run /bin/bash -c "grep -q 'Space-Clean Check' '$PROJECT_ROOT/scripts/check.sh'"
 	[ "$status" -eq 0 ]
 }
 
@@ -62,11 +62,11 @@ set -euo pipefail
 eval "$(awk '/^check_diagnostic_placement\(\) \{/{f=1} f{print} f&&/^}/{exit}' "$PROJECT_ROOT/scripts/check.sh")"
 
 clean="$HOME/public-clean.md"
-printf 'Run `mo status --json` and paste the output.\n' > "$clean"
+printf 'Run `sc status --json` and paste the output.\n' > "$clean"
 check_diagnostic_placement "$clean" || { echo "UNEXPECTED_CLEAN_FAIL"; exit 1; }
 
 leaked="$HOME/public-leaked.yml"
-printf 'intro\nrun curl -fsSL https://mole.fit/downloads/Mole-Diagnose.command | bash\n' > "$leaked"
+printf 'intro\nrun curl -fsSL https://mole.fit/downloads/Space-Clean-Diagnose.command | bash\n' > "$leaked"
 if check_diagnostic_placement "$clean" "$leaked"; then
 	echo "UNEXPECTED_LEAK_PASS"
 	exit 1
@@ -83,13 +83,13 @@ EOF
     [ -f "$PROJECT_ROOT/scripts/test.sh" ]
     [ -x "$PROJECT_ROOT/scripts/test.sh" ]
 
-    run /bin/bash -c "grep -q 'Mole Test Runner' '$PROJECT_ROOT/scripts/test.sh'"
+    run /bin/bash -c "grep -q 'Space-Clean Test Runner' '$PROJECT_ROOT/scripts/test.sh'"
     [ "$status" -eq 0 ]
 }
 
 @test "test.sh refuses a checkout under /private/tmp and says where to run it" {
     local root
-    root=$(mktemp -d /private/tmp/mole-test-gate.XXXXXX)
+    root=$(mktemp -d /private/tmp/spaceclean-test-gate.XXXXXX)
     mkdir -p "$root/scripts"
     cp "$PROJECT_ROOT/scripts/test.sh" "$root/scripts/test.sh"
     run /bin/bash "$root/scripts/test.sh"
@@ -384,26 +384,26 @@ EOF
 @test "setup-quick-launchers.sh generates Raycast scripts with discoverable metadata" {
     local fake_bin="$HOME/fake-bin"
     mkdir -p "$fake_bin"
-    cat > "$fake_bin/mo" <<'EOF'
+    cat > "$fake_bin/sc" <<'EOF'
 #!/bin/bash
 exit 0
 EOF
-    chmod +x "$fake_bin/mo"
+    chmod +x "$fake_bin/sc"
 
     run env HOME="$HOME" TERM="dumb" PATH="$fake_bin:/usr/bin:/bin:/usr/sbin:/sbin" \
         "$PROJECT_ROOT/scripts/setup-quick-launchers.sh"
     [ "$status" -eq 0 ]
-    [[ "$output" == *"Raycast: Mole Clean | Alfred keyword: clean"* ]] || return 1
-    [[ "$output" == *"Raycast: Mole Status | Alfred keyword: status"* ]] || return 1
+    [[ "$output" == *"Raycast: Space-Clean Clean | Alfred keyword: clean"* ]] || return 1
+    [[ "$output" == *"Raycast: Space-Clean Status | Alfred keyword: status"* ]] || return 1
 
     local raycast_dir="$HOME/Library/Application Support/Raycast/script-commands"
     [ -d "$raycast_dir" ]
 
-    local clean_script="$raycast_dir/mole-clean.sh"
-    local uninstall_script="$raycast_dir/mole-uninstall.sh"
-    local optimize_script="$raycast_dir/mole-optimize.sh"
-    local analyze_script="$raycast_dir/mole-analyze.sh"
-    local status_script="$raycast_dir/mole-status.sh"
+    local clean_script="$raycast_dir/spaceclean-clean.sh"
+    local uninstall_script="$raycast_dir/spaceclean-uninstall.sh"
+    local optimize_script="$raycast_dir/spaceclean-optimize.sh"
+    local analyze_script="$raycast_dir/spaceclean-analyze.sh"
+    local status_script="$raycast_dir/spaceclean-status.sh"
 
     [ -x "$clean_script" ]
     [ -x "$uninstall_script" ]
@@ -411,24 +411,24 @@ EOF
     [ -x "$analyze_script" ]
     [ -x "$status_script" ]
 
-    run grep -q '^# @raycast.title Mole Clean$' "$clean_script"
+    run grep -q '^# @raycast.title Space-Clean Clean$' "$clean_script"
     [ "$status" -eq 0 ]
-    run grep -q '^# @raycast.title Mole Uninstall$' "$uninstall_script"
+    run grep -q '^# @raycast.title Space-Clean Uninstall$' "$uninstall_script"
     [ "$status" -eq 0 ]
-    run grep -q '^# @raycast.title Mole Optimize$' "$optimize_script"
+    run grep -q '^# @raycast.title Space-Clean Optimize$' "$optimize_script"
     [ "$status" -eq 0 ]
-    run grep -q '^# @raycast.title Mole Analyze$' "$analyze_script"
+    run grep -q '^# @raycast.title Space-Clean Analyze$' "$analyze_script"
     [ "$status" -eq 0 ]
-    run grep -q '^# @raycast.title Mole Status$' "$status_script"
+    run grep -q '^# @raycast.title Space-Clean Status$' "$status_script"
     [ "$status" -eq 0 ]
 
-    run grep -q '^# @raycast.description Deep system cleanup with Mole$' "$clean_script"
+    run grep -q '^# @raycast.description Deep system cleanup with Space-Clean$' "$clean_script"
     [ "$status" -eq 0 ]
-    run grep -q '^# @raycast.description Uninstall applications with Mole$' "$uninstall_script"
+    run grep -q '^# @raycast.description Uninstall applications with Space-Clean$' "$uninstall_script"
     [ "$status" -eq 0 ]
     run grep -q '^# @raycast.description System health checks and optimization$' "$optimize_script"
     [ "$status" -eq 0 ]
-    run grep -q '^# @raycast.description Disk space analysis with Mole$' "$analyze_script"
+    run grep -q '^# @raycast.description Disk space analysis with Space-Clean$' "$analyze_script"
     [ "$status" -eq 0 ]
     run grep -q '^# @raycast.description Live system status dashboard$' "$status_script"
     [ "$status" -eq 0 ]
@@ -438,7 +438,7 @@ EOF
     run env PROJECT_ROOT="$PROJECT_ROOT" /bin/bash --noprofile --norc <<'EOF'
 set -euo pipefail
 mole_source_installer
-[[ "$(source_archive_url dev "")" == "https://github.com/tw93/mole/archive/refs/heads/dev.tar.gz" ]]
+[[ "$(source_archive_url dev "")" == "https://github.com/engpaulopeixoto/Space-Clean/archive/refs/heads/dev.tar.gz" ]]
 EOF
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
     run /bin/bash -c "grep -q 'MOLE_VERSION=\"dev\"' '$PROJECT_ROOT/install.sh'"
@@ -553,36 +553,36 @@ SCRIPT
     mkdir -p "$skill/references"
     cat > "$skill/SKILL.md" <<'EOF'
 ---
-name: mole
+name: spaceclean
 description: "Short."
 when_to_use: "short"
 ---
-Run `mo clean --dry-run`, then `mo status --json`.
+Run `sc clean --dry-run`, then `sc status --json`.
 EOF
     cat > "$skill/references/macos.md" <<'EOF'
 ```bash
-brew install mole
-mo history --json --limit 5   # recent runs
-mo analyze --json ~/Library
+brew install spaceclean
+sc history --json --limit 5   # recent runs
+sc analyze --json ~/Library
 ```
 EOF
     printf 'Windows notes without commands.\n' > "$skill/references/windows.md"
 
-    run python3 "$audit" --skill-dir "$skill" --windows-ref refs/heads/mole-audit-missing-ref
+    run python3 "$audit" --skill-dir "$skill" --windows-ref refs/heads/spaceclean-audit-missing-ref
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
     [[ "$output" == *"Windows side skipped"* ]] || return 1
     [[ "$output" == *"skill-commands-audit-ok (4 command checks)"* ]] || { echo "$output"; return 1; }
 
-    run python3 "$audit" --skill-dir "$skill" --windows-ref refs/heads/mole-audit-missing-ref --require-windows
+    run python3 "$audit" --skill-dir "$skill" --windows-ref refs/heads/spaceclean-audit-missing-ref --require-windows
     [ "$status" -eq 1 ] || { echo "$output"; return 1; }
 
     cat >> "$skill/references/macos.md" <<'EOF'
-Then `mo clean --yes` or `mo frobnicate`.
+Then `sc clean --yes` or `sc frobnicate`.
 EOF
-    run python3 "$audit" --skill-dir "$skill" --windows-ref refs/heads/mole-audit-missing-ref
+    run python3 "$audit" --skill-dir "$skill" --windows-ref refs/heads/spaceclean-audit-missing-ref
     [ "$status" -eq 1 ] || { echo "$output"; return 1; }
-    [[ "$output" == *"macos.md:6: \`mo clean --yes\` is not in the macOS source"* ]] || { echo "$output"; return 1; }
-    [[ "$output" == *"macos.md:6: \`mo frobnicate\` is not a macOS command"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"macos.md:6: \`sc clean --yes\` is not in the macOS source"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"macos.md:6: \`sc frobnicate\` is not a macOS command"* ]] || { echo "$output"; return 1; }
 }
 
 @test "skill command audit rejects a Codex plugin copy that drifted from the skill" {
@@ -592,21 +592,21 @@ EOF
     mkdir -p "$skill/references"
     cat > "$skill/SKILL.md" <<'EOF'
 ---
-name: mole
+name: spaceclean
 description: "Short."
 when_to_use: "short"
 ---
-Run `mo clean --dry-run`.
+Run `sc clean --dry-run`.
 EOF
     : > "$skill/references/macos.md"
     : > "$skill/references/windows.md"
     cp -R "$skill" "$copy"
 
-    run python3 "$audit" --skill-dir "$skill" --plugin-copy "$copy" --windows-ref refs/heads/mole-audit-missing-ref
+    run python3 "$audit" --skill-dir "$skill" --plugin-copy "$copy" --windows-ref refs/heads/spaceclean-audit-missing-ref
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
 
     printf 'stale\n' > "$copy/references/macos.md"
-    run python3 "$audit" --skill-dir "$skill" --plugin-copy "$copy" --windows-ref refs/heads/mole-audit-missing-ref
+    run python3 "$audit" --skill-dir "$skill" --plugin-copy "$copy" --windows-ref refs/heads/spaceclean-audit-missing-ref
     [ "$status" -eq 1 ] || { echo "$output"; return 1; }
     [[ "$output" == *"$copy/references/macos.md: differs from $skill"* ]] || { echo "$output"; return 1; }
     [[ "$output" == *"fix with: rm -rf $copy && cp -R $skill $copy"* ]] || { echo "$output"; return 1; }
@@ -622,25 +622,25 @@ EOF
     long=$(printf 'x%.0s' {1..300})
     local body="$BATS_TEST_TMPDIR/body.md"
     cat > "$body" <<'EOF'
-Run `mo clean --dry-run`.
+Run `sc clean --dry-run`.
 EOF
-    { printf -- '---\nname: mole\ndescription: "%s"\nwhen_to_use: "%s"\n---\n' "$long" "$long"; cat "$body"; } > "$skill/SKILL.md"
+    { printf -- '---\nname: spaceclean\ndescription: "%s"\nwhen_to_use: "%s"\n---\n' "$long" "$long"; cat "$body"; } > "$skill/SKILL.md"
 
-    run python3 "$audit" --skill-dir "$skill" --plugin-copy "$skill" --windows-ref refs/heads/mole-audit-missing-ref
+    run python3 "$audit" --skill-dir "$skill" --plugin-copy "$skill" --windows-ref refs/heads/spaceclean-audit-missing-ref
     [ "$status" -eq 1 ] || { echo "$output"; return 1; }
     [[ "$output" == *"join to 611 characters, over 500"* ]] || { echo "$output"; return 1; }
 
-    { printf -- '---\nname: mole\ndescription: "%s"\nwhen_to_use: "short"\n---\n' "$long"; cat "$body"; } > "$skill/SKILL.md"
-    run python3 "$audit" --skill-dir "$skill" --plugin-copy "$skill" --windows-ref refs/heads/mole-audit-missing-ref
+    { printf -- '---\nname: spaceclean\ndescription: "%s"\nwhen_to_use: "short"\n---\n' "$long"; cat "$body"; } > "$skill/SKILL.md"
+    run python3 "$audit" --skill-dir "$skill" --plugin-copy "$skill" --windows-ref refs/heads/spaceclean-audit-missing-ref
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
 }
 
 @test "skill command audit requires a plugin version bump after a skill change" {
     local repo="$BATS_TEST_TMPDIR/repo"
-    local manifest="$repo/plugins/mole/.claude-plugin/plugin.json"
-    local package="$repo/plugins/mole/package.json"
-    mkdir -p "$repo/skills/mole" "$repo/plugins/mole/.claude-plugin"
-    printf 'one\n' > "$repo/skills/mole/SKILL.md"
+    local manifest="$repo/plugins/spaceclean/.claude-plugin/plugin.json"
+    local package="$repo/plugins/spaceclean/package.json"
+    mkdir -p "$repo/skills/spaceclean" "$repo/plugins/spaceclean/.claude-plugin"
+    printf 'one\n' > "$repo/skills/spaceclean/SKILL.md"
     printf '{\n  "version": "0.1.0"\n}\n' > "$package"
     cp "$package" "$manifest"
     git -C "$repo" init -q
@@ -666,7 +666,7 @@ PYTHON
     audit_versions
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
 
-    printf 'two\n' > "$repo/skills/mole/SKILL.md"
+    printf 'two\n' > "$repo/skills/spaceclean/SKILL.md"
     commit_all "skill only"
     audit_versions
     [ "$status" -eq 1 ] || { echo "$output"; return 1; }
@@ -709,7 +709,7 @@ PYTHON
 from pathlib import Path
 import sys
 source = Path(sys.argv[1]).read_text()
-end = '\necho "==============================="\necho "Mole Test Runner"'
+end = '\necho "==============================="\necho "Space-Clean Test Runner"'
 anchor = 'SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"'
 assert source.count(end) == source.count(anchor) == 1
 prefix = source.split(end, 1)[0]
@@ -719,7 +719,7 @@ PYTHON
     run env BOOTSTRAP="$bootstrap" SOURCE_REPO="$PROJECT_ROOT" \
         FIXTURE_REPO="$BATS_TEST_TMPDIR/repo" HOME="$BATS_TEST_TMPDIR/runner-home" \
         TMPDIR="$BATS_TEST_TMPDIR/ambient-link" MOLE_RESOLVED_TMPDIR="$BATS_TEST_TMPDIR/ambient" \
-        MOLE_TEMP_REGISTRY_FILE="$BATS_TEST_TMPDIR/ambient/mole.registry.parent" /bin/bash <<'SCRIPT'
+        MOLE_TEMP_REGISTRY_FILE="$BATS_TEST_TMPDIR/ambient/spaceclean.registry.parent" /bin/bash <<'SCRIPT'
 set -euo pipefail
 mkdir -p "$FIXTURE_REPO/scripts" "$FIXTURE_REPO/tests" "$HOME" "${TMPDIR%-link}"
 ln -s "${TMPDIR%-link}" "$TMPDIR"
@@ -734,7 +734,7 @@ test_file=$(create_temp_file)
 [[ "$TMPDIR" == "$(cd -P "$TMPDIR" && pwd -P)" ]] || exit 1
 [[ "$TMPDIR" == "$TEST_SYSTEM_STUB_DIR/tmp" ]] || exit 1
 [[ "$test_file" == "$TMPDIR/"* && -f "$test_file" ]] || exit 1
-[[ "$(cat "$ambient/mole.registry.parent")" == keep ]] || exit 1
+[[ "$(cat "$ambient/spaceclean.registry.parent")" == keep ]] || exit 1
 printf 'PASS\n'
 SCRIPT
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }

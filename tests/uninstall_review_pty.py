@@ -60,7 +60,7 @@ def wait_for_key_read(slave, timeout=8):
 
 
 def check(cols, choice):
-    with tempfile.TemporaryDirectory(prefix='mole-uninstall-review-') as home:
+    with tempfile.TemporaryDirectory(prefix='spaceclean-uninstall-review-') as home:
         master, slave = pty.openpty()
         fcntl.ioctl(slave, termios.TIOCSWINSZ, struct.pack('HHHH', 30, cols, 0, 0))
         env = dict(os.environ, HOME=home, TEST_ROOT=str(root), TERM='xterm-256color',

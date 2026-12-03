@@ -1,5 +1,5 @@
 #!/bin/bash
-# Test runner for Mole.
+# Test runner for Space-Clean.
 # Runs unit, Go, and integration tests.
 # Exits non-zero on failures.
 
@@ -38,7 +38,7 @@ export MOLE_TEST_NO_AUTH=1
 # assertions match regardless of the host environment.
 unset NO_COLOR
 
-TEST_SYSTEM_STUB_DIR="$(mktemp -d "${TMPDIR:-/tmp}/mole-test-stubs.XXXXXX")"
+TEST_SYSTEM_STUB_DIR="$(mktemp -d "${TMPDIR:-/tmp}/spaceclean-test-stubs.XXXXXX")"
 TEST_SYSTEM_STUB_DIR="$(cd -P "$TEST_SYSTEM_STUB_DIR" && pwd -P)"
 TEST_GO_HELPER_DIR=""
 # shellcheck disable=SC2329  # Invoked by trap.
@@ -86,19 +86,19 @@ case "${1:-}" in
         ;;
 esac
 
-printf 'mole test blocked sudo: %s\n' "$*" >&2
+printf 'spaceclean test blocked sudo: %s\n' "$*" >&2
 exit 1
 EOF
 
 cat > "$TEST_SYSTEM_STUB_DIR/osascript" << 'EOF'
 #!/bin/bash
-printf 'mole test blocked osascript: %s\n' "$*" >&2
+printf 'spaceclean test blocked osascript: %s\n' "$*" >&2
 exit 1
 EOF
 
 cat > "$TEST_SYSTEM_STUB_DIR/launchctl" << 'EOF'
 #!/bin/bash
-printf 'mole test blocked launchctl: %s\n' "$*" >&2
+printf 'spaceclean test blocked launchctl: %s\n' "$*" >&2
 exit 0
 EOF
 
@@ -109,7 +109,7 @@ export PATH="$TEST_SYSTEM_STUB_DIR:$PATH"
 source "$PROJECT_ROOT/lib/core/file_ops.sh"
 
 echo "==============================="
-echo "Mole Test Runner"
+echo "Space-Clean Test Runner"
 echo "==============================="
 echo ""
 
@@ -153,7 +153,7 @@ report_unit_result() {
 
 enforce_timeout_dependency_in_ci
 
-GO_TEST_CACHE="${MOLE_GO_TEST_CACHE:-/tmp/mole-go-build-cache}"
+GO_TEST_CACHE="${MOLE_GO_TEST_CACHE:-/tmp/spaceclean-go-build-cache}"
 export MOLE_GO_TEST_CACHE="$GO_TEST_CACHE"
 
 test_selection_needs_go_helpers() {
@@ -171,7 +171,7 @@ test_selection_needs_go_helpers() {
 prepare_go_test_helpers() {
     command -v go > /dev/null 2>&1 || return 0
 
-    TEST_GO_HELPER_DIR="$(mktemp -d "${TMPDIR:-/tmp}/mole-go-helpers.XXXXXX")"
+    TEST_GO_HELPER_DIR="$(mktemp -d "${TMPDIR:-/tmp}/spaceclean-go-helpers.XXXXXX")"
     mkdir -p "$GO_TEST_CACHE"
 
     if GOCACHE="$GO_TEST_CACHE" go build -o "$TEST_GO_HELPER_DIR/analyze-go" ./cmd/analyze > /dev/null 2>&1 &&
@@ -423,7 +423,7 @@ echo ""
 
 echo "5. Running integration tests..."
 # Quick syntax check for main scripts
-if bash -n mole && bash -n bin/clean.sh && bash -n bin/optimize.sh; then
+if bash -n spaceclean && bash -n bin/clean.sh && bash -n bin/optimize.sh; then
     printf '%b' "${GREEN}${ICON_SUCCESS} Integration tests passed${NC}\n"
 else
     printf '%b' "${RED}${ICON_ERROR} Integration tests failed${NC}\n"
@@ -436,10 +436,10 @@ echo "6. Testing installation..."
 if [[ "$(uname -s)" != "Darwin" ]]; then
     printf '%b' "${YELLOW}${ICON_WARNING} Installation test skipped (non-macOS)${NC}\n"
 else
-    # Skip if Homebrew mole is installed (install.sh will refuse to overwrite)
+    # Skip if Homebrew spaceclean is installed (install.sh will refuse to overwrite)
     install_test_home=""
     install_test_prefix=""
-    if command -v brew > /dev/null 2>&1 && brew list mole &> /dev/null; then
+    if command -v brew > /dev/null 2>&1 && brew list spaceclean &> /dev/null; then
         printf '%b' "${GREEN}${ICON_SUCCESS} Installation test skipped, Homebrew${NC}\n"
     else
         install_test_home="$(mktemp -d "$PROJECT_ROOT/tests/tmp-install-home.XXXXXX" 2> /dev/null || true)"
@@ -451,7 +451,7 @@ else
     if [[ -z "$install_test_home" ]]; then
         :
     else
-        install_test_prefix="$install_test_home/mole-bin"
+        install_test_prefix="$install_test_home/spaceclean-bin"
     fi
     if [[ -z "$install_test_home" ]]; then
         :
@@ -460,7 +460,7 @@ else
         XDG_CACHE_HOME="$install_test_home/.cache" \
         MO_NO_OPLOG=1 \
         ./install.sh --prefix "$install_test_prefix" > /dev/null 2>&1; then
-        if [[ -f "$install_test_prefix/mole" ]]; then
+        if [[ -f "$install_test_prefix/spaceclean" ]]; then
             printf '%b' "${GREEN}${ICON_SUCCESS} Installation test passed${NC}\n"
         else
             printf '%b' "${RED}${ICON_ERROR} Installation test failed${NC}\n"

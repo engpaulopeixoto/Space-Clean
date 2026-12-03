@@ -17,7 +17,7 @@ OUTPUT_ONLY_PREFIXES = ("echo ", "echo\t", "printf ", "printf\t", "log_")
 
 
 def default_sources() -> list[Path]:
-    sources = [PROJECT_ROOT / "mole", PROJECT_ROOT / "install.sh"]
+    sources = [PROJECT_ROOT / "spaceclean", PROJECT_ROOT / "install.sh"]
     for directory in ("bin", "lib", "scripts"):
         sources.extend((PROJECT_ROOT / directory).rglob("*.sh"))
     return sorted({path.resolve() for path in sources if path.is_file()})

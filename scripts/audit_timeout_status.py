@@ -26,7 +26,7 @@ COMPARISON = re.compile(
 
 
 def default_sources() -> list[Path]:
-    sources = [PROJECT_ROOT / "mole"]
+    sources = [PROJECT_ROOT / "spaceclean"]
     for directory in ("bin", "lib", "scripts"):
         sources.extend((PROJECT_ROOT / directory).rglob("*.sh"))
     return sorted({path.resolve() for path in sources if path.is_file()} - ALLOWED)

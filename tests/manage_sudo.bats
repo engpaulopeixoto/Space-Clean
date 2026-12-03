@@ -312,7 +312,7 @@ EOF
     [ "$status" -eq 0 ]
 }
 
-@test "a password authorization names mo touchid only when fingerprints are enrolled and sudo ignores them" {
+@test "a password authorization names sc touchid only when fingerprints are enrolled and sudo ignores them" {
     local case_spec templates configured expected stub_dir="$BATS_TEST_TMPDIR/bioutil-stub"
     mkdir -p "$stub_dir"
     # templates : check_touchid_support status (1 = not configured) : hints
@@ -351,7 +351,7 @@ EOF
         ' < /dev/null
         [ "$status" -eq 0 ] || { echo "$output"; return 1; }
         local hints
-        hints=$(grep -c 'mo touchid' <<< "$output" || true)
+        hints=$(grep -c 'sc touchid' <<< "$output" || true)
         [[ "$hints" == "$expected" ]] || { echo "case=$case_spec hints=$hints $output"; return 1; }
     done
 }

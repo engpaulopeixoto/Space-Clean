@@ -309,10 +309,10 @@ func loadOverviewCachedMeasurement(path string) (int64, scanState, error) {
 // moleCacheRoot is the single definition of the shared cache location; both
 // accessors below build on it so the layout is stated once.
 func moleCacheRoot(home string) string {
-	return filepath.Join(home, ".cache", "mole")
+	return filepath.Join(home, ".cache", "spaceclean")
 }
 
-// getMoleCacheRoot is the shared `~/.cache/mole` directory. The shell side
+// getMoleCacheRoot is the shared `~/.cache/spaceclean` directory. The shell side
 // keeps its own state files there, so nothing may be swept from it wholesale.
 func getMoleCacheRoot() (string, error) {
 	home, err := os.UserHomeDir()
@@ -534,7 +534,7 @@ func pruneAnalyzerCacheDirWithLimits(cacheDir string, now time.Time, maxEntries 
 }
 
 // sweepLegacyAnalyzerCache removes the flat `<hash>.cache` entries the analyzer
-// used to write directly into `~/.cache/mole`, plus the overview snapshot that
+// used to write directly into `~/.cache/spaceclean`, plus the overview snapshot that
 // sat beside them. Everything else in that directory belongs to the shell side
 // and is left alone.
 //

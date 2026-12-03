@@ -56,8 +56,8 @@ clean_trash() {
 
     # Always count and delete directly. The previous Finder AppleScript path
     # triggered macOS's "Show warning before emptying the Trash" dialog and
-    # blocked mo clean on user confirmation. Volume Trashes
-    # (/Volumes/*/.Trashes/<uid>/) are not handled here; mo clean only manages
+    # blocked sc clean on user confirmation. Volume Trashes
+    # (/Volumes/*/.Trashes/<uid>/) are not handled here; sc clean only manages
     # the user's home Trash.
     local trash_count
     trash_count=$(command find "$HOME/.Trash" -mindepth 1 -maxdepth 1 -print0 2> /dev/null |
@@ -4354,7 +4354,7 @@ _check_large_file_candidates_body() {
     # Emulator images, SDK system images, downloaded models, and installed
     # runtimes are user-chosen payloads, not caches. Size is shown so the
     # owner tool (Device Manager, SDK Manager, huggingface-cli, mise, fvm) can
-    # remove what is unused; Mole never deletes them.
+    # remove what is unused; Space-Clean never deletes them.
     local android_avd_root="$HOME/.android/avd"
     [[ "${ANDROID_AVD_HOME:-}" == /* ]] && android_avd_root="$ANDROID_AVD_HOME"
     _report_large_or_stop "Android emulators" "$android_avd_root" "" "date" || return $?
@@ -4398,7 +4398,7 @@ _check_large_file_candidates_body() {
     # out of cleanup, since a live IDE re-indexes without it; this row only
     # names the ones nothing reads. Unknown installed IDEs show no row.
     # The plugin folders of IDEs from 2019 and earlier get the same row: only
-    # a review, since an IDE Mole cannot find may still use its folder.
+    # a review, since an IDE Space-Clean cannot find may still use its folder.
     local jb_unused_rc=0
     _report_large_unused_jetbrains_dirs "Unused JetBrains caches" \
         "$HOME/Library/Caches/JetBrains" jetbrains_unused_cache_dirs || jb_unused_rc=$?

@@ -48,7 +48,7 @@ func moleLogDir() (string, bool) {
 	if home == "" {
 		return "", false
 	}
-	return filepath.Join(home, "Library", "Logs", "mole"), true
+	return filepath.Join(home, "Library", "Logs", "spaceclean"), true
 }
 
 func operationsLogPath() (string, bool) {

@@ -43,7 +43,7 @@ setup() {
 @test "completion --help shows usage" {
 	run "$PROJECT_ROOT/bin/completion.sh" --help
 	[ "$status" -eq 0 ]
-	[[ "$output" == *"Usage: mole completion"* ]] || return 1
+	[[ "$output" == *"Usage: spaceclean completion"* ]] || return 1
 	[[ "$output" == *"Auto-install"* ]]
 }
 
@@ -51,7 +51,7 @@ setup() {
 	run "$PROJECT_ROOT/bin/completion.sh" bash
 	[ "$status" -eq 0 ]
 	[[ "$output" == *"_mole_completions"* ]] || return 1
-	[[ "$output" == *"complete -F _mole_completions mole mo"* ]]
+	[[ "$output" == *"complete -F _mole_completions spaceclean sc"* ]]
 }
 
 @test "completion bash script includes all commands" {
@@ -68,10 +68,10 @@ setup() {
 	[[ "$output" == *"completion"* ]]
 }
 
-@test "completion bash script supports mo command" {
+@test "completion bash script supports sc command" {
 	run "$PROJECT_ROOT/bin/completion.sh" bash
 	[ "$status" -eq 0 ]
-	[[ "$output" == *"complete -F _mole_completions mole mo"* ]]
+	[[ "$output" == *"complete -F _mole_completions spaceclean sc"* ]]
 }
 
 @test "completion bash includes current clean, analyze, history, and purge options only" {
@@ -87,7 +87,7 @@ setup() {
 }
 
 @test "completion bash can be loaded in bash" {
-	run /bin/bash -c "eval \"\$(\"$PROJECT_ROOT/bin/completion.sh\" bash)\" && complete -p mole"
+	run /bin/bash -c "eval \"\$(\"$PROJECT_ROOT/bin/completion.sh\" bash)\" && complete -p spaceclean"
 	[ "$status" -eq 0 ]
 	[[ "$output" == *"_mole_completions"* ]]
 }
@@ -95,7 +95,7 @@ setup() {
 @test "completion zsh generates valid zsh script" {
 	run "$PROJECT_ROOT/bin/completion.sh" zsh
 	[ "$status" -eq 0 ]
-	[[ "$output" == *"#compdef mole mo"* ]] || return 1
+	[[ "$output" == *"#compdef spaceclean sc"* ]] || return 1
 	[[ "$output" == *"_mole()"* ]]
 }
 
@@ -125,14 +125,14 @@ setup() {
 @test "completion fish generates valid fish script" {
 	run "$PROJECT_ROOT/bin/completion.sh" fish
 	[ "$status" -eq 0 ]
-	[[ "$output" == *"complete -f -c mole"* ]] || return 1
-	[[ "$output" == *"complete -f -c mo"* ]]
+	[[ "$output" == *"complete -f -c spaceclean"* ]] || return 1
+	[[ "$output" == *"complete -f -c sc"* ]]
 }
 
-@test "completion fish includes both mole and mo commands" {
+@test "completion fish includes both spaceclean and sc commands" {
 	output="$("$PROJECT_ROOT/bin/completion.sh" fish)"
-	mole_count=$(echo "$output" | grep -c "complete -f -c mole")
-	mo_count=$(echo "$output" | grep -c "complete -f -c mo")
+	mole_count=$(echo "$output" | grep -c "complete -f -c spaceclean")
+	mo_count=$(echo "$output" | grep -c "complete -f -c sc")
 
 	[ "$mole_count" -gt 0 ]
 	[ "$mo_count" -gt 0 ]
@@ -165,14 +165,14 @@ setup() {
 
 	[ -f "$HOME/.zshrc" ] || skip "Auto-install didn't create .zshrc"
 
-	run grep -E "mole[[:space:]]+completion" "$HOME/.zshrc"
+	run grep -E "spaceclean[[:space:]]+completion" "$HOME/.zshrc"
 	[ "$status" -eq 0 ]
 }
 
 @test "completion auto-install detects already installed" {
 	mkdir -p "$HOME"
 	# shellcheck disable=SC2016
-	echo 'eval "$(mole completion zsh)"' >"$HOME/.zshrc"
+	echo 'eval "$(spaceclean completion zsh)"' >"$HOME/.zshrc"
 
 	run env SHELL=/bin/zsh "$PROJECT_ROOT/bin/completion.sh"
 	[ "$status" -eq 0 ]
@@ -192,15 +192,15 @@ setup() {
 }
 
 @test "completion subcommand supports bash/zsh/fish" {
-	run "$PROJECT_ROOT/mole" completion bash
+	run "$PROJECT_ROOT/spaceclean" completion bash
 	[ "$status" -eq 0 ]
 	[[ "$output" == *"_mole_completions"* ]] || return 1
 
-	run "$PROJECT_ROOT/mole" completion zsh
+	run "$PROJECT_ROOT/spaceclean" completion zsh
 	[ "$status" -eq 0 ]
-	[[ "$output" == *"#compdef mole mo"* ]] || return 1
+	[[ "$output" == *"#compdef spaceclean sc"* ]] || return 1
 
-	run "$PROJECT_ROOT/mole" completion fish
+	run "$PROJECT_ROOT/spaceclean" completion fish
 	[ "$status" -eq 0 ]
 	[[ "$output" == *"__fish_mole_no_subcommand"* ]]
 }
@@ -221,10 +221,10 @@ setup() {
 	[ -L "$HOME/.zshrc" ] || return 1
 	[ "$(readlink "$HOME/.zshrc")" = "$HOME/dotfiles/zshrc" ] || return 1
 	grep -Fq '# user zsh setting' "$HOME/dotfiles/zshrc" || return 1
-	grep -Eq '(mole|mo)[[:space:]]+completion' "$HOME/dotfiles/zshrc"
+	grep -Eq '(spaceclean|sc)[[:space:]]+completion' "$HOME/dotfiles/zshrc"
 }
 
-@test "completion auto-install does not mistake another tool's completion line for Mole" {
+@test "completion auto-install does not mistake another tool's completion line for Space-Clean" {
 	printf 'gizmo completion zsh\n' >"$HOME/.zshrc"
 
 	run env SHELL=/bin/zsh "$PROJECT_ROOT/bin/completion.sh" --dry-run
@@ -233,25 +233,25 @@ setup() {
 	[ "$(cat "$HOME/.zshrc")" = "gizmo completion zsh" ]
 }
 
-@test "completion normalization keeps user lines mentioning Mole completion" {
+@test "completion normalization keeps user lines mentioning Space-Clean completion" {
     cat > "$HOME/expected-user-lines" <<'RC'
-export NOTE="mo completion zsh"
-alias setup='mo completion zsh; echo keep'
-if command -v mole; then source <(mole completion zsh); export KEEP=yes; fi
-# Run mole completion zsh to inspect the script
+export NOTE="sc completion zsh"
+alias setup='sc completion zsh; echo keep'
+if command -v spaceclean; then source <(spaceclean completion zsh); export KEEP=yes; fi
+# Run spaceclean completion zsh to inspect the script
 RC
     cat "$HOME/expected-user-lines" > "$HOME/.zshrc"
     # shellcheck disable=SC2016 # Assert literal shell configuration, not execution.
-    printf '%s\n' '# Mole shell completion' 'eval "$(mole completion zsh)"' >> "$HOME/.zshrc"
+    printf '%s\n' '# Space-Clean shell completion' 'eval "$(spaceclean completion zsh)"' >> "$HOME/.zshrc"
     run env SHELL=/bin/zsh "$PROJECT_ROOT/bin/completion.sh"
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
     while IFS= read -r line; do
         grep -Fxq "$line" "$HOME/.zshrc" || return 1
     done < "$HOME/expected-user-lines"
     # shellcheck disable=SC2016 # Assert literal shell configuration.
-    ! grep -Fxq 'eval "$(mole completion zsh)"' "$HOME/.zshrc" || return 1
+    ! grep -Fxq 'eval "$(spaceclean completion zsh)"' "$HOME/.zshrc" || return 1
     # shellcheck disable=SC2016 # Assert literal shell configuration.
-    grep -Fxq 'if output="$(mole completion zsh 2>/dev/null)"; then eval "$output"; fi' "$HOME/.zshrc" || return 1
+    grep -Fxq 'if output="$(spaceclean completion zsh 2>/dev/null)"; then eval "$output"; fi' "$HOME/.zshrc" || return 1
 }
 
 @test "completion confirmation cancels on closed input (#1837)" {
@@ -265,8 +265,8 @@ RC
 	run /bin/bash -c "SHELL=/bin/fish \"$PROJECT_ROOT/bin/completion.sh\" </dev/null"
 	[ "$status" -ne 0 ]
 	[[ "$output" == *"Cancelled"* ]] || return 1
-	[ ! -f "$HOME/.config/fish/completions/mole.fish" ]
-	[ ! -f "$HOME/.config/fish/completions/mo.fish" ]
+	[ ! -f "$HOME/.config/fish/completions/spaceclean.fish" ]
+	[ ! -f "$HOME/.config/fish/completions/sc.fish" ]
 }
 
 @test "completion fish completes shell names only under completion subcommand" {
@@ -274,7 +274,7 @@ RC
 	[ "$status" -eq 0 ] || { echo "$output"; return 1; }
 
 	local cmd shell_name expected
-	for cmd in mole mo; do
+	for cmd in spaceclean sc; do
 		for shell_name in bash zsh fish; do
 			expected="complete -f -c $cmd -n \"__fish_seen_subcommand_from completion; and not __fish_seen_subcommand_from bash zsh fish\" -a $shell_name -d \"generate $shell_name completion\""
 			[[ "$output" == *"$expected"* ]] || return 1

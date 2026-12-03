@@ -33,7 +33,7 @@ setup() {
     export TERM="xterm-256color"
     rm -rf "${HOME:?}"/*
     rm -rf "$HOME/Library" "$HOME/.config"
-    mkdir -p "$HOME/Library/Caches" "$HOME/.config/mole"
+    mkdir -p "$HOME/Library/Caches" "$HOME/.config/spaceclean"
     unset TEST_MOCK_BIN MOCK_TOOLCHAIN_BIN
 }
 
@@ -70,7 +70,7 @@ run_clean_dry_run() {
     fi
 
     run env HOME="$HOME" MOLE_TEST_MODE=1 PATH="$test_path" \
-        "$PROJECT_ROOT/mole" clean --dry-run
+        "$PROJECT_ROOT/spaceclean" clean --dry-run
 }
 
 # Stub the host toolchains the real pipeline shells out to, so what these
@@ -214,7 +214,7 @@ EOF
     head -c 40000 /dev/zero > "$cache/rake-13.gem"
     printf 'x' > "$cache/sub/file"
     chmod 555 "$cache"
-    rm -f "$HOME/Library/Logs/mole/operations.log"
+    rm -f "$HOME/Library/Logs/spaceclean/operations.log"
 
     local mode
     for mode in dry real; do
@@ -244,7 +244,7 @@ EOF
     done
     chmod 755 "$cache"
 
-    local log="$HOME/Library/Logs/mole/operations.log"
+    local log="$HOME/Library/Logs/spaceclean/operations.log"
     [ "$(grep -c 'SKIPPED .*\.bundle/cache/.*(owned by another user)' "$log")" -eq 2 ] || { cat "$log"; return 1; }
     ! grep -q 'FAILED' "$log" || { cat "$log"; return 1; }
     [[ -f "$cache/rake-13.gem" && -f "$cache/sub/file" ]] || return 1
@@ -295,7 +295,7 @@ EOF
     mkdir -p "$logs"
     printf 'x' > "$logs/old.log"
     chmod 555 "$logs"
-    rm -f "$HOME/Library/Logs/mole/operations.log"
+    rm -f "$HOME/Library/Logs/spaceclean/operations.log"
 
     local mode
     for mode in dry real; do
@@ -320,7 +320,7 @@ EOF
     chmod 755 "$logs"
 
     [[ -f "$logs/old.log" ]] || return 1
-    ! grep -q 'FAILED' "$HOME/Library/Logs/mole/operations.log" 2> /dev/null || { cat "$HOME/Library/Logs/mole/operations.log"; return 1; }
+    ! grep -q 'FAILED' "$HOME/Library/Logs/spaceclean/operations.log" 2> /dev/null || { cat "$HOME/Library/Logs/spaceclean/operations.log"; return 1; }
     rm -rf "$logs"
 }
 
@@ -1059,12 +1059,12 @@ EOF
     [[ "$output" == *"RC=130 CANCEL=130 REMOVAL=0"* ]] || return 1
 }
 
-@test "mo clean --dry-run skips system cleanup in non-interactive mode" {
+@test "sc clean --dry-run skips system cleanup in non-interactive mode" {
     set_mock_sudo_uncached
     run_clean_dry_run
     [ "$status" -eq 0 ]
     [[ "$output" == *"Dry Run Mode"* ]] || return 1
-    [[ "$output" == *"sudo -v && mo clean --dry-run"* ]] || return 1
+    [[ "$output" == *"sudo -v && sc clean --dry-run"* ]] || return 1
     [[ "$output" != *"system preview included"* ]]
 }
 
@@ -1073,14 +1073,14 @@ EOF
     printf 'keep\n' > "$HOME/.Trash/env-dry-run-sentinel"
 
     run env HOME="$HOME" MOLE_TEST_MODE=1 MOLE_DRY_RUN=1 \
-        "$PROJECT_ROOT/mole" clean
+        "$PROJECT_ROOT/spaceclean" clean
 
     [ "$status" -eq 0 ] || return 1
     [[ "$output" == *"Dry Run Mode"* ]] || return 1
     [[ -f "$HOME/.Trash/env-dry-run-sentinel" ]]
 }
 
-@test "mo clean --dry-run does not probe sudo in test mode" {
+@test "sc clean --dry-run does not probe sudo in test mode" {
     set_mock_sudo_cached
     cat > "$TEST_MOCK_BIN/sudo" << 'MOCK'
 #!/bin/bash
@@ -1091,21 +1091,21 @@ MOCK
 
     run_clean_dry_run
     [ "$status" -eq 0 ]
-    [[ "$output" == *"sudo -v && mo clean --dry-run"* ]] || return 1
+    [[ "$output" == *"sudo -v && sc clean --dry-run"* ]] || return 1
     [[ "$output" != *"sudo should not be called"* ]]
 }
 
-@test "mo clean rejects removed cleanup selection flags" {
+@test "sc clean rejects removed cleanup selection flags" {
     local removed_flag
     for removed_flag in "--select" "--categories" "--exclude"; do
-        run env HOME="$HOME" MOLE_TEST_MODE=1 "$PROJECT_ROOT/mole" clean "$removed_flag"
+        run env HOME="$HOME" MOLE_TEST_MODE=1 "$PROJECT_ROOT/spaceclean" clean "$removed_flag"
         [ "$status" -eq 1 ]
         [[ "$output" == *"was removed in this release"* ]] || return 1
-        [[ "$output" == *"mo clean --dry-run"* ]] || return 1
+        [[ "$output" == *"sc clean --dry-run"* ]] || return 1
     done
 }
 
-@test "mo clean --dry-run shows hint when sudo is not cached" {
+@test "sc clean --dry-run shows hint when sudo is not cached" {
     set_mock_sudo_uncached
     run_clean_dry_run
     [ "$status" -eq 0 ]
@@ -1113,7 +1113,7 @@ MOCK
     [[ "$output" == *"full preview"* ]]
 }
 
-@test "mo clean adopts cached sudo before system cleanup (#1084)" {
+@test "sc clean adopts cached sudo before system cleanup (#1084)" {
     run env HOME="$HOME" PROJECT_ROOT="$PROJECT_ROOT" MOLE_TEST_MODE=0 MOLE_TEST_NO_AUTH=0 /bin/bash --noprofile --norc << 'SCRIPT'
 set -euo pipefail
 TRACE="$HOME/sudo-adopt.log"
@@ -1149,7 +1149,7 @@ SCRIPT
     [[ "$output" == *"MOLE_SUDO_KEEPALIVE_PID=keepalive-pid"* ]]
 }
 
-@test "mo clean emits OSC 7501 at lifecycle transitions only on terminal stderr" {
+@test "sc clean emits OSC 7501 at lifecycle transitions only on terminal stderr" {
     run python3 "$PROJECT_ROOT/tests/clean_program_status_pty.py"
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
 }
@@ -1173,7 +1173,7 @@ SCRIPT
     [[ "$output" == *"SHOW"* ]]
 }
 
-@test "mo clean sudo prompt preserves a directly typed password (#1059)" {
+@test "sc clean sudo prompt preserves a directly typed password (#1059)" {
     run env HOME="$HOME" PROJECT_ROOT="$PROJECT_ROOT" \
         /bin/bash --noprofile --norc << 'SCRIPT'
 set -euo pipefail
@@ -1210,7 +1210,7 @@ SCRIPT
     [[ "$output" != *"Skipped"* ]]
 }
 
-@test "mo clean sudo prompt still skips on explicit Space (#1059)" {
+@test "sc clean sudo prompt still skips on explicit Space (#1059)" {
     run env HOME="$HOME" PROJECT_ROOT="$PROJECT_ROOT" \
         /bin/bash --noprofile --norc << 'SCRIPT'
 set -euo pipefail
@@ -1303,7 +1303,7 @@ EOF
     [[ "$output" != *"OFFICE_SHOULD_NOT_RUN"* ]] || return 1
 }
 
-@test "mo clean summary separates tracked cleanup from free space change" {
+@test "sc clean summary separates tracked cleanup from free space change" {
     local mock_bin="$HOME/bin"
     mkdir -p "$mock_bin"
     cat > "$mock_bin/df" << 'MOCK'
@@ -1376,7 +1376,7 @@ EOF
     [ "$(cat "$HOME/df.count")" = "2" ]
 }
 
-@test "mo clean --dry-run survives an unwritable TMPDIR" {
+@test "sc clean --dry-run survives an unwritable TMPDIR" {
     local blocked_tmp="$HOME/blocked-tmp"
     mkdir -p "$blocked_tmp"
     chmod 500 "$blocked_tmp"
@@ -1388,26 +1388,26 @@ EOF
     fi
 
     run env HOME="$HOME" TMPDIR="$blocked_tmp" MOLE_TEST_MODE=1 PATH="$test_path" \
-        "$PROJECT_ROOT/mole" clean --dry-run
+        "$PROJECT_ROOT/spaceclean" clean --dry-run
 
     [ "$status" -eq 0 ]
     [[ "$output" != *"mktemp:"* ]] || return 1
     [[ "$output" != *"Failed to create temporary file"* ]] || return 1
-    [ -d "$HOME/.cache/mole/tmp" ]
+    [ -d "$HOME/.cache/spaceclean/tmp" ]
 }
 
-@test "mo clean --dry-run reports user cache without deleting it" {
+@test "sc clean --dry-run reports user cache without deleting it" {
     mkdir -p "$HOME/Library/Caches/TestApp"
     echo "cache data" > "$HOME/Library/Caches/TestApp/cache.tmp"
 
-    run env HOME="$HOME" MOLE_TEST_MODE=1 "$PROJECT_ROOT/mole" clean --dry-run
+    run env HOME="$HOME" MOLE_TEST_MODE=1 "$PROJECT_ROOT/spaceclean" clean --dry-run
     [ "$status" -eq 0 ]
     [[ "$output" == *"User app cache"* ]] || return 1
     [[ "$output" == *"Potential space"* ]] || return 1
     [ -f "$HOME/Library/Caches/TestApp/cache.tmp" ]
 }
 
-@test "mo clean --dry-run reports stale login item without deleting it" {
+@test "sc clean --dry-run reports stale login item without deleting it" {
     mkdir -p "$HOME/Library/LaunchAgents"
     cat > "$HOME/Library/LaunchAgents/com.example.stale.plist" << 'PLIST'
 <?xml version="1.0" encoding="UTF-8"?>
@@ -1429,14 +1429,14 @@ PLIST
     # sections to run. Dry-run keeps this side-effect free.
     set_mock_host_toolchains
     run env HOME="$HOME" MOLE_TEST_MODE=0 MOLE_TEST_NO_AUTH=1 \
-        PATH="$MOCK_TOOLCHAIN_BIN:$PATH" "$PROJECT_ROOT/mole" clean --dry-run
+        PATH="$MOCK_TOOLCHAIN_BIN:$PATH" "$PROJECT_ROOT/spaceclean" clean --dry-run
     [ "$status" -eq 0 ]
     [[ "$output" == *"Stale login item · ~/Library/LaunchAgents/com.example.stale.plist"* ]] || return 1
     [[ "$output" == *"review before removing"* ]] || return 1
     [ -f "$HOME/Library/LaunchAgents/com.example.stale.plist" ]
 }
 
-@test "mo clean --dry-run does not export duplicate targets across sections" {
+@test "sc clean --dry-run does not export duplicate targets across sections" {
     mkdir -p "$HOME/Library/Application Support/Code/CachedData"
     echo "cache" > "$HOME/Library/Application Support/Code/CachedData/data.bin"
 
@@ -1445,20 +1445,20 @@ PLIST
     printf '#!/bin/bash\nexit 1\n' > "$MOCK_TOOLCHAIN_BIN/pgrep"
     chmod +x "$MOCK_TOOLCHAIN_BIN/pgrep"
     run env HOME="$HOME" MOLE_TEST_MODE=0 \
-        PATH="$MOCK_TOOLCHAIN_BIN:$PATH" "$PROJECT_ROOT/mole" clean --dry-run
+        PATH="$MOCK_TOOLCHAIN_BIN:$PATH" "$PROJECT_ROOT/spaceclean" clean --dry-run
     [ "$status" -eq 0 ]
 
-    run grep -c "Application Support/Code/CachedData" "$HOME/.config/mole/clean-list.txt"
+    run grep -c "Application Support/Code/CachedData" "$HOME/.config/spaceclean/clean-list.txt"
     [ "$status" -eq 0 ]
     [ "$output" -eq 1 ]
 }
 
-@test "mo clean --dry-run keeps container totals and preview paths consistent (#1282)" {
+@test "sc clean --dry-run keeps container totals and preview paths consistent (#1282)" {
     # This assertion depends on an exact total. Give it a private HOME so
     # hidden directories left by earlier cases cannot add cleanup candidates.
     local test_home
     test_home="$(mktemp -d "${BATS_TEST_TMPDIR}/clean-1282-home.XXXXXX")"
-    mkdir -p "$test_home/.config/mole"
+    mkdir -p "$test_home/.config/spaceclean"
 
     local explicit_cache="$test_home/Library/Containers/com.apple.mediaanalysisd/Data/Library/Caches"
     local generic_cache="$test_home/Library/Containers/com.example.generic/Data/Library/Caches"
@@ -1471,16 +1471,16 @@ PLIST
     dd if=/dev/zero of="$compiled_cache/model.bin" bs=1024 count=1024 2> /dev/null
     dd if=/dev/zero of="$whitelisted_cache/keep.bin" bs=1024 count=1024 2> /dev/null
     dd if=/dev/zero of="$protected_cache/protected.bin" bs=1024 count=1024 2> /dev/null
-    printf '%s\n' "$whitelisted_cache/keep.bin" > "$test_home/.config/mole/whitelist"
+    printf '%s\n' "$whitelisted_cache/keep.bin" > "$test_home/.config/spaceclean/whitelist"
     set_mock_sudo_uncached "$test_home"
     set_mock_host_toolchains "$test_home"
     run env HOME="$test_home" MOLE_TEST_MODE=0 MOLE_TEST_NO_AUTH=1 \
         MOLE_TIMEOUT_MEDIUM_PROBE_SEC=30 \
         PATH="$TEST_MOCK_BIN:$MOCK_TOOLCHAIN_BIN:$PATH" \
-        "$PROJECT_ROOT/mole" clean --dry-run
+        "$PROJECT_ROOT/spaceclean" clean --dry-run
 
     [ "$status" -eq 0 ] || return 1
-    local preview="$test_home/.config/mole/clean-list.txt"
+    local preview="$test_home/.config/spaceclean/clean-list.txt"
     [[ -f "$preview" ]] || return 1
     [[ "$(grep -cF "$explicit_cache/explicit.bin" "$preview")" -eq 1 ]] || return 1
     [[ "$(grep -cF "$generic_cache/generic.bin" "$preview")" -eq 1 ]] || return 1
@@ -1788,10 +1788,10 @@ EOF
     [[ "$output" != *"UNEXPECTED_"* ]]
 }
 
-@test "mo clean --dry-run never previews a live SQLite database family (#1390)" {
+@test "sc clean --dry-run never previews a live SQLite database family (#1390)" {
     local test_home
     test_home="$(mktemp -d "${BATS_TEST_TMPDIR}/clean-1390-home.XXXXXX")"
-    mkdir -p "$test_home/.config/mole" \
+    mkdir -p "$test_home/.config/spaceclean" \
         "$test_home/Library/Caches/com.autodesk.AcCoreConsole" \
         "$test_home/toolchain-bin"
 
@@ -1817,41 +1817,41 @@ MOCK
     # validate_path_for_deletion (tests/core_safe_functions.bats).
     set_mock_host_toolchains
     run env HOME="$test_home" MOLE_TEST_MODE=0 MOLE_TEST_NO_AUTH=1 \
-        PATH="$test_home/toolchain-bin:$MOCK_TOOLCHAIN_BIN:$PATH" "$PROJECT_ROOT/mole" clean --dry-run
+        PATH="$test_home/toolchain-bin:$MOCK_TOOLCHAIN_BIN:$PATH" "$PROJECT_ROOT/spaceclean" clean --dry-run
     [ "$status" -eq 0 ] || return 1
-    [[ "$(grep -cF "Cache.db" "$test_home/.config/mole/clean-list.txt")" -eq 0 ]] || return 1
+    [[ "$(grep -cF "Cache.db" "$test_home/.config/spaceclean/clean-list.txt")" -eq 0 ]] || return 1
     [[ -f "$db" && -f "$db-wal" && -f "$db-shm" ]] || return 1
 }
 
-@test "mo clean honors whitelist entries" {
+@test "sc clean honors whitelist entries" {
     mkdir -p "$HOME/Library/Caches/WhitelistedApp"
     echo "keep me" > "$HOME/Library/Caches/WhitelistedApp/data.tmp"
 
-    cat > "$HOME/.config/mole/whitelist" << EOF
+    cat > "$HOME/.config/spaceclean/whitelist" << EOF
 $HOME/Library/Caches/WhitelistedApp*
 EOF
 
-    run env HOME="$HOME" MOLE_TEST_MODE=1 "$PROJECT_ROOT/mole" clean --dry-run
+    run env HOME="$HOME" MOLE_TEST_MODE=1 "$PROJECT_ROOT/spaceclean" clean --dry-run
     [ "$status" -eq 0 ]
     [[ "$output" == *"Protected"* ]] || return 1
     [ -f "$HOME/Library/Caches/WhitelistedApp/data.tmp" ]
 }
 
-@test "mo clean honors whitelist entries with $HOME literal" {
+@test "sc clean honors whitelist entries with $HOME literal" {
     mkdir -p "$HOME/Library/Caches/WhitelistedApp"
     echo "keep me" > "$HOME/Library/Caches/WhitelistedApp/data.tmp"
 
-    cat > "$HOME/.config/mole/whitelist" << 'EOF'
+    cat > "$HOME/.config/spaceclean/whitelist" << 'EOF'
 $HOME/Library/Caches/WhitelistedApp*
 EOF
 
-    run env HOME="$HOME" MOLE_TEST_MODE=1 "$PROJECT_ROOT/mole" clean --dry-run
+    run env HOME="$HOME" MOLE_TEST_MODE=1 "$PROJECT_ROOT/spaceclean" clean --dry-run
     [ "$status" -eq 0 ]
     [[ "$output" == *"Protected"* ]] || return 1
     [ -f "$HOME/Library/Caches/WhitelistedApp/data.tmp" ]
 }
 
-@test "mo clean protects Maven repository by default" {
+@test "sc clean protects Maven repository by default" {
     mkdir -p "$HOME/.m2/repository/org/example"
     echo "dependency" > "$HOME/.m2/repository/org/example/lib.jar"
 
@@ -1859,10 +1859,10 @@ EOF
     # the old default row stopped protecting Maven for exactly the users most
     # likely to have one. The repository is the store Maven resolves from, so
     # the delete path is gone instead: there is nothing left to whitelist.
-    mkdir -p "$HOME/.config/mole"
-    printf '%s\n' "$HOME/.cache/unrelated-entry/*" > "$HOME/.config/mole/whitelist"
+    mkdir -p "$HOME/.config/spaceclean"
+    printf '%s\n' "$HOME/.cache/unrelated-entry/*" > "$HOME/.config/spaceclean/whitelist"
 
-    run env HOME="$HOME" MOLE_TEST_MODE=1 "$PROJECT_ROOT/mole" clean --dry-run
+    run env HOME="$HOME" MOLE_TEST_MODE=1 "$PROJECT_ROOT/spaceclean" clean --dry-run
     [ "$status" -eq 0 ] || return 1
     [ -f "$HOME/.m2/repository/org/example/lib.jar" ] || return 1
 
@@ -1890,7 +1890,7 @@ EOF
 
     # The sentinel's value is FINDER_METADATA; FINDER_METADATA_SENTINEL is the
     # variable name and matches nothing in a whitelist file.
-    cat > "$HOME/.config/mole/whitelist" << EOF
+    cat > "$HOME/.config/spaceclean/whitelist" << EOF
 FINDER_METADATA
 EOF
 
@@ -1930,10 +1930,10 @@ SCRIPT
 }
 
 @test "custom whitelist without FINDER_METADATA still protects .DS_Store via safety merge (#1396)" {
-    mkdir -p "$HOME/Documents" "$HOME/.config/mole"
+    mkdir -p "$HOME/Documents" "$HOME/.config/spaceclean"
     touch "$HOME/Documents/.DS_Store"
     # Pre-FINDER_METADATA user file: custom path only, no sentinel.
-    printf '%s\n' "$HOME/.cache/custom-keep/*" > "$HOME/.config/mole/whitelist"
+    printf '%s\n' "$HOME/.cache/custom-keep/*" > "$HOME/.config/spaceclean/whitelist"
 
     run env HOME="$HOME" PROJECT_ROOT="$PROJECT_ROOT" /bin/bash --noprofile --norc << 'SCRIPT'
 set -euo pipefail
@@ -1945,7 +1945,7 @@ declare -a WHITELIST_PATTERNS=()
 while IFS= read -r line; do
     [[ -z "$line" || "$line" =~ ^# ]] && continue
     WHITELIST_PATTERNS+=("$line")
-done < "$HOME/.config/mole/whitelist"
+done < "$HOME/.config/spaceclean/whitelist"
 ensure_safety_whitelist_patterns
 
 PROTECT_FINDER_METADATA=false
@@ -2484,7 +2484,7 @@ EOF
 @test "mole_clean_process_guard denies on an unknown process state" {
     # Every cleanup delete guard now funnels its process question through this
     # one translator, so its tri-state contract is the single place a slip
-    # would turn "Mole could not tell" into "safe to delete" across the whole
+    # would turn "Space-Clean could not tell" into "safe to delete" across the whole
     # clean command. Pin all three states, including that 2 denies.
     run env PROJECT_ROOT="$PROJECT_ROOT" /bin/bash --noprofile --norc << 'EOF'
 set -euo pipefail
@@ -2680,7 +2680,7 @@ SCRIPT
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
 }
 
-@test "mo clean refuses a shell that may not write, and removes nothing" {
+@test "sc clean refuses a shell that may not write, and removes nothing" {
     [[ "$(id -u)" != "0" ]] || skip "root ignores directory modes"
     local caches="$HOME/Library/Caches" logs="$HOME/Library/Logs"
     mkdir -p "$caches/com.example.refused" "$logs"
@@ -2697,7 +2697,7 @@ SCRIPT
     [ -f "$caches/com.example.refused/blob" ]
 }
 
-@test "mo clean carries on when only one checked folder refuses" {
+@test "sc clean carries on when only one checked folder refuses" {
     [[ "$(id -u)" != "0" ]] || skip "root ignores directory modes"
     local caches="$HOME/Library/Caches" logs="$HOME/Library/Logs"
     mkdir -p "$caches" "$logs"
@@ -2708,7 +2708,7 @@ SCRIPT
 
     [ "$status" -eq 0 ]
     [[ "$output" != *"was refused"* ]] || return 1
-    [ -z "$(find "$logs" -name '.mole-write-check.*' -print -quit)" ]
+    [ -z "$(find "$logs" -name '.spaceclean-write-check.*' -print -quit)" ]
 }
 
 # $1 is the tool to fail, $2 the error it prints; everything else stays real.
@@ -2719,7 +2719,7 @@ _failing_write_check_tool() {
     cat > "$bin_dir/$1" << SH
 #!/bin/bash
 case "\$*" in
-    *.mole-write-check*)
+    *.spaceclean-write-check*)
         echo "$1: failed on \$*: $2" >&2
         exit 1
         ;;
@@ -2730,7 +2730,7 @@ SH
     printf '%s' "$bin_dir"
 }
 
-@test "mo clean still runs on a full disk, where the write check also fails" {
+@test "sc clean still runs on a full disk, where the write check also fails" {
     local bin_dir
     bin_dir=$(_failing_write_check_tool mktemp "No space left on device")
 
@@ -2740,23 +2740,23 @@ SH
     [[ "$output" != *"was refused"* ]] || return 1
 }
 
-@test "mo clean carries on when removing the probe fails for another reason" {
+@test "sc clean carries on when removing the probe fails for another reason" {
     local bin_dir
     bin_dir=$(_failing_write_check_tool rmdir "No space left on device")
 
     run env HOME="$HOME" PATH="$bin_dir:$PATH" MOLE_TEST_MODE=1 MO_NO_OPLOG=1 "$PROJECT_ROOT/bin/clean.sh"
-    find "$HOME/Library" -maxdepth 2 -name '.mole-write-check.*' -exec /bin/rmdir {} +
+    find "$HOME/Library" -maxdepth 2 -name '.spaceclean-write-check.*' -exec /bin/rmdir {} +
 
     [ "$status" -eq 0 ]
     [[ "$output" != *"was refused"* ]] || return 1
 }
 
-@test "mo clean refuses when the system denies removing the probe" {
+@test "sc clean refuses when the system denies removing the probe" {
     local bin_dir
     bin_dir=$(_failing_write_check_tool rmdir "Operation not permitted")
 
     run env HOME="$HOME" PATH="$bin_dir:$PATH" MOLE_TEST_MODE=1 MO_NO_OPLOG=1 "$PROJECT_ROOT/bin/clean.sh"
-    find "$HOME/Library" -maxdepth 2 -name '.mole-write-check.*' -exec /bin/rmdir {} +
+    find "$HOME/Library" -maxdepth 2 -name '.spaceclean-write-check.*' -exec /bin/rmdir {} +
 
     [ "$status" -eq 1 ]
     [[ "$output" == *"was refused (Operation not permitted)"* ]] || return 1
@@ -2777,7 +2777,7 @@ EOF
     [ "$output" = "Read-only file system" ]
 }
 
-@test "mo clean --external refuses a volume the system will not write to" {
+@test "sc clean --external refuses a volume the system will not write to" {
     [[ "$(id -u)" != "0" ]] || skip "root ignores directory modes"
     local volume="$HOME/fake-volume"
     mkdir -p "$volume"
@@ -2795,7 +2795,7 @@ EOF
     [[ "$output" == *"was refused (Permission denied)"* ]] || return 1
 }
 
-@test "mo clean --dry-run writes no probe and is not refused by the write check" {
+@test "sc clean --dry-run writes no probe and is not refused by the write check" {
     [[ "$(id -u)" != "0" ]] || skip "root ignores directory modes"
     local caches="$HOME/Library/Caches" logs="$HOME/Library/Logs"
     mkdir -p "$caches" "$logs"
@@ -2806,5 +2806,5 @@ EOF
 
     [ "$status" -eq 0 ]
     [[ "$output" != *"was refused"* ]] || return 1
-    [ -z "$(find "$caches" -name '.mole-write-check.*' -print -quit)" ]
+    [ -z "$(find "$caches" -name '.spaceclean-write-check.*' -print -quit)" ]
 }

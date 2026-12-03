@@ -1,14 +1,14 @@
 #!/bin/bash
-# Mole self-update: version discovery (GitHub + Homebrew), install-channel
+# Space-Clean self-update: version discovery (GitHub + Homebrew), install-channel
 # detection, the update-available banner cache, and the update flow itself.
-# Extracted from the `mole` dispatcher, which now only routes.
+# Extracted from the `spaceclean` dispatcher, which now only routes.
 #
-# VERSION lives in `mole` (install.sh reads it from there); these functions
+# VERSION lives in `spaceclean` (install.sh reads it from there); these functions
 # read it at call time, so this file must be sourced after it is set.
 
 set -euo pipefail
 
-# The `mole` dispatcher assigns VERSION before sourcing this file, so the
+# The `spaceclean` dispatcher assigns VERSION before sourcing this file, so the
 # linter cannot see the assignment from here; declare it as an inherited value.
 : "${VERSION:=}"
 
@@ -47,7 +47,7 @@ curl_download_with_retry() {
 
 _update_lock_path() {
     local install_dir="$1"
-    printf '%s/.mole-update.lock/kernel.lock\n' "$install_dir"
+    printf '%s/.spaceclean-update.lock/kernel.lock\n' "$install_dir"
 }
 
 _update_lock_process_start() {
@@ -59,7 +59,7 @@ _update_lock_process_start() {
 _update_lock_current_shell_pid() {
     local variable_name="$1"
     local pid_file current_pid=""
-    pid_file=$(/usr/bin/mktemp /tmp/mole-update-pid.XXXXXX) || return 1
+    pid_file=$(/usr/bin/mktemp /tmp/spaceclean-update-pid.XXXXXX) || return 1
     if ! /bin/sh -c 'printf "%s\n" "$PPID" > "$1"' sh "$pid_file"; then
         /bin/rm -f "$pid_file" 2> /dev/null || true # SAFE: exact mktemp-created PID probe file.
         return 1
@@ -185,7 +185,7 @@ update_install_requires_sudo() {
     # the dir is missing and must be created. The entry script's own file
     # permission is deliberately not consulted: the installer replaces it
     # through a same-directory temp file and an atomic mv, and a rename
-    # needs directory write, never target-file write, so a read-only mole
+    # needs directory write, never target-file write, so a read-only spaceclean
     # in a writable dir updates fine without sudo.
     if [[ -e "$install_dir" ]]; then
         [[ ! -w "$install_dir" ]]
@@ -256,7 +256,7 @@ _update_acquire_lock() {
     fi
     # Same mutex choice as install.sh: prefer the kernel lock, fall back to an
     # atomic mkdir where /usr/bin/lockf was never shipped (#1348). Requiring it
-    # made `mo update` unusable on every macOS before it existed.
+    # made `sc update` unusable on every macOS before it existed.
     local mutex_dir=""
     if [[ ! -x /usr/bin/lockf ]]; then
         [[ -x /bin/mkdir ]] || return 1
@@ -448,7 +448,7 @@ _update_verify_installed_generation() {
 _update_print_verified_success() {
     local update_ref="$1"
     local success_label="$2"
-    log_operation "update" "REBUILT" "${mole_path:-mole}" \
+    log_operation "update" "REBUILT" "${mole_path:-spaceclean}" \
         "updated to ${_MOLE_UPDATE_VERIFIED_VERSION:-${_MOLE_UPDATE_VERIFIED_COMMIT:-$update_ref}}"
     if [[ "$update_ref" == "main" && -n "$_MOLE_UPDATE_VERIFIED_COMMIT" ]]; then
         printf '\n%s\n\n' "${GREEN}${ICON_SUCCESS}${NC} Updated to ${success_label}, ${_MOLE_UPDATE_VERIFIED_COMMIT}"
@@ -465,7 +465,7 @@ _update_print_verified_success() {
 # the user's machine, which is exactly what a broken installed version cannot
 # fix by itself (#1297). Streaming install.sh from main straight into bash
 # skips all of it, so a server-side install.sh fix reaches every stuck install
-# on its next `mo update`. install.sh only dispatches on its final line, and
+# on its next `sc update`. install.sh only dispatches on its final line, and
 # pipefail surfaces a truncated download, so a partial script runs nothing.
 _update_self_heal_reinstall() {
     local assume_sudo="$1"
@@ -490,7 +490,7 @@ _update_self_heal_reinstall() {
         heal_output=$(
             set -o pipefail
             curl -fsSL --connect-timeout 10 --max-time 60 \
-                "https://raw.githubusercontent.com/tw93/mole/main/install.sh" |
+                "https://raw.githubusercontent.com/engpaulopeixoto/Space-Clean/main/install.sh" |
                 MOLE_ASSUME_SUDO_AUTH="$assume_sudo" MOLE_VERSION="$update_ref" \
                     MOLE_INSTALL_COMMIT="$install_commit" MOLE_INSTALL_RECEIPT="$install_receipt" \
                     bash -s -- --prefix "$install_dir" --config "$config_dir" 2>&1
@@ -502,7 +502,7 @@ _update_self_heal_reinstall() {
         heal_output=$(
             set -o pipefail
             wget --timeout=10 --tries=3 -qO- \
-                "https://raw.githubusercontent.com/tw93/mole/main/install.sh" |
+                "https://raw.githubusercontent.com/engpaulopeixoto/Space-Clean/main/install.sh" |
                 MOLE_ASSUME_SUDO_AUTH="$assume_sudo" MOLE_VERSION="$update_ref" \
                     MOLE_INSTALL_COMMIT="$install_commit" MOLE_INSTALL_RECEIPT="$install_receipt" \
                     bash -s -- --prefix "$install_dir" --config "$config_dir" 2>&1
@@ -528,7 +528,7 @@ _update_print_manual_reinstall() {
     printf -v quoted_ref '%q' "$update_ref"
     printf -v quoted_install_dir '%q' "$install_dir"
     printf -v quoted_config_dir '%q' "$config_dir"
-    printf '%s Reinstall manually: curl -fsSL https://raw.githubusercontent.com/tw93/mole/main/install.sh | MOLE_VERSION=%s bash -s -- --prefix %s --config %s\n' \
+    printf '%s Reinstall manually: curl -fsSL https://raw.githubusercontent.com/engpaulopeixoto/Space-Clean/main/install.sh | MOLE_VERSION=%s bash -s -- --prefix %s --config %s\n' \
         "${ICON_REVIEW}" "$quoted_ref" "$quoted_install_dir" "$quoted_config_dir"
 }
 
@@ -536,12 +536,12 @@ _update_print_manual_reinstall() {
 # These run inside `latest=$(...)` command substitutions in a shell with
 # `set -euo pipefail`, so a nonzero pipeline (curl refused by a flaky proxy, or
 # grep finding no match) would kill the whole command before the caller's own
-# fallback and error message could run. `mo update` exited 1 with no output at
+# fallback and error message could run. `sc update` exited 1 with no output at
 # all that way. The trailing `|| true` is what keeps the failure recoverable.
 # curl reads only proxy environment variables, never the macOS system proxy,
 # so a user who turned on a proxy app's system proxy mode and cannot reach
 # GitHub directly never saw an update notice. Background notices read that
-# proxy when the environment names none. Foreground `mo update` keeps the
+# proxy when the environment names none. Foreground `sc update` keeps the
 # environment as it is, since its downloads and install.sh would not follow.
 MOLE_SCUTIL_BIN="/usr/sbin/scutil"
 
@@ -585,7 +585,7 @@ mole_use_system_proxy_if_unset() {
 get_latest_version() {
     local location version
     location=$(curl -fsSLI --connect-timeout "${MOLE_LOOKUP_CONNECT_TIMEOUT:-2}" --max-time "${MOLE_LOOKUP_MAX_TIME:-3}" -o /dev/null -w '%{url_effective}' \
-        "https://github.com/tw93/Mole/releases/latest" 2> /dev/null || true)
+        "https://github.com/engpaulopeixoto/Space-Clean/releases/latest" 2> /dev/null || true)
     case "$location" in
         https://github.com/tw93/[Mm]ole/releases/tag/[Vv]*) version="${location##*/}" ;;
         *) return 0 ;;
@@ -598,7 +598,7 @@ get_latest_version() {
 get_latest_version_from_github() {
     local version
     version=$(curl -fsSL --connect-timeout "${MOLE_LOOKUP_CONNECT_TIMEOUT:-2}" --max-time "${MOLE_LOOKUP_MAX_TIME:-3}" \
-        "https://api.github.com/repos/tw93/mole/releases/latest" 2> /dev/null |
+        "https://api.github.com/repos/engpaulopeixoto/Space-Clean/releases/latest" 2> /dev/null |
         /usr/bin/plutil -extract tag_name raw -o - - 2> /dev/null || true)
     version="${version#[Vv]}"
     [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] && printf '%s\n' "$version"
@@ -646,7 +646,7 @@ get_latest_version_from_git() {
         git -c credential.helper= -c core.askPass=/usr/bin/false \
         -c protocol.allow=never -c protocol.https.allow=always \
         -c http.sslVerify=true -C / \
-        ls-remote --tags --refs https://github.com/tw93/mole.git \
+        ls-remote --tags --refs https://github.com/engpaulopeixoto/Space-Clean.git \
         2> /dev/null); then
         tag=$(printf '%s\n' "$response" |
             awk -F/ '{print $NF}' |
@@ -659,7 +659,7 @@ get_latest_version_from_git() {
     return 0
 }
 
-# Foreground `mo update` version discovery. The single-shot helpers above stay
+# Foreground `sc update` version discovery. The single-shot helpers above stay
 # fast because background notices must not delay commands; an
 # explicit update is worth a bounded retry instead, since the same proxy reset
 # that breaks the installer download also breaks this request.
@@ -696,23 +696,23 @@ run_brew_detect() {
 
 brew_mole_formula_installed() {
     local brew_cmd="${1:-brew}"
-    run_brew_detect "$brew_cmd" list mole > /dev/null 2>&1
+    run_brew_detect "$brew_cmd" list spaceclean > /dev/null 2>&1
 }
 
 get_homebrew_latest_version() {
     local version
     version=$(curl -fsSL --connect-timeout "${MOLE_LOOKUP_CONNECT_TIMEOUT:-2}" --max-time "${MOLE_LOOKUP_MAX_TIME:-3}" \
-        "https://formulae.brew.sh/api/formula/mole.json" 2> /dev/null |
+        "https://formulae.brew.sh/api/formula/spaceclean.json" 2> /dev/null |
         /usr/bin/plutil -extract versions.stable raw -o - - 2> /dev/null || true)
     [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] && printf '%s\n' "$version"
     return 0
 }
 
 resolve_mole_source_path() {
-    # MOLE_ENTRY_SCRIPT is set by the `mole` entrypoint before this file is
+    # MOLE_ENTRY_SCRIPT is set by the `spaceclean` entrypoint before this file is
     # sourced. Do NOT fall back to BASH_SOURCE[0] first: in here it names this
     # lib file, so the update would target lib/manage/update.sh instead of the
-    # mole binary the user invoked.
+    # spaceclean binary the user invoked.
     local mole_path="${MOLE_ENTRY_SCRIPT:-${BASH_SOURCE[0]:-$0}}"
     if [[ "$mole_path" != /* ]]; then
         if [[ "$mole_path" == */* ]]; then
@@ -751,15 +751,15 @@ is_homebrew_mole_path() {
 
     if [[ -L "$mole_path" ]]; then
         link_target=$(readlink "$mole_path" 2> /dev/null) || true
-        if [[ "$link_target" == *"Cellar/mole"* ]]; then
-            # The on-disk link IS the evidence: a symlink into Cellar/mole can
+        if [[ "$link_target" == *"Cellar/spaceclean"* ]]; then
+            # The on-disk link IS the evidence: a symlink into Cellar/spaceclean can
             # only come from Homebrew. Requiring a live `brew list` probe here
             # turned brew flakiness into a manual-install verdict, and the
             # manual updater then wrote real files over Homebrew's symlinks in
             # the brew prefix; after the next `brew upgrade` removed that keg,
             # the stale entry pinned a dead Cellar path and brew refused to
             # relink foreign files (#1488). Fail toward Homebrew: worst case
-            # `brew upgrade mole` reports its own failure instead of Mole
+            # `brew upgrade spaceclean` reports its own failure instead of Space-Clean
             # silently taking over brew's namespace.
             return 0
         fi
@@ -770,8 +770,8 @@ is_homebrew_mole_path() {
         # Paths are quoted so Homebrew bottle relocation cannot break parsing
         # when the prefix contains spaces (e.g. Applite under "Application Support").
         case "$mole_path" in
-            "/opt/homebrew/bin/mole" | "/usr/local/bin/mole")
-                if [[ -d "/opt/homebrew/Cellar/mole" ]] || [[ -d "/usr/local/Cellar/mole" ]]; then
+            "/opt/homebrew/bin/spaceclean" | "/usr/local/bin/spaceclean")
+                if [[ -d "/opt/homebrew/Cellar/spaceclean" ]] || [[ -d "/usr/local/Cellar/spaceclean" ]]; then
                     if $has_brew; then
                         brew_mole_formula_installed brew && return 0
                     else
@@ -786,8 +786,8 @@ is_homebrew_mole_path() {
 }
 
 # Install detection (Homebrew vs manual).
-# Always follows the invoked Mole script, never PATH, so update and remove act
-# on the Mole the user actually ran instead of another copy earlier in PATH.
+# Always follows the invoked Space-Clean script, never PATH, so update and remove act
+# on the Space-Clean the user actually ran instead of another copy earlier in PATH.
 is_homebrew_install() {
     local has_brew=false
     if command -v brew > /dev/null 2>&1; then
@@ -809,10 +809,10 @@ get_install_channel() {
     # This install's own receipt wins. install.sh --config can move the config
     # dir, and the launcher records where it went in SCRIPT_DIR, so reading the
     # default path first let a receipt left by an earlier default install decide
-    # which channel a relocated install updates from (tw93/Mole#1589).
+    # which channel a relocated install updates from (engpaulopeixoto/Space-Clean#1589).
     local channel_file="${MOLE_CONFIG_DIR:-${SCRIPT_DIR:-}}/install_channel"
     if [[ ! -f "$channel_file" ]]; then
-        channel_file="$HOME/.config/mole/install_channel"
+        channel_file="$HOME/.config/spaceclean/install_channel"
     fi
     local channel="stable"
     if [[ -f "$channel_file" ]]; then
@@ -830,7 +830,7 @@ _read_install_channel_field() {
     local key="$1"
     local channel_file="${MOLE_CONFIG_DIR:-${SCRIPT_DIR:-}}/install_channel"
     if [[ ! -f "$channel_file" ]]; then
-        channel_file="$HOME/.config/mole/install_channel"
+        channel_file="$HOME/.config/spaceclean/install_channel"
     fi
     if [[ -f "$channel_file" ]]; then
         sed -n "s/^${key}=\(.*\)$/\1/p" "$channel_file" | head -1
@@ -851,10 +851,10 @@ get_latest_commit_from_github() {
     local sha=""
     if command -v curl > /dev/null 2>&1; then
         response=$(curl -fsSL --connect-timeout "${MOLE_LOOKUP_CONNECT_TIMEOUT:-2}" --max-time "${MOLE_LOOKUP_MAX_TIME:-3}" \
-            "https://api.github.com/repos/tw93/mole/commits/main" 2> /dev/null || true)
+            "https://api.github.com/repos/engpaulopeixoto/Space-Clean/commits/main" 2> /dev/null || true)
     elif command -v wget > /dev/null 2>&1; then
         response=$(wget --timeout="${MOLE_LOOKUP_MAX_TIME:-3}" --tries=1 -qO- \
-            "https://api.github.com/repos/tw93/mole/commits/main" 2> /dev/null || true)
+            "https://api.github.com/repos/engpaulopeixoto/Space-Clean/commits/main" 2> /dev/null || true)
     fi
     # Read the whole response: head can SIGPIPE a large commit's file list,
     # causing pipefail to discard a valid SHA before the fallback decision.
@@ -898,7 +898,7 @@ get_latest_commit_from_github() {
             git -c credential.helper= -c core.askPass=/usr/bin/false \
             -c protocol.allow=never -c protocol.https.allow=always \
             -c http.sslVerify=true -C / \
-            ls-remote https://github.com/tw93/mole.git refs/heads/main \
+            ls-remote https://github.com/engpaulopeixoto/Space-Clean.git refs/heads/main \
             2> /dev/null); then
             sha=$(printf '%s\n' "$response" |
                 awk '$2 == "refs/heads/main" { print $1; exit }')
@@ -970,10 +970,10 @@ _mole_write_update_cache() {
 
 # One successful lookup per day; unknown results retry after an hour.
 # Bind the throttle to the install version, channel, commit and install
-# directory. The invoked name (mo, mole, a symlink) is not part of the key, so
+# directory. The invoked name (sc, spaceclean, a symlink) is not part of the key, so
 # every way of starting one install shares a single lookup and notice.
 check_for_updates() {
-    local cache_dir="$HOME/.cache/mole" channel key now saved_key="" checked=0 interval=0
+    local cache_dir="$HOME/.cache/spaceclean" channel key now saved_key="" checked=0 interval=0
     is_nix_install && return 0
     ensure_user_dir "$cache_dir" || return 0
     # The receipt probes run in the foreground now, so an unreadable receipt
@@ -1004,7 +1004,7 @@ check_for_updates() {
                 latest=$(get_latest_commit_from_github api-only)
                 [[ -n "$installed" && -n "$latest" ]] || exit 0
                 if [[ "${installed:0:7}" != "${latest:0:7}" ]]; then
-                    message="New nightly commit ${latest:0:7} available, run mo update --nightly"
+                    message="New nightly commit ${latest:0:7} available, run sc update --nightly"
                 fi
             else
                 if is_homebrew_install; then
@@ -1015,7 +1015,7 @@ check_for_updates() {
                 fi
                 [[ "$latest" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 0
                 if [[ "$installed" != "$latest" && "$(printf '%s\n' "$installed" "$latest" | sort -V | head -1)" == "$installed" ]]; then
-                    message="Update $latest available, run mo update"
+                    message="Update $latest available, run sc update"
                 fi
             fi
             _mole_write_update_cache "$cache_dir/update_message" "$message" || exit 0
@@ -1037,7 +1037,7 @@ run_mole_command() {
             --json | -json | --json=* | -json=* | --ndjson | --watch | -watch | --watch=* | -watch=* | --help | -h | --version | -V | --list | --list=*) exec "$@" ;;
         esac
     done
-    # OSC 7501 (#2072): name Mole to the terminal for the whole interactive run.
+    # OSC 7501 (#2072): name Space-Clean to the terminal for the whole interactive run.
     # A terminal drops a working record when the process exits, so no clear;
     # clean then reports its own finer states.
     mole_report_program_status working
@@ -1117,7 +1117,7 @@ run_mole_command() {
     trap - HUP INT TERM USR1
     if [[ "$rc" -lt 128 ]]; then
         local notice
-        notice=$(read_update_message_cache "$HOME/.cache/mole/update_message")
+        notice=$(read_update_message_cache "$HOME/.cache/spaceclean/update_message")
         [[ -z "$notice" ]] || printf '\n%s\n' "$notice" >&2
     fi
     exit "$rc"
@@ -1126,11 +1126,12 @@ run_mole_command() {
 # UI helpers
 show_brand_banner() {
     cat << EOF
-${GREEN} __  __       _      ${NC}
-${GREEN}|  \/  | ___ | | ___ ${NC}
-${GREEN}| |\/| |/ _ \| |/ _ \\${NC}
-${GREEN}| |  | | (_) | |  __/${NC}  ${BLUE}https://mole.fit${NC}
-${GREEN}|_|  |_|\___/|_|\___|${NC}  ${GREEN}${MOLE_TAGLINE}${NC}
+${GREEN} ____                         ____ _                  ${NC}
+${GREEN}/ ___| _ __   __ _  ___ ___  / ___| | ___  __ _ _ __  ${NC}
+${GREEN}\\___ \\| '_ \\ / _\` |/ __/ _ \\| |   | |/ _ \\/ _\` | '_ \\ ${NC}
+${GREEN} ___) | |_) | (_| | (_|  __/| |___| |  __/ (_| | | | |${NC}
+${GREEN}|____/| .__/ \\__,_|\\___\\___| \\____|_|\\___|\\__,_|_| |_|${NC}
+${GREEN}      |_|${NC} ${GREEN}${MOLE_TAGLINE}${NC}
 
 EOF
 }
@@ -1167,7 +1168,7 @@ show_version() {
         install_method="Homebrew"
         # A --HEAD build keeps the release number in VERSION; only its keg
         # name says which main commit it built.
-        local head_keg_re='/Cellar/mole/HEAD-([0-9a-fA-F]+)(/|$)'
+        local head_keg_re='/Cellar/spaceclean/HEAD-([0-9a-fA-F]+)(/|$)'
         if [[ "${SCRIPT_DIR:-}" =~ $head_keg_re ]]; then
             install_method="Homebrew (HEAD ${BASH_REMATCH[1]})"
         fi
@@ -1176,11 +1177,11 @@ show_version() {
     local channel
     channel=$(get_install_channel)
 
-    # A reader like `mo --version | head -1` closes the pipe after the first
+    # A reader like `sc --version | head -1` closes the pipe after the first
     # line; the remaining writes then fail with SIGPIPE and bash prints a
     # "write error: Broken pipe" the user never asked for. A closed reader
     # means "stop", so stop quietly.
-    printf '\nMole version %s\n' "$VERSION" 2> /dev/null || return 0
+    printf '\nSpace-Clean version %s\n' "$VERSION" 2> /dev/null || return 0
     if [[ "$channel" == "nightly" ]]; then
         local commit
         commit=$(get_install_commit)
@@ -1203,33 +1204,33 @@ show_help() {
     show_brand_banner
     echo
     printf "%s%s%s\n" "$BLUE" "COMMANDS" "$NC"
-    printf "  %s%-28s%s %s\n" "$GREEN" "mo" "$NC" "Main menu"
+    printf "  %s%-28s%s %s\n" "$GREEN" "sc" "$NC" "Main menu"
     for entry in "${MOLE_COMMANDS[@]}"; do
         local name="${entry%%:*}"
         local desc="${entry#*:}"
-        local display="mo $name"
-        [[ "$name" == "help" ]] && display="mo --help"
-        [[ "$name" == "version" ]] && display="mo --version"
+        local display="sc $name"
+        [[ "$name" == "help" ]] && display="sc --help"
+        [[ "$name" == "version" ]] && display="sc --version"
         printf "  %s%-28s%s %s\n" "$GREEN" "$display" "$NC" "$desc"
     done
     echo
-    printf "  %s%-28s%s %s\n" "$GREEN" "mo clean --dry-run" "$NC" "Preview cleanup"
-    printf "  %s%-28s%s %s\n" "$GREEN" "mo clean --whitelist" "$NC" "Manage protected caches"
+    printf "  %s%-28s%s %s\n" "$GREEN" "sc clean --dry-run" "$NC" "Preview cleanup"
+    printf "  %s%-28s%s %s\n" "$GREEN" "sc clean --whitelist" "$NC" "Manage protected caches"
 
-    printf "  %s%-28s%s %s\n" "$GREEN" "mo optimize --dry-run" "$NC" "Preview optimization"
-    printf "  %s%-28s%s %s\n" "$GREEN" "mo optimize --whitelist" "$NC" "Manage protected items"
-    printf "  %s%-28s%s %s\n" "$GREEN" "mo uninstall --dry-run" "$NC" "Preview app uninstall"
-    printf "  %s%-28s%s %s\n" "$GREEN" "mo history --json" "$NC" "Export cleanup history"
-    printf "  %s%-28s%s %s\n" "$GREEN" "mo purge --dry-run" "$NC" "Preview project purge"
-    printf "  %s%-28s%s %s\n" "$GREEN" "mo installer --dry-run" "$NC" "Preview installer cleanup"
-    printf "  %s%-28s%s %s\n" "$GREEN" "mo slim --dry-run" "$NC" "Preview Intel code removal"
-    printf "  %s%-28s%s %s\n" "$GREEN" "mo touchid enable --dry-run" "$NC" "Preview Touch ID setup"
-    printf "  %s%-28s%s %s\n" "$GREEN" "mo completion --dry-run" "$NC" "Preview shell completion edits"
-    printf "  %s%-28s%s %s\n" "$GREEN" "mo purge --paths" "$NC" "Configure scan directories"
-    printf "  %s%-28s%s %s\n" "$GREEN" "mo analyze /Volumes" "$NC" "Analyze external drives only"
-    printf "  %s%-28s%s %s\n" "$GREEN" "mo update --force" "$NC" "Force reinstall latest stable version"
-    printf "  %s%-28s%s %s\n" "$GREEN" "mo update --nightly" "$NC" "Install latest unreleased main branch build"
-    printf "  %s%-28s%s %s\n" "$GREEN" "mo remove --dry-run" "$NC" "Preview Mole removal"
+    printf "  %s%-28s%s %s\n" "$GREEN" "sc optimize --dry-run" "$NC" "Preview optimization"
+    printf "  %s%-28s%s %s\n" "$GREEN" "sc optimize --whitelist" "$NC" "Manage protected items"
+    printf "  %s%-28s%s %s\n" "$GREEN" "sc uninstall --dry-run" "$NC" "Preview app uninstall"
+    printf "  %s%-28s%s %s\n" "$GREEN" "sc history --json" "$NC" "Export cleanup history"
+    printf "  %s%-28s%s %s\n" "$GREEN" "sc purge --dry-run" "$NC" "Preview project purge"
+    printf "  %s%-28s%s %s\n" "$GREEN" "sc installer --dry-run" "$NC" "Preview installer cleanup"
+    printf "  %s%-28s%s %s\n" "$GREEN" "sc slim --dry-run" "$NC" "Preview Intel code removal"
+    printf "  %s%-28s%s %s\n" "$GREEN" "sc touchid enable --dry-run" "$NC" "Preview Touch ID setup"
+    printf "  %s%-28s%s %s\n" "$GREEN" "sc completion --dry-run" "$NC" "Preview shell completion edits"
+    printf "  %s%-28s%s %s\n" "$GREEN" "sc purge --paths" "$NC" "Configure scan directories"
+    printf "  %s%-28s%s %s\n" "$GREEN" "sc analyze /Volumes" "$NC" "Analyze external drives only"
+    printf "  %s%-28s%s %s\n" "$GREEN" "sc update --force" "$NC" "Force reinstall latest stable version"
+    printf "  %s%-28s%s %s\n" "$GREEN" "sc update --nightly" "$NC" "Install latest unreleased main branch build"
+    printf "  %s%-28s%s %s\n" "$GREEN" "sc remove --dry-run" "$NC" "Preview Space-Clean removal"
     echo
     printf "%s%s%s\n" "$BLUE" "OPTIONS" "$NC"
     printf "  %s%-28s%s %s\n" "$GREEN" "--debug" "$NC" "Show detailed operation logs"
@@ -1258,8 +1259,8 @@ update_mole() (
 
     if is_nix_install; then
         local review_icon="${ICON_REVIEW:-⊙}"
-        log_error "Mole was installed via Nix. Self-update is disabled."
-        printf '%s To update Mole: nix profile upgrade mole, or update the Mole input in your Nix configuration\n' "$review_icon"
+        log_error "Space-Clean was installed via Nix. Self-update is disabled."
+        printf '%s To update Space-Clean: nix profile upgrade spaceclean, or update the Space-Clean input in your Nix configuration\n' "$review_icon"
         exit 1
     fi
 
@@ -1267,25 +1268,25 @@ update_mole() (
         if [[ "$nightly_update" == "true" ]]; then
             local review_icon="${ICON_REVIEW:-⊙}"
             log_error "Nightly update is only available for script installations. Homebrew installs follow stable releases."
-            # install.sh exits while Homebrew owns mole; the formula's head
+            # install.sh exits while Homebrew owns spaceclean; the formula's head
             # builds main, so stay on Homebrew to try it.
-            printf '%s To try main: brew uninstall mole && brew install --HEAD mole\n' "$review_icon"
+            printf '%s To try main: brew uninstall spaceclean && brew install --HEAD spaceclean\n' "$review_icon"
             exit 1
         fi
         update_via_homebrew "$VERSION"
         exit 0
     fi
 
-    # Resolve the invoked Mole up front so the installer targets this manual
-    # install, not another mole earlier in PATH. Fail before any download.
+    # Resolve the invoked Space-Clean up front so the installer targets this manual
+    # install, not another spaceclean earlier in PATH. Fail before any download.
     local mole_path
     if ! mole_path=$(resolve_mole_source_path); then
-        log_error "Unable to resolve current Mole path"
+        log_error "Unable to resolve current Space-Clean path"
         exit 1
     fi
     local install_dir
     if ! install_dir="$(cd "$(dirname "$mole_path")" && pwd)"; then
-        log_error "Unable to resolve current Mole install directory"
+        log_error "Unable to resolve current Space-Clean install directory"
         exit 1
     fi
     local latest=""
@@ -1308,7 +1309,7 @@ update_mole() (
             if [[ ! "$latest_commit" =~ ^[0-9a-f]{40}$ ]]; then
                 log_error "Unable to resolve latest nightly commit. No update was installed."
                 echo -e "${ICON_REVIEW} Check GitHub access and try again."
-                echo -e "${ICON_REVIEW} To explicitly reinstall anyway: ${GRAY}mo update --nightly --force${NC}"
+                echo -e "${ICON_REVIEW} To explicitly reinstall anyway: ${GRAY}sc update --nightly --force${NC}"
                 exit 1
             fi
 
@@ -1344,12 +1345,12 @@ update_mole() (
         if [[ -z "$latest" ]]; then
             log_error "Unable to check for updates. Check network connection."
             echo -e "${ICON_REVIEW} Check if you can access GitHub, https://github.com"
-            echo -e "${ICON_REVIEW} Try again with: ${GRAY}mo update${NC}"
+            echo -e "${ICON_REVIEW} Try again with: ${GRAY}sc update${NC}"
             exit 1
         fi
         if [[ ! "$latest" =~ ^[Vv]?[0-9]+(\.[0-9]+)*$ ]]; then
             log_error "Invalid version response: $latest"
-            echo -e "${ICON_REVIEW} Try again later or use: ${GRAY}mo update --nightly${NC}"
+            echo -e "${ICON_REVIEW} Try again later or use: ${GRAY}sc update --nightly${NC}"
             exit 1
         fi
 
@@ -1376,8 +1377,8 @@ update_mole() (
 
     if [[ "$repair_install" == "true" ]]; then
         download_label="Downloading repair installer..."
-        install_label="Repairing Mole installation..."
-        log_warning "Mole installation needs repair: $repair_reason"
+        install_label="Repairing Space-Clean installation..."
+        log_warning "Space-Clean installation needs repair: $repair_reason"
     fi
 
     if [[ -t 1 ]]; then
@@ -1390,7 +1391,7 @@ update_mole() (
     if [[ "$nightly_update" != "true" ]]; then
         installer_ref="V${latest#V}"
     fi
-    local installer_url="https://raw.githubusercontent.com/tw93/mole/${installer_ref}/install.sh"
+    local installer_url="https://raw.githubusercontent.com/engpaulopeixoto/Space-Clean/${installer_ref}/install.sh"
     local tmp_installer
     tmp_installer="$(mktemp_file)" || {
         log_error "Update failed"
@@ -1442,7 +1443,7 @@ update_mole() (
     fi
 
     if [[ "$requires_sudo" == "true" ]]; then
-        if ! request_sudo_access "Mole update requires admin access"; then
+        if ! request_sudo_access "Space-Clean update requires admin access"; then
             log_error "Update aborted, admin access denied"
             rm -f "$tmp_installer"
             exit 1
@@ -1461,7 +1462,7 @@ update_mole() (
             _update_cleanup
             rm -f "$tmp_installer"
             log_error "Admin access cannot be handed to the installer in this environment"
-            echo -e "${ICON_REVIEW} Run ${GRAY}mo update${NC} from a terminal, or cache credentials first: ${GRAY}sudo -v && mo update${NC}"
+            echo -e "${ICON_REVIEW} Run ${GRAY}sc update${NC} from a terminal, or cache credentials first: ${GRAY}sudo -v && sc update${NC}"
             exit 1
         fi
     fi
@@ -1507,12 +1508,12 @@ update_mole() (
                 new_version="$fallback_version"
             fi
             printf '%s\n\n' "${GREEN}${ICON_SUCCESS}${NC} Updated to ${success_label}, ${new_version:-unknown}"
-            log_operation "update" "REBUILT" "${mole_path:-mole}" "updated to ${new_version:-unknown}"
+            log_operation "update" "REBUILT" "${mole_path:-spaceclean}" "updated to ${new_version:-unknown}"
             [[ "$nightly_update" == "true" ]] || mole_print_release_highlights "${new_version:-}"
         else
             printf '\n'
             if printf '%s\n' "$output" | grep -q "Updated to latest version"; then
-                log_operation "update" "REBUILT" "${mole_path:-mole}" "updated to ${fallback_version:-unknown}"
+                log_operation "update" "REBUILT" "${mole_path:-spaceclean}" "updated to ${fallback_version:-unknown}"
                 [[ "$nightly_update" == "true" ]] || mole_print_release_highlights "${fallback_version:-}"
             fi
         fi
@@ -1522,7 +1523,7 @@ update_mole() (
     local update_tag="V${latest#V}"
     local config_dir="${MOLE_CONFIG_DIR:-$SCRIPT_DIR}"
     if [[ ! -f "$config_dir/lib/core/common.sh" ]]; then
-        config_dir="$HOME/.config/mole"
+        config_dir="$HOME/.config/spaceclean"
     fi
 
     _run_staged_installer() {
@@ -1599,7 +1600,7 @@ update_mole() (
     fi
 
     rm -f "$tmp_installer"
-    rm -f "$HOME/.cache/mole/update_message"
+    rm -f "$HOME/.cache/spaceclean/update_message"
 
     # Cleanup and reset trap
     _update_cleanup

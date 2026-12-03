@@ -69,14 +69,14 @@ def main():
     package = Path(sys.argv[1]).resolve(strict=True)
     assert str(package).startswith("/nix/store/"), package
     root = Path(__file__).resolve().parents[1]
-    version = re.search(r'^VERSION="([^"]+)"$', (root / "mole").read_text(), re.M)[1]
-    entry = package / "share/mole/mole"
+    version = re.search(r'^VERSION="([^"]+)"$', (root / "spaceclean").read_text(), re.M)[1]
+    entry = package / "share/spaceclean/spaceclean"
     assert entry.read_text().splitlines()[0] == "#!/bin/bash"
     for helper in ("analyze", "status"):
-        assert (package / f"share/mole/bin/{helper}.sh").read_text().splitlines()[0] == "#!/bin/bash"
-        assert os.access(package / f"share/mole/bin/{helper}-go", os.X_OK)
+        assert (package / f"share/spaceclean/bin/{helper}.sh").read_text().splitlines()[0] == "#!/bin/bash"
+        assert os.access(package / f"share/spaceclean/bin/{helper}-go", os.X_OK)
 
-    with tempfile.TemporaryDirectory(prefix="mole-nix-smoke-") as scratch:
+    with tempfile.TemporaryDirectory(prefix="spaceclean-nix-smoke-") as scratch:
         home = Path(scratch)
         stubs = home / "stubs"
         stubs.mkdir()
@@ -100,13 +100,13 @@ def main():
                 assert text in output, (args, output)
             return result.stdout
 
-        notice = home / ".cache/mole/update_message"
+        notice = home / ".cache/spaceclean/update_message"
         notice.parent.mkdir(parents=True)
-        notice.write_text("Mole 99.0.0 available. Run mo update")
+        notice.write_text("Space-Clean 99.0.0 available. Run sc update")
         fixture = home / "analysis-fixture"
         fixture.mkdir()
         (fixture / "sample.txt").write_text("Nix package smoke fixture")
-        for name in ("mo", "mole"):
+        for name in ("sc", "spaceclean"):
             launcher = package / "bin" / name
             version_output = run(launcher, ["--version"], text=version)
             assert "Install: Nix" in version_output, version_output
@@ -122,7 +122,7 @@ def main():
                          ["update", "--force"], ["remove"], ["remove", "--dry-run"]):
                 run(launcher, args, status=1, text="Nix")
             check_menu(launcher, env)
-        assert notice.read_text() == "Mole 99.0.0 available. Run mo update"
+        assert notice.read_text() == "Space-Clean 99.0.0 available. Run sc update"
         assert not forbidden.exists(), forbidden.read_text() if forbidden.exists() else ""
     print("Nix installed-package smoke checks passed")
 

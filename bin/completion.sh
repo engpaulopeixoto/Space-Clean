@@ -2,7 +2,7 @@
 # User state and installed tools must never run with inherited root privileges.
 # Individual maintenance operations request administrator access themselves.
 if [[ "$EUID" -eq 0 ]]; then
-    printf '%s\n' 'Run Mole without sudo; it requests administrator access when needed.' >&2
+    printf '%s\n' 'Run Space-Clean without sudo; it requests administrator access when needed.' >&2
     exit 1
 fi
 
@@ -66,7 +66,7 @@ emit_fish_completions() {
 # leaves the config untouched and says what to fix.
 _completion_rc_target() {
     mole_resolve_link_chain "$1" && return 0
-    log_error "Could not follow the shell config link $1, so it was left unchanged. Fix or remove that link, then rerun mo completion"
+    log_error "Could not follow the shell config link $1, so it was left unchanged. Fix or remove that link, then rerun sc completion"
     return 1
 }
 
@@ -122,26 +122,26 @@ if [[ $# -eq 0 ]]; then
     fi
 
     completion_name=""
-    if command -v mole > /dev/null 2>&1; then
-        completion_name="mole"
-    elif command -v mo > /dev/null 2>&1; then
-        completion_name="mo"
+    if command -v spaceclean > /dev/null 2>&1; then
+        completion_name="spaceclean"
+    elif command -v sc > /dev/null 2>&1; then
+        completion_name="sc"
     fi
 
     # Fish uses a separate install path: write to ~/.config/fish/completions/ so
-    # both `mole` and `mo` load completions independently on terminal startup.
+    # both `spaceclean` and `sc` load completions independently on terminal startup.
     if [[ "$current_shell" == "fish" ]]; then
         fish_dir="${HOME}/.config/fish/completions"
-        mole_file="${fish_dir}/mole.fish"
-        mo_file="${fish_dir}/mo.fish"
+        mole_file="${fish_dir}/spaceclean.fish"
+        mo_file="${fish_dir}/sc.fish"
         config_fish="${HOME}/.config/fish/config.fish"
 
         if [[ -z "$completion_name" ]]; then
-            # Clean up any stale config.fish entries even when mole is not in PATH
+            # Clean up any stale config.fish entries even when spaceclean is not in PATH
             if [[ "${MOLE_DRY_RUN:-0}" != "1" ]]; then
                 remove_stale_completion_entries "$config_fish" "Removed stale completion entries from config.fish" || true
             fi
-            log_error "mole not found in PATH, install Mole before enabling completion"
+            log_error "spaceclean not found in PATH, install Space-Clean before enabling completion"
             exit 1
         fi
 
@@ -190,8 +190,8 @@ if [[ $# -eq 0 ]]; then
 
         mkdir -p "$fish_dir"
         "$completion_name" completion fish > "$mole_file"
-        # mo.fish sources mole.fish so Fish loads mo completions on `mo<Tab>`
-        printf '# Mole completions for mo (alias) -- auto-generated, do not edit\n' > "$mo_file"
+        # sc.fish sources spaceclean.fish so Fish loads sc completions on `sc<Tab>`
+        printf '# Space-Clean completions for sc (alias) -- auto-generated, do not edit\n' > "$mo_file"
         printf 'source %s\n' "$mole_file" >> "$mo_file"
 
         if [[ -f "$mole_file" ]]; then
@@ -215,7 +215,7 @@ if [[ $# -eq 0 ]]; then
             ;;
         *)
             log_error "Unsupported shell: $current_shell"
-            echo "  mole completion <bash|zsh|fish>"
+            echo "  spaceclean completion <bash|zsh|fish>"
             exit 1
             ;;
     esac
@@ -239,7 +239,7 @@ if [[ $# -eq 0 ]]; then
                 echo ""
             fi
         fi
-        log_error "mole not found in PATH, install Mole before enabling completion"
+        log_error "spaceclean not found in PATH, install Space-Clean before enabling completion"
         exit 1
     fi
 
@@ -262,7 +262,7 @@ if [[ $# -eq 0 ]]; then
         fi
         {
             echo ""
-            echo "# Mole shell completion"
+            echo "# Space-Clean shell completion"
             echo "$completion_line"
         } >> "$config_file"
         echo ""
@@ -308,7 +308,7 @@ if [[ $# -eq 0 ]]; then
         touch "$config_file"
     fi
 
-    # Remove previous Mole completion lines to avoid duplicates
+    # Remove previous Space-Clean completion lines to avoid duplicates
     if [[ -f "$config_file" ]]; then
         original_mode=""
         target="$(_completion_rc_target "$config_file")" || exit 1
@@ -324,7 +324,7 @@ if [[ $# -eq 0 ]]; then
     # Add completion line
     {
         echo ""
-        echo "# Mole shell completion"
+        echo "# Space-Clean shell completion"
         echo "$completion_line"
     } >> "$config_file"
 
@@ -383,11 +383,11 @@ _mole_completions()
     fi
 }
 
-complete -F _mole_completions mole mo
+complete -F _mole_completions spaceclean sc
 EOF
         ;;
     zsh)
-        printf '#compdef mole mo\n\n'
+        printf '#compdef spaceclean sc\n\n'
         printf '_mole() {\n'
         printf '    local -a subcommands\n'
         printf '    subcommands=(\n'
@@ -437,13 +437,13 @@ EOF
         printf '            ;;\n'
         printf '    esac\n'
         printf '}\n\n'
-        printf 'compdef _mole mole mo\n'
+        printf 'compdef _mole spaceclean sc\n'
         ;;
     fish)
-        printf '# Completions for mole\n'
-        emit_fish_completions mole
-        printf '\n# Completions for mo (alias)\n'
-        emit_fish_completions mo
+        printf '# Completions for spaceclean\n'
+        emit_fish_completions spaceclean
+        printf '\n# Completions for sc (alias)\n'
+        emit_fish_completions sc
         printf '\nfunction __fish_mole_no_subcommand\n'
         printf '    for i in (commandline -opc)\n'
         # shellcheck disable=SC2016
@@ -456,31 +456,31 @@ EOF
         ;;
     *)
         cat << 'EOF'
-Usage: mole completion [bash|zsh|fish]
+Usage: spaceclean completion [bash|zsh|fish]
 
-Setup shell tab completion for mole and mo commands.
+Setup shell tab completion for spaceclean and sc commands.
 
 Auto-install:
-  mole completion              # Auto-detect shell and install
-  mole completion --dry-run    # Preview config changes without writing files
+  spaceclean completion              # Auto-detect shell and install
+  spaceclean completion --dry-run    # Preview config changes without writing files
 
 Manual install:
-  mole completion bash         # Generate bash completion script
-  mole completion zsh          # Generate zsh completion script
-  mole completion fish         # Generate fish completion script
+  spaceclean completion bash         # Generate bash completion script
+  spaceclean completion zsh          # Generate zsh completion script
+  spaceclean completion fish         # Generate fish completion script
 
 Examples:
   # Auto-install (recommended)
-  mole completion
+  spaceclean completion
 
   # Manual install - Bash
-  eval "$(mole completion bash)"
+  eval "$(spaceclean completion bash)"
 
   # Manual install - Zsh
-  eval "$(mole completion zsh)"
+  eval "$(spaceclean completion zsh)"
 
   # Manual install - Fish
-  mole completion fish | source
+  spaceclean completion fish | source
 EOF
         [[ "$1" == "--help" || "$1" == "-h" ]] && exit 0
         exit 1

@@ -1,7 +1,7 @@
 ---
 name: weekly-audit
 description: >-
-  Audit the three Mole CLI branches (main, windows, linux) for safety,
+  Audit the three Space-Clean CLI branches (main, windows, linux) for safety,
   correctness, performance and stale guidance, then land authorized fixes. Use
   for weekly or whole-CLI reviews. Not for a single defect or individual PR
   review.
@@ -13,7 +13,7 @@ metadata:
 
 # Weekly Audit (CLI)
 
-Adapted from Mole Mac's weekly audit (mole-mac `.claude/skills/weekly-audit`);
+Adapted from Mole Mac's weekly audit (spaceclean-mac `.claude/skills/weekly-audit`);
 every run, starting with the first on 2026-10-16, is in `docs/weekly-audit.md`.
 Most of the tree is fine; the value is in the few findings that survive
 refutation. Run it once a week and keep the report short.
@@ -23,7 +23,7 @@ refutation. Run it once a week and keep the report short.
 - For each branch record `git rev-parse HEAD`, the remote head, `git status
   --short --branch -uall`, and `git log --oneline <base>..<audited-head>`. `main`
   is this checkout. `windows` is its own worktree (`git worktree list`) and
-  `linux` is checked out at `~/www/mole-cli-linux`; neither is ever checked out
+  `linux` is checked out at `~/www/spaceclean-cli-linux`; neither is ever checked out
   over `main`. Fetch each remote branch read-only (`git fetch origin windows
   linux`) and audit `origin/<branch>` when no clean checkout is at its head.
   Freeze the merged PR
@@ -35,17 +35,17 @@ refutation. Run it once a week and keep the report short.
   dimension reads that window; the others follow the scope selected below.
 - Exclude `tests/tmp-*`, `.git`, build output and other sessions' worktrees from
   every grep.
-- Mole CLI (Linux) is bash 5 with GNU tools and Go. Its contract is the Safety
+- Space-Clean CLI (Linux) is bash 5 with GNU tools and Go. Its contract is the Safety
   contract in its own `AGENTS.md`; its run record is `docs/ledger.md` and its
   `SYNC.md`, and it has no incident table. Its Bats and Go tests never run on
   macOS (Phase 4 says where they do).
-- Mole CLI (Windows) keeps its per-command rules in `.claude/rules/` beside its
+- Space-Clean CLI (Windows) keeps its per-command rules in `.claude/rules/` beside its
   `AGENTS.md`; the stale and rule-volume checks read them together, against the
   baseline in `docs/weekly-audit.md`.
 - An explicit whole-codebase request takes precedence over incremental defaults.
   Otherwise audit every branch whole on the first run, after a release, or when the
   window touched more than about 40 source files; otherwise incremental: the files
-  changed in each branch's window, their direct callers, and every Open item. Mole
+  changed in each branch's window, their direct callers, and every Open item. Space-Clean
   for Windows' first whole-tree run cost about 1.15M sub-agent tokens for 18 findings,
   most in code untouched for weeks.
 - Read-only until Phase 4. "看看 / 检查 / 跑一遍" never authorizes a write.
@@ -120,7 +120,7 @@ up before it is trusted on new code.
   Pester run and package acceptance are separate evidence. Red-run before the
   fix locally where possible; otherwise use an isolated native snapshot.
   Do not require a public test-only PR. If a host is unavailable, report the
-  missing layer. `mo update` follows the `windows` head for source installs,
+  missing layer. `sc update` follows the `windows` head for source installs,
   so PowerShell that has never run on Windows is not pushed for CI to judge:
   run both hosts on the VM, or on the ThinkPad when the VM's host is leased
   (the route is in the `windows` branch's `docs/development-pitfalls.md`),

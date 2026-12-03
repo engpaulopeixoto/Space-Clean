@@ -2,14 +2,14 @@
 
 Fill `<MAIN_HEAD>`, `<WINDOWS_HEAD>`, `<LINUX_HEAD>`, `<WINDOW>` (per branch, from `docs/weekly-audit.md`,
 "Next window from") and `<SCOPE>` (Phase 1). Every audit prompt starts with the shared header; every fix prompt
-with the fix header. Fixed prompts keep coverage from drifting between runs (adapted from mole-mac and
-mole-windows, 2026-10-16).
+with the fix header. Fixed prompts keep coverage from drifting between runs (adapted from spaceclean-mac and
+spaceclean-windows, 2026-10-16).
 
 ## Shared audit header
 
 ```
-Read-only audit of Mole CLI on three branches: this checkout (macOS, main at <MAIN_HEAD>), windows (its
-worktree from git worktree list, or origin/windows at <WINDOWS_HEAD>) and linux (~/www/mole-cli-linux, or
+Read-only audit of Space-Clean CLI on three branches: this checkout (macOS, main at <MAIN_HEAD>), windows (its
+worktree from git worktree list, or origin/windows at <WINDOWS_HEAD>) and linux (~/www/spaceclean-cli-linux, or
 origin/linux at <LINUX_HEAD>; bash 5 with GNU tools, its tests never run on macOS). Do NOT edit, stage,
 commit, run a real cleanup or sudo, change machine settings or install tools; read, grep and git log only. Tests only with MOLE_TEST_NO_AUTH=1 against fixtures,
 never with a worktree under /private/tmp. Exclude tests/tmp-*, .git, build output and other sessions'
@@ -94,7 +94,7 @@ are being skipped). Say where each lesson should live.
 ## Fix header (Phase 4)
 
 ```
-Implement in the existing Mole CLI <main|windows|linux> checkout after the main session synchronizes it.
+Implement in the existing Space-Clean CLI <main|windows|linux> checkout after the main session synchronizes it.
 Do not create branches/worktrees, restore files to HEAD, commit or push; the main session integrates
 and commits/pushes the authorized scope under the current Git Safety contract.
 Only touch: <files>. Other agents own: <files>.

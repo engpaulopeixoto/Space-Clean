@@ -43,7 +43,7 @@ A section that prints its own result row adds it with `mole_add_cleaned_row <cou
 
 Slow work outside the spinner window looks hung even when it is bounded. A removal loop once stopped its spinner before doing the expensive work (`8f064707`); dotdir, login-item, System Data, and large-file scans have had the same shape.
 
-Walk the complete rendered section and time every operation over roughly one second. The Mole rhythm is:
+Walk the complete rendered section and time every operation over roughly one second. The Space-Clean rhythm is:
 
 ```text
 section title

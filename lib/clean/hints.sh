@@ -1,5 +1,5 @@
 #!/bin/bash
-# Hint notices used by `mo clean` (non-destructive guidance only).
+# Hint notices used by `sc clean` (non-destructive guidance only).
 
 set -euo pipefail
 
@@ -213,7 +213,7 @@ hint_record_project_dir_artifacts() {
     done
 }
 
-# Shallow, read-only reminder for build artifacts handled by `mo purge`.
+# Shallow, read-only reminder for build artifacts handled by `sc purge`.
 # shellcheck disable=SC2329
 probe_project_artifact_hints() {
     PROJECT_ARTIFACT_HINT_DETECTED=false
@@ -248,7 +248,7 @@ probe_project_artifact_hints() {
     local configured_roots=true
     while IFS= read -r path; do
         [[ -n "$path" ]] && scan_roots+=("$path")
-    done < <(mole_purge_read_paths_config "$HOME/.config/mole/purge_paths" literal 2> /dev/null)
+    done < <(mole_purge_read_paths_config "$HOME/.config/spaceclean/purge_paths" literal 2> /dev/null)
     if [[ ${#scan_roots[@]} -eq 0 ]]; then
         scan_roots=("${MOLE_PURGE_DEFAULT_SEARCH_PATHS[@]}")
         configured_roots=false
@@ -433,7 +433,7 @@ show_project_artifact_hint_notice() {
     if [[ "$PROJECT_ARTIFACT_HINT_DETECTED" != "true" ]]; then
         if [[ "${PROJECT_ARTIFACT_HINT_SCAN_SKIPPED:-false}" == "true" ]]; then
             note_activity
-            echo -e "  ${YELLOW}${ICON_WARNING}${NC} Build artifacts · scan skipped · ${GRAY}mo purge${NC}"
+            echo -e "  ${YELLOW}${ICON_WARNING}${NC} Build artifacts · scan skipped · ${GRAY}sc purge${NC}"
         fi
         return 0
     fi
@@ -441,14 +441,14 @@ show_project_artifact_hint_notice() {
     local hint_count_label="$PROJECT_ARTIFACT_HINT_COUNT"
     [[ "$PROJECT_ARTIFACT_HINT_TRUNCATED" == "true" ]] && hint_count_label="${hint_count_label}+"
 
-    local review_command="mo purge"
+    local review_command="sc purge"
     if [[ $PROJECT_ARTIFACT_HINT_ESTIMATE_SAMPLES -gt 0 && $PROJECT_ARTIFACT_HINT_ESTIMATED_KB -eq 0 ]]; then
-        review_command="mo purge --include-empty"
+        review_command="sc purge --include-empty"
     fi
 
     # A fully measured estimate below the floor is not worth a row: four
     # directories holding 20KB read as "you have something to clean" and cost a
-    # `mo purge` round trip to find out they do not. 200MB is where reclaiming
+    # `sc purge` round trip to find out they do not. 200MB is where reclaiming
     # build output moves the number the user came for. A constant, not a knob,
     # because this repo counts a new env var as a new setting. A truncated,
     # partial or UNKNOWN measurement still prints: a sizing timeout has to stay
@@ -466,7 +466,7 @@ show_project_artifact_hint_notice() {
         return 0
     fi
 
-    # One compact row: "Build artifacts · 15+ dirs, 985.6MB+ · mo purge".
+    # One compact row: "Build artifacts · 15+ dirs, 985.6MB+ · sc purge".
     local detail="${hint_count_label} dirs"
     if [[ $PROJECT_ARTIFACT_HINT_ESTIMATE_SAMPLES -gt 0 ]]; then
         local estimate_human

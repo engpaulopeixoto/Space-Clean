@@ -711,7 +711,7 @@ EOF
 @test "clean_pnpm_stores finds a standalone pnpm that PATH does not carry" {
     # The standalone installer puts pnpm in ~/Library/pnpm and only the
     # user's shell profile adds it to PATH, so a scheduled or agent run of
-    # mo clean saw no pnpm and left a 650 MB store unmentioned.
+    # sc clean saw no pnpm and left a 650 MB store unmentioned.
     mkdir -p "$HOME/Library/pnpm"
     cat > "$HOME/Library/pnpm/pnpm" <<'SCRIPT'
 #!/bin/bash
@@ -1271,7 +1271,7 @@ note_activity() { :; }
 run_with_timeout() { shift; "$@"; }
 npm() {
     if [[ "$1" == "config" && "$2" == "get" && "$3" == "cache" ]]; then
-        echo "/tmp/mole-custom-npm-cache"
+        echo "/tmp/spaceclean-custom-npm-cache"
         return 0
     fi
     return 0
@@ -1281,10 +1281,10 @@ EOF
 
     [ "$status" -eq 0 ]
     [[ "$output" == *"npm cache directory|$HOME/.npm/_cacache/*"* ]] || return 1
-    [[ "$output" == *"npm cache directory (custom path)|/tmp/mole-custom-npm-cache/_cacache/*"* ]] || return 1
+    [[ "$output" == *"npm cache directory (custom path)|/tmp/spaceclean-custom-npm-cache/_cacache/*"* ]] || return 1
     [[ "$output" != *"/_npx/"* ]] || return 1
-    [[ "$output" == *"npm logs (custom path)|/tmp/mole-custom-npm-cache/_logs/*"* ]] || return 1
-    [[ "$output" == *"npm prebuilds (custom path)|/tmp/mole-custom-npm-cache/_prebuilds/*"* ]]
+    [[ "$output" == *"npm logs (custom path)|/tmp/spaceclean-custom-npm-cache/_logs/*"* ]] || return 1
+    [[ "$output" == *"npm prebuilds (custom path)|/tmp/spaceclean-custom-npm-cache/_prebuilds/*"* ]]
 }
 
 @test "clean_dev_npm preserves installed npx packages in default and custom caches (#1870)" {
@@ -1508,7 +1508,7 @@ bun() {
         return 0
     fi
     if [[ "$1" == "pm" && "$2" == "cache" ]]; then
-        echo "/tmp/mole-bun-cache"
+        echo "/tmp/spaceclean-bun-cache"
         return 0
     fi
     return 0
@@ -1673,11 +1673,11 @@ EOF
     [[ "$output" == *"CASE=custom-bun-cache:1 RM=1 ORPHAN=1"* ]] || { echo "$output"; return 1; }
 }
 
-@test "bun owner cleanup runs bun pm inside a package.json folder of its own, wherever mo clean starts" {
+@test "bun owner cleanup runs bun pm inside a package.json folder of its own, wherever sc clean starts" {
     # bun 1.4 runs `bun pm` only inside a project: started from HOME, both the
     # cache lookup and `bun pm cache rm` exited 1 and the cache was never
-    # cleaned. Both now run from one Mole-owned folder that holds only an empty
-    # package.json, and nothing is written where mo clean started.
+    # cleaned. Both now run from one Space-Clean-owned folder that holds only an empty
+    # package.json, and nothing is written where sc clean started.
     run env HOME="$HOME" PROJECT_ROOT="$PROJECT_ROOT" /bin/bash --noprofile --norc << 'EOF'
 set -euo pipefail
 source "$PROJECT_ROOT/lib/core/common.sh"
@@ -1747,7 +1747,7 @@ EOF
 
 @test "uv and bun caches without a usable owner are cleared only when no owner process runs" {
     # An unresolvable uv or bun does not prove its cache is orphaned; a copy
-    # outside Mole's PATH may still be using it.
+    # outside Space-Clean's PATH may still be using it.
     run env HOME="$BATS_TEST_TMPDIR/home" PROJECT_ROOT="$PROJECT_ROOT" PATH="/usr/bin:/bin" \
         MOLE_TEST_NO_AUTH=1 /bin/bash --noprofile --norc <<'EOF'
 set -euo pipefail
@@ -3191,7 +3191,7 @@ EOF
     [[ "$output" == *"Rust cargo cache|$HOME/.local/share/mise/cargo/registry/cache/*"* ]] || return 1
     # registry/src keeps offline builds working after registry/cache is emptied.
     [[ "$output" != *"/registry/src"* ]] || return 1
-    # Cargo owns age-aware GC for git checkouts; Mole must not sweep the store.
+    # Cargo owns age-aware GC for git checkouts; Space-Clean must not sweep the store.
     [[ "$output" != *"/cargo/git"* ]] || return 1
     [[ "$output" == *"Rustup downloads cache|$HOME/.local/share/mise/rustup/downloads/*"* ]] || return 1
     [[ "$output" != *"/registry/index/"* ]] || return 1
@@ -3921,12 +3921,12 @@ EOF
 @test "clean_dev_go skips a timed-out owner cleanup without cancelling" {
     # A timed-out `go clean` is an owner command timeout, so like every
     # clean_tool_cache owner it skips this cache instead of stopping all later
-    # cleanup. The build cache still runs and mole.log names what timed out.
+    # cleanup. The build cache still runs and spaceclean.log names what timed out.
     local module_root="$HOME/go-module-timeout"
     local build_root="$HOME/go-build-timeout"
     local trace="$HOME/go-clean-timeout.trace"
     mkdir -p "$module_root" "$build_root"
-    rm -f "$trace" "$HOME/Library/Logs/mole/mole.log"
+    rm -f "$trace" "$HOME/Library/Logs/spaceclean/spaceclean.log"
 
     run env HOME="$HOME" PROJECT_ROOT="$PROJECT_ROOT" \
         GO_MODULE_ROOT="$module_root" GO_BUILD_ROOT="$build_root" GO_TRACE="$trace" \
@@ -3967,7 +3967,7 @@ EOF
     [[ "$output" == *"CANCEL=0"* ]] || return 1
     [[ "$output" == *"Go module cache · stopped (timed out)"* ]] || return 1
     grep -qFx "env GOFLAGS=-modcacherw GOTOOLCHAIN=local GOCACHE=$build_root go clean -cache" "$trace" || return 1
-    grep -qF "Go module cache timed out after" "$HOME/Library/Logs/mole/mole.log" || return 1
+    grep -qF "Go module cache timed out after" "$HOME/Library/Logs/spaceclean/spaceclean.log" || return 1
     rm -f "$trace"
     rm -rf "$module_root" "$build_root"
 }
@@ -5403,7 +5403,7 @@ EOF
     [[ "$output" == *"ACTIVITIES=1"* ]] || return 1
     [[ "$output" == *"CANCEL=0"* ]] || return 1
     grep -qF "WARNING: slow cache timed out and was skipped: owner_timeout" \
-        "$HOME/Library/Logs/mole/mole.log"
+        "$HOME/Library/Logs/spaceclean/spaceclean.log"
 }
 
 @test "clean_tool_cache logs owner cleanups and whitelist skips in operations.log" {
@@ -5426,7 +5426,7 @@ clean_tool_cache "kept cache" "$HOME/.cache/kept" true
 EOF
 
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    local oplog="$oplog_home/Library/Logs/mole/operations.log"
+    local oplog="$oplog_home/Library/Logs/spaceclean/operations.log"
     grep -Fq "[clean] REMOVED $oplog_home/.cache/ok (owner command: ok cache)" "$oplog" || { cat "$oplog"; return 1; }
     grep -Fq "[clean] SKIPPED $oplog_home/.cache/kept (whitelist)" "$oplog" || { cat "$oplog"; return 1; }
     ! grep -Fq ".cache/failing" "$oplog" || { cat "$oplog"; return 1; }
@@ -6365,7 +6365,7 @@ fi
 EOF
         [ "$status" -eq 143 ] || { printf '%s exited %s\n%s\n' "$route" "$status" "$output"; return 1; }
         [[ "$(cat "$case_home/owner.trace")" == $'owner succeeded\nresult sizing started' ]] || return 1
-        op_log="$case_home/Library/Logs/mole/operations.log"
+        op_log="$case_home/Library/Logs/spaceclean/operations.log"
         rows=0
         if [[ -f "$op_log" ]]; then
             rows=$(grep -Fc "REMOVED $case_home/go-build-fixture (owner command: $description)" "$op_log") || true

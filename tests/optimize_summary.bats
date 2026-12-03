@@ -27,7 +27,7 @@ printf "/:\n\tIndexing disabled.\n"'
 	mole_test_fake_command defaults '[[ "${1:-}" == read ]] && exit 1
 printf "UNEXPECTED defaults %s\n" "$*" >&2
 exit 97'
-	run env HOME="$TEST_HOME" MOLE_TEST_NO_AUTH=1 MOLE_ASSUME_VPN_ACTIVE=0 NO_COLOR=1 "$PROJECT_ROOT/mole" optimize --dry-run
+	run env HOME="$TEST_HOME" MOLE_TEST_NO_AUTH=1 MOLE_ASSUME_VPN_ACTIVE=0 NO_COLOR=1 "$PROJECT_ROOT/spaceclean" optimize --dry-run
 
 	[[ "$status" -eq 0 ]] || { echo "$output"; return 1; }
 	[[ "$output" =~ Would\ apply\ [0-9]+\ optimizations ]] || { echo "$output"; return 1; }
@@ -38,14 +38,14 @@ exit 97'
 	[[ "$output" =~ [0-9]+\ skipped ]] || return 1
 	[[ "$output" != *"System fully optimized"* ]] || return 1
 
-	run env HOME="$TEST_HOME" "$PROJECT_ROOT/mole" history --json
+	run env HOME="$TEST_HOME" "$PROJECT_ROOT/spaceclean" history --json
 	[[ "$status" -eq 0 ]] || { echo "$output"; return 1; }
 	[[ "$output" == *"\"items\": $applied_count"* ]] || return 1
 	[[ "$output" == *"\"failed_tasks\": 0"* ]] || return 1
 }
 
 @test "optimize failure reaches terminal exit and history contracts" {
-	local config_dir="$TEST_HOME/.config/mole"
+	local config_dir="$TEST_HOME/.config/spaceclean"
 	local stub_dir="$TEST_HOME/bin"
 	mkdir -p "$config_dir" "$stub_dir"
 
@@ -65,12 +65,12 @@ EOF
 	chmod +x "$stub_dir/qlmanage"
 
 	run env HOME="$TEST_HOME" MOLE_TEST_NO_AUTH=1 NO_COLOR=1 PATH="$stub_dir:$PATH" \
-		"$PROJECT_ROOT/mole" optimize
+		"$PROJECT_ROOT/spaceclean" optimize
 	[[ "$status" -eq 1 ]] || { echo "$output"; return 1; }
 	[[ "$output" == *"1 failed"* ]] || { echo "$output"; return 1; }
 	[[ "$output" == *"Failed to rebuild 2 Finder cache service(s)"* ]] || return 1
 
-	run env HOME="$TEST_HOME" "$PROJECT_ROOT/mole" history --json
+	run env HOME="$TEST_HOME" "$PROJECT_ROOT/spaceclean" history --json
 	[[ "$status" -eq 0 ]] || { echo "$output"; return 1; }
 	printf '%s\n' "$output" | python3 -c '
 import json

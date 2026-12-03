@@ -1,5 +1,5 @@
 #!/bin/bash
-# Mole - Clean command.
+# Space-Clean - Clean command.
 # Runs cleanup modules with optional sudo.
 # Supports dry-run and whitelist.
 
@@ -8,7 +8,7 @@ set -euo pipefail
 # User state and installed tools must never run with inherited root privileges.
 # Individual maintenance operations request administrator access themselves.
 if [[ "$EUID" -eq 0 ]]; then
-    printf '%s\n' 'Run Mole without sudo; it requests administrator access when needed.' >&2
+    printf '%s\n' 'Run Space-Clean without sudo; it requests administrator access when needed.' >&2
     exit 1
 fi
 
@@ -46,7 +46,7 @@ MOLE_USER_HOME="$(get_invoking_home)"
 
 load_mole_whitelist "$MOLE_USER_HOME" || exit 1
 
-CLEAN_PREVIEW_FINAL_FILE="$MOLE_USER_HOME/.config/mole/clean-list.txt"
+CLEAN_PREVIEW_FINAL_FILE="$MOLE_USER_HOME/.config/spaceclean/clean-list.txt"
 CLEAN_PREVIEW_STAGING_FILE=""
 CLEAN_PREVIEW_LEDGER_FILE=""
 EXPORT_LIST_FILE="$CLEAN_PREVIEW_FINAL_FILE"
@@ -85,7 +85,7 @@ prepare_clean_preview_file() {
         ensure_mole_temp_root || return 1
         local root_temp_dir="$MOLE_RESOLVED_TMPDIR"
 
-        CLEAN_PREVIEW_STAGING_FILE=$(umask 077 && mktemp "$root_temp_dir/mole.clean-preview.XXXXXX") || return 1
+        CLEAN_PREVIEW_STAGING_FILE=$(umask 077 && mktemp "$root_temp_dir/spaceclean.clean-preview.XXXXXX") || return 1
         [[ -f "$CLEAN_PREVIEW_STAGING_FILE" && ! -L "$CLEAN_PREVIEW_STAGING_FILE" && -O "$CLEAN_PREVIEW_STAGING_FILE" ]] || return 1
         MOLE_TEMP_FILES+=("$CLEAN_PREVIEW_STAGING_FILE")
         EXPORT_LIST_FILE="$CLEAN_PREVIEW_STAGING_FILE"
@@ -175,10 +175,10 @@ format_deferred_cleanup_families() {
     printf '%s\n' "$output"
 }
 
-# The critical-disk thresholds of `mo status` (diskIsCritical in
+# The critical-disk thresholds of `sc status` (diskIsCritical in
 # cmd/status/metrics_health.go), which Mole Mac and Mole for Windows share: at
 # least 90% used with under 30 GB (decimal) free. Clean applies them to the df
-# reading its Free space line prints. `mo status` reads the startup disk through
+# reading its Free space line prints. `sc status` reads the startup disk through
 # Finder, which counts purgeable space as free, so near the line the two can
 # disagree; the hint follows the number printed right above it.
 readonly MOLE_DISK_CRITICAL_PERCENT=90
@@ -197,9 +197,9 @@ _clean_system_disk_kb() {
 # When a finished cleanup leaves the system volume critical, say where the rest
 # of the space is looked up. Clean removes caches and leftovers only; movies,
 # repositories and downloads stay, so a nearly full disk after a run reads as
-# Mole missing things. Clean cannot list the biggest folders itself: sizing
+# Space-Clean missing things. Clean cannot list the biggest folders itself: sizing
 # HOME took 65s on a 230GB Mac, and walking Desktop, Documents or Downloads
-# raises the privacy prompts clean avoids. `mo analyze` is the disk explorer.
+# raises the privacy prompts clean avoids. `sc analyze` is the disk explorer.
 # $1 and $2 are the total and free 1K blocks the Free space line printed.
 show_critical_disk_analyze_hint() {
     local total_kb="$1" free_kb="$2"
@@ -208,7 +208,7 @@ show_critical_disk_analyze_hint() {
     [[ $free_kb -lt $MOLE_DISK_CRITICAL_FREE_KB ]] || return 0
     local used_percent=$(((total_kb - free_kb) * 100 / total_kb))
     [[ $used_percent -ge $MOLE_DISK_CRITICAL_PERCENT ]] || return 0
-    printf '\n%s\n' "${YELLOW}${ICON_REVIEW}${NC} Disk still ${used_percent}% full, run ${GRAY}mo analyze${NC} to see the biggest folders"
+    printf '\n%s\n' "${YELLOW}${ICON_REVIEW}${NC} Disk still ${used_percent}% full, run ${GRAY}sc analyze${NC} to see the biggest folders"
 }
 
 # shellcheck disable=SC2329
@@ -479,11 +479,11 @@ emit_deduplicated_dry_run_ledger() {
 
 write_clean_preview_header() {
     cat > "$EXPORT_LIST_FILE" << EOF
-# Mole Cleanup Preview - $(date '+%Y-%m-%d %H:%M:%S')
+# Space-Clean Cleanup Preview - $(date '+%Y-%m-%d %H:%M:%S')
 #
 # How to protect files:
-# 1. Run mo clean --whitelist and press Enter to save your selections
-# 2. Append paths below to ~/.config/mole/whitelist, one per line
+# 1. Run sc clean --whitelist and press Enter to save your selections
+# 2. Append paths below to ~/.config/spaceclean/whitelist, one per line
 # A saved file replaces optional defaults; built-in safety protections still apply.
 #
 # Example:
@@ -966,7 +966,7 @@ _safe_clean_impl() {
     fi
 
     local sizing_timeouts_start="${MOLE_CLEAN_SIZING_TIMEOUTS:-0}"
-    # Any size Mole could not read keeps the row: its 0B would be a guess.
+    # Any size Space-Clean could not read keeps the row: its 0B would be a guess.
     local sizing_unknown=false
     local description
     local -a targets
@@ -1649,7 +1649,7 @@ _clean_write_refusal() {
 # when the system refused the write.
 _clean_write_check() {
     local output="" path=""
-    if ! output=$(LC_ALL=C mktemp -d "$1/.mole-write-check.XXXXXX" 2>&1); then
+    if ! output=$(LC_ALL=C mktemp -d "$1/.spaceclean-write-check.XXXXXX" 2>&1); then
         _clean_write_refusal "${output##*$'\n'}"
         return
     fi
@@ -1688,9 +1688,9 @@ refuse_cleanup_without_write_access() {
     done
     [[ -n "$refused_target" ]] || return 0
 
-    printf 'mo clean cannot remove files from this shell: writing to %s was refused (%s).\n' "$(mole_tilde_path "$refused_target")" "$refused_reason" >&2
+    printf 'sc clean cannot remove files from this shell: writing to %s was refused (%s).\n' "$(mole_tilde_path "$refused_target")" "$refused_reason" >&2
     printf 'Nothing was removed.' >&2
-    [[ "$refused_reason" == "Read-only file system" ]] || printf ' If this shell runs in a sandbox, run mo clean in your own terminal.' >&2
+    [[ "$refused_reason" == "Read-only file system" ]] || printf ' If this shell runs in a sandbox, run sc clean in your own terminal.' >&2
     printf '\n' >&2
     return 1
 }
@@ -1756,7 +1756,7 @@ start_cleanup() {
             echo ""
         else
             SYSTEM_CLEAN=false
-            echo -e "${GRAY}${ICON_WARNING} System caches need sudo, run ${NC}sudo -v && mo clean --dry-run${GRAY} for full preview${NC}"
+            echo -e "${GRAY}${ICON_WARNING} System caches need sudo, run ${NC}sudo -v && sc clean --dry-run${GRAY} for full preview${NC}"
             echo ""
         fi
         return
@@ -1868,7 +1868,7 @@ perform_cleanup() {
 
         for pattern in "${WHITELIST_PATTERNS[@]}"; do
             local is_predefined=false
-            # Hard safety entries are the most core protection Mole ships, so
+            # Hard safety entries are the most core protection Space-Clean ships, so
             # count them with the defaults. Attributing them to the user reads
             # as "you added these" for rules nobody opted into.
             for default in "${DEFAULT_WHITELIST_PATTERNS[@]}" "${SAFETY_WHITELIST_PATTERNS[@]}"; do
@@ -1894,7 +1894,7 @@ perform_cleanup() {
             summary+=" patterns active"
 
             # One line: listing every pattern on each preview pushed the
-            # cleanup rows a screen down. mo clean --whitelist shows them.
+            # cleanup rows a screen down. sc clean --whitelist shows them.
             echo -e "${BLUE}${ICON_ADMIN}${NC} Whitelist: $summary"
         fi
     fi
@@ -2043,7 +2043,7 @@ perform_cleanup() {
             # `lsregister -u` fails with -10814 for an app that is already
             # gone; on macOS 27.0.1 (2026-10-27) it exits 0 and the record
             # leaves the dump, so only the product decision keeps this out.
-            # `mo optimize` no longer rebuilds LaunchServices either: the
+            # `sc optimize` no longer rebuilds LaunchServices either: the
             # rebuild made a running VPN extension read as reinstalled.
             _run_cleanup_step clean_orphaned_container_stubs || return $?
             _run_cleanup_step show_user_launch_agent_hint_notice || return $?
@@ -2216,7 +2216,7 @@ perform_cleanup() {
                 fi
             fi
             # The free-space line below carries the measured disk change, so
-            # this line stays the bytes Mole itself removed (#1023).
+            # this line stays the bytes Space-Clean itself removed (#1023).
             local summary_line="Removed: $(colorize_human_size "$freed_size_human")"
 
             if [[ $files_cleaned -gt 0 ]]; then
@@ -2391,18 +2391,18 @@ main() {
                 exit 0
                 ;;
             "--select" | "--categories" | "--exclude")
-                echo "mo clean $1 was removed in this release." >&2
-                echo "Use 'mo clean --dry-run' to preview cleanup and 'mo clean --whitelist' to protect paths." >&2
+                echo "sc clean $1 was removed in this release." >&2
+                echo "Use 'sc clean --dry-run' to preview cleanup and 'sc clean --whitelist' to protect paths." >&2
                 exit 1
                 ;;
             -*)
-                echo "Unknown option for mo clean: $1" >&2
-                echo "Run 'mo clean --help' for usage." >&2
+                echo "Unknown option for sc clean: $1" >&2
+                echo "Run 'sc clean --help' for usage." >&2
                 exit 1
                 ;;
             *)
-                echo "Unexpected argument for mo clean: $1" >&2
-                echo "Run 'mo clean --help' for usage." >&2
+                echo "Unexpected argument for sc clean: $1" >&2
+                echo "Run 'sc clean --help' for usage." >&2
                 exit 1
                 ;;
         esac

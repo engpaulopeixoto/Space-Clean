@@ -6,10 +6,10 @@ name: Validation
 on:
   push:
     branches: [main, dev]
-    paths: ['**', '!**.md', '!docs/**', '!CONTRIBUTORS.svg', '!LICENSE', '!llms.txt', '!.claude/**', '!.agents/**', '!.cursor/**', '!.github/ISSUE_TEMPLATE/**', '!.github/CODEOWNERS', '!skills/**', '!plugins/**', 'README.md', 'CONTRIBUTING.md', 'docs/incidents.md', '.claude/hooks/**', '.agents/**', '.claude/skills/*', '.claude/skills/*/SKILL.md', '.claude/skills/release-notes/**', 'skills/mole/SKILL.md', '**.sh', '**.bash', '**.bats', '**.go', '**.nix', '**.py', '**.ps1', '**/mole', '**/mo']
+    paths: ['**', '!**.md', '!docs/**', '!CONTRIBUTORS.svg', '!LICENSE', '!llms.txt', '!.claude/**', '!.agents/**', '!.cursor/**', '!.github/ISSUE_TEMPLATE/**', '!.github/CODEOWNERS', '!skills/**', '!plugins/**', 'README.md', 'CONTRIBUTING.md', 'docs/incidents.md', '.claude/hooks/**', '.agents/**', '.claude/skills/*', '.claude/skills/*/SKILL.md', '.claude/skills/release-notes/**', 'skills/spaceclean/SKILL.md', '**.sh', '**.bash', '**.bats', '**.go', '**.nix', '**.py', '**.ps1', '**/spaceclean', '**/sc']
   pull_request:
     branches: [main, dev]
-    paths: ['**', '!**.md', '!docs/**', '!CONTRIBUTORS.svg', '!LICENSE', '!llms.txt', '!.claude/**', '!.agents/**', '!.cursor/**', '!.github/ISSUE_TEMPLATE/**', '!.github/CODEOWNERS', '!skills/**', '!plugins/**', 'README.md', 'CONTRIBUTING.md', 'docs/incidents.md', '.claude/hooks/**', '.agents/**', '.claude/skills/*', '.claude/skills/*/SKILL.md', '.claude/skills/release-notes/**', 'skills/mole/SKILL.md', '**.sh', '**.bash', '**.bats', '**.go', '**.nix', '**.py', '**.ps1', '**/mole', '**/mo']
+    paths: ['**', '!**.md', '!docs/**', '!CONTRIBUTORS.svg', '!LICENSE', '!llms.txt', '!.claude/**', '!.agents/**', '!.cursor/**', '!.github/ISSUE_TEMPLATE/**', '!.github/CODEOWNERS', '!skills/**', '!plugins/**', 'README.md', 'CONTRIBUTING.md', 'docs/incidents.md', '.claude/hooks/**', '.agents/**', '.claude/skills/*', '.claude/skills/*/SKILL.md', '.claude/skills/release-notes/**', 'skills/spaceclean/SKILL.md', '**.sh', '**.bash', '**.bats', '**.go', '**.nix', '**.py', '**.ps1', '**/spaceclean', '**/sc']
   workflow_dispatch:
 
 permissions:
@@ -114,7 +114,7 @@ jobs:
       - name: Smoke load on ${{ matrix.os }}
         run: |
           echo "Testing on ${{ matrix.os }}..."
-          bash -n mole
+          bash -n spaceclean
           source lib/core/common.sh
           echo "✓ Successfully loaded on ${{ matrix.os }}"
 
@@ -127,7 +127,7 @@ jobs:
           LC_ALL: en_US.UTF-8
         # clean_app_caches.bats is here because it is the suite that reads
         # system tool output whose format varies by macOS version, which the
-        # full run on macos-26 cannot see. tw93/Mole#1512 was reported on
+        # full run on macos-26 cannot see. engpaulopeixoto/Space-Clean#1512 was reported on
         # macOS 15, fixed, then silently regressed for eight days with CI green
         # the whole time, because that file was not in this subset. It adds
         # about 16s to a job that runs in 90s under a 30 minute budget.

@@ -4,7 +4,7 @@ load helpers/common
 
 # Regression for #1344: a Mail Downloads directory that cannot be sized within
 # the disk-verify timeout (exit 124) must be skipped as a single target, not
-# end the whole `mo clean` run at User essentials. Signal-class statuses
+# end the whole `sc clean` run at User essentials. Signal-class statuses
 # (>=128) keep their cancellation semantics.
 
 setup_file() {
@@ -169,7 +169,7 @@ EOF
     [[ "$output" != *"skipped (sizing unavailable)"* ]] || return 1
 }
 
-@test "mo clean completes when the Mail Downloads du stalls (#1344)" {
+@test "sc clean completes when the Mail Downloads du stalls (#1344)" {
     local fixture_home
     fixture_home=$(mktemp -d "$HOME/integration.XXXXXX")
     mkdir -p "$fixture_home/Library/Caches"
@@ -345,6 +345,6 @@ EOF
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
     [[ -f "$root/EDIT/notes.pages" ]] || { echo "$output"; return 1; }
     [[ ! -e "$root/IDLE/old.pdf" ]] || { echo "$output"; return 1; }
-    local oplog="$HOME/Library/Logs/mole/operations.log"
+    local oplog="$HOME/Library/Logs/spaceclean/operations.log"
     grep -Fq "SKIPPED $root/EDIT/notes.pages (sink guard denied)" "$oplog" || { cat "$oplog"; return 1; }
 }

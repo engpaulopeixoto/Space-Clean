@@ -1,5 +1,5 @@
 {
-  "name": "mole",
+  "name": "spaceclean",
   "version": "1.0.0",
-  "description": "Drive the Mole CLI (mo) safely on macOS and Windows: find what uses disk space, preview cleanup, uninstall apps and read system health."
+  "description": "Drive the Space-Clean CLI (sc) safely on macOS and Windows: find what uses disk space, preview cleanup, uninstall apps and read system health."
 }

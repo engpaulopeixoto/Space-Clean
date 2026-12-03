@@ -9,7 +9,7 @@ import (
 	"github.com/charmbracelet/lipgloss"
 	"github.com/charmbracelet/x/ansi"
 
-	"github.com/tw93/mole/internal/units"
+	"github.com/engpaulopeixoto/space-clean/internal/units"
 )
 
 // Keep the fallback within both dimensions so the renderer cannot clip away
@@ -71,7 +71,7 @@ const (
 	placeholderValue = "--"
 )
 
-// Mole body frames (facing right).
+// Space-Clean body frames (facing right).
 var moleBody = [][]string{
 	{
 		`     /\_/\`,
@@ -99,7 +99,7 @@ var moleBody = [][]string{
 	},
 }
 
-// Mirror mole body frames (facing left).
+// Mirror spaceclean body frames (facing left).
 var moleBodyMirror = [][]string{
 	{
 		`    /\_/\`,
@@ -127,7 +127,7 @@ var moleBodyMirror = [][]string{
 	},
 }
 
-// getMoleFrame renders the animated mole.
+// getMoleFrame renders the animated spaceclean.
 func getMoleFrame(animFrame int, termWidth int) string {
 	moleWidth := 15
 	maxPos := max(termWidth-moleWidth, 0)
@@ -282,22 +282,22 @@ func renderHeader(m MetricsSnapshot, errMsg string, animFrame int, termWidth int
 		}
 	}
 
-	// Show cat unless hidden - render mole centered below header
-	var mole string
+	// Show cat unless hidden - render spaceclean centered below header
+	var spaceclean string
 	if !catHidden {
-		mole = getMoleFrame(animFrame, termWidth)
+		spaceclean = getMoleFrame(animFrame, termWidth)
 	}
 
 	if errMsg != "" {
-		if mole == "" {
+		if spaceclean == "" {
 			return lipgloss.JoinVertical(lipgloss.Left, headerLine, "", dangerStyle.Render("ERROR: "+errMsg)), ""
 		}
-		return lipgloss.JoinVertical(lipgloss.Left, headerLine, "", mole, dangerStyle.Render("ERROR: "+errMsg)), ""
+		return lipgloss.JoinVertical(lipgloss.Left, headerLine, "", spaceclean, dangerStyle.Render("ERROR: "+errMsg)), ""
 	}
-	if mole == "" {
+	if spaceclean == "" {
 		return headerLine, ""
 	}
-	return headerLine, mole
+	return headerLine, spaceclean
 }
 
 func getScoreStyle(score int) lipgloss.Style {

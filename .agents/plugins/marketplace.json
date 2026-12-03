@@ -1,14 +1,14 @@
 {
-  "name": "mole",
+  "name": "spaceclean",
   "interface": {
-    "displayName": "Mole"
+    "displayName": "Space-Clean"
   },
   "plugins": [
     {
-      "name": "mole",
+      "name": "spaceclean",
       "source": {
         "source": "local",
-        "path": "./plugins/mole"
+        "path": "./plugins/spaceclean"
       },
       "policy": {
         "installation": "AVAILABLE",

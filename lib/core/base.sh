@@ -1,5 +1,5 @@
 #!/bin/bash
-# Mole - Base Definitions and Utilities
+# Space-Clean - Base Definitions and Utilities
 # Core definitions, constants, and basic utility functions used by all modules
 
 set -euo pipefail
@@ -401,19 +401,19 @@ mole_report_unreadable_whitelist() {
     case "$reason" in
         directory)
             printf 'Cannot access your %s directory: %s\n' "$label" "${file//[[:cntrl:]]/?}" >&2
-            printf '  Mole stops so nothing you protected is cleaned by mistake. Run: chmod u+rx %q\n' "$file" >&2
+            printf '  Space-Clean stops so nothing you protected is cleaned by mistake. Run: chmod u+rx %q\n' "$file" >&2
             ;;
         invalid)
             printf 'Cannot read your %s: invalid path or broken link: %s\n' "$label" "${file//[[:cntrl:]]/?}" >&2
-            printf '  Mole stops so nothing you protected is cleaned by mistake. Restore this path or its link target before retrying.\n' >&2
+            printf '  Space-Clean stops so nothing you protected is cleaned by mistake. Restore this path or its link target before retrying.\n' >&2
             ;;
         unknown)
             printf 'Cannot inspect your %s path: %s\n' "$label" "${file//[[:cntrl:]]/?}" >&2
-            printf '  Mole stops because absence could not be verified. Check access to this path before retrying.\n' >&2
+            printf '  Space-Clean stops because absence could not be verified. Check access to this path before retrying.\n' >&2
             ;;
         *)
             printf 'Cannot read your %s: %s\n' "$label" "${file//[[:cntrl:]]/?}" >&2
-            printf '  Mole stops so nothing you protected is cleaned by mistake. Run: chmod u+r %q\n' "$file" >&2
+            printf '  Space-Clean stops so nothing you protected is cleaned by mistake. Run: chmod u+r %q\n' "$file" >&2
             ;;
     esac
 }
@@ -427,7 +427,7 @@ mole_whitelist_file_state() {
     local file="$1" label="${2:-whitelist}" problem="" probe_rc=0
     if [[ ! -x /usr/bin/perl ]]; then
         printf 'Cannot inspect your %s: the system Perl runtime is unavailable.\n' "$label" >&2
-        printf '  Mole stops so nothing you protected is cleaned by mistake. Restore /usr/bin/perl before retrying.\n' >&2
+        printf '  Space-Clean stops so nothing you protected is cleaned by mistake. Restore /usr/bin/perl before retrying.\n' >&2
         return 2
     fi
     problem=$(/usr/bin/perl -e '
@@ -489,7 +489,7 @@ load_mole_whitelist() {
     WHITELIST_PATTERNS=()
     WHITELIST_WARNINGS=()
 
-    local whitelist_file="$MOLE_USER_HOME/.config/mole/whitelist"
+    local whitelist_file="$MOLE_USER_HOME/.config/spaceclean/whitelist"
     local whitelist_state=0
     mole_whitelist_file_state "$whitelist_file" || whitelist_state=$?
     [[ $whitelist_state -ne 2 ]] || return 1
@@ -581,7 +581,7 @@ FIND_BSD="/usr/bin/find"
 # sysctl lives in /usr/sbin, which a shell PATH may leave out; the PATH lookup
 # then fails and callers silently use their fallback values (#1804).
 SYSCTL_CMD="/usr/sbin/sysctl"
-# diskutil, lsof, pkgutil, ioreg and the other system tools Mole runs by name
+# diskutil, lsof, pkgutil, ioreg and the other system tools Space-Clean runs by name
 # live there too. Without them a probe reads as "nothing found": diskutil's
 # empty answer skipped the internal-volume refusal of --external. Appending
 # keeps the user's own order ahead of them.
@@ -589,11 +589,11 @@ case ":${PATH:-}:" in *:/usr/sbin:*) ;; *) PATH="${PATH:+$PATH:}/usr/sbin" ;; es
 case ":$PATH:" in *:/sbin:*) ;; *) PATH="$PATH:/sbin" ;; esac
 export PATH
 
-# Only complete generated completion lines are owned by Mole. A quoted mention
+# Only complete generated completion lines are owned by Space-Clean. A quoted mention
 # or a mixed command may carry unrelated user settings and must remain intact.
 # Include the previous eval/source forms when normalizing or removing them.
 # shellcheck disable=SC2016 # Match literal shell substitutions in rc files.
-MOLE_COMPLETION_LINE_PATTERN='^[[:space:]]*(# Mole shell completion|if output="\$\((mole|mo) completion (bash|zsh) 2>/dev/null\)"; then eval "\$output"; fi|eval "\$\((mole|mo) completion (bash|zsh)\)"|source <\((mole|mo) completion (bash|zsh)\)|set -l output \((mole|mo) completion fish 2>/dev/null\); and echo "\$output" \| source|(mole|mo) completion fish \| source)[[:space:]]*$'
+MOLE_COMPLETION_LINE_PATTERN='^[[:space:]]*(# Space-Clean shell completion|if output="\$\((spaceclean|sc) completion (bash|zsh) 2>/dev/null\)"; then eval "\$output"; fi|eval "\$\((spaceclean|sc) completion (bash|zsh)\)"|source <\((spaceclean|sc) completion (bash|zsh)\)|set -l output \((spaceclean|sc) completion fish 2>/dev/null\); and echo "\$output" \| source|(spaceclean|sc) completion fish \| source)[[:space:]]*$'
 
 # Print the final file a symlink chain points at. Renaming a rewritten rc file
 # over this target keeps every link in a dotfile chain; renaming over the first
@@ -813,7 +813,7 @@ mole_ascii_lowercase() {
 # Control bytes must never create audit records or terminal controls, so each
 # one is written as \n, \r, \t or \xHH. Backslashes stay literal: a name with
 # one reads back exactly as it is on disk, as it did before this escaping.
-# Only the logged copy changes, never the action path. mo history applies it
+# Only the logged copy changes, never the action path. sc history applies it
 # again when printing text, which leaves V1.59.0 rows untouched and escapes
 # the raw control bytes older logs may still hold.
 _mole_escape_log_value() {
@@ -1342,16 +1342,16 @@ probe_temp_root() {
 
     [[ -d "$path" ]] || return 1
 
-    probe=$(mktemp "$path/mole.probe.XXXXXX" 2> /dev/null) || return 1
+    probe=$(mktemp "$path/spaceclean.probe.XXXXXX" 2> /dev/null) || return 1
     rm -f "$probe" 2> /dev/null || true
 
     printf '%s\n' "$path"
 }
 
-# Remove abandoned files only from Mole's dedicated fallback temp directory.
+# Remove abandoned files only from Space-Clean's dedicated fallback temp directory.
 # Persistent cache files live one level above this directory and are never
 # included. A one-day grace period avoids racing with concurrent long-running
-# Mole processes while bounding leftovers from interrupted runs.
+# Space-Clean processes while bounding leftovers from interrupted runs.
 prune_stale_mole_temp_files() {
     local root="${1:-}"
     local invoking_home=""
@@ -1361,15 +1361,15 @@ prune_stale_mole_temp_files() {
     [[ -n "$root" && -d "$root" && ! -L "$root" ]] || return 0
 
     if is_root_user; then
-        [[ "$root" == "/private/var/root/.cache/mole/tmp" ]] || return 0
+        [[ "$root" == "/private/var/root/.cache/spaceclean/tmp" ]] || return 0
     else
         invoking_home=$(get_invoking_home)
         [[ -n "$invoking_home" ]] || return 0
-        [[ "$root" == "${invoking_home%/}/.cache/mole/tmp" ]] || return 0
+        [[ "$root" == "${invoking_home%/}/.cache/spaceclean/tmp" ]] || return 0
     fi
 
     find "$root" -mindepth 1 -maxdepth 1 \( -type f -o -type l \) \
-        -mmin "+$max_age_minutes" -exec rm -f -- {} + 2> /dev/null || true # SAFE: dedicated Mole temp root only
+        -mmin "+$max_age_minutes" -exec rm -f -- {} + 2> /dev/null || true # SAFE: dedicated Space-Clean temp root only
 
     # Spinner control directories contain only flat control files. Remove
     # their contents without recursive deletion, then rmdir the now-empty
@@ -1377,14 +1377,14 @@ prune_stale_mole_temp_files() {
     local stale_dir
     while IFS= read -r -d '' stale_dir; do
         case "$stale_dir" in
-            "$root"/.mole-spinner.*) ;;
+            "$root"/.spaceclean-spinner.*) ;;
             *) continue ;;
         esac
         [[ -d "$stale_dir" && ! -L "$stale_dir" && -O "$stale_dir" ]] || continue
         find "$stale_dir" -mindepth 1 -maxdepth 1 \( -type f -o -type l \) \
             -exec rm -f -- {} + 2> /dev/null || true # SAFE: validated spinner control dir only
         rmdir "$stale_dir" 2> /dev/null || true
-    done < <(find "$root" -mindepth 1 -maxdepth 1 -type d -name '.mole-spinner.*' \
+    done < <(find "$root" -mindepth 1 -maxdepth 1 -type d -name '.spaceclean-spinner.*' \
         -mmin "+$max_age_minutes" -print0 2> /dev/null)
 }
 
@@ -1394,9 +1394,9 @@ _mole_darwin_user_temp_dir() {
 
 # A run killed before its exit trap leaves its registry and tracked temp
 # entries in TMPDIR, and macOS does not expire the per-user Darwin temp root
-# (2026-10-27: 25,412 Mole entries there, the oldest from July). Take only the
-# two names Mole creates, after the same one-day grace: `mole.registry.<pid>`
-# whose pid is gone, and `mole.` plus six letters or digits that is a regular
+# (2026-10-27: 25,412 Space-Clean entries there, the oldest from July). Take only the
+# two names Space-Clean creates, after the same one-day grace: `spaceclean.registry.<pid>`
+# whose pid is gone, and `spaceclean.` plus six letters or digits that is a regular
 # file with one link or an empty folder. Only the Darwin temp root qualifies,
 # never /tmp or a TMPDIR pointed at a user folder. Mole Mac's
 # TemporaryRootLeftoverPolicy applies the same contract.
@@ -1436,10 +1436,10 @@ prune_stale_mole_tmpdir_leftovers() {
         # What it takes is a day old, so one complete pass a day finds all of
         # it. Listing this root is the cost: about half a second per listing
         # on a long-lived Mac (126,196 entries on 2026-10-31), paid by every
-        # mo command before its first line, four listings per run before this.
+        # sc command before its first line, four listings per run before this.
         # A stamp from the future (the clock was set back) is expired, not
         # fresh, so the age must be 0 <= age < window.
-        local stamp="mole.prune-stamp"
+        local stamp="spaceclean.prune-stamp"
         if [[ -f "$stamp" && ! -L "$stamp" ]]; then
             local stamp_mtime stamp_now stamp_age
             stamp_mtime=$(get_file_mtime "$stamp")
@@ -1460,7 +1460,7 @@ prune_stale_mole_tmpdir_leftovers() {
         # stamp. The tag and "./" anchor every match, so a name holding a
         # newline cannot turn its tail into an untagged candidate.
         local listing
-        listing=$("$FIND_BSD" . -mindepth 1 -maxdepth 1 -name 'mole.*' -user "$uid" \( \
+        listing=$("$FIND_BSD" . -mindepth 1 -maxdepth 1 -name 'spaceclean.*' -user "$uid" \( \
             \( -type f -links 1 -mmin "+$max_age_minutes" -exec printf 'O%s\n' {} + \) -o \
             \( -type f -exec printf 'A%s\n' {} + \) -o \
             \( -type d -empty -mmin "+$max_age_minutes" -exec printf 'D%s\n' {} + \) \
@@ -1468,13 +1468,13 @@ prune_stale_mole_tmpdir_leftovers() {
 
         local old_files old_dirs registries old_registries
         old_files=$(printf '%s\n' "$listing" |
-            sed -n -E 's#^O\./(mole\.[A-Za-z0-9]{6})$#\1#p') || exit 0
+            sed -n -E 's#^O\./(spaceclean\.[A-Za-z0-9]{6})$#\1#p') || exit 0
         old_dirs=$(printf '%s\n' "$listing" |
-            sed -n -E 's#^D\./(mole\.[A-Za-z0-9]{6})$#\1#p') || exit 0
+            sed -n -E 's#^D\./(spaceclean\.[A-Za-z0-9]{6})$#\1#p') || exit 0
         registries=$(printf '%s\n' "$listing" |
-            sed -n -E 's#^[OA]\./mole\.registry\.([1-9][0-9]*)$#\1#p') || exit 0
+            sed -n -E 's#^[OA]\./spaceclean\.registry\.([1-9][0-9]*)$#\1#p') || exit 0
         old_registries=$(printf '%s\n' "$listing" |
-            sed -n -E 's#^O\./mole\.registry\.([1-9][0-9]*)$#\1#p') || exit 0
+            sed -n -E 's#^O\./spaceclean\.registry\.([1-9][0-9]*)$#\1#p') || exit 0
 
         local live_registries="" keep="/" registry_contents
         if [[ -n "$registries" ]]; then
@@ -1482,20 +1482,20 @@ prune_stale_mole_tmpdir_leftovers() {
                 grep -xF -f <(printf '%s\n' "$live_pids") 2> /dev/null) || live_registries=""
         fi
 
-        # A Mole run that has been open for more than a day still owns the
+        # A Space-Clean run that has been open for more than a day still owns the
         # entries its registry lists, however old they are.
         if [[ -n "$live_registries" ]]; then
             # A partial read cannot prove any old entry is unowned. Separate
             # read success from the valid case where filtering finds no names.
-            registry_contents=$(printf '%s\n' "$live_registries" | sed 's#^#mole.registry.#' |
+            registry_contents=$(printf '%s\n' "$live_registries" | sed 's#^#spaceclean.registry.#' |
                 tr '\n' '\0' | xargs -0 cat -- 2> /dev/null) || exit 0
             keep+=$'\n'$(printf '%s\n' "$registry_contents" | sed 's#^.*/##' |
-                grep -xE 'mole\.[A-Za-z0-9]{6}' 2> /dev/null) || true
+                grep -xE 'spaceclean\.[A-Za-z0-9]{6}' 2> /dev/null) || true
         fi
 
         if [[ -n "$old_files" ]]; then
             printf '%s\n' "$old_files" | grep -vxF -f <(printf '%s\n' "$keep") 2> /dev/null |
-                tr '\n' '\0' | xargs -0 rm -f -- 2> /dev/null || true # SAFE: unowned Mole temp names in the Darwin temp root only
+                tr '\n' '\0' | xargs -0 rm -f -- 2> /dev/null || true # SAFE: unowned Space-Clean temp names in the Darwin temp root only
         fi
         if [[ -n "$old_dirs" ]]; then
             # rmdir refuses a folder that gained content since the scan.
@@ -1505,8 +1505,8 @@ prune_stale_mole_tmpdir_leftovers() {
         if [[ -n "$old_registries" ]]; then
             printf '%s\n' "$old_registries" |
                 grep -vxF -f <(printf '%s\n' "$live_pids") 2> /dev/null |
-                sed 's#^#mole.registry.#' | tr '\n' '\0' |
-                xargs -0 rm -f -- 2> /dev/null || true # SAFE: dead-owner Mole registries in the Darwin temp root only
+                sed 's#^#spaceclean.registry.#' | tr '\n' '\0' |
+                xargs -0 rm -f -- 2> /dev/null || true # SAFE: dead-owner Space-Clean registries in the Darwin temp root only
         fi
 
         [[ -L "$stamp" ]] || touch "$stamp" 2> /dev/null || true
@@ -1522,9 +1522,9 @@ initialize_mole_temp_registry_path() {
     # path. A forked child gets a different $$: the registry is exported, so an
     # inherited value that no longer matches belongs to the parent process, and
     # adopting it would make the child's exit cleanup delete the parent's live
-    # temp files. `mo update` lost its downloaded installer exactly this way,
-    # because install.sh runs the freshly installed `mole --version`.
-    local owned="${MOLE_RESOLVED_TMPDIR%/}/mole.registry.$$"
+    # temp files. `sc update` lost its downloaded installer exactly this way,
+    # because install.sh runs the freshly installed `spaceclean --version`.
+    local owned="${MOLE_RESOLVED_TMPDIR%/}/spaceclean.registry.$$"
     [[ "${MOLE_TEMP_REGISTRY_FILE:-}" == "$owned" ]] && return 0
 
     MOLE_TEMP_REGISTRY_FILE="$owned"
@@ -1535,7 +1535,7 @@ ensure_mole_temp_registry_file() {
     initialize_mole_temp_registry_path || return 1
 
     case "$MOLE_TEMP_REGISTRY_FILE" in
-        "${MOLE_RESOLVED_TMPDIR%/}"/mole.registry.*) ;;
+        "${MOLE_RESOLVED_TMPDIR%/}"/spaceclean.registry.*) ;;
         *) return 1 ;;
     esac
 
@@ -1556,17 +1556,17 @@ ensure_mole_temp_root() {
         [[ -d "$root_home" && ! -L "$root_home" && -O "$root_home" ]] || root_home="/var/root"
         [[ -d "$root_home" && ! -L "$root_home" && -O "$root_home" ]] || return 1
 
-        local root_temp="$root_home/.cache/mole/tmp"
+        local root_temp="$root_home/.cache/spaceclean/tmp"
         mkdir -p "$root_temp" 2> /dev/null || return 1
-        chmod 700 "$root_home/.cache" "$root_home/.cache/mole" "$root_temp" 2> /dev/null || true
+        chmod 700 "$root_home/.cache" "$root_home/.cache/spaceclean" "$root_temp" 2> /dev/null || true
         root_temp=$(cd -P "$root_temp" 2> /dev/null && pwd) || return 1
-        [[ "$root_temp" == "$root_home/.cache/mole/tmp" && -d "$root_temp" && ! -L "$root_temp" && -O "$root_temp" ]] || return 1
+        [[ "$root_temp" == "$root_home/.cache/spaceclean/tmp" && -d "$root_temp" && ! -L "$root_temp" && -O "$root_temp" ]] || return 1
 
         MOLE_RESOLVED_TMPDIR="$root_temp"
         export MOLE_RESOLVED_TMPDIR
         prune_stale_mole_temp_files "$MOLE_RESOLVED_TMPDIR"
         case "${MOLE_TEMP_REGISTRY_FILE:-}" in
-            "$root_temp"/mole.registry.*) ;;
+            "$root_temp"/spaceclean.registry.*) ;;
             *) unset MOLE_TEMP_REGISTRY_FILE ;;
         esac
         initialize_mole_temp_registry_path || true
@@ -1589,7 +1589,7 @@ ensure_mole_temp_root() {
     if [[ -z "$resolved" ]]; then
         invoking_home=$(get_invoking_home)
         if [[ -n "$invoking_home" ]]; then
-            resolved=$(probe_temp_root "$invoking_home/.cache/mole/tmp" true || true)
+            resolved=$(probe_temp_root "$invoking_home/.cache/spaceclean/tmp" true || true)
         fi
     fi
 
@@ -1612,7 +1612,7 @@ prepare_mole_tmpdir() {
 }
 
 mole_temp_path_template() {
-    local prefix="${1:-mole}"
+    local prefix="${1:-spaceclean}"
     ensure_mole_temp_root
     printf '%s/%s.XXXXXX\n' "$MOLE_RESOLVED_TMPDIR" "$prefix"
 }
@@ -1621,7 +1621,7 @@ mole_temp_path_template() {
 create_temp_file() {
     local temp
     ensure_mole_temp_root
-    temp=$(mktemp "$MOLE_RESOLVED_TMPDIR/mole.XXXXXX") || return 1
+    temp=$(mktemp "$MOLE_RESOLVED_TMPDIR/spaceclean.XXXXXX") || return 1
     register_temp_file "$temp"
     echo "$temp"
 }
@@ -1630,7 +1630,7 @@ create_temp_file() {
 create_temp_dir() {
     local temp
     ensure_mole_temp_root
-    temp=$(mktemp -d "$MOLE_RESOLVED_TMPDIR/mole.XXXXXX") || return 1
+    temp=$(mktemp -d "$MOLE_RESOLVED_TMPDIR/spaceclean.XXXXXX") || return 1
     register_temp_dir "$temp"
     echo "$temp"
 }
@@ -1654,7 +1654,7 @@ register_temp_dir() {
 # Create temp file with prefix (for analyze.sh compatibility)
 # Compatible with both BSD mktemp (macOS default) and GNU mktemp (coreutils)
 mktemp_file() {
-    local prefix="${1:-mole}"
+    local prefix="${1:-spaceclean}"
     local temp
     local error_msg
     # Add .XXXXXX suffix to work with both BSD and GNU mktemp
@@ -1696,7 +1696,7 @@ cleanup_temp_files() {
             [[ ! "$registered_path" =~ (^|/)\.\.(\/|$) ]] || continue
 
             if [[ -d "$registered_path" && ! -L "$registered_path" ]]; then
-                rm -rf "$registered_path" 2> /dev/null || true # SAFE: mktemp dir registered under resolved Mole temp root
+                rm -rf "$registered_path" 2> /dev/null || true # SAFE: mktemp dir registered under resolved Space-Clean temp root
             else
                 rm -f "$registered_path" 2> /dev/null || true
             fi
@@ -2072,7 +2072,7 @@ mole_safe_clean_app_cache() {
 }
 
 # Report a guard refusal. An unknown process state is the user's problem to see
-# now (it means Mole could not tell, not that it found something running), so it
+# now (it means Space-Clean could not tell, not that it found something running), so it
 # prints against the item. A known-running app is ordinary and goes to the
 # end-of-run "Skipped while active" list instead of a line per cache.
 # Usage: mole_report_guard_stop "Xcode cache" mole_defer_cleanup_family "Xcode"

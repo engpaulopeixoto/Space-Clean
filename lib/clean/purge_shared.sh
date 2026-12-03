@@ -140,7 +140,7 @@ mole_purge_timeout_budget_seconds() {
     printf '%s\n' "$timeout_budget"
 }
 
-# High-noise targets intentionally excluded from quick hint scans in mo clean.
+# High-noise targets intentionally excluded from quick hint scans in sc clean.
 readonly MOLE_PURGE_QUICK_HINT_EXCLUDED_TARGETS=(
     "bin"
     "vendor"
@@ -387,7 +387,7 @@ mole_find_knows_dataless() {
 }
 
 mole_purge_read_paths_config() {
-    local config_file="${1:-$HOME/.config/mole/purge_paths}"
+    local config_file="${1:-$HOME/.config/spaceclean/purge_paths}"
     local path_mode="${2:-resolved}"
     [[ -f "$config_file" ]] || return 0
 

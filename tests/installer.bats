@@ -69,7 +69,7 @@ setup() {
 
 	[ "$status" -eq 0 ] || return 1
 	[[ "$output" == *"Foo-1.2.dmg"* ]] || return 1
-	[[ "$output" == *"Run mo installer in a terminal to choose files."* ]] || return 1
+	[[ "$output" == *"Run sc installer in a terminal to choose files."* ]] || return 1
 	[[ "$output" != *"Select Installers"* ]] || return 1
 	[[ -f "$HOME/Downloads/Foo-1.2.dmg" ]]
 }
@@ -333,7 +333,7 @@ setup() {
         printf "deleted=%s failed=%s freed=%s\n" "$total_deleted" "${total_delete_failed:-0}" "$estimated_freed_bytes"
         [[ ! -e "$2" ]] || return 1
         [[ ! -e "$3" ]] || return 1
-        grep -F "[installer] REMOVED $2" "$HOME/Library/Logs/mole/operations.log" > /dev/null
+        grep -F "[installer] REMOVED $2" "$HOME/Library/Logs/spaceclean/operations.log" > /dev/null
     ' bash "$PROJECT_ROOT/bin/installer.sh" "$first" "$second"
 
 	[ "$status" -eq 0 ]

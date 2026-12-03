@@ -71,7 +71,7 @@ SCRIPT
     [ ! -e "$SANDBOX/fallback" ] || return 1
     grep -Fxq "$HOME/Library/HTTPStorages/app.msime.inputmethod.MetasequoiaIME" "$SANDBOX/batch-inputs" || return 1
     grep -Fq "$HOME/Library/Application Support/app.msime.macos" "$MOLE_DELETE_LOG" || return 1
-    local log="$HOME/Library/Logs/mole/operations.log"
+    local log="$HOME/Library/Logs/spaceclean/operations.log"
     grep -q 'uninstall .*session started' "$log" || return 1
     grep -q 'uninstall .*session ended' "$log"
 }

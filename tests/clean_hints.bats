@@ -18,7 +18,7 @@ setup() {
     fi
     rm -rf "${HOME:?}"/*
     rm -rf "${HOME:?}"/.[!.]* "${HOME:?}"/..?* 2> /dev/null || true
-    mkdir -p "$HOME/.config/mole"
+    mkdir -p "$HOME/.config/spaceclean"
 }
 
 teardown() {
@@ -29,7 +29,7 @@ teardown() {
     local root="$HOME/hints-root"
     mkdir -p "$root/proj/node_modules" "$root/proj/vendor" "$root/proj/bin"
     touch "$root/proj/package.json"
-    printf '%s\n' "$root" > "$HOME/.config/mole/purge_paths"
+    printf '%s\n' "$root" > "$HOME/.config/spaceclean/purge_paths"
 
     run env HOME="$HOME" PROJECT_ROOT="$PROJECT_ROOT" /bin/bash --noprofile --norc << 'EOT1'
 set -euo pipefail
@@ -56,7 +56,7 @@ EOT1
         "$root/workspace/build" "$root/workspace/dist"
     touch "$offline_root/package.json" "$root/workspace/package.json"
     ln -s "$root" "$HOME/Documents alias"
-    printf '%s\n' "$offline_root" "$HOME/Documents alias" > "$HOME/.config/mole/purge_paths"
+    printf '%s\n' "$offline_root" "$HOME/Documents alias" > "$HOME/.config/spaceclean/purge_paths"
 
     run env HOME="$HOME" PROJECT_ROOT="$PROJECT_ROOT" /bin/bash --noprofile --norc << 'EOF'
 set -euo pipefail
@@ -121,7 +121,7 @@ EOT2
     [ "$status" -eq 0 ]
     [[ "$output" == *"Build artifacts"* ]] || return 1
     [[ "$output" == *"5+ dirs, 2.00MB+"* ]] || return 1
-    [[ "$output" == *"mo purge"* ]] || return 1
+    [[ "$output" == *"sc purge"* ]] || return 1
 }
 
 @test "show_project_artifact_hint_notice points zero-size samples to include-empty (#869)" {
@@ -145,7 +145,7 @@ EOT2B
 
     [ "$status" -eq 0 ]
     [[ "$output" == *", 0B"* ]] || return 1
-    [[ "$output" == *"mo purge --include-empty"* ]] || return 1
+    [[ "$output" == *"sc purge --include-empty"* ]] || return 1
 }
 
 @test "show_project_artifact_hint_notice stays silent below the size floor" {
@@ -224,7 +224,7 @@ EOTPARTIAL
 @test "show_project_artifact_hint_notice reports skipped slow project artifact scans (#1053)" {
     local root="$HOME/Library/CloudStorage"
     mkdir -p "$root"
-    printf '%s\n' "$root" > "$HOME/.config/mole/purge_paths"
+    printf '%s\n' "$root" > "$HOME/.config/spaceclean/purge_paths"
 
     run env HOME="$HOME" PROJECT_ROOT="$PROJECT_ROOT" /bin/bash --noprofile --norc << 'EOT2C'
 set -euo pipefail
@@ -240,14 +240,14 @@ EOT2C
 
     [ "$status" -eq 0 ]
     [[ "$output" == *"Build artifacts · scan skipped"* ]] || return 1
-    [[ "$output" == *"mo purge"* ]] || return 1
+    [[ "$output" == *"sc purge"* ]] || return 1
 }
 
 @test "probe_project_artifact_hints stops at the wall-clock budget (#1053)" {
     local root="$HOME/hints-root"
     mkdir -p "$root/proj/node_modules"
     touch "$root/proj/package.json"
-    printf '%s\n' "$root" > "$HOME/.config/mole/purge_paths"
+    printf '%s\n' "$root" > "$HOME/.config/spaceclean/purge_paths"
 
     run env HOME="$HOME" PROJECT_ROOT="$PROJECT_ROOT" MOLE_TIMEOUT_HINT_SCAN_SEC=0 \
         /bin/bash --noprofile --norc << 'EOT2D'
@@ -282,7 +282,7 @@ EOT2D
     mkdir -p "$root/bigproject/sub1/build"
     mkdir -p "$root/bigproject/sub2/build"
     touch "$root/bigproject/package.json"
-    printf '%s\n' "$root" > "$HOME/.config/mole/purge_paths"
+    printf '%s\n' "$root" > "$HOME/.config/spaceclean/purge_paths"
 
     run env HOME="$HOME" PROJECT_ROOT="$PROJECT_ROOT" \
         MOLE_TIMEOUT_HINT_SCAN_SEC=1 \

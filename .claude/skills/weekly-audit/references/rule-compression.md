@@ -69,9 +69,9 @@ says the same: the repo's guides are the complete contract. Keep `paths:` frontm
   whole bullets without rewording, so the meaning review has only loading scope to check.
 - The meaning review of a split asks one question per moved rule: where does the code it constrains live, and
   does a glob match that file. That review found six gaps in the Windows split (a rule filed under the wrong
-  command, `lib/core/base.ps1` and `mole.ps1` enforcing clean, uninstall and update rules, Go status files
+  command, `lib/core/base.ps1` and `spaceclean.ps1` enforcing clean, uninstall and update rules, Go status files
   sharing an optimize rule). Files that say "the guide owns policy" (`CLAUDE.md`, security review, docs
   headers) need the rule folder named too.
 - New rule files are shipped files where the branch installs from source: track them in `.gitignore`, and on
-  `windows` list them in `Get-MoleInstallNestedFiles`, or the install inventory test fails and `mo remove`
+  `windows` list them in `Get-MoleInstallNestedFiles`, or the install inventory test fails and `sc remove`
   leaves them behind.

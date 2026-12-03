@@ -1,5 +1,5 @@
 #!/bin/bash
-# Mole - Common Functions Library
+# Space-Clean - Common Functions Library
 # Main entry point that loads all core modules
 
 set -euo pipefail
@@ -71,7 +71,7 @@ mole_identity_in_list() {
 }
 
 # Every docker command talks to the endpoint the current context or
-# DOCKER_HOST names, which can be a remote engine over TCP or SSH. Mole reports
+# DOCKER_HOST names, which can be a remote engine over TCP or SSH. Space-Clean reports
 # and prunes this Mac only, so each Docker query asks first; `docker context
 # inspect` reads local configuration and never dials the engine (#1922).
 # Returns 0 for a local unix socket, 1 for docker missing or any other
@@ -90,8 +90,8 @@ mole_docker_endpoint_is_local() {
 }
 
 # True when a launcher entry provably belongs to a REMOVED Homebrew keg: a
-# dangling symlink into Cellar/mole, or a regular file whose brew-written
-# SCRIPT_DIR line names a Cellar/mole path that no longer exists (the #1488
+# dangling symlink into Cellar/spaceclean, or a regular file whose brew-written
+# SCRIPT_DIR line names a Cellar/spaceclean path that no longer exists (the #1488
 # shape: a stale copy survived an upgrade, ran, and failed sourcing its libs).
 # A healthy brew link, a healthy brew wrapper, and a manual install (whose
 # SCRIPT_DIR points at the config dir, never Cellar) all return 1.
@@ -101,14 +101,14 @@ _mole_brew_entry_references_dead_cellar() {
     local referenced=""
     if [[ -L "$entry" ]]; then
         referenced=$(readlink "$entry" 2> /dev/null) || return 1
-        [[ "$referenced" == *"Cellar/mole"* ]] || return 1
+        [[ "$referenced" == *"Cellar/spaceclean"* ]] || return 1
         # A resolvable link is healthy; only a dangling link into a removed
         # keg is evidence.
         [[ -e "$entry" ]] && return 1
         return 0
     fi
     [[ -f "$entry" ]] || return 1
-    referenced=$(LC_ALL=C sed -n "s|^SCRIPT_DIR='\(.*/Cellar/mole/[^']*\)'.*$|\1|p" "$entry" 2> /dev/null | head -1)
+    referenced=$(LC_ALL=C sed -n "s|^SCRIPT_DIR='\(.*/Cellar/spaceclean/[^']*\)'.*$|\1|p" "$entry" 2> /dev/null | head -1)
     [[ -n "$referenced" ]] || return 1
     [[ ! -d "$referenced" ]]
 }
@@ -125,7 +125,7 @@ _mole_repair_stale_brew_entries() {
     [[ -n "$brew_prefix" && -d "$brew_prefix/bin" ]] || return 0
 
     local entry stale=false
-    for entry in "$brew_prefix/bin/mole" "$brew_prefix/bin/mo"; do
+    for entry in "$brew_prefix/bin/spaceclean" "$brew_prefix/bin/sc"; do
         _mole_brew_entry_references_dead_cellar "$entry" && stale=true
     done
     [[ "$stale" == "true" ]] || return 0
@@ -133,12 +133,12 @@ _mole_repair_stale_brew_entries() {
     local relink_rc=0
     HOMEBREW_NO_ENV_HINTS=1 HOMEBREW_NO_AUTO_UPDATE=1 NONINTERACTIVE=1 \
         run_with_timeout 120 \
-        brew link --overwrite mole > /dev/null 2>&1 || relink_rc=$?
+        brew link --overwrite spaceclean > /dev/null 2>&1 || relink_rc=$?
     if [[ $relink_rc -eq 0 ]]; then
         echo -e "${GREEN}${ICON_SUCCESS}${NC} Repaired stale launcher, now pointing at the current Homebrew install"
     else
         log_warning "Launcher still points at a removed Homebrew version"
-        printf 'Run: brew link --overwrite mole\n' >&2
+        printf 'Run: brew link --overwrite spaceclean\n' >&2
     fi
 }
 
@@ -173,7 +173,7 @@ mole_print_release_highlights() {
     [[ -t 1 ]] || return 0
     [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || return 0
     body=$(curl -fsSL --connect-timeout "${MOLE_LOOKUP_CONNECT_TIMEOUT:-2}" --max-time "${MOLE_LOOKUP_MAX_TIME:-3}" \
-        "https://api.github.com/repos/tw93/mole/releases/tags/V${version}" 2> /dev/null |
+        "https://api.github.com/repos/engpaulopeixoto/Space-Clean/releases/tags/V${version}" 2> /dev/null |
         /usr/bin/plutil -extract body raw -o - - 2> /dev/null) || return 0
     titles=$(mole_release_highlight_titles "$body" 4)
     [[ -n "$titles" ]] || return 0
@@ -181,7 +181,7 @@ mole_print_release_highlights() {
     while IFS= read -r title; do
         printf '  %s %s\n' "$ICON_LIST" "$title"
     done <<< "$titles"
-    printf '  %s\n\n' "${GRAY}https://github.com/tw93/Mole/releases/tag/V${version}${NC}"
+    printf '  %s\n\n' "${GRAY}https://github.com/engpaulopeixoto/Space-Clean/releases/tag/V${version}${NC}"
 }
 
 _mole_homebrew_update_abort() {
@@ -220,17 +220,17 @@ update_via_homebrew() {
         stop_inline_spinner
     fi
 
-    # Upgrade Mole
+    # Upgrade Space-Clean
     if [[ -t 1 ]]; then
-        start_inline_spinner "Upgrading Mole..."
+        start_inline_spinner "Upgrading Space-Clean..."
     else
-        echo "Upgrading Mole..."
+        echo "Upgrading Space-Clean..."
     fi
 
     local brew_upgrade_timeout=120
     local upgrade_status=0
     HOMEBREW_NO_ENV_HINTS=1 HOMEBREW_NO_AUTO_UPDATE=1 NONINTERACTIVE=1 \
-        run_with_interruptible_timeout "$brew_upgrade_timeout" brew upgrade mole > "$temp_upgrade" 2>&1 || upgrade_status=$?
+        run_with_interruptible_timeout "$brew_upgrade_timeout" brew upgrade spaceclean > "$temp_upgrade" 2>&1 || upgrade_status=$?
     [[ "$upgrade_status" -ne 130 ]] || _mole_homebrew_update_abort "$temp_update" "$temp_upgrade"
 
     local upgrade_output
@@ -252,15 +252,15 @@ update_via_homebrew() {
         if [[ -n "$upgrade_output" ]]; then
             printf '%s\n' "$upgrade_output" >&2
         else
-            printf 'brew upgrade mole exited with status %s\n' "$upgrade_status" >&2
+            printf 'brew upgrade spaceclean exited with status %s\n' "$upgrade_status" >&2
         fi
         return 1
     elif echo "$upgrade_output" | grep -q "already installed"; then
         local installed_version
         installed_version=$(HOMEBREW_NO_ENV_HINTS=1 HOMEBREW_NO_AUTO_UPDATE=1 \
-            run_with_timeout "$MOLE_TIMEOUT_PKG_LIST_SEC" brew list --versions mole 2> /dev/null | awk '{print $2}')
+            run_with_timeout "$MOLE_TIMEOUT_PKG_LIST_SEC" brew list --versions spaceclean 2> /dev/null | awk '{print $2}')
         [[ -z "$installed_version" ]] && installed_version=$(run_with_timeout "$MOLE_TIMEOUT_QUICK_DETECT_SEC" \
-            mo --version 2> /dev/null | awk '/Mole version/ {print $3; exit}' || true)
+            sc --version 2> /dev/null | awk '/Space-Clean version/ {print $3; exit}' || true)
         echo ""
         echo -e "${GREEN}${ICON_SUCCESS}${NC} Already on latest version, ${installed_version:-$current_version}"
         echo ""
@@ -268,15 +268,15 @@ update_via_homebrew() {
         echo "$upgrade_output" | grep -Ev "^(==>|Updating Homebrew|Warning:)" || true
         local new_version
         new_version=$(HOMEBREW_NO_ENV_HINTS=1 HOMEBREW_NO_AUTO_UPDATE=1 \
-            run_with_timeout "$MOLE_TIMEOUT_PKG_LIST_SEC" brew list --versions mole 2> /dev/null | awk '{print $2}')
+            run_with_timeout "$MOLE_TIMEOUT_PKG_LIST_SEC" brew list --versions spaceclean 2> /dev/null | awk '{print $2}')
         [[ -z "$new_version" ]] && new_version=$(run_with_timeout "$MOLE_TIMEOUT_QUICK_DETECT_SEC" \
-            mo --version 2> /dev/null | awk '/Mole version/ {print $3; exit}' || true)
+            sc --version 2> /dev/null | awk '/Space-Clean version/ {print $3; exit}' || true)
         echo ""
         echo -e "${GREEN}${ICON_SUCCESS}${NC} Updated to latest version, ${new_version:-$current_version}"
         echo ""
         # Record the update before the network highlights fetch, so Ctrl-C
         # during that fetch cannot drop the row for a change already made.
-        log_operation "update" "REBUILT" "Homebrew mole" "updated to ${new_version:-unknown}"
+        log_operation "update" "REBUILT" "Homebrew spaceclean" "updated to ${new_version:-unknown}"
         mole_print_release_highlights "${new_version:-}"
     fi
 
@@ -286,7 +286,7 @@ update_via_homebrew() {
     _mole_repair_stale_brew_entries
 
     # Clear update cache (suppress errors if cache doesn't exist or is locked)
-    rm -f "$HOME/.cache/mole/version_check" "$HOME/.cache/mole/update_message" 2> /dev/null || true
+    rm -f "$HOME/.cache/spaceclean/version_check" "$HOME/.cache/spaceclean/update_message" 2> /dev/null || true
 }
 
 # Remove applications from Dock

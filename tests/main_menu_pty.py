@@ -18,7 +18,7 @@ root = Path(__file__).resolve().parents[1]
 
 
 def check_exit(key):
-    with tempfile.TemporaryDirectory(prefix="mole-menu-") as home:
+    with tempfile.TemporaryDirectory(prefix="spaceclean-menu-") as home:
         master, slave = pty.openpty()
         original = termios.tcgetattr(slave)
         env = dict(os.environ, HOME=home, TERM="xterm-256color",
@@ -29,7 +29,7 @@ def check_exit(key):
             os.setsid()
             fcntl.ioctl(0, termios.TIOCSCTTY, 0)
 
-        child_script = 'source "$TEST_ROOT/mole"; interactive_main_menu'
+        child_script = 'source "$TEST_ROOT/spaceclean"; interactive_main_menu'
         # Keep the controlling terminal alive after Bash exits so Darwin still
         # allows tcgetattr. The keeper must survive the same foreground Ctrl-C.
         keeper = (
@@ -105,11 +105,11 @@ def notice_diagnostics(process, home, parent_signal, repeat_signal, keys, wait_m
 
 
 def check_notice(script, expected_status=0, wait_marker=None, keys=b'', required=(), forbidden=(), parent_signal=None, repeat_signal=None, block_term=False):
-    with tempfile.TemporaryDirectory(prefix="mole-update-terminal-") as home:
+    with tempfile.TemporaryDirectory(prefix="spaceclean-update-terminal-") as home:
         master, slave = pty.openpty()
         env = dict(os.environ, HOME=home, TERM="xterm-256color", TEST_ROOT=str(root),
                    MOLE_TEST_MODE="1", MOLE_SKIP_MAIN="1", MOLE_TEST_NO_AUTH="1")
-        child = 'source "$TEST_ROOT/mole"; mkdir -p "$HOME/.cache/mole"; ' + script
+        child = 'source "$TEST_ROOT/spaceclean"; mkdir -p "$HOME/.cache/spaceclean"; ' + script
         inherited_mask = 'signal.pthread_sigmask(signal.SIG_BLOCK,{signal.SIGTERM}); ' if block_term else ''
         keeper = ('import subprocess,time,signal; signal.signal(signal.SIGINT,lambda *a:None); '
                   + inherited_mask
@@ -126,7 +126,7 @@ def check_notice(script, expected_status=0, wait_marker=None, keys=b'', required
         sent = False
         repeated = False
         try:
-            # Only hang detection: a loaded machine can delay sourcing mole and
+            # Only hang detection: a loaded machine can delay sourcing spaceclean and
             # the one-second child cleanup well past ten seconds.
             deadline = time.monotonic() + 30
             while b'CASE_EXIT=' not in output:
@@ -173,7 +173,7 @@ interactive_main_menu
 print('PASS: idle menu refreshes a delayed update without a keypress')
 
 setup = '''
-check_for_updates(){ echo CHECK_CALLED; printf 'Update 9.8.7 available, run mo update' > "$HOME/.cache/mole/update_message"; }
+check_for_updates(){ echo CHECK_CALLED; printf 'Update 9.8.7 available, run sc update' > "$HOME/.cache/spaceclean/update_message"; }
 SCRIPT_DIR="$HOME/commands"
 mkdir -p "$SCRIPT_DIR/bin"
 '''
@@ -281,7 +281,7 @@ run_mole_command "$HOME/signal-child"
 print('PASS: repeated signals preserve the first cancellation and wait for child cleanup')
 
 # A target bash cannot launch keeps the diagnostic and status that a plain exec
-# gives in the mole environment (the redirected-output path: 1, or 126 for a
+# gives in the spaceclean environment (the redirected-output path: 1, or 126 for a
 # directory), instead of the perl wrapper's silent 127.
 unlaunchable = setup + '''
 printf '#!/bin/bash\\nexit 0\\n' > "$HOME/plain.sh"

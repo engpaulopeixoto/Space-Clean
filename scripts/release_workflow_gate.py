@@ -31,7 +31,7 @@ EVIDENCE_EVENTS = {"push", "workflow_dispatch", "schedule"}
 
 # Source in any directory is code, even under docs/ or .claude/: shfmt,
 # treefmt and goimports match these by name across the whole tree.
-CODE = re.compile(r"\.(sh|bash|bats|go|nix|py|ps1)$|(^|/)(mole|mo)$")
+CODE = re.compile(r"\.(sh|bash|bats|go|nix|py|ps1)$|(^|/)(spaceclean|sc)$")
 
 # Files no workflow needs to see: documentation, images, agent guidance and
 # packaging metadata that no check, test or build reads.
@@ -75,7 +75,7 @@ READS = {
         r"|^\.claude/skills/[^/]+$"
         r"|^\.claude/skills/[^/]+/SKILL\.md$"
         r"|^\.claude/skills/release-notes/"
-        r"|^skills/mole/SKILL\.md$"
+        r"|^skills/spaceclean/SKILL\.md$"
     ),
     "CodeQL": None,
     "Nix": None,

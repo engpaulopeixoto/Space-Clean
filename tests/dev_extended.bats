@@ -42,7 +42,7 @@ EOF
 @test "Haskell has no cleanup stage at all" {
     # ~/.cabal/packages is the source-tarball store cabal resolves builds
     # against and ~/.stack/programs holds Stack-installed GHC compilers, so
-    # neither is a redundant copy Mole can drop. The stage was removed rather
+    # neither is a redundant copy Space-Clean can drop. The stage was removed rather
     # than emptied; a no-op stage would invite someone to refill it.
     run env HOME="$HOME" PROJECT_ROOT="$PROJECT_ROOT" /bin/bash --noprofile --norc << 'EOF'
 set -euo pipefail
@@ -1848,7 +1848,7 @@ EOF
 
 @test "clean_dev_ai_agents keeps an old release a running session still has open" {
     # Claude Code keeps each session on the binary it started from; a session
-    # was found running 2.1.311 from the Trash after Mole removed it.
+    # was found running 2.1.311 from the Trash after Space-Clean removed it.
     local claude_root="$HOME/.local/share/claude/versions"
     rm -rf "$HOME/.local/share/claude" "$HOME/.local/share/cursor-agent" "$HOME/.copilot"
     mkdir -p "$claude_root"
@@ -3393,7 +3393,7 @@ clean_dev_mobile
 EOF
     [ "$status" -eq 143 ] || { printf '%s\n' "$output"; return 1; }
     [[ "$(cat "$fixture_home/simctl.trace")" == $'delete succeeded\nrecount interrupted' ]] || return 1
-    local op_log="$fixture_home/Library/Logs/mole/operations.log"
+    local op_log="$fixture_home/Library/Logs/spaceclean/operations.log"
     [ -f "$op_log" ] || return 1
     [ "$(grep -Fc 'REMOVED simctl delete unavailable (owner command)' "$op_log")" -eq 1 ]
 }
@@ -3676,7 +3676,7 @@ seams = [
     "MOLE_BRAVE_APP_PATHS",
     "MOLE_EXTERNAL_VOLUMES_ROOT",
 ]
-files = [root / "mole"] + sorted((root / "lib").rglob("*.sh")) + sorted((root / "bin").rglob("*.sh"))
+files = [root / "spaceclean"] + sorted((root / "lib").rglob("*.sh")) + sorted((root / "bin").rglob("*.sh"))
 guarded = {s: 0 for s in seams}
 bad = []
 for path in files:

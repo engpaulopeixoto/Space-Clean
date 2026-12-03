@@ -102,7 +102,7 @@ opt_diag_family_label() {
 opt_diag_family_note() {
     case "$1" in
         cloudshell)
-            printf '%s\n' "External enterprise agent pressure detected. Mole will not terminate enterprise security processes; restart or policy checks must happen outside Mole."
+            printf '%s\n' "External enterprise agent pressure detected. Space-Clean will not terminate enterprise security processes; restart or policy checks must happen outside Space-Clean."
             ;;
         syspolicyd)
             printf '%s\n' "Gatekeeper and code-signature assessment activity is elevated."
@@ -315,7 +315,7 @@ opt_diag_offer_detach_candidates() {
     echo -ne "  ${GRAY}${ICON_REVIEW}${NC} ${YELLOW}Detach now?${NC} ${GRAY}Enter confirm / Space cancel${NC}: "
     local key=""
     if ! key=$(read_key); then
-        echo -e "\n  ${GRAY}${ICON_WARNING}${NC} Kept mounted, whitelist via ${NC}mo optimize --whitelist${GRAY}${NC}"
+        echo -e "\n  ${GRAY}${ICON_WARNING}${NC} Kept mounted, whitelist via ${NC}sc optimize --whitelist${GRAY}${NC}"
         return 0
     fi
 
@@ -323,7 +323,7 @@ opt_diag_offer_detach_candidates() {
         echo ""
         opt_diag_detach_candidates "$candidates"
     else
-        echo -e "\n  ${GRAY}${ICON_WARNING}${NC} Kept mounted, whitelist via ${NC}mo optimize --whitelist${GRAY}${NC}"
+        echo -e "\n  ${GRAY}${ICON_WARNING}${NC} Kept mounted, whitelist via ${NC}sc optimize --whitelist${GRAY}${NC}"
     fi
 }
 
@@ -581,7 +581,7 @@ opt_diag_idle_vm() {
     # A remote Docker context answers for another machine's containers, so
     # only a local engine's answer can speak for this VM (#1922).
     # Its caller ignores the status like every sibling check, and Ctrl-C
-    # reaches Mole itself, so an interrupted probe just reads as not local.
+    # reaches Space-Clean itself, so an interrupted probe just reads as not local.
     local running="" docker_output="" container_id
     if mole_docker_endpoint_is_local; then
         if docker_output=$(run_with_timeout "$MOLE_TIMEOUT_SHORT_QUERY_SEC" docker ps -q 2> /dev/null); then

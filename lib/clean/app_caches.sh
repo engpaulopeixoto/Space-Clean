@@ -541,7 +541,7 @@ clean_xcode_tools() {
 # fix parsed. `man plutil` says of `-p`: "The output format is not stable and
 # not designed for machine parsing", and it is not. macOS 15 prints a JSON
 # boolean true as `1` while macOS 26 and 27 print `true`, so a filter pinned to
-# one spelling silently cleans nothing on the other (tw93/Mole#1512), and where
+# one spelling silently cleans nothing on the other (engpaulopeixoto/Space-Clean#1512), and where
 # a boolean prints as `1` no filter can tell it from the integer 1 at all.
 #
 # That rendering is also depth-blind, which is the worse half: its keys carry
@@ -2038,7 +2038,7 @@ clean_3d_tools() {
 # sat beside an app updated in October (2026-10-19). Only that folder's
 # children, never the rest of the container; the sandbox is unreadable without
 # Full Disk Access, so nothing is listed then. The guard is re-asked at every
-# sink because an update can start downloading while Mole runs.
+# sink because an update can start downloading while Space-Clean runs.
 futu_running() {
     mole_pgrep_any \
         -x "FTNN" \

@@ -24,13 +24,13 @@ def states(output):
     found = []
     for report in REPORT.findall(output):
         fields = dict(pair.split('=', 1) for pair in report.decode('ascii').split(':'))
-        assert fields.get('app') == 'mole', fields
+        assert fields.get('app') == 'spaceclean', fields
         found.append(fields['state'])
     return found
 
 
 def run(name, script, expected, keys=b'', menu=False, required=b''):
-    with tempfile.TemporaryDirectory(prefix='mole-program-status-') as home:
+    with tempfile.TemporaryDirectory(prefix='spaceclean-program-status-') as home:
         stub_root = Path(home) / 'stub'
         (stub_root / 'bin').mkdir(parents=True)
         stub = stub_root / 'bin' / 'clean.sh'
@@ -40,7 +40,7 @@ def run(name, script, expected, keys=b'', menu=False, required=b''):
         env = dict(os.environ, HOME=home, TERM='xterm-256color', TEST_ROOT=str(root),
                    STUB_ROOT=str(stub_root), MOLE_TEST_MODE='1', MOLE_SKIP_MAIN='1',
                    MOLE_TEST_NO_AUTH='1')
-        child = 'source "$TEST_ROOT/mole"; ' + script
+        child = 'source "$TEST_ROOT/spaceclean"; ' + script
         # Keep the controlling terminal open after Bash exits, and survive the
         # same foreground Ctrl-C the menu receives.
         keeper = ('import subprocess,time,signal; signal.signal(signal.SIGINT,lambda *a:None); '

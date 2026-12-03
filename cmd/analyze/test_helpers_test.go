@@ -60,7 +60,7 @@ func useDuStub(t *testing.T, stub string) {
 // all passed. This cleanup retries until that write has finished.
 func scanHome(t *testing.T) string {
 	t.Helper()
-	home, err := os.MkdirTemp("", "mole-analyze-home-")
+	home, err := os.MkdirTemp("", "spaceclean-analyze-home-")
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -6,9 +6,9 @@ name: Check
 on:
   push:
     branches: [main]
-    paths: ['**', '!**.md', '!docs/**', '!CONTRIBUTORS.svg', '!LICENSE', '!llms.txt', '!.claude/**', '!.agents/**', '!.cursor/**', '!.github/ISSUE_TEMPLATE/**', '!.github/CODEOWNERS', '!skills/**', '!plugins/**', 'README.md', 'CONTRIBUTING.md', 'docs/*.md', '.github/ISSUE_TEMPLATE/**', 'skills/**', 'plugins/**', '**.sh', '**.bash', '**.bats', '**.go', '**.nix', '**.py', '**.ps1', '**/mole', '**/mo']
+    paths: ['**', '!**.md', '!docs/**', '!CONTRIBUTORS.svg', '!LICENSE', '!llms.txt', '!.claude/**', '!.agents/**', '!.cursor/**', '!.github/ISSUE_TEMPLATE/**', '!.github/CODEOWNERS', '!skills/**', '!plugins/**', 'README.md', 'CONTRIBUTING.md', 'docs/*.md', '.github/ISSUE_TEMPLATE/**', 'skills/**', 'plugins/**', '**.sh', '**.bash', '**.bats', '**.go', '**.nix', '**.py', '**.ps1', '**/spaceclean', '**/sc']
   pull_request:
-    paths: ['**', '!**.md', '!docs/**', '!CONTRIBUTORS.svg', '!LICENSE', '!llms.txt', '!.claude/**', '!.agents/**', '!.cursor/**', '!.github/ISSUE_TEMPLATE/**', '!.github/CODEOWNERS', '!skills/**', '!plugins/**', 'README.md', 'CONTRIBUTING.md', 'docs/*.md', '.github/ISSUE_TEMPLATE/**', 'skills/**', 'plugins/**', '**.sh', '**.bash', '**.bats', '**.go', '**.nix', '**.py', '**.ps1', '**/mole', '**/mo']
+    paths: ['**', '!**.md', '!docs/**', '!CONTRIBUTORS.svg', '!LICENSE', '!llms.txt', '!.claude/**', '!.agents/**', '!.cursor/**', '!.github/ISSUE_TEMPLATE/**', '!.github/CODEOWNERS', '!skills/**', '!plugins/**', 'README.md', 'CONTRIBUTING.md', 'docs/*.md', '.github/ISSUE_TEMPLATE/**', 'skills/**', 'plugins/**', '**.sh', '**.bash', '**.bats', '**.go', '**.nix', '**.py', '**.ps1', '**/spaceclean', '**/sc']
   workflow_dispatch:
 
 permissions:
@@ -45,7 +45,7 @@ jobs:
 
       - name: Check shell formatting (shfmt -d)
         run: |
-          SHELL_FILES=$(find . -type f \( -name "*.sh" -o -name "mole" \) \
+          SHELL_FILES=$(find . -type f \( -name "*.sh" -o -name "spaceclean" \) \
             -not -path "./.git/*" \
             -not -path "*/node_modules/*" \
             -not -path "*/tests/tmp-*/*" \
@@ -58,7 +58,7 @@ jobs:
       - name: Check Go formatting (goimports -l)
         run: |
           export PATH=$(go env GOPATH)/bin:$PATH
-          UNFORMATTED=$(goimports -l -local github.com/tw93/mole ./cmd ./internal)
+          UNFORMATTED=$(goimports -l -local github.com/engpaulopeixoto/Space-Clean ./cmd ./internal)
           if [[ -n "$UNFORMATTED" ]]; then
             echo "::error::Go files are not formatted:"
             echo "$UNFORMATTED"

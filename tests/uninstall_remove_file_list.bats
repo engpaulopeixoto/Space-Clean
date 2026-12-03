@@ -493,7 +493,7 @@ EOF
 @test "Trash batches refresh live-owner evidence before each move" {
 	local first_cache="$HOME/Library/Caches/com.example.One"
 	local second_cache="$HOME/Library/Caches/com.example.Two"
-	mkdir -p "$first_cache" "$second_cache" "$HOME/.cache/mole"
+	mkdir -p "$first_cache" "$second_cache" "$HOME/.cache/spaceclean"
 	printf 'one\n' > "$first_cache/data"
 	printf 'two\n' > "$second_cache/data"
 	local ps_count="$SANDBOX/ps-count"

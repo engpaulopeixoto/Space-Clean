@@ -1,5 +1,5 @@
 #!/bin/bash
-# Mole - Uninstall command.
+# Space-Clean - Uninstall command.
 # Interactive app uninstaller.
 # Removes app files and leftovers.
 
@@ -8,7 +8,7 @@ set -euo pipefail
 # User state and installed tools must never run with inherited root privileges.
 # Individual maintenance operations request administrator access themselves.
 if [[ "$EUID" -eq 0 ]]; then
-    printf '%s\n' 'Run Mole without sudo; it requests administrator access when needed.' >&2
+    printf '%s\n' 'Run Space-Clean without sudo; it requests administrator access when needed.' >&2
     exit 1
 fi
 
@@ -39,7 +39,7 @@ total_items=0
 files_cleaned=0
 total_size_cleaned=0
 
-readonly MOLE_UNINSTALL_META_CACHE_DIR="$HOME/.cache/mole"
+readonly MOLE_UNINSTALL_META_CACHE_DIR="$HOME/.cache/spaceclean"
 readonly MOLE_UNINSTALL_META_CACHE_FILE="$MOLE_UNINSTALL_META_CACHE_DIR/uninstall_app_metadata_v5"
 readonly MOLE_UNINSTALL_META_CACHE_LOCK="${MOLE_UNINSTALL_META_CACHE_FILE}.lock"
 readonly MOLE_UNINSTALL_META_REFRESH_TTL=604800 # 7 days
@@ -1838,13 +1838,13 @@ match_apps_by_name() {
         done
     fi
 
-    # `mo uninstall Tor Browser` arrives as two words. Matching each word
+    # `sc uninstall Tor Browser` arrives as two words. Matching each word
     # alone sent "Tor" into a substring hit on WebSTORm while the app the
     # user actually named sat in the list (#1365). When the words joined
     # with spaces exactly match an installed app's display or directory
     # name, that is the query, UNLESS every word already exactly names its
     # own installed app: with Foo.app, Bar.app, and "Foo Bar.app" all
-    # present, `mo uninstall Foo Bar` keeps its original two-app meaning
+    # present, `sc uninstall Foo Bar` keeps its original two-app meaning
     # rather than silently collapsing into the third. Without an exact
     # name, apps whose name holds the joined words are the query: zsh
     # cannot pass "T3 Code (Beta)" unquoted, and "Code" alone also took
@@ -1967,7 +1967,7 @@ uninstall_list_json_escape() {
 }
 
 # Read-only listing: surface each installed app's display name, bundle id,
-# the exact name `mo uninstall` accepts, and human-readable size. Reuses the
+# the exact name `sc uninstall` accepts, and human-readable size. Reuses the
 # existing scanner so the output stays in lockstep with what the destructive
 # path sees.
 uninstall_list_apps() {
@@ -2015,7 +2015,7 @@ uninstall_list_apps() {
         fi
     fi
 
-    # Auto-switch to JSON when stdout is piped, matching `mo status`.
+    # Auto-switch to JSON when stdout is piped, matching `sc status`.
     local format="text"
     if [[ ! -t 1 ]]; then
         format="json"
@@ -2090,7 +2090,7 @@ uninstall_list_apps() {
         local name_trunc name_display_w name_byte_count name_printf_w
         local un_trunc un_display_w un_byte_count un_printf_w
         # NAME drops invisible marks; UNINSTALL NAME keeps the bundle's bytes so
-        # a copied value still matches exactly in `mo uninstall <name>`.
+        # a copied value still matches exactly in `sc uninstall <name>`.
         mole_strip_invisible_marks app_name "$app_name"
         name_trunc=$(truncate_by_display_width "$app_name" 34)
         name_display_w=$(get_display_width "$name_trunc")
@@ -2118,7 +2118,7 @@ uninstall_list_apps() {
             "$size_display"
     done
 
-    printf '\n%d application(s)  |  Remove with: mo uninstall <UNINSTALL NAME>\n\n' "$total"
+    printf '\n%d application(s)  |  Remove with: sc uninstall <UNINSTALL NAME>\n\n' "$total"
     [[ -z "$brew_inventory_dir" ]] || rm -rf -- "$brew_inventory_dir" # SAFE: private read-only Homebrew inventory directory created above
     return 0
 }
@@ -2166,13 +2166,13 @@ main() {
                 ;;
             "--whitelist")
                 echo "Unknown uninstall option: $arg" >&2
-                echo "Whitelist management is currently supported by: mo clean --whitelist / mo optimize --whitelist" >&2
-                echo "Use 'mo uninstall --help' for supported options." >&2
+                echo "Whitelist management is currently supported by: sc clean --whitelist / sc optimize --whitelist" >&2
+                echo "Use 'sc uninstall --help' for supported options." >&2
                 exit 1
                 ;;
             -*)
                 echo "Unknown uninstall option: $arg" >&2
-                echo "Use 'mo uninstall --help' for supported options." >&2
+                echo "Use 'sc uninstall --help' for supported options." >&2
                 exit 1
                 ;;
             *)
@@ -2342,7 +2342,7 @@ main() {
             [[ "$apps_file" == "$cached_apps_file" ]] && cached_apps_file=""
             if [[ "${_MOLE_MENU_USER_QUIT:-0}" == "1" ]]; then
                 # A deliberate q is a cancel, not a failure: leave quietly
-                # with success, matching mole's other cancel flows. Only a
+                # with success, matching spaceclean's other cancel flows. Only a
                 # selector that broke gets the visible abort below.
                 stop_uninstall_interactive_screen
                 show_cursor
@@ -2450,7 +2450,7 @@ main() {
         batch_uninstall_applications
 
         # A nested command may have returned the controlling terminal to the
-        # parent shell. Reading while Mole is no longer the foreground process
+        # parent shell. Reading while Space-Clean is no longer the foreground process
         # group would suspend the completed uninstall with SIGTTIN. The removal
         # is already finished, so exit cleanly instead of touching terminal input.
         if ! mole_tty_is_foreground; then

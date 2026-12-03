@@ -1,6 +1,6 @@
-# Mole Security Audit
+# Space-Clean Security Audit
 
-This document describes Mole CLI (macOS), updated for V1.75.0 on 2026-11-27, with the 2026-10-26 review starting from `ec968fc8` on `main` (the code is unchanged from `00f8279e`). It covers safety boundaries, destructive-operation controls, release integrity signals, and known limitations. This is a maintainer review, not an independent security certification. Mole Mac and Mole for Windows are outside its scope.
+This document describes Space-Clean CLI (macOS), updated for V1.75.0 on 2026-11-27, with the 2026-10-26 review starting from `ec968fc8` on `main` (the code is unchanged from `00f8279e`). It covers safety boundaries, destructive-operation controls, release integrity signals, and known limitations. This is a maintainer review, not an independent security certification. Mole Mac and Mole for Windows are outside its scope.
 
 ## 2026-11-01 Yarn Berry dependency boundary
 
@@ -70,7 +70,7 @@ These are specific improvements to ownership and deletion authorization. A lower
 
 ## Executive Summary
 
-Mole is a local system maintenance tool. Its main risk surface is not remote code execution; it is unintended local damage caused by cleanup, uninstall, optimize, purge, installer cleanup, or other destructive operations.
+Space-Clean is a local system maintenance tool. Its main risk surface is not remote code execution; it is unintended local damage caused by cleanup, uninstall, optimize, purge, installer cleanup, or other destructive operations.
 
 The project is designed around safety-first defaults:
 
@@ -80,7 +80,7 @@ The project is designed around safety-first defaults:
 - symlink handling is conservative
 - preview, confirmation, timeout, and operation logging are used to make destructive behavior more visible and auditable
 
-Mole prioritizes safety over aggressive deletion. When in doubt, the tool skips, refuses, or requires explicit confirmation rather than widening deletion scope.
+Space-Clean prioritizes safety over aggressive deletion. When in doubt, the tool skips, refuses, or requires explicit confirmation rather than widening deletion scope.
 
 Key areas of ongoing security focus:
 
@@ -90,7 +90,7 @@ Key areas of ongoing security focus:
 
 ## Threat Surface
 
-The highest-risk areas in Mole are:
+The highest-risk areas in Space-Clean are:
 
 - direct file and directory deletion
 - recursive cleanup across common user and system cache locations
@@ -99,7 +99,7 @@ The highest-risk areas in Mole are:
 - elevated cleanup paths that require sudo
 - release, install, and update trust signals for distributed artifacts
 
-`mo analyze` is intentionally lower-risk than cleanup flows:
+`sc analyze` is intentionally lower-risk than cleanup flows:
 
 - it does not require sudo
 - it respects normal user permissions and SIP
@@ -121,9 +121,9 @@ Core controls include:
 - uninstall removal flows that move items to Trash use `mole_delete`, which validates the path again and records the operation result. `mole_delete` now also validates symlinks instead of skipping them, and normalizes the target by collapsing repeated slashes and stripping a trailing slash before the protected-path check, so equivalent path spellings cannot slip past protection.
 - incomplete download cleanup skips files currently open (lsof check) and uses quoted glob patterns to prevent word-splitting on filenames that contain spaces
 - live user-cache protection refuses any reverse-DNS directory under `~/Library/Caches` whose owner is still running. Deleting an open SQLite cache can send the owning helper into a loop writing to unlinked files until the volume fills, observed with Autodesk Fusion's background helpers (issue #1390). The owner probe is tri-state and denies on both "running" and "could not tell": an unreadable process table is never read as idle. For SQLite cache families, the base database plus any `-wal` and `-shm` companions are covered by one bounded `lsof` probe over the whole family; cleanup proceeds only after every existing member is conclusively idle. Both of that probe's signals count as "in use", a record on stdout or a clean exit status, because with several names in one query neither alone is complete. A stale `-shm` file alone is not treated as liveness evidence, while a missing, timed-out, or failed `lsof` probe denies cleanup. The gate runs inside `validate_path_for_deletion()` and again at the `safe_remove()` sink, so a helper that launches after sizing still blocks deletion. The same protection covers the generic `~/Library/Caches/*` sweep, not only app-specific cleaners
-- `mo clean` does not touch the LaunchServices database. A per-record removal is not implementable: `lsregister -u` resolves the path before unregistering, so on macOS 15 and later it returns `-10814` for exactly the records whose app is already gone. No command offers a domain rescan either: `mo optimize` no longer re-registers LaunchServices because the rebuild made a running Network Extension VPN read as reinstalled, and uninstall only unregisters the removed bundle with `lsregister -u` and compacts with `lsregister -gc`, never a domain-wide rebuild. A catalog test refuses any `lsregister -r` call in `lib` and `bin` (`tests/optimize_catalog.bats`)
+- `sc clean` does not touch the LaunchServices database. A per-record removal is not implementable: `lsregister -u` resolves the path before unregistering, so on macOS 15 and later it returns `-10814` for exactly the records whose app is already gone. No command offers a domain rescan either: `sc optimize` no longer re-registers LaunchServices because the rebuild made a running Network Extension VPN read as reinstalled, and uninstall only unregisters the removed bundle with `lsregister -u` and compacts with `lsregister -gc`, never a domain-wide rebuild. A catalog test refuses any `lsregister -r` call in `lib` and `bin` (`tests/optimize_catalog.bats`)
 - uninstall leftover removal is gated by a shared-bundle-id sibling guard: when another install that shares the bundle id is still present, shared leftovers are kept and only the selected bundle is removed. The guard also treats an independent bundle whose id continues the selected one after a dot, in either direction, and a channel-stripped same-name product such as a Nightly build beside the stable app, as the same family. Ownership is checked again at the leftover boundary after the app move: a replacement at the original app path, a surviving family member or an incomplete inventory keeps the whole family, the refusal carries through defaults, ByHost and helper bootout, and the summary names the cause once instead of listing every path as protected. Absence of a sibling must be proven, not assumed, so the scan reports three states and only a complete "no other install" result unlocks full leftover removal; a timeout, an unreadable volume, or an unreadable bundle degrades to the narrowed plan. The one volume left out is a network share whose mount point reports that it no longer exists, such as a stopped virtual machine's drive, because nothing on it can be a live install; a slow or reconnecting share still counts as unknown. The package-receipt half of that evidence is cached on disk keyed by a checksum of the installed receipt list rather than by time alone, because a TTL cannot prove completeness and a package installed after the last write would otherwise stay invisible to the guard
-- orphaned system-service cleanup in `mo clean` (`lib/clean/apps.sh` `clean_orphaned_system_services`) runs only when sudo is already available, scans `/Library/{LaunchDaemons,LaunchAgents,PrivilegedHelperTools}` while skipping `com.apple.*`, and flags an entry only when its launchd `Program`/`ProgramArguments[0]` path is absolute and missing, or a `PrivilegedHelperTools` helper whose parent app is uninstalled (`bundle_has_installed_app`). Package-manager and system binary locations, a known-helper protect list, mdfind-resolved installed apps, the whitelist, and `should_protect_path` (with `SYSTEM_CRITICAL_BUNDLES` still enforced) all exclude entries before removal. Root-owned plists are read with non-interactive sudo and fail closed, so an unreadable plist is never misread as a missing binary. A standalone helper app under `/Library/PrivilegedHelperTools/*.app/Contents/MacOS/*` remains protected even while its updater temporarily removes the executable leaf. Before any direct helper file is deleted, Mole completely re-scans LaunchDaemons and LaunchAgents and keeps the helper if a surviving plist still references it or the reference scan is inconclusive. Removal routes through guarded `safe_sudo_remove`, does not alter launchd state, and honors dry-run (issues #1082 and #1447)
+- orphaned system-service cleanup in `sc clean` (`lib/clean/apps.sh` `clean_orphaned_system_services`) runs only when sudo is already available, scans `/Library/{LaunchDaemons,LaunchAgents,PrivilegedHelperTools}` while skipping `com.apple.*`, and flags an entry only when its launchd `Program`/`ProgramArguments[0]` path is absolute and missing, or a `PrivilegedHelperTools` helper whose parent app is uninstalled (`bundle_has_installed_app`). Package-manager and system binary locations, a known-helper protect list, mdfind-resolved installed apps, the whitelist, and `should_protect_path` (with `SYSTEM_CRITICAL_BUNDLES` still enforced) all exclude entries before removal. Root-owned plists are read with non-interactive sudo and fail closed, so an unreadable plist is never misread as a missing binary. A standalone helper app under `/Library/PrivilegedHelperTools/*.app/Contents/MacOS/*` remains protected even while its updater temporarily removes the executable leaf. Before any direct helper file is deleted, Space-Clean completely re-scans LaunchDaemons and LaunchAgents and keeps the helper if a surviving plist still references it or the reference scan is inconclusive. Removal routes through guarded `safe_sudo_remove`, does not alter launchd state, and honors dry-run (issues #1082 and #1447)
 
 Blocked paths remain protected even with sudo. Examples include:
 
@@ -211,7 +211,7 @@ The current design rationale is kept in this audit document so the safety model 
 
 ## Protected Directories and Categories
 
-Mole has explicit protected-path and protected-category logic in addition to root-path blocking.
+Space-Clean has explicit protected-path and protected-category logic in addition to root-path blocking.
 
 Protected or conservatively handled categories include:
 
@@ -263,11 +263,11 @@ Path traversal handling is also explicit:
 - non-absolute paths are rejected for destructive helpers
 - `..` is rejected when it appears as a path component
 - legitimate names containing `..` inside a single path element remain allowed to avoid false positives for real application data
-- `mo analyze` delete validates the raw user-supplied path before `filepath.Abs` resolves it, then validates the resolved absolute path a second time, closing a window where traversal segments could survive `Abs` normalization
+- `sc analyze` delete validates the raw user-supplied path before `filepath.Abs` resolves it, then validates the resolved absolute path a second time, closing a window where traversal segments could survive `Abs` normalization
 
 ## Privilege Escalation and Sudo Boundaries
 
-Mole uses sudo for a subset of system-maintenance paths, but elevated behavior is still bounded by validation and protected-path rules.
+Space-Clean uses sudo for a subset of system-maintenance paths, but elevated behavior is still bounded by validation and protected-path rules.
 
 Key properties:
 
@@ -280,14 +280,14 @@ Key properties:
 - sudo Trash routing refuses unsafe Trash locations, including symlinked Trash directories
 - authentication, SIP/MDM, and read-only filesystem failures are classified separately in file-operation results
 - sudo credential prompting passes through the system's native PAM prompt rather than a hardcoded string, ensuring correct behavior across locales and PAM configurations
-- Touch ID PAM configuration (`mo touchid`) uses `sudo install -m 444 -o root -g wheel` for atomic file writes, preventing temporary permission windows where PAM files could be user-writable (fixed in V1.39.0; prior versions used `sudo mv` which preserved temp-file ownership)
+- Touch ID PAM configuration (`sc touchid`) uses `sudo install -m 444 -o root -g wheel` for atomic file writes, preventing temporary permission windows where PAM files could be user-writable (fixed in V1.39.0; prior versions used `sudo mv` which preserved temp-file ownership)
 - the perl-based command timeout fallback creates a new process group with `setpgid(0, 0)` rather than calling `setsid()`, so the timed child keeps the controlling terminal. This lets nested sudo inside a Homebrew cask uninstall script reuse the already-cached credential instead of failing on a detached tty, while the group-kill cleanup semantics (`kill TERM -pid`) are unchanged.
 
-When sudo is denied or unavailable, Mole prefers skipping privileged cleanup to forcing execution through unsafe fallback behavior.
+When sudo is denied or unavailable, Space-Clean prefers skipping privileged cleanup to forcing execution through unsafe fallback behavior.
 
 ## Sensitive Data Exclusions
 
-Mole is not intended to aggressively delete high-value user data.
+Space-Clean is not intended to aggressively delete high-value user data.
 
 Examples of conservative handling include:
 
@@ -300,8 +300,8 @@ Examples of conservative handling include:
 - Optimize's NotificationCenter and DNS refresh signals target fixed launchd services, never every process with a matching name. DNS accepts only the two known labels from its SIP-protected system plist; failed discovery or signalling never falls back to a PID or process-name kill. NotificationCenter is scoped to the current user's GUI domain, DNS to the system domain with the existing privilege gate.
 - `force_kill_app()` refuses to terminate a process whose resolved name matches a known system process, and this guard runs before the entire pgrep/AppleScript/pkill escalation ladder, so a third-party app cannot weaponize it by setting a system-like `CFBundleExecutable`
 - receipt payload removal is gated by `receipt_payload_path_is_allowlisted()`, which requires a well-formed reverse-DNS bundle ID and only allows files whose basename is anchored to that bundle ID under `/Library/LaunchAgents`, `/Library/LaunchDaemons`, `/Library/PrivilegedHelperTools`, or `/private/var/db/receipts`
-- apps managed by an official vendor uninstaller are excluded from Mole's own removal list, so the vendor's uninstall flow remains authoritative
-- shared XDG roots (`~/.cache`, `~/.config`, and `~/.local`) are protected centrally and case-insensitively during uninstall. App-specific children can still be considered through exact ownership evidence, but Mole never removes a whole shared root merely because a GUI app has a matching name. This prevents collateral removal of unrelated CLI state (issue #993, for example a CLI sharing a name with `Claude.app` or `OpenCode.app`)
+- apps managed by an official vendor uninstaller are excluded from Space-Clean's own removal list, so the vendor's uninstall flow remains authoritative
+- shared XDG roots (`~/.cache`, `~/.config`, and `~/.local`) are protected centrally and case-insensitively during uninstall. App-specific children can still be considered through exact ownership evidence, but Space-Clean never removes a whole shared root merely because a GUI app has a matching name. This prevents collateral removal of unrelated CLI state (issue #993, for example a CLI sharing a name with `Claude.app` or `OpenCode.app`)
 - batch uninstall now displays system-level remnants for review instead of deleting them; the confirmation prompt is retained and any `launchctl unload`/`bootout` runs under dry-run and `MOLE_TEST_MODE` guards
 
 Installed-app detection is broader than a single `/Applications` scan and includes:
@@ -316,7 +316,7 @@ This reduces the risk of incorrectly classifying active software as orphaned dat
 
 ## Dry-Run, Confirmation, and Audit Logging
 
-Mole exposes multiple safety controls before and during destructive actions:
+Space-Clean exposes multiple safety controls before and during destructive actions:
 
 - `--dry-run` previews are available for major destructive commands
 - dry-run output deduplicates targets by filesystem identity (device+inode), so aliased paths and symlinks do not appear as separate items
@@ -324,10 +324,10 @@ Mole exposes multiple safety controls before and during destructive actions:
 - purge marks recent projects conservatively and leaves them unselected by default
 - purge configuration is written atomically (mktemp then rename) to prevent partial writes if the process is interrupted
 - analyzer delete uses its native utility, filesystem move or Finder Trash path rather than direct permanent removal
-- operation logs are written to `~/Library/Logs/mole/operations.log` unless disabled with `MO_NO_OPLOG=1`
+- operation logs are written to `~/Library/Logs/spaceclean/operations.log` unless disabled with `MO_NO_OPLOG=1`
 - `mole_delete` Trash and permanent deletion attempts are also recorded by the file-operation layer with result status, target path, and error context where available
-- `mo history` (`lib/core/history.sh`) is read-only: it reads `operations.log` and `deletions.log` to surface recent cleanup activity and performs no deletion or out-of-bounds writes
-- operation-log records and deletion-log fields escape control bytes as `\n`, `\r`, `\t` or `\xHH` before append, including batched records, so filenames cannot forge history entries; backslashes stay literal so `mo history` shows names as they are on disk, and its text output escapes the raw control bytes that older logs may still hold
+- `sc history` (`lib/core/history.sh`) is read-only: it reads `operations.log` and `deletions.log` to surface recent cleanup activity and performs no deletion or out-of-bounds writes
+- operation-log records and deletion-log fields escape control bytes as `\n`, `\r`, `\t` or `\xHH` before append, including batched records, so filenames cannot forge history entries; backslashes stay literal so `sc history` shows names as they are on disk, and its text output escapes the raw control bytes that older logs may still hold
 - timeouts bound external commands so stalled discovery or uninstall operations do not silently hang the entire flow. Direct Trash moves, privileged staging moves, permission/ownership handoff and final user moves each use the disk-operation deadline; a timed-out stage retains its payload, stops later candidates and preserves completed-path accounting. This is a per-command bound, not a whole-uninstall deadline or real-machine acceptance claim
 - Purge preserves interruption statuses through content probes, parallel discovery, review, and deletion; a read timeout remains unknown and keeps the target
 - project-cache cleanup rechecks tracked files and nested repositories after sizing and at the final deletion boundary; the discovery Git index alone never authorizes deletion
@@ -350,7 +350,7 @@ Optimize tasks are maintenance actions rather than bulk deletion, but they still
 
 ## Slim and Signed Application Contents
 
-`mo slim` is the explicit exception to the rule against modifying third-party app bundles. It removes Intel slices from eligible universal apps on Apple Silicon, without sudo. Candidates are limited to supported application roots and one ordinary directory below them, must be owned by the invoking user with owned contents and a writable parent, and must carry a Developer ID signature. System, App Store, unsigned, ad-hoc, Rosetta-preferred and protected apps are excluded. A running app is retained when processing begins and checked again before replacement.
+`sc slim` is the explicit exception to the rule against modifying third-party app bundles. It removes Intel slices from eligible universal apps on Apple Silicon, without sudo. Candidates are limited to supported application roots and one ordinary directory below them, must be owned by the invoking user with owned contents and a writable parent, and must carry a Developer ID signature. System, App Store, unsigned, ad-hoc, Rosetta-preferred and protected apps are excluded. A running app is retained when processing begins and checked again before replacement.
 
 The command modifies a staging copy. It preserves resource files and any executable an enclosing signature seals by a plain content hash, verifies the remaining Apple Silicon slices, performs deep strict signature verification, checks the Team ID, and requires Gatekeeper acceptance of the copy. It does not re-sign the bundle. The narrowly accepted FinderInfo/ResourceFork repair applies only to the copy and must pass verification before thinning proceeds.
 
@@ -358,7 +358,7 @@ Only a verified copy may replace the original, which is moved to Trash through t
 
 ## Release Integrity and Continuous Security Signals
 
-Mole treats release trust as part of its security posture, not just a packaging detail.
+Space-Clean treats release trust as part of its security posture, not just a packaging detail.
 
 Repository-level signals include:
 
@@ -372,11 +372,11 @@ Repository-level signals include:
 - curated changelog-driven release notes for user-visible changes
 - published SHA-256 checksums for release assets
 - GitHub artifact attestations for release assets
-- install-time verification of the GitHub Actions build-provenance attestation: when the GitHub CLI is installed and authenticated, `install.sh` verifies the downloaded `SHA256SUMS` file with `gh attestation verify`, scoped to `tw93/Mole` and `--deny-self-hosted-runners`. Each binary is then checked against that file. A failed attestation or checksum aborts instead of falling back to a source build. If `gh` is absent or unauthenticated, the default is checksum-only verification; `MOLE_REQUIRE_ATTESTATION=1` refuses that unavailable-verification state.
+- install-time verification of the GitHub Actions build-provenance attestation: when the GitHub CLI is installed and authenticated, `install.sh` verifies the downloaded `SHA256SUMS` file with `gh attestation verify`, scoped to `engpaulopeixoto/Space-Clean` and `--deny-self-hosted-runners`. Each binary is then checked against that file. A failed attestation or checksum aborts instead of falling back to a source build. If `gh` is absent or unauthenticated, the default is checksum-only verification; `MOLE_REQUIRE_ATTESTATION=1` refuses that unavailable-verification state.
 
 These controls do not eliminate all supply-chain risk, but they make release changes easier to review and verify.
 
-Installers serialize custom configuration paths as literal shell data in the C locale before embedding the launcher assignment, so the launcher stays ASCII. Self-removal recognizes released Mole launcher signatures without executing discovered files, reading them as bytes so launchers pinned to non-ASCII paths by earlier builds still count, and checks them again after confirmation; an unrelated command named `mo` or `mole` is retained.
+Installers serialize custom configuration paths as literal shell data in the C locale before embedding the launcher assignment, so the launcher stays ASCII. Self-removal recognizes released Space-Clean launcher signatures without executing discovered files, reading them as bytes so launchers pinned to non-ASCII paths by earlier builds still count, and checks them again after confirmation; an unrelated command named `sc` or `spaceclean` is retained.
 
 ## Testing Coverage
 

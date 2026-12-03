@@ -1,5 +1,5 @@
 {
-  description = "Mole - Deep clean and optimize your Mac";
+  description = "Space-Clean - Deep clean and optimize your Mac";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-26.05-darwin";
@@ -15,14 +15,14 @@
       ] inputs.nixpkgs.legacyPackages;
     in
     {
-      # for users who want to build mole with their own nixpkgs to keep the system closure small
+      # for users who want to build spaceclean with their own nixpkgs to keep the system closure small
       overlays.default = import ./overlay.nix;
 
       formatter = builtins.mapAttrs (_system: pkgs: pkgs.callPackage ./formatter.nix { }) darwinPackages;
 
       packages = builtins.mapAttrs (system: pkgs: {
-        mole = pkgs.callPackage ./package.nix { };
-        default = inputs.self.packages.${system}.mole;
+        spaceclean = pkgs.callPackage ./package.nix { };
+        default = inputs.self.packages.${system}.spaceclean;
       }) darwinPackages;
 
       checks = builtins.mapAttrs (
@@ -40,22 +40,22 @@
       ) darwinPackages;
 
       apps = builtins.mapAttrs (system: _pkgs: {
-        mole = {
+        spaceclean = {
           type = "app";
-          program = lib.getExe inputs.self.packages.${system}.mole;
+          program = lib.getExe inputs.self.packages.${system}.spaceclean;
           meta.description = "Deep clean and optimize your Mac";
         };
-        mo = {
+        sc = {
           type = "app";
-          program = lib.getExe' inputs.self.packages.${system}.mole "mo";
-          meta.description = "Mole CLI alias";
+          program = lib.getExe' inputs.self.packages.${system}.spaceclean "sc";
+          meta.description = "Space-Clean CLI alias";
         };
-        default = inputs.self.apps.${system}.mole;
+        default = inputs.self.apps.${system}.spaceclean;
       }) darwinPackages;
 
       devShells = builtins.mapAttrs (system: pkgs: {
         default = pkgs.mkShell {
-          inputsFrom = [ inputs.self.packages.${system}.mole ];
+          inputsFrom = [ inputs.self.packages.${system}.spaceclean ];
 
           packages = with pkgs; [
             # Go linters

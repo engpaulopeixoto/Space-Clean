@@ -35,7 +35,7 @@ def assert_fits(frame, rows, columns):
 
 
 def check_menu(columns):
-    with tempfile.TemporaryDirectory(prefix='mole-uninstall-menu-') as directory:
+    with tempfile.TemporaryDirectory(prefix='spaceclean-uninstall-menu-') as directory:
         env = dict(os.environ, HOME=directory, PROJECT_ROOT=str(ROOT),
                    TERM='xterm-256color', COLUMNS=str(columns), LINES='16',
                    MOLE_TEST_NO_AUTH='1', MOLE_DRY_RUN='1')

@@ -1,5 +1,5 @@
 #!/bin/bash
-# Project Purge Module (mo purge).
+# Project Purge Module (sc purge).
 # Removes heavy project build artifacts and dependencies.
 set -euo pipefail
 
@@ -22,7 +22,7 @@ readonly PURGE_MAX_DEPTH_DEFAULT=6
 readonly DEFAULT_PURGE_SEARCH_PATHS=("${MOLE_PURGE_DEFAULT_SEARCH_PATHS[@]}")
 
 # Config file for custom purge paths.
-readonly PURGE_CONFIG_FILE="$HOME/.config/mole/purge_paths"
+readonly PURGE_CONFIG_FILE="$HOME/.config/spaceclean/purge_paths"
 
 # Resolved search paths.
 PURGE_SEARCH_PATHS=()
@@ -63,7 +63,7 @@ is_project_container() {
     # up to date, and recovery needs a network restore, which purge must never
     # require (#1459). Same shape for vendor/ and Pods/. A container that
     # happens to share an artifact name stays reachable through
-    # ~/.config/mole/purge_paths, which bypasses discovery.
+    # ~/.config/spaceclean/purge_paths, which bypasses discovery.
     local purge_target
     for purge_target in "${PURGE_TARGETS[@]}"; do
         if [[ "$basename" == "$purge_target" ]]; then
@@ -160,7 +160,7 @@ write_purge_config() {
     prepare_purge_config_path
 
     local tmp_file
-    tmp_file=$(mktemp_file "mole-purge-paths") || return 1
+    tmp_file=$(mktemp_file "spaceclean-purge-paths") || return 1
 
     if ! printf '%s\n' "$header" > "$tmp_file"; then
         rm -f "$tmp_file" 2> /dev/null || true
@@ -168,7 +168,7 @@ write_purge_config() {
     fi
 
     # Guard empty-array expansion under `set -u` on bash 3.2 (first-run case
-    # from `mo purge --paths` passes only the header with no paths).
+    # from `sc purge --paths` passes only the header with no paths).
     if [[ ${#paths[@]} -gt 0 ]]; then
         for path in "${paths[@]}"; do
             # Convert $HOME to ~ for portability
@@ -197,8 +197,8 @@ warn_purge_config_write_failure() {
 # Save discovered paths to config.
 save_discovered_paths() {
     local -a paths=("$@")
-    write_purge_config "# Mole Purge Paths - Auto-discovered project directories
-# Edit this file to customize, or run: mo purge --paths
+    write_purge_config "# Space-Clean Purge Paths - Auto-discovered project directories
+# Edit this file to customize, or run: sc purge --paths
 # Add one path per line (supports ~ for home directory)
 " "${paths[@]}"
 }
@@ -242,7 +242,7 @@ load_purge_config() {
 
     if [[ ${#PURGE_SEARCH_PATHS[@]} -eq 0 ]]; then
         # A file the user kept with no active paths asks for the defaults, as
-        # its template and `mo purge --paths` say; discovery would replace it.
+        # its template and `sc purge --paths` say; discovery would replace it.
         if [[ $config_state -eq 0 ]]; then
             PURGE_SEARCH_PATHS=("${DEFAULT_PURGE_SEARCH_PATHS[@]}")
             return 0
@@ -260,7 +260,7 @@ load_purge_config() {
             [[ -n "$path" ]] && discovered+=("$path")
         done <<< "$discovery_output"
         if [[ $PURGE_DISCOVERY_STATUS -ne 0 && -z "${_PURGE_DISCOVERY_SILENT:-}" ]]; then
-            echo -e "${YELLOW}${ICON_WARNING}${NC} Project discovery was incomplete; using completed roots without saving them. Run mo purge --paths to review search paths." >&2
+            echo -e "${YELLOW}${ICON_WARNING}${NC} Project discovery was incomplete; using completed roots without saving them. Run sc purge --paths to review search paths." >&2
         fi
 
         if [[ ${#discovered[@]} -gt 0 ]]; then
@@ -603,12 +603,12 @@ _purge_path_regex() {
     printf '(%s)([^[:alnum:]._-]|$)' "$regex"
 }
 
-# Is any of these pids, which a probe just saw, a live process other than Mole?
-# Mole is itself, what it started, and the unbroken chain of shells that started
-# it, such as the shell that ran `mo purge` from a project. The first ancestor
+# Is any of these pids, which a probe just saw, a live process other than Space-Clean?
+# Space-Clean is itself, what it started, and the unbroken chain of shells that started
+# it, such as the shell that ran `sc purge` from a project. The first ancestor
 # that is not a shell ends the chain, so a dev server or an Electron app whose
-# terminal runs Mole still counts. The table is read after the probe, so a pid
-# missing from it has exited, as Mole's own polling sleeps do. A match that names
+# terminal runs Space-Clean still counts. The table is read after the probe, so a pid
+# missing from it has exited, as Space-Clean's own polling sleeps do. A match that names
 # no pid is still a match. Same statuses as the probes that call it.
 _purge_outside_process_among() {
     local pids="$1" deadline="${2:-}" probe_timeout table rc=0
@@ -692,8 +692,8 @@ _purge_open_listing() {
     _PURGE_SINK_LISTING_SECOND=""
     probe_timeout=$(_mole_timeout_with_deadline "$MOLE_TIMEOUT_HINT_SCAN_SEC" "$deadline") || return 2
     local error_file="" returned_second
-    # Removed below on every path; the temp root prunes it if Mole dies first.
-    error_file=$(mktemp "$(mole_temp_path_template mole-purge-lsof)" 2> /dev/null) || return 2
+    # Removed below on every path; the temp root prunes it if Space-Clean dies first.
+    error_file=$(mktemp "$(mole_temp_path_template spaceclean-purge-lsof)" 2> /dev/null) || return 2
     # From /, so lsof and its wrappers never list themselves in the project.
     # stderr stays apart: merged into a pipe it can split a name line in two.
     listing=$(cd / && run_with_timeout "$probe_timeout" /usr/sbin/lsof -nP -a -u "$(id -u)" -Fn 2> "$error_file") || rc=$?
@@ -781,7 +781,7 @@ purge_node_modules_is_protected() {
 }
 
 # Same statuses as the process probes (0 in use, 1 idle, 2 unknown, >128 signal).
-# Does a current-user process other than Mole hold a descriptor, mapped binary or
+# Does a current-user process other than Space-Clean hold a descriptor, mapped binary or
 # cwd inside the artifact, or name it on a command line?
 purge_artifact_in_use() {
     local artifact="${1%/}" deadline="${2:-}" rc=0
@@ -1542,7 +1542,7 @@ _purge_list_scan_units() {
     _purge_walk_expressions "$with_dataless"
 
     local list_output=""
-    list_output=$(mktemp_file "mole-purge-units") || list_output=""
+    list_output=$(mktemp_file "spaceclean-purge-units") || list_output=""
     local list_rc=1
     if [[ -n "$list_output" ]]; then
         list_rc=0
@@ -1645,7 +1645,7 @@ scan_purge_targets() {
     local scan_stage_timeout=""
 
     # Update current scanning path
-    local stats_dir="${XDG_CACHE_HOME:-$HOME/.cache}/mole"
+    local stats_dir="${XDG_CACHE_HOME:-$HOME/.cache}/spaceclean"
     echo "$walk_path" > "$stats_dir/purge_scanning" 2> /dev/null || true
 
     emit_valid_cachedir_tag_dirs() {
@@ -1941,7 +1941,7 @@ filter_protected_artifacts() {
         results="${verified_file}.probes"
         : > "$results" 2> /dev/null || true
     else
-        results=$(mktemp_file "mole-purge-probes") || return 1
+        results=$(mktemp_file "spaceclean-purge-probes") || return 1
     fi
 
     local _PURGE_OPEN_SNAPSHOT=""
@@ -2858,7 +2858,7 @@ confirm_purge_cleanup() {
     if [[ $cloud_count -gt 0 ]]; then
         echo ""
         echo -e "${YELLOW}${ICON_WARNING}${NC} Cloud-synced artifacts may also be removed from other devices."
-        echo -e "${GRAY}Use 'mo purge --paths' to exclude cloud storage roots.${NC}"
+        echo -e "${GRAY}Use 'sc purge --paths' to exclude cloud storage roots.${NC}"
     fi
 
     echo -ne "${PURPLE}${ICON_ARROW}${NC} Remove ${item_count} ${item_text}, ${size_display}${unknown_hint}  ${GREEN}Enter${NC} confirm, ${GRAY}ESC${NC} cancel: "
@@ -2889,7 +2889,7 @@ confirm_purge_cleanup() {
 clean_project_artifacts() {
     if [[ ! -t 0 && "${MOLE_DRY_RUN:-0}" != "1" && "${MOLE_PURGE_YES:-0}" != "1" ]]; then
         PURGE_RUN_OUTCOME="cancelled"
-        echo "Purge requires confirmation. Run mo purge in a terminal, or use --dry-run to preview and --yes to confirm unattended cleanup." >&2
+        echo "Purge requires confirmation. Run sc purge in a terminal, or use --dry-run to preview and --yes to confirm unattended cleanup." >&2
         return 1
     fi
     PURGE_RUN_OUTCOME="completed"
@@ -2932,7 +2932,7 @@ clean_project_artifacts() {
                 "${temp}.verified" "${temp}.verified.probes" 2> /dev/null || true
         done
         # Clean up purge scanning file
-        local stats_dir="${XDG_CACHE_HOME:-$HOME/.cache}/mole"
+        local stats_dir="${XDG_CACHE_HOME:-$HOME/.cache}/spaceclean"
         rm -f "$stats_dir/purge_scanning" 2> /dev/null || true
         echo ""
         exit 130
@@ -3149,7 +3149,7 @@ clean_project_artifacts() {
             wait "$interrupted_pid" 2> /dev/null || true
         done
         scan_pids=()
-        local interrupted_stats_dir="${XDG_CACHE_HOME:-$HOME/.cache}/mole"
+        local interrupted_stats_dir="${XDG_CACHE_HOME:-$HOME/.cache}/spaceclean"
         rm -f "$interrupted_stats_dir/purge_scanning" 2> /dev/null || true
         local interrupted_temp
         for interrupted_temp in "${scan_temps[@]+"${scan_temps[@]}"}"; do
@@ -3165,7 +3165,7 @@ clean_project_artifacts() {
     fi
 
     # Stop the scanning monitor (removes purge_scanning file to signal completion)
-    local stats_dir="${XDG_CACHE_HOME:-$HOME/.cache}/mole"
+    local stats_dir="${XDG_CACHE_HOME:-$HOME/.cache}/spaceclean"
     rm -f "$stats_dir/purge_scanning" 2> /dev/null || true
 
     # Give monitor process time to exit and clear its output
@@ -3176,7 +3176,7 @@ clean_project_artifacts() {
     # Collect all results and deduplicate once. This avoids an O(N²) shell loop
     # when overlapping search roots produce the same artifact many times.
     local dedupe_output
-    dedupe_output=$(mktemp_file "mole-purge-dedupe") || return 1
+    dedupe_output=$(mktemp_file "spaceclean-purge-dedupe") || return 1
     # Candidates a completed discovery probe already found clean. The review
     # below walks only the rest: a repeat walk of every artifact tree was the
     # largest serial step of a purge, and deletion still rechecks each target.
@@ -3280,7 +3280,7 @@ clean_project_artifacts() {
         if [[ ${#failed_scan_roots[@]} -gt $failed_shown_limit ]]; then
             echo -e "  ${GRAY}and $((${#failed_scan_roots[@]} - failed_shown_limit)) more${NC}"
         fi
-        echo -e "${GRAY}Re-run with 'mo purge --debug' to inspect the scan failure.${NC}"
+        echo -e "${GRAY}Re-run with 'sc purge --debug' to inspect the scan failure.${NC}"
         if [[ $completed_scan_count -eq 0 ]]; then
             printf '\n'
             PURGE_RUN_OUTCOME="scan_failed"
@@ -3812,7 +3812,7 @@ clean_project_artifacts() {
         elif [[ $_age_d -lt 30 ]]; then
             item_age_labels+=("${_age_d}d")
         elif [[ $_age_d -lt 365 ]]; then
-            item_age_labels+=("$((_age_d / 30))mo")
+            item_age_labels+=("$((_age_d / 30))sc")
         else
             item_age_labels+=("$((_age_d / 365))y")
         fi
@@ -4054,7 +4054,7 @@ clean_project_artifacts() {
 
     # Clean selected items
     echo ""
-    local stats_dir="${XDG_CACHE_HOME:-$HOME/.cache}/mole"
+    local stats_dir="${XDG_CACHE_HOME:-$HOME/.cache}/spaceclean"
     local cleaned_count=0
     local dry_run_mode="${MOLE_DRY_RUN:-0}"
     for idx in "${selected_indices[@]}"; do
@@ -4111,11 +4111,11 @@ clean_project_artifacts() {
         fi
         if [[ $protection_rc -eq 0 ]]; then
             if [[ "$PURGE_PROTECTION_UNVERIFIED" == "true" ]]; then
-                echo -e "${YELLOW}${ICON_WARNING}${NC} Skipped $display_item_path (could not inspect contents; re-run mo purge to review it again)"
+                echo -e "${YELLOW}${ICON_WARNING}${NC} Skipped $display_item_path (could not inspect contents; re-run sc purge to review it again)"
             elif [[ "${PURGE_PROTECTION_REASON:-}" == "in_use" ]]; then
-                echo -e "${YELLOW}${ICON_WARNING}${NC} Skipped $display_item_path (in use; stop what has it open, then run mo purge again)"
+                echo -e "${YELLOW}${ICON_WARNING}${NC} Skipped $display_item_path (in use; stop what has it open, then run sc purge again)"
             elif [[ "${PURGE_PROTECTION_REASON:-}" == "launch_agent" ]]; then
-                echo -e "${YELLOW}${ICON_WARNING}${NC} Skipped $display_item_path (referenced by a LaunchAgent; unload or update the plist, then run mo purge again)"
+                echo -e "${YELLOW}${ICON_WARNING}${NC} Skipped $display_item_path (referenced by a LaunchAgent; unload or update the plist, then run sc purge again)"
             else
                 debug_log "Skipping purge target that became protected after review: $item_path"
             fi
@@ -4173,11 +4173,11 @@ clean_project_artifacts() {
                     return "$removal_status"
                 fi
                 if [[ "${PURGE_PROTECTION_REASON:-}" == "in_use" ]]; then
-                    echo -e "${YELLOW}${ICON_WARNING}${NC} Skipped $display_item_path (in use; stop what has it open, then run mo purge again)"
+                    echo -e "${YELLOW}${ICON_WARNING}${NC} Skipped $display_item_path (in use; stop what has it open, then run sc purge again)"
                 elif [[ "${PURGE_PROTECTION_REASON:-}" == "launch_agent" ]]; then
-                    echo -e "${YELLOW}${ICON_WARNING}${NC} Skipped $display_item_path (referenced by a LaunchAgent; unload or update the plist, then run mo purge again)"
+                    echo -e "${YELLOW}${ICON_WARNING}${NC} Skipped $display_item_path (referenced by a LaunchAgent; unload or update the plist, then run sc purge again)"
                 else
-                    echo -e "${YELLOW}${ICON_WARNING}${NC} Skipped $display_item_path (final removal check failed; re-run mo purge to review it again)"
+                    echo -e "${YELLOW}${ICON_WARNING}${NC} Skipped $display_item_path (final removal check failed; re-run sc purge to review it again)"
                 fi
             fi
         fi

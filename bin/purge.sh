@@ -1,5 +1,5 @@
 #!/bin/bash
-# Mole - Purge command.
+# Space-Clean - Purge command.
 # Cleans heavy project build artifacts.
 # Interactive selection by project.
 
@@ -8,7 +8,7 @@ set -euo pipefail
 # User state and installed tools must never run with inherited root privileges.
 # Individual maintenance operations request administrator access themselves.
 if [[ "$EUID" -eq 0 ]]; then
-    printf '%s\n' 'Run Mole without sudo; it requests administrator access when needed.' >&2
+    printf '%s\n' 'Run Space-Clean without sudo; it requests administrator access when needed.' >&2
     exit 1
 fi
 
@@ -120,7 +120,7 @@ start_purge() {
     fi
 
     # Initialize stats file in user cache directory
-    local stats_dir="${XDG_CACHE_HOME:-$HOME/.cache}/mole"
+    local stats_dir="${XDG_CACHE_HOME:-$HOME/.cache}/spaceclean"
     ensure_user_dir "$stats_dir"
     ensure_user_file "$stats_dir/purge_stats"
     ensure_user_file "$stats_dir/purge_count"
@@ -132,7 +132,7 @@ start_purge() {
 
 # Perform the purge
 perform_purge() {
-    local stats_dir="${XDG_CACHE_HOME:-$HOME/.cache}/mole"
+    local stats_dir="${XDG_CACHE_HOME:-$HOME/.cache}/spaceclean"
     local monitor_pid=""
 
     # Cleanup function - use flag to prevent duplicate execution
@@ -245,7 +245,7 @@ perform_purge() {
     case "$purge_outcome" in
         no_candidates | cancelled | scan_failed)
             # start_purge already wrote the start marker; without the end
-            # marker mo history lists this finished run as never ended.
+            # marker sc history lists this finished run as never ended.
             log_operation_session_end "purge" 0 0
             [[ "$purge_outcome" != "scan_failed" ]] || return 1
             return 0
@@ -315,9 +315,9 @@ perform_purge() {
 
 # Show help message
 show_help() {
-    echo -e "${PURPLE_BOLD}Mole Purge${NC}, Clean old project build artifacts"
+    echo -e "${PURPLE_BOLD}Space-Clean Purge${NC}, Clean old project build artifacts"
     echo ""
-    echo -e "${YELLOW}Usage:${NC} mo purge [options]"
+    echo -e "${YELLOW}Usage:${NC} sc purge [options]"
     echo ""
     echo -e "${YELLOW}Options:${NC}"
     echo "  --paths         Edit custom scan directories"
@@ -361,7 +361,7 @@ main() {
                 ;;
             *)
                 echo "Unknown option: $arg" >&2
-                echo "Use 'mo purge --help' for usage information" >&2
+                echo "Use 'sc purge --help' for usage information" >&2
                 exit 1
                 ;;
         esac

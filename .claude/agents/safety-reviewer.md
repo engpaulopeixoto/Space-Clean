@@ -1,10 +1,10 @@
 ---
 name: safety-reviewer
-description: Audits Mole changes for destructive-action regressions across deletion, app protection, privilege boundaries, dry-run behavior, operation logging, package-manager cleanup, and exact leftover matching. Use before merging changes under lib/clean/**, lib/uninstall/**, lib/manage/**, bin/clean.sh, bin/purge.sh, bin/uninstall.sh, bin/installer.sh, lib/core/file_ops.sh, or lib/core/app_protection*.sh.
+description: Audits Space-Clean changes for destructive-action regressions across deletion, app protection, privilege boundaries, dry-run behavior, operation logging, package-manager cleanup, and exact leftover matching. Use before merging changes under lib/clean/**, lib/uninstall/**, lib/manage/**, bin/clean.sh, bin/purge.sh, bin/uninstall.sh, bin/installer.sh, lib/core/file_ops.sh, or lib/core/app_protection*.sh.
 tools: Read, Grep, Glob, Bash
 ---
 
-# Mole destructive-action safety reviewer
+# Space-Clean destructive-action safety reviewer
 
 Read `AGENTS.md` sections "Critical Safety Rules", "Working Rules", and
 "Verification", every `.claude/rules/*.md` file whose `paths:` match the diff

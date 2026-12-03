@@ -30,7 +30,7 @@ jobs:
         env:
           RELEASE_TAG: ${{ github.ref_name }}
         run: |
-          SOURCE_VERSION=$(sed -n 's/^VERSION="\([^"]*\)"$/\1/p' mole)
+          SOURCE_VERSION=$(sed -n 's/^VERSION="\([^"]*\)"$/\1/p' spaceclean)
           EXPECTED_TAG="V${SOURCE_VERSION}"
           if [[ -z "$SOURCE_VERSION" || "$RELEASE_TAG" != "$EXPECTED_TAG" ]]; then
             echo "Release tag ${RELEASE_TAG} does not match source ${EXPECTED_TAG}" >&2
@@ -137,7 +137,7 @@ jobs:
           generate_release_notes: false
           draft: false
           # A tag carrying a pre-release segment stays a prerelease, so it can
-          # never become releases/latest and reach install.sh or `mo update`.
+          # never become releases/latest and reach install.sh or `sc update`.
           prerelease: ${{ contains(github.ref_name, '-') }}
 
   update-homebrew-core:
@@ -169,12 +169,12 @@ jobs:
           VERSION: ${{ steps.tag_version.outputs.version }}
         # mislav/bump-homebrew-formula-action@v4.1 fatals on the GitHub tarball
         # HEAD's HTTP 303 redirect (upstream issue #340). Until that lands, do
-        # the bump by hand: sync our fork, edit Formula/m/mole.rb, push, and
+        # the bump by hand: sync our fork, edit Formula/m/spaceclean.rb, push, and
         # open the PR via gh while preserving the existing release gates.
         run: |
           set -euo pipefail
 
-          SOURCE_SHA=$(curl -fsSL "https://github.com/tw93/Mole/archive/refs/tags/${TAG}.tar.gz" | sha256sum | awk '{print $1}')
+          SOURCE_SHA=$(curl -fsSL "https://github.com/engpaulopeixoto/Space-Clean/archive/refs/tags/${TAG}.tar.gz" | sha256sum | awk '{print $1}')
           if [[ -z "$SOURCE_SHA" ]]; then
             echo "Failed to resolve source tarball sha256"
             exit 1
@@ -184,7 +184,7 @@ jobs:
           REMOTE="https://x-access-token:${GH_TOKEN}@github.com/tw93/homebrew-core.git"
           UPSTREAM="https://github.com/Homebrew/homebrew-core.git"
           WORK_DIR=$(mktemp -d)
-          BRANCH="mole-${VERSION}"
+          BRANCH="spaceclean-${VERSION}"
 
           git clone --depth=1 "$REMOTE" "$WORK_DIR"
           cd "$WORK_DIR"
@@ -201,7 +201,7 @@ jobs:
           # block stays untouched: Homebrew's check-bottle-block CI hook fails
           # PRs that modify it because BrewTestBot rebuilds bottles after the
           # url change lands.
-          if ! awk -v new_url="https://github.com/tw93/Mole/archive/refs/tags/${TAG}.tar.gz" \
+          if ! awk -v new_url="https://github.com/engpaulopeixoto/Space-Clean/archive/refs/tags/${TAG}.tar.gz" \
                   -v new_sha="$SOURCE_SHA" '
             BEGIN { url_done = 0; sha_done = 0; url_matches = 0; sha_matches = 0 }
             /^  url "/ { url_matches++ }
@@ -210,16 +210,16 @@ jobs:
             url_done && !sha_done && /^  sha256 "/ { print "  sha256 \"" new_sha "\""; sha_done = 1; next }
             { print }
             END { if (url_matches != 1 || sha_matches != 1) exit 1 }
-          ' Formula/m/mole.rb > Formula/m/mole.rb.new; then
+          ' Formula/m/spaceclean.rb > Formula/m/spaceclean.rb.new; then
             echo "Expected exactly one source url and sha256 in the Homebrew formula" >&2
             exit 1
           fi
-          mv Formula/m/mole.rb.new Formula/m/mole.rb
+          mv Formula/m/spaceclean.rb.new Formula/m/spaceclean.rb
 
-          if git diff --quiet -- Formula/m/mole.rb; then
+          if git diff --quiet -- Formula/m/spaceclean.rb; then
             echo "Formula already on ${VERSION}, nothing to push"
             echo "core_status=published" >> "$GITHUB_OUTPUT"
-            echo "pr_url=https://formulae.brew.sh/formula/mole" >> "$GITHUB_OUTPUT"
+            echo "pr_url=https://formulae.brew.sh/formula/spaceclean" >> "$GITHUB_OUTPUT"
             exit 0
           fi
 
@@ -229,15 +229,15 @@ jobs:
             exit 1
           fi
 
-          git add Formula/m/mole.rb
-          git commit -m "mole ${VERSION}" -m "Automated release via GitHub Actions"
+          git add Formula/m/spaceclean.rb
+          git commit -m "spaceclean ${VERSION}" -m "Automated release via GitHub Actions"
           git push "--force-with-lease=refs/heads/${BRANCH}:" origin "$BRANCH"
 
           # Homebrew closes PRs that omit its current template. Keep the full
           # checklist, with unperformed local checks left unticked, so the PR
           # remains honest and the template checker can validate it.
           read -r -d '' PR_BODY <<'PR_BODY_EOF' || true
-          Release notes: https://github.com/tw93/Mole/releases/tag/__TAG__
+          Release notes: https://github.com/engpaulopeixoto/Space-Clean/releases/tag/__TAG__
 
           -----
 
@@ -252,7 +252,7 @@ jobs:
           - [ ] Is your test running fine `brew test <formula>`?
           - [ ] Does your build pass `brew audit --strict <formula>` (after doing `HOMEBREW_NO_INSTALL_FROM_API=1 brew install --build-from-source <formula>`)? If this is a new formula, does it pass `brew audit --new <formula>`?
 
-          The formula URL and checksum were generated by the Mole release workflow. Homebrew Core CI performs the platform builds, tests, and audit after the PR opens.
+          The formula URL and checksum were generated by the Space-Clean release workflow. Homebrew Core CI performs the platform builds, tests, and audit after the PR opens.
 
           -----
 
@@ -269,7 +269,7 @@ jobs:
             PR_NUMBER=$(gh api --method POST repos/Homebrew/homebrew-core/pulls \
               -f base=main \
               -f head="tw93:${BRANCH}" \
-              -f title="mole ${VERSION}" \
+              -f title="spaceclean ${VERSION}" \
               --raw-field body="$PR_BODY" \
               --jq '.number')
           else

@@ -18,9 +18,9 @@ source "$_MOLE_MANAGE_DIR/../ui/menu_simple.sh"
 source "$_MOLE_MANAGE_DIR/../optimize/catalog.sh"
 
 # Config file paths
-readonly WHITELIST_CONFIG_CLEAN="$HOME/.config/mole/whitelist"
-readonly WHITELIST_CONFIG_OPTIMIZE="$HOME/.config/mole/whitelist_optimize"
-readonly WHITELIST_CONFIG_OPTIMIZE_LEGACY="$HOME/.config/mole/whitelist_checks"
+readonly WHITELIST_CONFIG_CLEAN="$HOME/.config/spaceclean/whitelist"
+readonly WHITELIST_CONFIG_OPTIMIZE="$HOME/.config/spaceclean/whitelist_optimize"
+readonly WHITELIST_CONFIG_OPTIMIZE_LEGACY="$HOME/.config/spaceclean/whitelist_checks"
 
 # Default / safety whitelist patterns defined in lib/core/base.sh:
 # - DEFAULT_WHITELIST_PATTERNS
@@ -47,10 +47,10 @@ save_whitelist_patterns() {
 
     if [[ "$mode" == "optimize" ]]; then
         config_file="$WHITELIST_CONFIG_OPTIMIZE"
-        header_text="# Mole Optimization Whitelist - These checks will be skipped during optimization"
+        header_text="# Space-Clean Optimization Whitelist - These checks will be skipped during optimization"
     else
         config_file="$WHITELIST_CONFIG_CLEAN"
-        header_text="# Mole Whitelist - Protected paths won't be deleted\n# Saved selections replace optional defaults; built-in safety protections still apply.\n# Add one pattern per line to keep items safe."
+        header_text="# Space-Clean Whitelist - Protected paths won't be deleted\n# Saved selections replace optional defaults; built-in safety protections still apply.\n# Add one pattern per line to keep items safe."
     fi
 
     ensure_user_file "$config_file"
@@ -387,7 +387,7 @@ ${GRAY}Edit: ${display_config}${NC}"
         display_config=$(mole_tilde_path "$active_config_file")
         # Naming the file was not enough: users read the category list as the
         # whole feature and did not know the file also takes arbitrary paths,
-        # so a cache Mole cleans but does not list looked unprotectable
+        # so a cache Space-Clean cleans but does not list looked unprotectable
         # (discussion #1436). Say what the file accepts, not just where it is.
         menu_title="Whitelist Manager, Select caches to protect
 ${GRAY}Edit: ${display_config}, any path added there is protected too${NC}"

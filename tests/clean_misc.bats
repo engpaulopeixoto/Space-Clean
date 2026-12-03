@@ -227,7 +227,7 @@ EOF
     [[ "$output" == *"clean status: idle"* ]] || { echo "$output"; return 1; }
     [ "$(< "$case_home/tart-pruned")" = "prune --entries caches --older-than 30" ] || return 1
 
-    local oplog="$case_home/Library/Logs/mole/operations.log"
+    local oplog="$case_home/Library/Logs/spaceclean/operations.log"
     [ "$(wc -l < "$oplog")" -eq 1 ] || { echo "Expected one operation log row"; cat "$oplog"; return 1; }
     [[ "$(< "$oplog")" == *"] [clean] REMOVED $case_home/.tart/cache (owner command: Tart caches)" ]]
 }

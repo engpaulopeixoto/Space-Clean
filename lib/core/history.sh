@@ -1,5 +1,5 @@
 #!/bin/bash
-# Mole - History parsing and rendering.
+# Space-Clean - History parsing and rendering.
 
 set -euo pipefail
 
@@ -60,11 +60,11 @@ HISTORY_ACTIVE_START_SEQ=0
 HISTORY_START_SEQ_COUNTER=0
 
 history_operations_log_file() {
-    printf '%s\n' "${OPERATIONS_LOG_FILE:-$HOME/Library/Logs/mole/operations.log}"
+    printf '%s\n' "${OPERATIONS_LOG_FILE:-$HOME/Library/Logs/spaceclean/operations.log}"
 }
 
 history_deletions_log_file() {
-    printf '%s\n' "${MOLE_DELETE_LOG:-$HOME/Library/Logs/mole/deletions.log}"
+    printf '%s\n' "${MOLE_DELETE_LOG:-$HOME/Library/Logs/spaceclean/deletions.log}"
 }
 
 history_normalize_limit() {
@@ -797,7 +797,7 @@ history_render_text() {
 
     # Logs from V1.58.0 and earlier can still hold raw control bytes. Every
     # field read from them is printed escaped; --json keeps the stored value.
-    printf '\n%sMole History%s\n\n' "$BLUE" "$NC"
+    printf '\n%sSpace-Clean History%s\n\n' "$BLUE" "$NC"
 
     if [[ "$session_count" -eq 0 ]]; then
         printf 'Recent sessions\n'

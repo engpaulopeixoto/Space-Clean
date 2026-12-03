@@ -1,5 +1,5 @@
 #!/bin/bash
-# Mole - History command.
+# Space-Clean - History command.
 
 set -euo pipefail
 
@@ -12,9 +12,9 @@ HISTORY_JSON=false
 HISTORY_LIMIT="$MOLE_HISTORY_DEFAULT_LIMIT"
 
 show_history_help() {
-    echo "Usage: mo history [OPTIONS]"
+    echo "Usage: sc history [OPTIONS]"
     echo ""
-    echo "Review recent Mole operation and deletion activity."
+    echo "Review recent Space-Clean operation and deletion activity."
     echo ""
     echo "Options:"
     echo "  --json           Output history as JSON"
@@ -44,13 +44,13 @@ main() {
                 exit 0
                 ;;
             -*)
-                echo "Unknown option for mo history: $1" >&2
-                echo "Run 'mo history --help' for usage." >&2
+                echo "Unknown option for sc history: $1" >&2
+                echo "Run 'sc history --help' for usage." >&2
                 exit 1
                 ;;
             *)
-                echo "Unexpected argument for mo history: $1" >&2
-                echo "Run 'mo history --help' for usage." >&2
+                echo "Unexpected argument for sc history: $1" >&2
+                echo "Run 'sc history --help' for usage." >&2
                 exit 1
                 ;;
         esac

@@ -710,7 +710,7 @@ EOF
     [[ -d "$app_bundle" ]] || return 1
     [[ -d "$leftover" ]] || return 1
     [[ ! -e "$fixture_home/brew-manual-side-effects.log" ]] || return 1
-    [[ "$output" == *"Mole cannot safely use elevated deletion below a user-writable parent"* ]] || return 1
+    [[ "$output" == *"Space-Clean cannot safely use elevated deletion below a user-writable parent"* ]] || return 1
     [[ "$output" == *"Move the app to Trash in Finder"* ]] || return 1
 }
 
@@ -813,7 +813,7 @@ EOF2
 
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
     grep -Fq "] [uninstall] REMOVED $fixture_home/Applications/Logged.app (brew uninstall logged-cask)" \
-        "$fixture_home/Library/Logs/mole/operations.log" || return 1
+        "$fixture_home/Library/Logs/spaceclean/operations.log" || return 1
 }
 
 @test "uninstall logs every keg brew autoremove removed" {

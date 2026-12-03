@@ -70,18 +70,18 @@ class FakeApi:
 
 
 def evaluate(history):
-    return gate.evaluate("tw93/Mole", history[0][0], api=FakeApi(history))
+    return gate.evaluate("engpaulopeixoto/Space-Clean", history[0][0], api=FakeApi(history))
 
 
 class GateDecisions(unittest.TestCase):
     def test_commit_paths_include_both_sides_of_a_rename(self):
-        payload = {"files": [{"filename": "docs/archive/entry.md", "previous_filename": "mole", "status": "renamed"}],
+        payload = {"files": [{"filename": "docs/archive/entry.md", "previous_filename": "spaceclean", "status": "renamed"}],
                    "parents": [{"sha": "old"}]}
         with patch.object(gate, "_gh", side_effect=lambda args: commit_response(args, payload)):
-            files, parent = gate.commit_for("tw93/Mole", "new")
+            files, parent = gate.commit_for("engpaulopeixoto/Space-Clean", "new")
         self.assertEqual(parent, "old")
-        self.assertEqual(files, ["docs/archive/entry.md", "mole"])
-        notes, problems = evaluate([("new", files, secrets_only()), ("old", ["mole"], all_green())])
+        self.assertEqual(files, ["docs/archive/entry.md", "spaceclean"])
+        notes, problems = evaluate([("new", files, secrets_only()), ("old", ["spaceclean"], all_green())])
         self.assertEqual(notes, [])
         self.assertEqual(len(problems), 4, problems)
 
@@ -89,12 +89,12 @@ class GateDecisions(unittest.TestCase):
         for status, extra, expected in [("modified", {}, ["SYNC.md"]), ("renamed", {}, None)]:
             payload = {"files": [{"filename": "SYNC.md", "status": status, **extra}], "parents": [{"sha": "old"}]}
             with self.subTest(status=status), patch.object(gate, "_gh", side_effect=lambda args: commit_response(args, payload)):
-                files, parent = gate.commit_for("tw93/Mole", "new")
+                files, parent = gate.commit_for("engpaulopeixoto/Space-Clean", "new")
                 self.assertEqual(files, expected)
                 self.assertEqual(parent, "old")
 
     def test_green_runs_on_the_tag_pass_without_walking(self):
-        notes, problems = evaluate([("t", ["mole"], all_green())])
+        notes, problems = evaluate([("t", ["spaceclean"], all_green())])
         self.assertEqual(problems, [])
 
     def test_docs_only_tag_inherits_every_workflow_from_the_code_parent(self):
@@ -107,27 +107,27 @@ class GateDecisions(unittest.TestCase):
 
     def test_secrets_has_no_filter_so_it_must_run_on_the_tag(self):
         runs = [r for r in all_green() if r["name"] != "Secrets"]
-        notes, problems = evaluate([("t", ["AGENTS.md"], runs), ("c", ["mole"], all_green())])
+        notes, problems = evaluate([("t", ["AGENTS.md"], runs), ("c", ["spaceclean"], all_green())])
         self.assertEqual(len(problems), 1, problems)
         self.assertIn("Secrets", problems[0])
 
     def test_a_pull_request_run_is_not_evidence(self):
         runs = [dict(r, event="pull_request") for r in all_green()]
-        notes, problems = evaluate([("t", ["mole"], runs), ("c", ["mole"], all_green())])
+        notes, problems = evaluate([("t", ["spaceclean"], runs), ("c", ["spaceclean"], all_green())])
         self.assertEqual(len(problems), 5, problems)
 
     def test_a_rerun_by_dispatch_recovers_a_red_push_run(self):
         runs = all_green() + [{"name": "Nix", **RED}]
         runs[3] = {"name": "Nix", "event": "workflow_dispatch", "status": "completed", "conclusion": "success"}
-        notes, problems = evaluate([("t", ["mole"], runs)])
+        notes, problems = evaluate([("t", ["spaceclean"], runs)])
         self.assertEqual(problems, [])
 
     def test_source_under_a_docs_folder_is_code(self):
-        notes, problems = evaluate([("t", ["docs/tools/fix.sh"], secrets_only()), ("c", ["mole"], all_green())])
+        notes, problems = evaluate([("t", ["docs/tools/fix.sh"], secrets_only()), ("c", ["spaceclean"], all_green())])
         self.assertEqual(len(problems), 4, problems)
 
     def test_a_merge_without_runs_blocks(self):
-        notes, problems = evaluate([("t", ["SYNC.md"], secrets_only()), ("m", None, []), ("c", ["mole"], all_green())])
+        notes, problems = evaluate([("t", ["SYNC.md"], secrets_only()), ("m", None, []), ("c", ["spaceclean"], all_green())])
         self.assertEqual(len(problems), 4, problems)
         self.assertIn("merge", problems[0])
 
@@ -138,7 +138,7 @@ class GateDecisions(unittest.TestCase):
         gate.runs_for = broken
         try:
             import io, contextlib, os
-            os.environ.update(GITHUB_REPOSITORY="tw93/Mole", TARGET_SHA="t" * 40, TAG="V0.0.0")
+            os.environ.update(GITHUB_REPOSITORY="engpaulopeixoto/Space-Clean", TARGET_SHA="t" * 40, TAG="V0.0.0")
             out = io.StringIO()
             with contextlib.redirect_stdout(out):
                 status = gate.main()
@@ -152,7 +152,7 @@ class GateDecisions(unittest.TestCase):
         notes, problems = evaluate([
             ("t", ["SYNC.md"], secrets_only()),
             ("r", ["README.md"], [{"name": "Check", **RED}, {"name": "Validation", **GREEN}]),
-            ("c", ["mole"], all_green()),
+            ("c", ["spaceclean"], all_green()),
         ])
         self.assertTrue(any(p.startswith("Check on r") for p in problems), problems)
 
@@ -160,7 +160,7 @@ class GateDecisions(unittest.TestCase):
         notes, problems = evaluate([
             ("t", ["SYNC.md"], secrets_only()),
             ("s", ["lib/core/file_ops.sh"], []),  # pushed with [skip ci]
-            ("c", ["mole"], all_green()),
+            ("c", ["spaceclean"], all_green()),
         ])
         self.assertEqual(len(problems), 4, problems)
         self.assertIn("lib/core/file_ops.sh", problems[0])
@@ -169,12 +169,12 @@ class GateDecisions(unittest.TestCase):
         # Check reads docs/*.md; CodeQL and Nix do not.
         notes, problems = evaluate([
             ("t", ["docs/weekly-audit.md"], [{"name": "Check", **GREEN}, *secrets_only()]),
-            ("c", ["mole"], all_green()),
+            ("c", ["spaceclean"], all_green()),
         ])
         self.assertEqual(problems, [])
         notes, problems = evaluate([
             ("t", ["docs/weekly-audit.md"], [{"name": "Validation", **GREEN}, *secrets_only()]),
-            ("c", ["mole"], all_green()),
+            ("c", ["spaceclean"], all_green()),
         ])
         self.assertEqual(len(problems), 1, problems)
         self.assertIn("Check has no run on t", problems[0])
@@ -183,18 +183,18 @@ class GateDecisions(unittest.TestCase):
         notes, problems = evaluate([
             ("t", ["SYNC.md"], secrets_only()),
             ("b", ["lib/clean/dev.sh"], [{"name": w, **CANCELLED} for w in gate.REQUIRED]),
-            ("c", ["mole"], all_green()),
+            ("c", ["spaceclean"], all_green()),
         ])
         self.assertEqual(len(problems), 4, problems)
 
     def test_a_non_green_run_on_the_tag_itself_blocks(self):
         runs = all_green()
         runs[1] = {"name": "Validation", **CANCELLED}
-        notes, problems = evaluate([("t", ["mole"], runs), ("c", ["mole"], all_green())])
+        notes, problems = evaluate([("t", ["spaceclean"], runs), ("c", ["spaceclean"], all_green())])
         self.assertEqual(len(problems), 1, problems)
 
     def test_unreadable_or_truncated_file_lists_block(self):
-        notes, problems = evaluate([("t", None, secrets_only()), ("c", ["mole"], all_green())])
+        notes, problems = evaluate([("t", None, secrets_only()), ("c", ["spaceclean"], all_green())])
         self.assertEqual(len(problems), 4, problems)
 
     def test_no_run_anywhere_in_the_window_blocks(self):
@@ -253,8 +253,8 @@ def path_filters(workflow_file: str) -> dict[str, list[str]]:
 
 class FiltersMatchTheGate(unittest.TestCase):
     def test_glob_emulation_follows_github(self):
-        self.assertTrue(triggers(["**/mole"], "mole"))
-        self.assertTrue(triggers(["**/mole"], "a/b/mole"))
+        self.assertTrue(triggers(["**/spaceclean"], "spaceclean"))
+        self.assertTrue(triggers(["**/spaceclean"], "a/b/spaceclean"))
         self.assertFalse(triggers(["docs/*.md"], "docs/sub/x.md"))
         self.assertTrue(triggers(["**", "!docs/**", "docs/incidents.md"], "docs/incidents.md"))
         self.assertFalse(triggers(["**", "!docs/**", "docs/incidents.md"], "docs/x.md"))
@@ -263,12 +263,12 @@ class FiltersMatchTheGate(unittest.TestCase):
     def sample_paths(self) -> list[str]:
         tracked = subprocess.run(["git", "-C", str(ROOT), "ls-files"], capture_output=True,
                                  text=True, check=True).stdout.split()
-        synthetic = ["docs/img/new.png", "docs/new-note.md", "docs/sub/deep.md", "skills/mole/new.md",
+        synthetic = ["docs/img/new.png", "docs/new-note.md", "docs/sub/deep.md", "skills/spaceclean/new.md",
                      ".claude/rules/new.md", ".claude/hooks/new.sh", ".claude/skills/x/run.sh",
                      ".github/ISSUE_TEMPLATE/new.yml", ".github/workflows/new.yml", "lib/new/x.sh",
-                     "tests/new.bats", "cmd/x/new.go", "README_XX.md", "plugins/mole/x.json",
+                     "tests/new.bats", "cmd/x/new.go", "README_XX.md", "plugins/spaceclean/x.json",
                      "docs/tools/fix.sh", ".claude/skills/new/SKILL.md", ".claude/skills/new",
-                     ".claude/rules/x.py", "skills/mole/SKILL.md", "docs/mole"]
+                     ".claude/rules/x.py", "skills/spaceclean/SKILL.md", "docs/spaceclean"]
         return sorted(set(tracked + synthetic))
 
     def test_every_required_workflow_filters_push_and_pull_request(self):
@@ -305,7 +305,7 @@ class FiltersMatchTheGate(unittest.TestCase):
     def test_code_always_triggers_and_plain_docs_never_do(self):
         for workflow, workflow_file in WORKFLOW_FILES.items():
             patterns = path_filters(workflow_file)["push"]
-            for path in ("mole", "lib/core/file_ops.sh", "cmd/analyze/main.go", "tests/cli.bats",
+            for path in ("spaceclean", "lib/core/file_ops.sh", "cmd/analyze/main.go", "tests/cli.bats",
                          ".github/workflows/release.yml", "scripts/release_workflow_gate.py"):
                 self.assertTrue(triggers(patterns, path), f"{workflow_file} skips {path}")
             for path in ("AGENTS.md", "SYNC.md", ".claude/rules/clean.md", "CONTRIBUTORS.svg"):

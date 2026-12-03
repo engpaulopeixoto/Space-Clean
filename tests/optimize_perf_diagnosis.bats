@@ -221,7 +221,7 @@ names+='|MOLE_HOMEBREW_UPDATE_TIMEOUT|MOLE_HOMEBREW_UPGRADE_TIMEOUT|MOLE_PKG_REC
 pattern="[$][{]?($names)([^A-Za-z0-9_]|$)"
 probe='    local x="${MOLE_SUPPORT_CACHE_AGE_DAYS:-30}"'
 printf '%s\n' "$probe" | grep -qE "$pattern" || { echo "matcher missed a known positive"; exit 1; }
-matched=$(grep -rnE "$pattern" "$PROJECT_ROOT/lib" "$PROJECT_ROOT/bin" "$PROJECT_ROOT/mole" |
+matched=$(grep -rnE "$pattern" "$PROJECT_ROOT/lib" "$PROJECT_ROOT/bin" "$PROJECT_ROOT/spaceclean" |
     grep -vE '^[^:]+:[0-9]+:[[:space:]]*#' || true)
 if [[ -n "$matched" ]]; then
     echo "a removed tuning variable is read again: $matched"

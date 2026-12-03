@@ -69,7 +69,7 @@ is_clamshell_mode() {
 
 # A password just worked on a Mac whose user has enrolled fingerprints, while
 # sudo still ignores them: name the command that turns them on, once per
-# authorization (maintainer 2026-11-02). Mole never edits PAM on its own.
+# authorization (maintainer 2026-11-02). Space-Clean never edits PAM on its own.
 _mole_touchid_hint() {
     [[ "${MOLE_TEST_MODE:-0}" == "1" || "${MOLE_TEST_NO_AUTH:-0}" == "1" ]] && return 0
     check_touchid_support && return 0
@@ -77,7 +77,7 @@ _mole_touchid_hint() {
     local enrolled=""
     enrolled=$(run_with_timeout "$MOLE_TIMEOUT_QUICK_DETECT_SEC" bioutil -c 2> /dev/null) || return 0
     [[ "$enrolled" =~ [1-9][0-9]*\ biometric\ template ]] || return 0
-    echo -e "${GRAY}Tip: run ${NC}mo touchid${GRAY} to use Touch ID instead of the password${NC}"
+    echo -e "${GRAY}Tip: run ${NC}sc touchid${GRAY} to use Touch ID instead of the password${NC}"
 }
 
 _request_password() {
@@ -137,7 +137,7 @@ request_sudo_access() {
         local escaped_msg=""
         mole_applescript_escape escaped_msg "$prompt_msg"
         local password
-        password=$(osascript -e "display dialog \"$escaped_msg\" default answer \"\" with title \"Mole\" with icon caution with hidden answer" -e 'text returned of result' 2> /dev/null)
+        password=$(osascript -e "display dialog \"$escaped_msg\" default answer \"\" with title \"Space-Clean\" with icon caution with hidden answer" -e 'text returned of result' 2> /dev/null)
 
         if [[ -z "$password" ]]; then
             # User cancelled the dialog

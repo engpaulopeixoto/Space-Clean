@@ -120,7 +120,7 @@ if MOLE_UNINSTALL_MODE=1 should_protect_path "$HOME/Library/Caches/com.valvesoft
     echo "cache protected"
     exit 1
 fi
-# mo clean still reaches the rebuildable caches inside the root.
+# sc clean still reaches the rebuildable caches inside the root.
 if should_protect_path "$steam/htmlcache/entry"; then
     echo "clean cache blocked"
     exit 1
@@ -996,7 +996,7 @@ EOF
 
 @test "a deliberate quit in the selector stays a quiet cancel, not an abort" {
 	# Pressing q is the documented way to leave the selector, matching
-	# mole's other cancel flows (mo remove ESC exits 0 silently). Only a
+	# spaceclean's other cancel flows (sc remove ESC exits 0 silently). Only a
 	# selector that broke may print the abort and fail; the menu marks the
 	# difference through _MOLE_MENU_USER_QUIT.
 	run env HOME="$HOME" PROJECT_ROOT="$PROJECT_ROOT" /bin/bash --noprofile --norc << 'EOF'
@@ -1570,7 +1570,7 @@ EOF
         esac
         [[ "$output" == *"$label"* ]] || { echo "$scenario: $output"; return 1; }
         [[ "$(printf '%s\n' "$output" | grep -cF 'Kept (')" -eq 1 ]] || { echo "$scenario: $output"; return 1; }
-        [[ "$output" != *"protected by Mole"* && "$output" != *"Could not remove"* ]] || { echo "$scenario: $output"; return 1; }
+        [[ "$output" != *"protected by Space-Clean"* && "$output" != *"Could not remove"* ]] || { echo "$scenario: $output"; return 1; }
         [[ "$output" == *"FREED_KB=1000"* ]] || { echo "$scenario: $output"; return 1; }
     done
 }
@@ -1587,7 +1587,7 @@ pkg_receipt_nonstandard_app_paths() { :; }
 playcover="$HOME/Library/Containers/io.playcover.PlayCover/Applications"
 _MOLE_UNINSTALL_LIVE_APP_ROOTS=("$HOME/Applications" "$playcover")
 _MOLE_UNINSTALL_LIVE_VOLUMES_ROOT="$HOME/no-volumes"
-selected="$HOME/Applications/Mole Probe.app"
+selected="$HOME/Applications/Space-Clean Probe.app"
 mkdir -p "$selected/Contents" "$playcover/fit.mole.probe.app"
 printf '%s\n' '<plist><dict><key>CFBundleIdentifier</key><string>fit.mole.probe</string></dict></plist>' > "$selected/Contents/Info.plist"
 printf '%s\n' '<plist><dict><key>CFBundleIdentifier</key><string>fit.mole.probe</string></dict></plist>' > "$playcover/fit.mole.probe.app/Info.plist"
@@ -1609,15 +1609,15 @@ playcover="$HOME/Library/Containers/io.playcover.PlayCover/Applications"
 _MOLE_UNINSTALL_LIVE_APP_ROOTS=("$HOME/Applications" "$playcover")
 _MOLE_UNINSTALL_LIVE_VOLUMES_ROOT="$HOME/no-volumes"
 selected="$playcover/fit.mole.probe.app"
-mkdir -p "$selected" "$HOME/Applications/PlayCover/Mole Probe.app"
+mkdir -p "$selected" "$HOME/Applications/PlayCover/Space-Clean Probe.app"
 printf '%s\n' '<plist><dict><key>CFBundleIdentifier</key><string>fit.mole.probe</string></dict></plist>' > "$selected/Info.plist"
-ln -s "$selected/Info.plist" "$HOME/Applications/PlayCover/Mole Probe.app/Info.plist"
+ln -s "$selected/Info.plist" "$HOME/Applications/PlayCover/Space-Clean Probe.app/Info.plist"
 # The launcher alias alone is not another install.
 rc=0
 uninstall_live_bundle_has_other_install fit.mole.probe "$selected" || rc=$?
 printf 'ALIAS_ONLY_RC=%s\n' "$rc"
 [[ $rc -eq 1 ]] || exit 1
-native="$HOME/Applications/Mole Probe.app"
+native="$HOME/Applications/Space-Clean Probe.app"
 mkdir -p "$native/Contents"
 printf '%s\n' '<plist><dict><key>CFBundleIdentifier</key><string>fit.mole.probe</string></dict></plist>' > "$native/Contents/Info.plist"
 rc=0

@@ -1,11 +1,11 @@
 ---
 name: bugs
-description: "Mole incident catalog for cleanup safety, bounded probes, cancellation, dry-run parity, and actionable gates. Use for a Mole safety-sensitive diff; not for docs, release notes, or generic review."
+description: "Space-Clean incident catalog for cleanup safety, bounded probes, cancellation, dry-run parity, and actionable gates. Use for a Space-Clean safety-sensitive diff; not for docs, release notes, or generic review."
 metadata:
   internal: true
 ---
 
-# Mole bug patterns
+# Space-Clean bug patterns
 
 Generic review belongs to Waza `check`; root-cause investigation of a live failure belongs to `hunt`.
 
@@ -86,7 +86,7 @@ Use the hotspot commands in the matching `.claude/rules/` file (routed from `AGE
 MOLE_TEST_NO_AUTH=1 bats tests/<area>.bats
 MOLE_TEST_NO_AUTH=1 ./scripts/test.sh
 go test ./...
-MOLE_TEST_NO_AUTH=1 MOLE_DRY_RUN=1 ./mole clean --dry-run
+MOLE_TEST_NO_AUTH=1 MOLE_DRY_RUN=1 ./spaceclean clean --dry-run
 ```
 
 Never infer a production defect from a function name, comment, string, fixture, or `_test.go` match. Confirm the live call path and verify red-green before reporting the class fixed.

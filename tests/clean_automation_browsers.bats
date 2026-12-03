@@ -191,7 +191,7 @@ EOF
     mkdir -p "$HOME/tmproot/playwright_chromiumdev_profile-stale"
     touch -t 202601010000 "$HOME/tmproot/playwright_chromiumdev_profile-stale"
     # GNU coreutils reads -f as "file system status": it prints a File: block
-    # and fails on the format operand, which aborted mo clean under set -u.
+    # and fails on the format operand, which aborted sc clean under set -u.
     cat > "$HOME/bin/stat" <<'SCRIPT'
 #!/bin/bash
 printf '  File: "%s"\n    ID: 0 Namelen: ? Type: apfs\n' "${@: -1}"

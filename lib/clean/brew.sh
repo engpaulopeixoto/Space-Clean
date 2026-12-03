@@ -140,7 +140,7 @@ run_brew_autoremove_preview() {
 }
 
 # Resolve an existing path through any symlink chain without requiring GNU
-# readlink -f (unavailable on the macOS versions Mole supports).
+# readlink -f (unavailable on the macOS versions Space-Clean supports).
 brew_cleanup_resolve_existing_path() {
     local path="$1"
     local target=""
@@ -316,11 +316,11 @@ clean_homebrew() {
     # the cache. On an Intel Mac (i5-5350U, macOS 12.7.6, 122 formulae and 17
     # casks) the preview took 55.6s cold and 32.8s warm, so the 20s package
     # budget stopped every run, none was ever stamped, and 3.3GB stayed (2.7GB
-    # of it the cabal_cache a source build left). It gets the 120s mo update
+    # of it the cabal_cache a source build left). It gets the 120s sc update
     # gives brew, interruptible so Ctrl-C need not wait that out (#2121).
     local cleanup_timeout=120
     local autoremove_preview_timeout="${MOLE_TIMEOUT_PKG_LIST_SEC:-10}"
-    local brew_cache_file="${HOME}/.cache/mole/brew_last_cleanup"
+    local brew_cache_file="${HOME}/.cache/spaceclean/brew_last_cleanup"
     if [[ "${DRY_RUN:-false}" == "true" ]]; then
         # Check if Homebrew cache is whitelisted
         if is_path_whitelisted "$HOME/Library/Caches/Homebrew"; then
@@ -374,7 +374,7 @@ clean_homebrew() {
     brew_cleanup_ran_recently "$brew_cache_file" && return 0
     # No size gate on ~/Library/Caches/Homebrew: most of what `brew cleanup`
     # frees is old formula versions in the Cellar, which that cache does not
-    # hold. A cache someone already emptied (Mole's Mac app clears downloads)
+    # hold. A cache someone already emptied (Space-Clean's Mac app clears downloads)
     # kept this under the old 50MB gate forever while old versions piled up.
     # The 7-day window above bounds how often this runs.
     local brew_tmp_file

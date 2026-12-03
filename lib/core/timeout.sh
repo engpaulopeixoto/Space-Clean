@@ -1,5 +1,5 @@
 #!/bin/bash
-# Mole - Timeout Control
+# Space-Clean - Timeout Control
 # Command execution with timeout support
 
 set -euo pipefail
@@ -31,7 +31,7 @@ readonly MOLE_TIMEOUT_LOADED=1
 #   - Less reliable than native timeout/perl helper
 # A `timeout` found through PATH is not always coreutils or the system one: a
 # hand-written shim that exits with the killed child's 143 instead of 124 on
-# its deadline makes every bounded scan read as Ctrl-C, so `mo clean` cancels
+# its deadline makes every bounded scan read as Ctrl-C, so `sc clean` cancels
 # the whole run at the first slow step. A shim that rejects fractional
 # durations (exit 125) breaks every sub-second budget the same way. GNU
 # coreutils and the system binary are trusted without a probe; any other
@@ -74,7 +74,7 @@ if [[ -z "${MO_TIMEOUT_INITIALIZED:-}" ]]; then
     # The system perl first: a PATH perl can be a plenv, asdf or perlbrew
     # shim that exits 127 with no version selected, and the perl backend would
     # then fail the command without ever starting it. run_with_interruptible_timeout
-    # always takes this backend, so `mo update` through Homebrew depends on it.
+    # always takes this backend, so `sc update` through Homebrew depends on it.
     if [[ -x /usr/bin/perl ]]; then
         MO_TIMEOUT_PERL_BIN="/usr/bin/perl"
     elif command -v perl > /dev/null 2>&1; then
@@ -146,9 +146,9 @@ _mole_cleanup_timeout_killer() {
     wait "$killer_pid" 2> /dev/null || true
 }
 
-# Return success when Mole's process group still owns the controlling terminal.
+# Return success when Space-Clean's process group still owns the controlling terminal.
 # Checking this before a prompt avoids SIGTTIN if a nested interactive command
-# returned the tty to Mole's parent shell instead of restoring it to Mole.
+# returned the tty to Space-Clean's parent shell instead of restoring it to Space-Clean.
 mole_tty_is_foreground() {
     # Non-terminal input cannot trigger SIGTTIN; preserve scripted/test flows.
     [[ -t 0 ]] || return 0
@@ -285,11 +285,11 @@ run_with_timeout() {
             my $caller_pid = getppid();
 
             # Only the process group that currently owns the terminal may hand it
-            # to a child. Mole runs these helpers concurrently inside one process
+            # to a child. Space-Clean runs these helpers concurrently inside one process
             # group (parallel scan workers), so a helper that started while a
             # sibling held the terminal would capture the sibling child as the
             # "original" owner and later restore the terminal to that already
-            # dead process group. Mole then no longer owns the terminal and the
+            # dead process group. Space-Clean then no longer owns the terminal and the
             # next prompt read stops on SIGTTIN (issue #1222/#1218).
             my $my_pgrp = getpgrp();
             my $tty_fd = -t STDIN ? fileno(STDIN) : undef;
@@ -529,9 +529,9 @@ run_with_timeout() {
 }
 
 # A long command the user watches and may cancel, such as brew update and brew
-# upgrade in `mo update`. The timeout binaries put the command in a process
+# upgrade in `sc update`. The timeout binaries put the command in a process
 # group of their own, so Ctrl-C reaches neither and the caller's INT trap waits
-# out the whole budget (#2121: 14 s of a 15 s budget measured, and mo update
+# out the whole budget (#2121: 14 s of a 15 s budget measured, and sc update
 # runs two 120 s brew steps). With the binary cleared, run_with_timeout takes
 # the perl backend, which hands the terminal to the command or stops it on
 # INT, or else the shell fallback, which also stops it. Short probes keep the

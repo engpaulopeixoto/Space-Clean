@@ -37,14 +37,14 @@ format_repo_file() {
     esac
 
     case "$resolved" in
-        *.sh | "$PROJECT_ROOT/mole")
+        *.sh | "$PROJECT_ROOT/spaceclean")
             if command -v shfmt > /dev/null 2>&1; then
                 shfmt -i 4 -ci -sr -w "$resolved" > /dev/null 2>&1 || true
             fi
             ;;
         *.go)
             if command -v goimports > /dev/null 2>&1; then
-                goimports -w -local github.com/tw93/mole "$resolved" > /dev/null 2>&1 || true
+                goimports -w -local github.com/engpaulopeixoto/Space-Clean "$resolved" > /dev/null 2>&1 || true
             elif command -v gofmt > /dev/null 2>&1; then
                 gofmt -w "$resolved" > /dev/null 2>&1 || true
             fi

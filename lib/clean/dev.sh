@@ -117,7 +117,7 @@ clean_tool_cache() {
         if [[ -t 1 ]]; then
             start_section_spinner "Cleaning $description..."
         fi
-        # The owner command reports nothing Mole can parse, so the row measures
+        # The owner command reports nothing Space-Clean can parse, so the row measures
         # its root before and after and counts only what disappeared. Roots
         # outside HOME (the Nix store) are too large to walk twice.
         local size_before_kb="" size_rc=0
@@ -165,7 +165,7 @@ clean_tool_cache() {
         elif ! mole_rc_signal "$command_rc"; then
             # Routine owner failures stay in diagnostics, without a success
             # row or activity marker. A timeout here skips this one tool, and
-            # mole.log names it so a slow tool is not left to guesswork.
+            # spaceclean.log names it so a slow tool is not left to guesswork.
             # Owners may return errno-derived statuses such as npm's 243.
             # Only a status that names a real signal can cancel later work.
             debug_log "$description: owner command exited $command_rc: $*"
@@ -245,7 +245,7 @@ clean_uv_cache() {
         UV_LOCK_TIMEOUT="$MOLE_TIMEOUT_SHORT_QUERY_SEC" clean_tool_cache "uv cache" "$uv_cache_path" run_with_timeout "$MOLE_TIMEOUT_PKG_CLEANUP_SEC" uv cache prune || return $?
     else
         # An unresolvable uv is not proof the cache is orphaned: a uv outside
-        # Mole's PATH may still hold it, so only a confirmed idle owner clears it.
+        # Space-Clean's PATH may still hold it, so only a confirmed idle owner clears it.
         _dev_safe_clean_owner_absent_cache uv_process_state "uv" "$uv_cache_path"/* "uv cache"
     fi
 }
@@ -433,7 +433,7 @@ conda_cache_whitelisted() {
     local root
     for root in "$@"; do
         [[ -n "$root" ]] || continue
-        if is_path_whitelisted "$root" 2> /dev/null || is_path_whitelisted "$root/.mole-cache-guard" 2> /dev/null; then
+        if is_path_whitelisted "$root" 2> /dev/null || is_path_whitelisted "$root/.spaceclean-cache-guard" 2> /dev/null; then
             return 0
         fi
     done
@@ -494,7 +494,7 @@ micromamba_process_state() {
     mole_pgrep_any -x micromamba -x mamba
 }
 
-# Mole runs outside the shell that set micromamba up, which defines a shell
+# Space-Clean runs outside the shell that set micromamba up, which defines a shell
 # function rather than a PATH entry. `micromamba shell init` exports MAMBA_EXE,
 # Homebrew puts the binary on PATH, the install script (micro.mamba.pm) puts it
 # in ~/.local/bin, which a stock macOS PATH lacks, and a ~/micromamba root
@@ -542,7 +542,7 @@ clean_micromamba_caches() {
     done <<< "$roots_text"
 
     # `micromamba clean` creates every cache folder it lists, so a Mac where
-    # micromamba never downloaded a package gets no folders from Mole.
+    # micromamba never downloaded a package gets no folders from Space-Clean.
     local first_present=""
     for root in "${pkg_roots[@]}"; do
         if [[ -d "$root" ]]; then
@@ -626,7 +626,7 @@ is_safe_pnpm_store_path() {
 # Emit candidate pnpm binaries already installed locally. Never downloads.
 # Order: PATH pnpm first, then the standalone install's PNPM_HOME (default
 # ~/Library/pnpm, put on PATH only by the user's shell profile, so a cron,
-# launchd or agent run of `mo clean` never saw it and left its store
+# launchd or agent run of `sc clean` never saw it and left its store
 # unmentioned), then mise versioned installs. Callers dedupe by resolved
 # store path (issue #1370).
 # shellcheck disable=SC2329
@@ -744,10 +744,10 @@ clean_pnpm_stores() {
 # npm/pnpm/yarn/bun caches.
 # bun 1.4 runs `bun pm` only inside a project: from a folder with no
 # package.json at or above it, `bun pm cache` and `bun pm cache rm` exit 1 with
-# "No package.json was found" and touch nothing, so a mo clean started from
-# HOME skipped a 577MB cache without a word. Both run from one Mole-owned
+# "No package.json was found" and touch nothing, so a sc clean started from
+# HOME skipped a 577MB cache without a word. Both run from one Space-Clean-owned
 # folder that holds only an empty package.json, which bun leaves as it is. That
-# also keeps a bunfig.toml in the folder mo clean started from out of the root
+# also keeps a bunfig.toml in the folder sc clean started from out of the root
 # the two agree on; BUN_INSTALL_CACHE_DIR and the global bunfig still apply.
 # `bun --cwd` is no way around it, since bun then looks for a script named pm.
 _bun_pm_project_dir() {
@@ -1629,9 +1629,9 @@ _instruments_running() {
 # registry/cache is emptied; removing both turns every previously working
 # offline build into a crates.io round trip. rust-analyzer also reads it
 # continuously and is not part of rust_build_process_state, so a deletion
-# would break IDE navigation for an editor Mole cannot see. Cargo 1.88+ owns
+# would break IDE navigation for an editor Space-Clean cannot see. Cargo 1.88+ owns
 # age-aware garbage collection for registry sources and git dependencies, so
-# Mole does not race that store with a second whole-tree policy.
+# Space-Clean does not race that store with a second whole-tree policy.
 clean_dev_rust() {
     local cargo_home rustup_home
     cargo_home=$(resolve_tool_home "${CARGO_HOME:-}" "${HOME}/.cargo")
@@ -1772,7 +1772,7 @@ _docker_prune_reclaimed_bytes() {
 # build used in the last 7 days, and dangling images (untagged layers a
 # rebuild left behind). Containers, volumes, networks and tagged images are
 # never touched. It runs only against a local engine that already answers,
-# so Mole never starts Docker Desktop or reaches a remote context (#1922).
+# so Space-Clean never starts Docker Desktop or reaches a remote context (#1922).
 # The engine serialises prune against running builds and keeps cache records
 # in use, so no process guard is needed. Docker Desktop's data folder is the
 # whitelist row that turns it off.
@@ -2024,7 +2024,7 @@ clean_xcode_documentation_cache() {
     for entry in "${stale_entries[@]}"; do
         [[ ! -L "$entry" ]] || continue
         # Whitelisted entries stay silent, as safe_clean keeps them; only
-        # entries Mole itself refuses count as skipped protected items.
+        # entries Space-Clean itself refuses count as skipped protected items.
         if is_path_whitelisted "$entry"; then
             continue
         fi
@@ -2426,7 +2426,7 @@ clean_xcode_system_coresimulator_caches() {
     for entry in "${cache_entries[@]}"; do
         [[ ! -L "$entry" ]] || continue
         # Whitelisted entries stay silent, as safe_clean keeps them; only
-        # entries Mole itself refuses count as skipped protected items.
+        # entries Space-Clean itself refuses count as skipped protected items.
         if is_path_whitelisted "$entry"; then
             continue
         fi
@@ -2673,7 +2673,7 @@ clean_xcode_device_support() {
     # Collect version directories (each is a platform version like "17.5 (21F79)")
     local -a version_dirs=()
     local scan_file=""
-    scan_file=$(mktemp "${TMPDIR:-/tmp}/mole-device-support.XXXXXX") || {
+    scan_file=$(mktemp "${TMPDIR:-/tmp}/spaceclean-device-support.XXXXXX") || {
         echo -e "  ${GRAY}${ICON_WARNING}${NC} ${display_name} · skipped (scan unavailable)"
         note_activity
         return 0
@@ -2925,7 +2925,7 @@ _MOLE_SIMCTL_XCODE_APP_ROOTS=(
 # -find` whenever its lookup cache (xcrun_db) misses, and the first-launch check
 # is xcodebuild itself. On an Intel Mac (i5-5350U, macOS 12.7.6, Xcode 14.2) a
 # cold xcodebuild start took 12.1s, and an xcrun lookup with its cache cleared
-# took 1.3s warm, so the old 2s and 5s bounds failed every check in a cold mo
+# took 1.3s warm, so the old 2s and 5s bounds failed every check in a cold sc
 # clean: XCTestDevices and the simulator caches were skipped as "process state
 # unknown", the unavailable-simulator step said simctl could not be resolved,
 # and a 1.3GB CoreSimulator dyld cache stayed. Warm, each takes about a second;
@@ -3278,7 +3278,7 @@ clean_dev_mobile() {
             local simctl_probe_stderr_file=""
             local simctl_probe_stderr_target="/dev/null"
             if ensure_mole_temp_root && [[ -n "${MOLE_RESOLVED_TMPDIR:-}" ]]; then
-                simctl_probe_stderr_file=$(mktemp "$MOLE_RESOLVED_TMPDIR/mole-simctl-probe.XXXXXX" 2> /dev/null || true)
+                simctl_probe_stderr_file=$(mktemp "$MOLE_RESOLVED_TMPDIR/spaceclean-simctl-probe.XXXXXX" 2> /dev/null || true)
             fi
             if [[ -n "$simctl_probe_stderr_file" ]]; then
                 simctl_probe_stderr_target="$simctl_probe_stderr_file"
@@ -3517,7 +3517,7 @@ clean_dev_mobile() {
     safe_clean ~/.expo/versions-cache/* "Expo versions cache"
 }
 # JVM ecosystem caches.
-# Gradle: Respects whitelist, cleaned when not protected via: mo clean --whitelist
+# Gradle: Respects whitelist, cleaned when not protected via: sc clean --whitelist
 clean_dev_jvm() {
     # Excluded on purpose, all for the same reason: ~/.m2/repository and
     # ~/.ivy2/cache are the stores Maven, sbt and Ivy resolve dependencies
@@ -4738,7 +4738,7 @@ clean_dev_other_langs() {
     safe_clean ~/.cache/bazel/* "Bazel cache"
     safe_clean ~/.cache/zig/* "Zig cache"
     # DENO_DIR mixes remote imports with origin storage and downloaded runtime
-    # payloads. The owner clean command resets the whole root, so Mole keeps it
+    # payloads. The owner clean command resets the whole root, so Space-Clean keeps it
     # review-only and the generic user-cache sweep excludes it as well.
     clean_clang_module_cache || return $?
 }
@@ -6788,7 +6788,7 @@ clean_dev_elixir() {
 # Haskell has no cleanup stage: ~/.stack/programs holds Stack-installed GHC
 # compilers and ~/.cabal/packages is the downloaded source-tarball store cabal
 # resolves builds against, so both are toolchain or dependency state rather
-# than a redundant copy Mole can drop.
+# than a redundant copy Space-Clean can drop.
 # OCaml ecosystem.
 clean_dev_ocaml() {
     safe_clean ~/.opam/download-cache/* "Opam cache"

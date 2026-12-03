@@ -1,5 +1,5 @@
 #!/bin/bash
-# Mole - Application Protection Data
+# Space-Clean - Application Protection Data
 # Static bundle ID and pattern lists, sourced by lib/core/app_protection.sh.
 # Keep this file data-only. Logic belongs in app_protection.sh.
 
@@ -186,7 +186,7 @@ readonly OFFICIAL_UNINSTALLER_RULES=(
     "Alibaba Cloud Security|com.alibaba.security.|"
     # Ids and vendors match Mole Mac's officialUninstallerRules. Each of these
     # leaves a daemon, helper or system extension that only the vendor's own
-    # tool removes, so Mole points to it instead of trashing the app. A wrong
+    # tool removes, so Space-Clean points to it instead of trashing the app. A wrong
     # id matches nothing; a match only refuses. TeamViewer: UninstallTeamViewer
     # (maintainer 2026-11-01). Bitdefender, Intego, Norton and Trend Micro ids
     # are unconfirmed leads, as in Mole Mac. com.bitdefender.vpn: Endpoint

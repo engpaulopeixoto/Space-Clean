@@ -961,7 +961,7 @@ EOF
     # fonts or iCloud, or that holds live interpreters rather than downloads,
     # has to survive that replacement.
     local test_home="$HOME/custom-whitelist-home"
-    mkdir -p "$test_home/.config/mole" \
+    mkdir -p "$test_home/.config/spaceclean" \
         "$test_home/Library/Caches/com.apple.spotlight" \
         "$test_home/Library/Caches/com.apple.FontRegistry" \
         "$test_home/Library/Caches/CloudKit" \
@@ -971,7 +971,7 @@ EOF
         "$test_home/Library/Caches/pnpm/dlx/abc123" \
         "$test_home/Library/Caches/llama.cpp" \
         "$test_home/Library/Caches/com.example.unprotected"
-    printf '%s\n' "$test_home/.cache/keep-my-own-thing/*" > "$test_home/.config/mole/whitelist"
+    printf '%s\n' "$test_home/.cache/keep-my-own-thing/*" > "$test_home/.config/spaceclean/whitelist"
 
     run env HOME="$test_home" PROJECT_ROOT="$PROJECT_ROOT" \
         /bin/bash --noprofile --norc <<'EOF'
@@ -1036,14 +1036,14 @@ EOF
     # ~/Library/Caches, and a saved custom whitelist replaces the defaults, so
     # only the always-merged safety list can keep the folder.
     local fixture="$HOME/buzz-sweep-home"
-    mkdir -p "$fixture/.config/mole" \
+    mkdir -p "$fixture/.config/spaceclean" \
         "$fixture/Library/Caches/Buzz/models/whisper" \
         "$fixture/Library/Caches/Buzz/plugins/example" \
         "$fixture/Library/Caches/com.example.disposable"
     printf 'weights\n' > "$fixture/Library/Caches/Buzz/models/whisper/large-v3.pt"
     printf 'plugin\n' > "$fixture/Library/Caches/Buzz/plugins/example/plugin.py"
     printf 'cache\n' > "$fixture/Library/Caches/com.example.disposable/data"
-    printf '%s\n' "$fixture/.cache/keep-my-own-thing/*" > "$fixture/.config/mole/whitelist"
+    printf '%s\n' "$fixture/.cache/keep-my-own-thing/*" > "$fixture/.config/spaceclean/whitelist"
 
     run env -u DENO_DIR HOME="$fixture" PROJECT_ROOT="$PROJECT_ROOT" \
         MOLE_TEST_MODE=1 MOLE_TEST_NO_AUTH=1 /bin/bash --noprofile --norc <<'EOF'
@@ -1385,10 +1385,10 @@ EOF
     [[ "$output" == *"RC=0 CANCEL=0"* ]] || { echo "$output"; return 1; }
 }
 
-@test "clean_user_essentials keeps Mole runtime logs while cleaning other user logs" {
-    mkdir -p "$HOME/Library/Logs/mole"
+@test "clean_user_essentials keeps Space-Clean runtime logs while cleaning other user logs" {
+    mkdir -p "$HOME/Library/Logs/spaceclean"
     mkdir -p "$HOME/Library/Logs/OtherApp"
-    touch "$HOME/Library/Logs/mole/operations.log"
+    touch "$HOME/Library/Logs/spaceclean/operations.log"
     touch "$HOME/Library/Logs/OtherApp/old.log"
 
     run env HOME="$HOME" PROJECT_ROOT="$PROJECT_ROOT" /bin/bash --noprofile --norc << 'EOF'
@@ -1429,8 +1429,8 @@ safe_clean_guarded() {
 }
 clean_user_essentials
 
-[[ -d "$HOME/Library/Logs/mole" ]] || exit 1
-[[ -f "$HOME/Library/Logs/mole/operations.log" ]] || exit 1
+[[ -d "$HOME/Library/Logs/spaceclean" ]] || exit 1
+[[ -f "$HOME/Library/Logs/spaceclean/operations.log" ]] || exit 1
 [[ ! -e "$HOME/Library/Logs/OtherApp/old.log" ]]
 EOF
 
@@ -3815,7 +3815,7 @@ EOF
 # state, not Chromium caches; the directory can also contain Sparkle updates.
 # The actual Chromium caches live under
 # ~/Library/Caches/Dia/User Data and ~/Library/Application Support/Dia/User Data,
-# so `mo clean` reclaimed 0 bytes from Dia. Paths below were measured on Dia
+# so `sc clean` reclaimed 0 bytes from Dia. Paths below were measured on Dia
 # 1.41.1 (bundle company.thebrowser.dia), not inferred from Chromium convention.
 @test "clean_browsers covers the real Dia cache locations" {
     mkdir -p "$HOME/Library/Caches/company.thebrowser.dia/io.sentry"
@@ -4961,7 +4961,7 @@ Build Cache|9|0|852.6MB|12.29kB"
 }
 
 @test "large files never queries a remote Docker engine (#1922)" {
-    # A tcp or ssh context answers for another machine: Mole must not ask it
+    # A tcp or ssh context answers for another machine: Space-Clean must not ask it
     # for storage, and the local Docker Desktop data row stays in charge.
     local answer
     mkdir -p "$HOME/large-review-docker-remote/Library/Containers/com.docker.docker/Data"

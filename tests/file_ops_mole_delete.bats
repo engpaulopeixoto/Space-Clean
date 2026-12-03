@@ -11,7 +11,7 @@ setup_file() {
 }
 
 setup() {
-    SANDBOX="$(mktemp -d "${BATS_TEST_DIRNAME}/tmp-mole-delete.XXXXXX")"
+    SANDBOX="$(mktemp -d "${BATS_TEST_DIRNAME}/tmp-spaceclean-delete.XXXXXX")"
     export SANDBOX
     export MOLE_DELETE_LOG="$SANDBOX/deletions.log"
     export MOLE_TEST_TRASH_DIR="$SANDBOX/Trash"
@@ -542,7 +542,7 @@ EOF
 }
 
 @test "privileged Trash staging never uses world-writable Library Caches" {
-    run grep -nF '/Library/Caches/.mole-trash' "$PROJECT_ROOT/lib/core/file_ops.sh"
+    run grep -nF '/Library/Caches/.spaceclean-trash' "$PROJECT_ROOT/lib/core/file_ops.sh"
     [ "$status" -ne 0 ]
 
     run grep -nF 'stage_root="/Library/MoleTrashStaging"' "$PROJECT_ROOT/lib/core/file_ops.sh"
@@ -968,7 +968,7 @@ EOF
     [[ "$output" == *"cannot safely use elevated deletion"* ]] || return 1
     [[ "$output" == *"Move the app to Trash in Finder"* ]] || return 1
     [[ "$output" == *"protected containers and app data untouched"* ]] || return 1
-    [[ "$output" != *"mo clean"* ]] || return 1
+    [[ "$output" != *"sc clean"* ]] || return 1
 }
 
 @test "unrelated removal diagnostics do not probe Touch ID" {
@@ -1011,7 +1011,7 @@ EOF
     [[ "$output" == *"permission denied|Try running again or check file ownership"* ]] || return 1
     [[ "$output" == *"checks=2"* ]] || return 1
     [[ "$output" != *"detector noise"* ]] || return 1
-    [[ "$output" != *"mole touchid"* ]]
+    [[ "$output" != *"spaceclean touchid"* ]]
 }
 
 @test "common library wires the production Touch ID detector into diagnosis" {
@@ -1021,7 +1021,7 @@ $(prelude)
 if check_touchid_support; then
     expected="authentication failed|Check your credentials or restart Terminal"
 else
-    expected="authentication failed|Try 'mole touchid' to enable fingerprint auth"
+    expected="authentication failed|Try 'spaceclean touchid' to enable fingerprint auth"
 fi
 actual=\$(diagnose_removal_failure "\$MOLE_ERR_AUTH_FAILED" "Microsoft Word")
 [[ "\$actual" == "\$expected" ]] || exit 1
@@ -1043,8 +1043,8 @@ diagnose_removal_failure "1" "Microsoft Word"
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"authentication failed|Try 'mole touchid' to enable fingerprint auth"* ]] || return 1
-    [[ "$output" == *"permission denied|Try 'mole touchid' or check with 'ls -l'"* ]]
+    [[ "$output" == *"authentication failed|Try 'spaceclean touchid' to enable fingerprint auth"* ]] || return 1
+    [[ "$output" == *"permission denied|Try 'spaceclean touchid' or check with 'ls -l'"* ]]
 }
 
 @test "removal diagnosis ignores a same-named executable when the detector is missing" {
@@ -1067,7 +1067,7 @@ diagnose_removal_failure "\$MOLE_ERR_AUTH_FAILED" "Microsoft Word"
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"authentication failed|Try 'mole touchid' to enable fingerprint auth"* ]] || return 1
+    [[ "$output" == *"authentication failed|Try 'spaceclean touchid' to enable fingerprint auth"* ]] || return 1
     [[ ! -e "$trace" ]]
 }
 
@@ -1127,16 +1127,16 @@ EOF
 
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
     [[ -L "$victim" ]] || return 1
-    local oplog="$oplog_home/Library/Logs/mole/operations.log"
+    local oplog="$oplog_home/Library/Logs/spaceclean/operations.log"
     grep -Fq "] [uninstall] SKIPPED $victim (protected)" "$oplog" || { cat "$oplog"; return 1; }
     grep -Fq "] [clean] SKIPPED $victim (protected)" "$oplog" || { cat "$oplog"; return 1; }
 }
 
 @test "an unwritable operations.log warns once instead of failing silently" {
     local oplog_home="$SANDBOX/readonly-oplog-home"
-    mkdir -p "$oplog_home/Library/Logs/mole"
-    : > "$oplog_home/Library/Logs/mole/operations.log"
-    chmod 0444 "$oplog_home/Library/Logs/mole/operations.log"
+    mkdir -p "$oplog_home/Library/Logs/spaceclean"
+    : > "$oplog_home/Library/Logs/spaceclean/operations.log"
+    chmod 0444 "$oplog_home/Library/Logs/spaceclean/operations.log"
 
     run env HOME="$oplog_home" /bin/bash --noprofile --norc <<EOF
 $(prelude)
@@ -1146,12 +1146,12 @@ log_operation_session_start clean
 log_operation_session_end clean 2 2
 EOF
 
-    chmod 0644 "$oplog_home/Library/Logs/mole/operations.log"
+    chmod 0644 "$oplog_home/Library/Logs/spaceclean/operations.log"
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
     local warn_count
     warn_count=$(printf '%s\n' "$output" | grep -c "audit log unavailable" || true)
     [ "$warn_count" = "1" ] || { echo "$output"; return 1; }
-    [[ ! -s "$oplog_home/Library/Logs/mole/operations.log" ]] || return 1
+    [[ ! -s "$oplog_home/Library/Logs/spaceclean/operations.log" ]] || return 1
 }
 
 @test "a test without its own HOME never runs against the account home" {
@@ -1691,7 +1691,7 @@ EOF
 
 # The stage-root preparation is the part with a concurrency contract, and the
 # Trash tests above mock the whole stage creator, so it needs its own coverage:
-# two Mole processes can both observe a missing root, and a plain mkdir would
+# two Space-Clean processes can both observe a missing root, and a plain mkdir would
 # make the loser abort a Trash move that was perfectly safe.
 @test "privileged Trash stage root tolerates a concurrent creator" {
     local stage_root="$SANDBOX/stage-root"

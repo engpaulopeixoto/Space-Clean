@@ -41,14 +41,14 @@ treefmt.withConfig {
         ];
         includes = [
           "*.sh"
-          "mole"
-          "mo"
+          "spaceclean"
+          "sc"
         ];
       };
       shellcheck = {
         command = lib.getExe shellcheck;
         includes = [
-          "mole"
+          "spaceclean"
           "install.sh"
           "bin/*.sh"
           "lib/*/*.sh"
@@ -72,7 +72,7 @@ treefmt.withConfig {
         options = [
           "-w"
           "-local"
-          "github.com/tw93/mole"
+          "github.com/engpaulopeixoto/space-clean"
         ];
         includes = [ "*.go" ];
       };

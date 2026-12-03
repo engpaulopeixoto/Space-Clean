@@ -3,7 +3,7 @@
 load helpers/common
 
 # Steam's macOS shortcut for a game is a tiny shell launcher whose bundle
-# size is not the installed game size. Mole should label these bundles as
+# size is not the installed game size. Space-Clean should label these bundles as
 # Steam-managed instead of presenting the shortcut size as the app size.
 
 setup_file() {

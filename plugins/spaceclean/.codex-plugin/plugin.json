@@ -1,0 +1,20 @@
+{
+  "name": "spaceclean",
+  "description": "Drive the Space-Clean CLI (sc) safely on macOS and Windows: find what uses disk space, preview cleanup with --dry-run, uninstall apps, and read system health and cleanup history.",
+  "author": {
+    "name": "Tw93",
+    "email": "hitw93@gmail.com",
+    "url": "https://github.com/tw93"
+  },
+  "homepage": "https://github.com/engpaulopeixoto/Space-Clean",
+  "repository": "https://github.com/engpaulopeixoto/Space-Clean",
+  "license": "GPL-3.0",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Space-Clean",
+    "shortDescription": "Clean and inspect your computer with the Space-Clean CLI",
+    "developerName": "Tw93",
+    "category": "Productivity",
+    "websiteURL": "https://github.com/engpaulopeixoto/Space-Clean"
+  }
+}

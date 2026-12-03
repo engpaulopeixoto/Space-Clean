@@ -10,11 +10,11 @@ import (
 	"testing"
 )
 
-// TestMain keeps every test in this package off the user's real Mole logs:
-// the delete commands now append to ~/Library/Logs/mole, and a test that
+// TestMain keeps every test in this package off the user's real Space-Clean logs:
+// the delete commands now append to ~/Library/Logs/spaceclean, and a test that
 // forgets to repoint HOME must not land rows in the real operations.log.
 func TestMain(m *testing.M) {
-	scratch, err := os.MkdirTemp("", "mole-analyze-logs-")
+	scratch, err := os.MkdirTemp("", "spaceclean-analyze-logs-")
 	if err != nil {
 		panic(err)
 	}
@@ -25,7 +25,7 @@ func TestMain(m *testing.M) {
 	os.Exit(code)
 }
 
-// The shapes Mole-Diagnose.command keeps (mole-mac site/downloads), so a
+// The shapes Space-Clean-Diagnose.command keeps (spaceclean-mac site/downloads), so a
 // drift in the row format fails here rather than in a support bundle.
 var (
 	cliOperationRow = regexp.MustCompile(`^\[(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d)\] \[([a-z][a-z0-9._-]*(?: run=[0-9-]+)?)\] ([A-Z][A-Z_]*) (.+)$`)
@@ -38,7 +38,7 @@ func enableAnalyzeLogs(t *testing.T) (string, string) {
 	t.Setenv("HOME", home)
 	t.Setenv("MO_NO_OPLOG", "")
 	t.Setenv("MOLE_DELETE_LOG", "")
-	logDir := filepath.Join(home, "Library", "Logs", "mole")
+	logDir := filepath.Join(home, "Library", "Logs", "spaceclean")
 	return filepath.Join(logDir, "operations.log"), filepath.Join(logDir, "deletions.log")
 }
 

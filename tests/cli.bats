@@ -48,7 +48,7 @@ setup_file() {
 
 teardown_file() {
 	if [[ "$HOME" == "${BATS_TEST_DIRNAME}/tmp-"* ]]; then
-		rm -rf "$HOME/.config/mole"
+		rm -rf "$HOME/.config/spaceclean"
 		rm -rf "$HOME"
 	fi
 	if [[ -n "${ORIGINAL_HOME:-}" ]]; then
@@ -107,27 +107,27 @@ setup() {
 		printf 'FATAL: HOME is not a test temp dir: %s\n' "$HOME" >&2
 		return 1
 	fi
-	rm -rf "$HOME/.config/mole"
-	mkdir -p "$HOME/.config/mole"
+	rm -rf "$HOME/.config/spaceclean"
+	mkdir -p "$HOME/.config/spaceclean"
 }
 
-@test "mole --help prints command overview" {
-	run env HOME="$HOME" "$PROJECT_ROOT/mole" --help
+@test "spaceclean --help prints command overview" {
+	run env HOME="$HOME" "$PROJECT_ROOT/spaceclean" --help
 	[ "$status" -eq 0 ]
-	[[ "$output" == *"mo clean"* ]] || return 1
-	[[ "$output" == *"mo optimize"* ]] || return 1
-	[[ "$output" == *"mo analyze"* ]] || return 1
-	[[ "$output" != *"mo optimise"* ]]
+	[[ "$output" == *"sc clean"* ]] || return 1
+	[[ "$output" == *"sc optimize"* ]] || return 1
+	[[ "$output" == *"sc analyze"* ]] || return 1
+	[[ "$output" != *"sc optimise"* ]]
 }
 
-@test "mole refuses a deleted cwd before loading user state (#1679)" {
+@test "spaceclean refuses a deleted cwd before loading user state (#1679)" {
 	local vanished
 	vanished=$(mktemp -d "$HOME/cwd-gone.XXXXXX")
 	run env HOME="$HOME" PROJECT_ROOT="$PROJECT_ROOT" VANISHED="$vanished" /bin/bash --noprofile --norc <<'EOF'
 set -euo pipefail
 cd "$VANISHED"
 rmdir "$VANISHED"
-exec "$PROJECT_ROOT/mole" clean --dry-run --debug
+exec "$PROJECT_ROOT/spaceclean" clean --dry-run --debug
 EOF
 	[ "$status" -eq 1 ] || { echo "$output"; return 1; }
 	[[ "$output" == *"Cannot access the current directory"* ]] || return 1
@@ -136,37 +136,37 @@ EOF
 	[[ "$output" != *"Debug logging enabled"* ]]
 }
 
-@test "mole still answers version and help probes from a deleted cwd (#1679)" {
+@test "spaceclean still answers version and help probes from a deleted cwd (#1679)" {
 	local vanished
 	vanished=$(mktemp -d "$HOME/cwd-probe.XXXXXX")
 	run env HOME="$HOME" PROJECT_ROOT="$PROJECT_ROOT" VANISHED="$vanished" /bin/bash --noprofile --norc <<'EOF'
 set -uo pipefail
 cd "$VANISHED"
 rmdir "$VANISHED"
-# install.sh and mo update verify a fresh install with these two probes.
-"$PROJECT_ROOT/mole" --version > "$HOME/probe-version.out" 2>&1; echo "VERSION_RC=$?"
-"$PROJECT_ROOT/mole" --help > "$HOME/probe-help.out" 2>&1; echo "HELP_RC=$?"
-"$PROJECT_ROOT/mole" clean --dry-run > /dev/null 2>&1; echo "CLEAN_RC=$?"
+# install.sh and sc update verify a fresh install with these two probes.
+"$PROJECT_ROOT/spaceclean" --version > "$HOME/probe-version.out" 2>&1; echo "VERSION_RC=$?"
+"$PROJECT_ROOT/spaceclean" --help > "$HOME/probe-help.out" 2>&1; echo "HELP_RC=$?"
+"$PROJECT_ROOT/spaceclean" clean --dry-run > /dev/null 2>&1; echo "CLEAN_RC=$?"
 EOF
 	[[ "$output" == *"VERSION_RC=0"* ]] || { echo "$output"; cat "$HOME/probe-version.out"; return 1; }
 	[[ "$output" == *"HELP_RC=0"* ]] || { echo "$output"; cat "$HOME/probe-help.out"; return 1; }
 	# Every other command keeps refusing an unknown working directory.
 	[[ "$output" == *"CLEAN_RC=1"* ]] || { echo "$output"; return 1; }
-	grep -q 'Mole version' "$HOME/probe-version.out" || return 1
+	grep -q 'Space-Clean version' "$HOME/probe-version.out" || return 1
 	! grep -q 'Cannot access the current directory' "$HOME/probe-version.out" || return 1
 }
 
-@test "mole --version reports script version" {
-	expected_version="$(grep '^VERSION=' "$PROJECT_ROOT/mole" | head -1 | sed 's/VERSION=\"\(.*\)\"/\1/')"
-	run env HOME="$HOME" "$PROJECT_ROOT/mole" --version
+@test "spaceclean --version reports script version" {
+	expected_version="$(grep '^VERSION=' "$PROJECT_ROOT/spaceclean" | head -1 | sed 's/VERSION=\"\(.*\)\"/\1/')"
+	run env HOME="$HOME" "$PROJECT_ROOT/spaceclean" --version
 	[ "$status" -eq 0 ]
 	[[ "$output" == *"$expected_version"* ]]
 }
 
-@test "mole --version does not hang on slow Homebrew detection" {
+@test "spaceclean --version does not hang on slow Homebrew detection" {
 	local fake_bin
 	fake_bin="$(mktemp -d "${BATS_TEST_TMPDIR}/fake-bin.XXXXXX")"
-	ln -s "$PROJECT_ROOT/mole" "$fake_bin/mole"
+	ln -s "$PROJECT_ROOT/spaceclean" "$fake_bin/spaceclean"
 	cat > "$fake_bin/brew" <<'SCRIPT'
 #!/usr/bin/env bash
 sleep 3
@@ -174,86 +174,86 @@ exit 1
 SCRIPT
 	chmod +x "$fake_bin/brew"
 
-	run env HOME="$HOME" PATH="$fake_bin:$PATH" MOLE_HOMEBREW_DETECT_TIMEOUT=1 "$PROJECT_ROOT/mole" --version
+	run env HOME="$HOME" PATH="$fake_bin:$PATH" MOLE_HOMEBREW_DETECT_TIMEOUT=1 "$PROJECT_ROOT/spaceclean" --version
 	[ "$status" -eq 0 ]
 	[[ "$output" == *"Install: Manual"* ]]
 }
 
-@test "mole --version names the commit of a Homebrew HEAD build" {
+@test "spaceclean --version names the commit of a Homebrew HEAD build" {
 	local prefix keg
-	prefix="$(mktemp -d "${BATS_TEST_TMPDIR}/mole-brew-head.XXXXXX")"
+	prefix="$(mktemp -d "${BATS_TEST_TMPDIR}/spaceclean-brew-head.XXXXXX")"
 	for keg in HEAD-1a2b3c4 9.9.9; do
-		mkdir -p "$prefix/Cellar/mole/$keg/libexec"
-		cp "$PROJECT_ROOT/mole" "$prefix/Cellar/mole/$keg/libexec/mole"
-		ln -s "$PROJECT_ROOT/lib" "$prefix/Cellar/mole/$keg/libexec/lib"
-		ln -s "$PROJECT_ROOT/bin" "$prefix/Cellar/mole/$keg/libexec/bin"
+		mkdir -p "$prefix/Cellar/spaceclean/$keg/libexec"
+		cp "$PROJECT_ROOT/spaceclean" "$prefix/Cellar/spaceclean/$keg/libexec/spaceclean"
+		ln -s "$PROJECT_ROOT/lib" "$prefix/Cellar/spaceclean/$keg/libexec/lib"
+		ln -s "$PROJECT_ROOT/bin" "$prefix/Cellar/spaceclean/$keg/libexec/bin"
 	done
 	mkdir -p "$prefix/bin"
 
-	ln -s "$prefix/Cellar/mole/HEAD-1a2b3c4/libexec/mole" "$prefix/bin/mole"
-	run env HOME="$HOME" MOLE_HOMEBREW_DETECT_TIMEOUT=1 "$prefix/bin/mole" --version
+	ln -s "$prefix/Cellar/spaceclean/HEAD-1a2b3c4/libexec/spaceclean" "$prefix/bin/spaceclean"
+	run env HOME="$HOME" MOLE_HOMEBREW_DETECT_TIMEOUT=1 "$prefix/bin/spaceclean" --version
 	[ "$status" -eq 0 ] || { echo "$output"; return 1; }
 	[[ "$output" == *"Install: Homebrew (HEAD 1a2b3c4)"* ]] || { echo "$output"; return 1; }
 
-	ln -sf "$prefix/Cellar/mole/9.9.9/libexec/mole" "$prefix/bin/mole"
-	run env HOME="$HOME" MOLE_HOMEBREW_DETECT_TIMEOUT=1 "$prefix/bin/mole" --version
+	ln -sf "$prefix/Cellar/spaceclean/9.9.9/libexec/spaceclean" "$prefix/bin/spaceclean"
+	run env HOME="$HOME" MOLE_HOMEBREW_DETECT_TIMEOUT=1 "$prefix/bin/spaceclean" --version
 	[ "$status" -eq 0 ] || { echo "$output"; return 1; }
 	[[ "$output" == *"Install: Homebrew"$'\n'* ]] || { echo "$output"; return 1; }
 }
 
-@test "mole invoked through a cross-directory symlink still sources lib" {
+@test "spaceclean invoked through a cross-directory symlink still sources lib" {
 	local link_dir
-	link_dir="$(mktemp -d "${BATS_TEST_TMPDIR}/mole-abs-link.XXXXXX")"
-	ln -s "$PROJECT_ROOT/mole" "$link_dir/mole"
-	run env HOME="$HOME" "$link_dir/mole" --help
+	link_dir="$(mktemp -d "${BATS_TEST_TMPDIR}/spaceclean-abs-link.XXXXXX")"
+	ln -s "$PROJECT_ROOT/spaceclean" "$link_dir/spaceclean"
+	run env HOME="$HOME" "$link_dir/spaceclean" --help
 	[ "$status" -eq 0 ] || { echo "$output"; return 1; }
-	[[ "$output" == *"mo clean"* ]] || return 1
+	[[ "$output" == *"sc clean"* ]] || return 1
 }
 
-@test "mole invoked through a Homebrew-style prefix symlink still sources lib" {
+@test "spaceclean invoked through a Homebrew-style prefix symlink still sources lib" {
 	local prefix cellar
-	prefix="$(mktemp -d "${BATS_TEST_TMPDIR}/mole-brew-prefix.XXXXXX")"
-	cellar="$prefix/Cellar/mole/9.9.9/bin"
+	prefix="$(mktemp -d "${BATS_TEST_TMPDIR}/spaceclean-brew-prefix.XXXXXX")"
+	cellar="$prefix/Cellar/spaceclean/9.9.9/bin"
 	mkdir -p "$prefix/bin" "$cellar"
-	cp "$PROJECT_ROOT/mole" "$cellar/mole"
-	chmod +x "$cellar/mole"
+	cp "$PROJECT_ROOT/spaceclean" "$cellar/spaceclean"
+	chmod +x "$cellar/spaceclean"
 	cp -R "$PROJECT_ROOT/lib" "$prefix/bin/lib"
-	ln -s "$cellar/mole" "$prefix/bin/mole"
-	run env HOME="$HOME" "$prefix/bin/mole" --help
+	ln -s "$cellar/spaceclean" "$prefix/bin/spaceclean"
+	run env HOME="$HOME" "$prefix/bin/spaceclean" --help
 	[ "$status" -eq 0 ] || { echo "$output"; return 1; }
-	[[ "$output" == *"mo clean"* ]] || return 1
+	[[ "$output" == *"sc clean"* ]] || return 1
 }
 
-@test "mole --version shows nightly channel metadata" {
-	expected_version="$(grep '^VERSION=' "$PROJECT_ROOT/mole" | head -1 | sed 's/VERSION=\"\(.*\)\"/\1/')"
-	mkdir -p "$HOME/.config/mole"
-	cat > "$HOME/.config/mole/install_channel" <<'EOF'
+@test "spaceclean --version shows nightly channel metadata" {
+	expected_version="$(grep '^VERSION=' "$PROJECT_ROOT/spaceclean" | head -1 | sed 's/VERSION=\"\(.*\)\"/\1/')"
+	mkdir -p "$HOME/.config/spaceclean"
+	cat > "$HOME/.config/spaceclean/install_channel" <<'EOF'
 CHANNEL=nightly
 EOF
 
-	run env HOME="$HOME" "$PROJECT_ROOT/mole" --version
+	run env HOME="$HOME" "$PROJECT_ROOT/spaceclean" --version
 	[ "$status" -eq 0 ]
-	[[ "$output" == *"Mole version $expected_version"* ]] || return 1
+	[[ "$output" == *"Space-Clean version $expected_version"* ]] || return 1
 	[[ "$output" == *"Channel: Nightly"* ]]
 }
 
-@test "mole unknown command returns error" {
-	run env HOME="$HOME" "$PROJECT_ROOT/mole" unknown-command
+@test "spaceclean unknown command returns error" {
+	run env HOME="$HOME" "$PROJECT_ROOT/spaceclean" unknown-command
 	[ "$status" -ne 0 ]
 	[[ "$output" == *"Unknown command: unknown-command"* ]]
 }
 
-@test "mole unknown command writes the diagnostic to stderr" {
+@test "spaceclean unknown command writes the diagnostic to stderr" {
 	local out="$BATS_TEST_TMPDIR/unknown.out"
 	local err="$BATS_TEST_TMPDIR/unknown.err"
-	run env HOME="$HOME" bash -c "'$PROJECT_ROOT/mole' unknown-command > '$out' 2> '$err'"
+	run env HOME="$HOME" bash -c "'$PROJECT_ROOT/spaceclean' unknown-command > '$out' 2> '$err'"
 	[ "$status" -ne 0 ]
 	[ ! -s "$out" ] || { cat "$out"; return 1; }
 	grep -q "Unknown command: unknown-command" "$err" || { cat "$err"; return 1; }
 }
 
 # Every subcommand that rejects an option must do it the way bin/history.sh
-# already did: nothing on stdout, so `mo <cmd> --bogus > out` leaves the reason
+# already did: nothing on stdout, so `sc <cmd> --bogus > out` leaves the reason
 # on the terminal instead of burying it in the redirected file. analyze and
 # status are left to cmd/*/usage_test.go: their wrapper reports a missing
 # bundled binary instead, on jobs that do not build the Go helpers.
@@ -264,17 +264,17 @@ EOF
 		"uninstall --whitelist" "history --bogus"; do
 		out="$BATS_TEST_TMPDIR/opt.out"
 		err="$BATS_TEST_TMPDIR/opt.err"
-		run env HOME="$HOME" bash -c "'$PROJECT_ROOT/mole' $cmd > '$out' 2> '$err'"
-		[ "$status" -ne 0 ] || { echo "mo $cmd exited 0"; return 1; }
-		[ ! -s "$out" ] || { echo "mo $cmd wrote to stdout:"; cat "$out"; return 1; }
-		grep -qiE "unknown|not defined" "$err" || { echo "mo $cmd stderr:"; cat "$err"; return 1; }
+		run env HOME="$HOME" bash -c "'$PROJECT_ROOT/spaceclean' $cmd > '$out' 2> '$err'"
+		[ "$status" -ne 0 ] || { echo "sc $cmd exited 0"; return 1; }
+		[ ! -s "$out" ] || { echo "sc $cmd wrote to stdout:"; cat "$out"; return 1; }
+		grep -qiE "unknown|not defined" "$err" || { echo "sc $cmd stderr:"; cat "$err"; return 1; }
 	done
 }
 
 @test "every command answers --help with usage and exit 0" {
 	local cmd
 	for cmd in clean uninstall optimize purge installer history completion touchid update remove; do
-		run env HOME="$HOME" "$PROJECT_ROOT/mole" "$cmd" --help
+		run env HOME="$HOME" "$PROJECT_ROOT/spaceclean" "$cmd" --help
 		[ "$status" -eq 0 ] || return 1
 		[[ "$output" == *"Usage"* ]] || return 1
 	done
@@ -283,44 +283,44 @@ EOF
 @test "every command answers -h with usage and exit 0" {
 	local cmd
 	for cmd in clean uninstall optimize purge installer history completion touchid update remove; do
-		run env HOME="$HOME" "$PROJECT_ROOT/mole" "$cmd" -h
+		run env HOME="$HOME" "$PROJECT_ROOT/spaceclean" "$cmd" -h
 		[ "$status" -eq 0 ] || return 1
 		[[ "$output" == *"Usage"* ]] || return 1
 	done
 }
 
-@test "mole --help does not list check command" {
-	run env HOME="$HOME" "$PROJECT_ROOT/mole" --help
+@test "spaceclean --help does not list check command" {
+	run env HOME="$HOME" "$PROJECT_ROOT/spaceclean" --help
 	[ "$status" -eq 0 ]
-	[[ "$output" != *"mo check"* ]]
+	[[ "$output" != *"sc check"* ]]
 }
 
-@test "mole --help documents history command" {
-	run env HOME="$HOME" "$PROJECT_ROOT/mole" --help
+@test "spaceclean --help documents history command" {
+	run env HOME="$HOME" "$PROJECT_ROOT/spaceclean" --help
 	[ "$status" -eq 0 ]
-	[[ "$output" == *"mo history"* ]]
+	[[ "$output" == *"sc history"* ]]
 }
 
-@test "mole check is not a public command" {
-	run env HOME="$HOME" "$PROJECT_ROOT/mole" check --help
+@test "spaceclean check is not a public command" {
+	run env HOME="$HOME" "$PROJECT_ROOT/spaceclean" check --help
 	[ "$status" -ne 0 ]
 	[[ "$output" == *"Unknown command: check"* ]]
 }
 
-@test "mole doctor is not a public command" {
-	run env HOME="$HOME" "$PROJECT_ROOT/mole" doctor --help
+@test "spaceclean doctor is not a public command" {
+	run env HOME="$HOME" "$PROJECT_ROOT/spaceclean" doctor --help
 	[ "$status" -ne 0 ]
 	[[ "$output" == *"Unknown command: doctor"* ]]
 }
 
-@test "mole optimize --check is not a public option" {
-	run env HOME="$HOME" "$PROJECT_ROOT/mole" optimize --check
+@test "spaceclean optimize --check is not a public option" {
+	run env HOME="$HOME" "$PROJECT_ROOT/spaceclean" optimize --check
 	[ "$status" -ne 0 ]
 	[[ "$output" == *"Unknown optimize option: --check"* ]]
 }
 
 @test "optimize accepts -n as alias for --dry-run (#1841)" {
-	run env HOME="$HOME" "$PROJECT_ROOT/mole" optimize --help
+	run env HOME="$HOME" "$PROJECT_ROOT/spaceclean" optimize --help
 	[ "$status" -eq 0 ]
 	[[ "$output" == *"--dry-run, -n"* ]] || return 1
 
@@ -329,8 +329,8 @@ EOF
 	[[ "$output" != *"Unknown optimize option: -n"* ]]
 }
 
-@test "mole uninstall --whitelist returns unsupported option error" {
-	run env HOME="$HOME" "$PROJECT_ROOT/mole" uninstall --whitelist
+@test "spaceclean uninstall --whitelist returns unsupported option error" {
+	run env HOME="$HOME" "$PROJECT_ROOT/spaceclean" uninstall --whitelist
 	[ "$status" -ne 0 ]
 	[[ "$output" == *"Unknown uninstall option: --whitelist"* ]]
 }
@@ -339,16 +339,16 @@ EOF
 	# The controls line is rendered only under a tty, so test the pure builder
 	# directly. Both the negative and positive cases run so the assertion
 	# cannot pass vacuously.
-	run /bin/bash --noprofile --norc -c "MOLE_TEST_MODE=1 MOLE_SKIP_MAIN=1 HOME=\"\$(mktemp -d)\" source '$PROJECT_ROOT/mole'; _main_menu_controls_line true false"
+	run /bin/bash --noprofile --norc -c "MOLE_TEST_MODE=1 MOLE_SKIP_MAIN=1 HOME=\"\$(mktemp -d)\" source '$PROJECT_ROOT/spaceclean'; _main_menu_controls_line true false"
 	[ "$status" -eq 0 ] || return 1
 	[[ "$output" != *"U Update"* ]] || return 1
 
-	run /bin/bash --noprofile --norc -c "MOLE_TEST_MODE=1 MOLE_SKIP_MAIN=1 HOME=\"\$(mktemp -d)\" source '$PROJECT_ROOT/mole'; _main_menu_controls_line true true"
+	run /bin/bash --noprofile --norc -c "MOLE_TEST_MODE=1 MOLE_SKIP_MAIN=1 HOME=\"\$(mktemp -d)\" source '$PROJECT_ROOT/spaceclean'; _main_menu_controls_line true true"
 	[ "$status" -eq 0 ] || return 1
 	[[ "$output" == *"U Update"* ]] || return 1
 
 	# TouchID setup and an available update both retain their shortcuts.
-	run /bin/bash --noprofile --norc -c "MOLE_TEST_MODE=1 MOLE_SKIP_MAIN=1 HOME=\"\$(mktemp -d)\" source '$PROJECT_ROOT/mole'; _main_menu_controls_line false true"
+	run /bin/bash --noprofile --norc -c "MOLE_TEST_MODE=1 MOLE_SKIP_MAIN=1 HOME=\"\$(mktemp -d)\" source '$PROJECT_ROOT/spaceclean'; _main_menu_controls_line false true"
 	[ "$status" -eq 0 ] || return 1
 	[[ "$output" == *"T TouchID"* ]] || return 1
 	[[ "$output" == *"U Update"* ]] || return 1
@@ -359,7 +359,7 @@ EOF
 set -euo pipefail
 HOME="$(mktemp -d)"
 export HOME MOLE_TEST_MODE=1 MOLE_SKIP_MAIN=1
-source "$PROJECT_ROOT/mole"
+source "$PROJECT_ROOT/spaceclean"
 show_brand_banner() { printf 'banner\n'; }
 show_menu_option() { printf '%s\n' "$2"; }
 MAIN_MENU_BANNER=""
@@ -380,7 +380,7 @@ set -euo pipefail
 unset NO_COLOR
 HOME="$(mktemp -d)"
 export HOME MOLE_TEST_MODE=1 MOLE_SKIP_MAIN=1
-source "$PROJECT_ROOT/mole"
+source "$PROJECT_ROOT/spaceclean"
 [[ -n "$GREEN" && -n "$NC" ]] || exit 1
 show_menu_option() { printf '%s' "$2"; }
 line=$'\r\033[2K'
@@ -394,10 +394,10 @@ tagline="${GREEN}${MOLE_TAGLINE}${NC}"$'\n'
 
 # The real banner is used: command substitution strips its trailing blank line,
 # so the separator has to come from the notice itself.
-out="$(render 'Update 9.8.7 available, run mo update')"
-[[ "$out" == *"${tagline}${line}"$'\n'"${line}Update 9.8.7 available, run ${GREEN}mo update${NC}"$'\n'"${line}"$'\n'"${line}Clean"* ]] || { printf '%q\n' "$out"; exit 1; }
-out="$(render 'New nightly commit abc1234 available, run mo update --nightly')"
-[[ "$out" == *"${tagline}${line}"$'\n'"${line}New nightly commit abc1234 available, run ${GREEN}mo update --nightly${NC}"$'\n'"${line}"$'\n'"${line}Clean"* ]] || { printf '%q\n' "$out"; exit 1; }
+out="$(render 'Update 9.8.7 available, run sc update')"
+[[ "$out" == *"${tagline}${line}"$'\n'"${line}Update 9.8.7 available, run ${GREEN}sc update${NC}"$'\n'"${line}"$'\n'"${line}Clean"* ]] || { printf '%q\n' "$out"; exit 1; }
+out="$(render 'New nightly commit abc1234 available, run sc update --nightly')"
+[[ "$out" == *"${tagline}${line}"$'\n'"${line}New nightly commit abc1234 available, run ${GREEN}sc update --nightly${NC}"$'\n'"${line}"$'\n'"${line}Clean"* ]] || { printf '%q\n' "$out"; exit 1; }
 
 # Control: without a notice no extra rows appear between banner and options.
 out="$(render '')"
@@ -406,9 +406,9 @@ out="$(render '')"
 # Rendering must not rewrite the stored text: the idle refresh compares it
 # against the plain cache contents on every tick.
 MAIN_MENU_BANNER=""
-MAIN_MENU_UPDATE_MESSAGE='Update 9.8.7 available, run mo update'
+MAIN_MENU_UPDATE_MESSAGE='Update 9.8.7 available, run sc update'
 show_main_menu 1 true > /dev/null
-[[ "$MAIN_MENU_UPDATE_MESSAGE" == 'Update 9.8.7 available, run mo update' ]] || exit 1
+[[ "$MAIN_MENU_UPDATE_MESSAGE" == 'Update 9.8.7 available, run sc update' ]] || exit 1
 EOF
 
 	[ "$status" -eq 0 ] || { echo "$output"; return 1; }
@@ -419,7 +419,7 @@ EOF
 set -euo pipefail
 HOME="$(mktemp -d)"
 export HOME MOLE_TEST_MODE=1 MOLE_SKIP_MAIN=1
-source "$PROJECT_ROOT/mole"
+source "$PROJECT_ROOT/spaceclean"
 show_brand_banner() { :; }
 show_main_menu() { :; }
 hide_cursor() { :; }
@@ -447,11 +447,11 @@ EOF
 set -euo pipefail
 HOME="$(mktemp -d)"
 export HOME MOLE_TEST_MODE=1 MOLE_SKIP_MAIN=1
-mkdir -p "$HOME/.cache/mole"
-msg_cache="$HOME/.cache/mole/update_message"
-printf 'Update 1.43.0 available, run mo update\n' > "$msg_cache"
+mkdir -p "$HOME/.cache/spaceclean"
+msg_cache="$HOME/.cache/spaceclean/update_message"
+printf 'Update 1.43.0 available, run sc update\n' > "$msg_cache"
 touch -t 200001010000 "$msg_cache"
-source "$PROJECT_ROOT/mole"
+source "$PROJECT_ROOT/spaceclean"
 message="$(read_update_message_cache "$msg_cache")"
 [[ -z "$message" ]] || exit 1
 [[ -s "$msg_cache" ]] || exit 1
@@ -465,9 +465,9 @@ EOF
 set -euo pipefail
 HOME="$(mktemp -d)"
 export HOME MOLE_TEST_MODE=1 MOLE_SKIP_MAIN=1
-mkdir -p "$HOME/.cache/mole"
-printf 'update available\n' > "$HOME/.cache/mole/update_message"
-source "$PROJECT_ROOT/mole"
+mkdir -p "$HOME/.cache/spaceclean"
+printf 'update available\n' > "$HOME/.cache/spaceclean/update_message"
+source "$PROJECT_ROOT/spaceclean"
 show_brand_banner() { :; }
 show_main_menu() { :; }
 hide_cursor() { :; }
@@ -489,7 +489,7 @@ EOF
 set -euo pipefail
 HOME="$(mktemp -d)"
 export HOME PROJECT_ROOT MOLE_TEST_MODE=1 MOLE_SKIP_MAIN=1
-script='source "$PROJECT_ROOT/mole"; show_main_menu() { :; }; hide_cursor() { :; }; show_cursor() { :; }; drain_pending_input() { :; }; interactive_main_menu'
+script='source "$PROJECT_ROOT/spaceclean"; show_main_menu() { :; }; hide_cursor() { :; }; show_cursor() { :; }; drain_pending_input() { :; }; interactive_main_menu'
 
 # Wait up to eight seconds for the background menu; a menu that is still alive
 # is killed and reported so a spinning loop cannot hang the suite.
@@ -530,9 +530,9 @@ EOF
 set -euo pipefail
 HOME="$(mktemp -d)"
 export HOME MOLE_TEST_MODE=1 MOLE_SKIP_MAIN=1
-source "$PROJECT_ROOT/mole"
+source "$PROJECT_ROOT/spaceclean"
 
-fake_root="$HOME/fake-mole"
+fake_root="$HOME/fake-spaceclean"
 mkdir -p "$fake_root/bin"
 cat > "$fake_root/bin/uninstall.sh" <<'SCRIPT'
 #!/usr/bin/env bash
@@ -565,17 +565,17 @@ EOF
 }
 
 @test "touchid status reports current configuration" {
-	run env HOME="$HOME" "$PROJECT_ROOT/mole" touchid status
+	run env HOME="$HOME" "$PROJECT_ROOT/spaceclean" touchid status
 	[ "$status" -eq 0 ]
 	[[ "$output" == *"Touch ID"* ]]
 }
 
-@test "mo optimize command is recognized" {
-	run /bin/bash -c "grep -Eq '\"optimi[sz]e\"[[:space:]]*\\|[[:space:]]*\"optimi[sz]e\"' '$PROJECT_ROOT/mole'"
+@test "sc optimize command is recognized" {
+	run /bin/bash -c "grep -Eq '\"optimi[sz]e\"[[:space:]]*\\|[[:space:]]*\"optimi[sz]e\"' '$PROJECT_ROOT/spaceclean'"
 	[ "$status" -eq 0 ]
 }
 
-@test "mo analyze binary is valid" {
+@test "sc analyze binary is valid" {
 	if [[ -f "$PROJECT_ROOT/bin/analyze-go" ]]; then
 		[ -x "$PROJECT_ROOT/bin/analyze-go" ]
 		run file "$PROJECT_ROOT/bin/analyze-go"
@@ -585,35 +585,35 @@ EOF
 	fi
 }
 
-@test "mo clean --debug creates debug log file" {
-	mkdir -p "$HOME/.config/mole"
-	run env HOME="$HOME" TERM="xterm-256color" MOLE_TEST_MODE=1 MO_DEBUG=1 "$PROJECT_ROOT/mole" clean --dry-run
+@test "sc clean --debug creates debug log file" {
+	mkdir -p "$HOME/.config/spaceclean"
+	run env HOME="$HOME" TERM="xterm-256color" MOLE_TEST_MODE=1 MO_DEBUG=1 "$PROJECT_ROOT/spaceclean" clean --dry-run
 	[ "$status" -eq 0 ]
 	MOLE_OUTPUT="$output"
 
-	DEBUG_LOG="$HOME/Library/Logs/mole/mole_debug_session.log"
+	DEBUG_LOG="$HOME/Library/Logs/spaceclean/mole_debug_session.log"
 	[ -f "$DEBUG_LOG" ]
 
-	run grep "Mole Debug Session" "$DEBUG_LOG"
+	run grep "Space-Clean Debug Session" "$DEBUG_LOG"
 	[ "$status" -eq 0 ]
 
 	[[ "$MOLE_OUTPUT" =~ "Debug session log saved to" ]]
 }
 
-@test "mo clean without debug does not show debug log path" {
-	mkdir -p "$HOME/.config/mole"
-	run env HOME="$HOME" TERM="xterm-256color" MOLE_TEST_MODE=1 MO_DEBUG=0 "$PROJECT_ROOT/mole" clean --dry-run
+@test "sc clean without debug does not show debug log path" {
+	mkdir -p "$HOME/.config/spaceclean"
+	run env HOME="$HOME" TERM="xterm-256color" MOLE_TEST_MODE=1 MO_DEBUG=0 "$PROJECT_ROOT/spaceclean" clean --dry-run
 	[ "$status" -eq 0 ]
 
 	[[ "$output" != *"Debug session log saved to"* ]]
 }
 
-@test "mo clean --debug logs system info" {
-	mkdir -p "$HOME/.config/mole"
-	run env HOME="$HOME" TERM="xterm-256color" MOLE_TEST_MODE=1 MO_DEBUG=1 "$PROJECT_ROOT/mole" clean --dry-run
+@test "sc clean --debug logs system info" {
+	mkdir -p "$HOME/.config/spaceclean"
+	run env HOME="$HOME" TERM="xterm-256color" MOLE_TEST_MODE=1 MO_DEBUG=1 "$PROJECT_ROOT/spaceclean" clean --dry-run
 	[ "$status" -eq 0 ]
 
-	DEBUG_LOG="$HOME/Library/Logs/mole/mole_debug_session.log"
+	DEBUG_LOG="$HOME/Library/Logs/spaceclean/mole_debug_session.log"
 
 	run grep "User:" "$DEBUG_LOG"
 	[ "$status" -eq 0 ]
@@ -622,20 +622,20 @@ EOF
 	[ "$status" -eq 0 ]
 }
 
-@test "mo clean --help includes external volume option" {
-	run env HOME="$HOME" "$PROJECT_ROOT/mole" clean --help
+@test "sc clean --help includes external volume option" {
+	run env HOME="$HOME" "$PROJECT_ROOT/spaceclean" clean --help
 	[ "$status" -eq 0 ]
 	[[ "$output" == *"--external PATH"* ]] || return 1
 	[[ "$output" == *"already-uninstalled apps"* ]]
 }
 
-@test "mo uninstall --help directs leftover-only cleanup to clean" {
-	run env HOME="$HOME" "$PROJECT_ROOT/mole" uninstall --help
+@test "sc uninstall --help directs leftover-only cleanup to clean" {
+	run env HOME="$HOME" "$PROJECT_ROOT/spaceclean" uninstall --help
 	[ "$status" -eq 0 ]
-	[[ "$output" == *"already gone, use mo clean"* ]]
+	[[ "$output" == *"already gone, use sc clean"* ]]
 }
 
-@test "mo clean --external accepts canonicalized custom root" {
+@test "sc clean --external accepts canonicalized custom root" {
 	real_root="$(mktemp -d "$HOME/ext-real.XXXXXX")"
 	link_root="$HOME/ext-link"
 	ln -s "$real_root" "$link_root"
@@ -651,7 +651,7 @@ EOF
 	chmod +x "$mock_bin/diskutil"
 
 	run env HOME="$HOME" PATH="$mock_bin:$PATH" MOLE_EXTERNAL_VOLUMES_ROOT="$link_root" \
-		MOLE_TEST_NO_AUTH=1 "$PROJECT_ROOT/mole" clean --external "$link_root/USB" --dry-run
+		MOLE_TEST_NO_AUTH=1 "$PROJECT_ROOT/spaceclean" clean --external "$link_root/USB" --dry-run
 	[ "$status" -eq 0 ]
 	[[ "$output" == *"Clean External Volume"* ]] || return 1
 	[[ "$output" == *"External volume cleanup"* ]]
@@ -688,7 +688,7 @@ EOF
 	run env PATH="$fake_bin:$PATH" MOLE_TEST_MODE=1 MOLE_PAM_SUDO_FILE="$pam_file" "$PROJECT_ROOT/bin/touchid.sh" enable
 	[ "$status" -eq 0 ]
 	grep -q "pam_tid.so" "$pam_file"
-	[[ -f "${pam_file}.mole-backup" ]]
+	[[ -f "${pam_file}.spaceclean-backup" ]]
 }
 
 @test "disable_touchid removes pam_tid line" {
@@ -712,7 +712,7 @@ EOF
 	cat >"$pam_file" <<'EOF'
 auth       sufficient     pam_opendirectory.so
 EOF
-	rm -f "$HOME/Library/Logs/mole/operations.log"
+	rm -f "$HOME/Library/Logs/spaceclean/operations.log"
 
 	fake_bin="$HOME/fake-bin-logged"
 	create_fake_utils "$fake_bin"
@@ -722,7 +722,7 @@ EOF
 	run env HOME="$HOME" PATH="$fake_bin:$PATH" MOLE_TEST_MODE=1 MOLE_PAM_SUDO_FILE="$pam_file" "$PROJECT_ROOT/bin/touchid.sh" disable
 	[ "$status" -eq 0 ]
 
-	run cat "$HOME/Library/Logs/mole/operations.log"
+	run cat "$HOME/Library/Logs/spaceclean/operations.log"
 	[[ "$output" == *"[touchid] REBUILT $pam_file (touchid enabled)"* ]] || return 1
 	[[ "$output" == *"[touchid] REBUILT $pam_file (touchid disabled)"* ]] || return 1
 }
@@ -862,7 +862,7 @@ EOF
 
 # --- JSON output mode tests ---
 
-@test "mo analyze --json outputs valid JSON with expected fields" {
+@test "sc analyze --json outputs valid JSON with expected fields" {
 	if [[ ! -x "${ANALYZE_BIN:-}" ]]; then
 		skip "analyze binary not available (go not installed?)"
 	fi
@@ -886,7 +886,7 @@ assert isinstance(data['entries'], list), 'entries is not a list'
 "
 }
 
-@test "mo analyze --json entries contain required fields" {
+@test "sc analyze --json entries contain required fields" {
 	if [[ ! -x "${ANALYZE_BIN:-}" ]]; then
 		skip "analyze binary not available (go not installed?)"
 	fi
@@ -906,7 +906,7 @@ for entry in data['entries']:
 "
 }
 
-@test "mo analyze --json path reflects target directory" {
+@test "sc analyze --json path reflects target directory" {
 	if [[ ! -x "${ANALYZE_BIN:-}" ]]; then
 		skip "analyze binary not available (go not installed?)"
 	fi
@@ -922,7 +922,7 @@ assert data['path'] == '/tmp' or data['path'] == '/private/tmp', \
 "
 }
 
-@test "mo status --json outputs valid JSON with expected fields" {
+@test "sc status --json outputs valid JSON with expected fields" {
 	if [[ ! -x "${STATUS_BIN:-}" ]]; then
 		skip "status binary not available (go not installed?)"
 	fi
@@ -942,7 +942,7 @@ for key in ['cpu', 'memory', 'disks', 'health_score', 'host', 'uptime']:
 "
 }
 
-@test "mo status --json cpu section has expected structure" {
+@test "sc status --json cpu section has expected structure" {
 	if [[ ! -x "${STATUS_BIN:-}" ]]; then
 		skip "status binary not available (go not installed?)"
 	fi
@@ -960,7 +960,7 @@ assert isinstance(cpu['usage'], (int, float)), 'cpu usage is not a number'
 "
 }
 
-@test "mo status --json memory section has expected structure" {
+@test "sc status --json memory section has expected structure" {
 	if [[ ! -x "${STATUS_BIN:-}" ]]; then
 		skip "status binary not available (go not installed?)"
 	fi
@@ -979,7 +979,7 @@ assert mem['total'] > 0, 'memory total should be positive'
 "
 }
 
-@test "mo status --json piped to stdout auto-detects JSON mode" {
+@test "sc status --json piped to stdout auto-detects JSON mode" {
 	if [[ ! -x "${STATUS_BIN:-}" ]]; then
 		skip "status binary not available (go not installed?)"
 	fi
@@ -989,7 +989,7 @@ assert mem['total'] > 0, 'memory total should be positive'
 	echo "$output" | python3 -c "import sys, json; json.load(sys.stdin)"
 }
 
-@test "mo status --watch streams newline-delimited JSON" {
+@test "sc status --watch streams newline-delimited JSON" {
 	if [[ ! -x "${STATUS_BIN:-}" ]]; then
 		skip "status binary not available (go not installed?)"
 	fi
@@ -1034,9 +1034,9 @@ PY
 }
 
 @test "user CLI entrypoints refuse root before loading shared user state" {
-    for entry in mole bin/clean.sh bin/optimize.sh bin/purge.sh bin/uninstall.sh bin/installer.sh bin/touchid.sh bin/completion.sh; do
+    for entry in spaceclean bin/clean.sh bin/optimize.sh bin/purge.sh bin/uninstall.sh bin/installer.sh bin/touchid.sh bin/completion.sh; do
         # Only the EUID guard. Stopping at the first SCRIPT_DIR= assignment
-        # would pull the mole symlink walker into a bash -c prefix, where
+        # would pull the spaceclean symlink walker into a bash -c prefix, where
         # BASH_SOURCE is not a real file.
         prefix=$(awk '
             /^if \[\[ "\$EUID"/ { keep=1 }
@@ -1047,7 +1047,7 @@ PY
         # so the test never requests root or runs a maintenance command.
         run /bin/bash -c "${prefix//\$EUID/0}"
         [ "$status" -eq 1 ] || return 1
-        [[ "$output" == *"Run Mole without sudo"* ]] || return 1
+        [[ "$output" == *"Run Space-Clean without sudo"* ]] || return 1
         run /bin/bash -c "${prefix//\$EUID/501}"
         [ "$status" -eq 0 ] || return 1
     done
@@ -1059,7 +1059,7 @@ PY
 	[ "$status" -eq 0 ] || { echo "$output"; return 1; }
 }
 
-@test "main menu and interactive commands report Mole through OSC 7501 (#2072)" {
+@test "main menu and interactive commands report Space-Clean through OSC 7501 (#2072)" {
 	command -v python3 >/dev/null 2>&1 || skip "python3 not available"
 	run python3 "$PROJECT_ROOT/tests/program_status_pty.py"
 	[ "$status" -eq 0 ] || { echo "$output"; return 1; }

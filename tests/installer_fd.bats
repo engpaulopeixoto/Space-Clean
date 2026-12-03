@@ -506,7 +506,7 @@ require_fd() {
 @test "debug traces do not turn healthy installer discovery into a failed scan" {
     touch "$HOME/Downloads/healthy.dmg"
     local backend
-    local debug_log="$HOME/Library/Logs/mole/mole_debug_session.log"
+    local debug_log="$HOME/Library/Logs/spaceclean/mole_debug_session.log"
     for backend in fd find; do
         rm -f "$debug_log" # SAFE: test-owned debug log under the temporary HOME
         # shellcheck disable=SC2016 # The child shell evaluates this script.

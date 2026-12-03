@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Keep the published agent skill in step with both CLIs.
 
-skills/mole tells other people's agents which `mo` commands and flags exist.
+skills/spaceclean tells other people's agents which `sc` commands and flags exist.
 A flag that was renamed or never shipped sends those agents into a rejected
-command at best and an improvised workaround at worst, so every `mo <command>
+command at best and an improvised workaround at worst, so every `sc <command>
 --flag` the skill names must still appear in that command's source:
 SKILL.md against both CLIs, references/macos.md against this branch, and
 references/windows.md against the Windows CLI read from a Git ref (default
@@ -11,12 +11,12 @@ origin/windows). Missing that ref skips the Windows side with a notice unless
 --require-windows is passed, which CI does after fetching the branch.
 
 Codex installs plugins by copying files and drops symbolic links, so
-plugins/mole/skills/mole is a real copy of skills/mole; it must match byte for
+plugins/spaceclean/skills/spaceclean is a real copy of skills/spaceclean; it must match byte for
 byte.
 
 A `version` in a Claude plugin manifest keeps users on their cached copy until
 that string changes, and npm refuses to republish a version, so a skill change
-must raise the one version plugins/mole/package.json and its Claude manifest
+must raise the one version plugins/spaceclean/package.json and its Claude manifest
 share. The version must differ from the one just before the latest skill commit.
 The Check job deepens its shallow clone for this, since a commit whose parent is
 out of reach cannot be judged and passes.
@@ -50,7 +50,7 @@ WINDOWS_SOURCES = {
 
 
 def mo_commands(text: str) -> list[tuple[int, str, list[str]]]:
-    """Return (line, command, flags) for every `mo ...` invocation in Markdown."""
+    """Return (line, command, flags) for every `sc ...` invocation in Markdown."""
     found: list[tuple[int, str, list[str]]] = []
     in_block = False
     for number, line in enumerate(text.splitlines(), 1):
@@ -59,8 +59,8 @@ def mo_commands(text: str) -> list[tuple[int, str, list[str]]]:
             continue
         snippets = [line.strip()] if in_block else INLINE_CODE.findall(line)
         for snippet in snippets:
-            # mo(?![\w-]) keeps "mole" and "mo-foo" from counting as commands.
-            for match in re.finditer(r"(?:^|[\s(|])mo(?![\w-])((?:\s+\S+)*)", snippet):
+            # sc(?![\w-]) keeps "spaceclean" and "mo-foo" from counting as commands.
+            for match in re.finditer(r"(?:^|[\s(|])sc(?![\w-])((?:\s+\S+)*)", snippet):
                 command = ""
                 flags: list[str] = []
                 for token in match.group(1).split():
@@ -109,10 +109,10 @@ class Platform:
 
     def problems(self, command: str, flags: list[str]) -> list[str]:
         if command and command not in self.commands:
-            return [f"`mo {command}` is not a {self.name} command"]
+            return [f"`sc {command}` is not a {self.name} command"]
         text = self.source(command)
         return [
-            f"`mo {command} {flag}`".replace("  ", " ") + f" is not in the {self.name} source"
+            f"`sc {command} {flag}`".replace("  ", " ") + f" is not in the {self.name} source"
             for flag in flags
             if not re.search(re.escape(flag) + r"(?![\w-])", text)
         ]
@@ -126,7 +126,7 @@ def macos_platform() -> Platform:
     return Platform(
         "macOS",
         reader,
-        "mole",
+        "spaceclean",
         # Case labels in the dispatcher, plus history, which dispatches early.
         r'(?:^\s*|MOLE_CLI_ARGS\[0\]:-\}" == )("[a-z]+"(?:\s*\|\s*"[a-z]+")*)(?:\)|\s*\]\])',
         "bin/{}.sh",
@@ -135,12 +135,12 @@ def macos_platform() -> Platform:
 
 
 def windows_platform(ref: str) -> Platform | None:
-    if read_ref_file(ref, "mole.ps1") is None:
+    if read_ref_file(ref, "spaceclean.ps1") is None:
         return None
     return Platform(
         "Windows",
         lambda path: read_ref_file(ref, path),
-        "mole.ps1",
+        "spaceclean.ps1",
         r"\$validCommands = @\(([^)]*)\)",
         "bin/{}.ps1",
         WINDOWS_SOURCES,
@@ -166,7 +166,7 @@ def copy_problems(source: Path, copy: Path) -> list[str]:
 
 
 def catalog_problems(skill_md: Path) -> list[str]:
-    """plugins/mole/index.js joins these two fields; DeepSeek Harness cuts the result at 500 characters."""
+    """plugins/spaceclean/index.js joins these two fields; DeepSeek Harness cuts the result at 500 characters."""
     text = skill_md.read_text(encoding="utf-8")
     fields = [re.search(rf'^{key}: "(.*)"$', text, re.M) for key in ("description", "when_to_use")]
     if not all(fields):
@@ -178,8 +178,8 @@ def catalog_problems(skill_md: Path) -> list[str]:
 
 
 def version_problems(root: Path) -> list[str]:
-    package = "plugins/mole/package.json"
-    manifest = "plugins/mole/.claude-plugin/plugin.json"
+    package = "plugins/spaceclean/package.json"
+    manifest = "plugins/spaceclean/.claude-plugin/plugin.json"
     versions = [json.loads((root / path).read_text(encoding="utf-8")).get("version") for path in (package, manifest)]
     if versions[0] is None or versions[0] != versions[1]:
         return [f"{package} has version {versions[0]} but {manifest} has {versions[1]}; they must match"]
@@ -187,25 +187,25 @@ def version_problems(root: Path) -> list[str]:
     def git(*args: str) -> subprocess.CompletedProcess[str]:
         return subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True)
 
-    skill_commit = git("log", "-1", "--format=%H", "--", "skills/mole").stdout.strip()
+    skill_commit = git("log", "-1", "--format=%H", "--", "skills/spaceclean").stdout.strip()
     before = git("show", f"{skill_commit}^:{manifest}") if skill_commit else None
     if before is None or before.returncode != 0 or json.loads(before.stdout).get("version") != versions[1]:
         return []
     return [
-        f"skills/mole changed in {skill_commit[:8]} without a plugin version bump: "
-        f"raise version in {package} and {manifest}, then npm publish from plugins/mole"
+        f"skills/spaceclean changed in {skill_commit[:8]} without a plugin version bump: "
+        f"raise version in {package} and {manifest}, then npm publish from plugins/spaceclean"
     ]
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--skill-dir", type=Path, default=PROJECT_ROOT / "skills" / "mole")
+    parser.add_argument("--skill-dir", type=Path, default=PROJECT_ROOT / "skills" / "spaceclean")
     parser.add_argument("--windows-ref", default="origin/windows")
     parser.add_argument("--require-windows", action="store_true")
     parser.add_argument("--plugin-copy", type=Path)
     args = parser.parse_args()
-    if args.plugin_copy is None and args.skill_dir == PROJECT_ROOT / "skills" / "mole":
-        args.plugin_copy = PROJECT_ROOT / "plugins" / "mole" / "skills" / "mole"
+    if args.plugin_copy is None and args.skill_dir == PROJECT_ROOT / "skills" / "spaceclean":
+        args.plugin_copy = PROJECT_ROOT / "plugins" / "spaceclean" / "skills" / "spaceclean"
 
     macos = macos_platform()
     windows = windows_platform(args.windows_ref)
@@ -239,14 +239,14 @@ def main() -> int:
         failures += copy_problems(args.skill_dir, args.plugin_copy)
     if (args.skill_dir / "SKILL.md").is_file():
         failures += catalog_problems(args.skill_dir / "SKILL.md")
-    if args.skill_dir == PROJECT_ROOT / "skills" / "mole":
+    if args.skill_dir == PROJECT_ROOT / "skills" / "spaceclean":
         failures += version_problems(PROJECT_ROOT)
 
     if failures:
         print("\n".join(failures))
         return 1
     if checked == 0:
-        print("skill-commands-audit: no `mo` commands found; the parser is broken", file=sys.stderr)
+        print("skill-commands-audit: no `sc` commands found; the parser is broken", file=sys.stderr)
         return 1
     print(f"skill-commands-audit-ok ({checked} command checks)")
     return 0

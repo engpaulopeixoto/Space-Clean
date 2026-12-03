@@ -18,7 +18,7 @@ setup() {
 	fi
 	rm -rf "${HOME:?}"/*
 	mkdir -p "$HOME/source" "$HOME/config/bin" "$HOME/install"
-	cat > "$HOME/source/mole" << 'MOLE'
+	cat > "$HOME/source/spaceclean" << 'MOLE'
 VERSION="1.2.3"
 MOLE
 }
@@ -602,13 +602,13 @@ SOURCE_DIR="$HOME/source"
 INSTALL_DIR="$HOME/install"
 CONFIG_DIR="$HOME/"'config &|"$HOME" `printf BACKTICK` $(printf SUBSTITUTED) \ end'"'quote"
 mkdir -p "$CONFIG_DIR/bin" "$CONFIG_DIR/lib"
-printf '%s\n' '#!/bin/bash' 'SCRIPT_DIR="old"' > "$SOURCE_DIR/mole"
+printf '%s\n' '#!/bin/bash' 'SCRIPT_DIR="old"' > "$SOURCE_DIR/spaceclean"
 resolve_source_dir() { :; }
 needs_sudo() { return 1; }
 maybe_sudo() { "$@"; }
 download_binary() { return 0; }
 install_files
-actual=$(/bin/bash -c 'source "$1"; printf "%s" "$SCRIPT_DIR"' _ "$INSTALL_DIR/mole")
+actual=$(/bin/bash -c 'source "$1"; printf "%s" "$SCRIPT_DIR"' _ "$INSTALL_DIR/spaceclean")
 [[ "$actual" == "$CONFIG_DIR" ]] || { printf 'WRONG:%s\nEXPECTED:%s\n' "$actual" "$CONFIG_DIR"; exit 1; }
 EOF
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
@@ -617,7 +617,7 @@ EOF
 @test "install_files replaces read-only files an earlier sudo install left in the config tree" {
 	# A root-owned bin/ or lib/ file inside a user-owned directory cannot be
 	# opened for writing by plain cp -r. The copy failed, install_files carried
-	# on, and mo update printed success beside a stale file (1.67.0 update).
+	# on, and sc update printed success beside a stale file (1.67.0 update).
 	run env HOME="$HOME" PROJECT_ROOT="$PROJECT_ROOT" /bin/bash --noprofile --norc <<'EOF'
 set -uo pipefail
 mole_source_installer
@@ -625,7 +625,7 @@ SOURCE_DIR="$HOME/source"
 INSTALL_DIR="$HOME/install"
 CONFIG_DIR="$HOME/config"
 mkdir -p "$SOURCE_DIR/bin" "$SOURCE_DIR/lib/manage" "$CONFIG_DIR/bin" "$CONFIG_DIR/lib/manage" "$INSTALL_DIR"
-printf '%s\n' '#!/bin/bash' 'SCRIPT_DIR="old"' > "$SOURCE_DIR/mole"
+printf '%s\n' '#!/bin/bash' 'SCRIPT_DIR="old"' > "$SOURCE_DIR/spaceclean"
 printf '%s\n' 'new bin' > "$SOURCE_DIR/bin/clean.sh"
 printf '%s\n' 'new lib' > "$SOURCE_DIR/lib/manage/remove.sh"
 printf '%s\n' 'stale bin' > "$CONFIG_DIR/bin/clean.sh"
@@ -658,14 +658,14 @@ maybe_sudo() { "$@"; }
 download_binary() { return 0; }
 SOURCE_DIR="$HOME/source"
 mkdir -p "$SOURCE_DIR/bin" "$SOURCE_DIR/lib/manage"
-printf '%s\n' '#!/bin/bash' 'SCRIPT_DIR="$(dirname "$0")"' 'new launcher' > "$SOURCE_DIR/mole"
+printf '%s\n' '#!/bin/bash' 'SCRIPT_DIR="$(dirname "$0")"' 'new launcher' > "$SOURCE_DIR/spaceclean"
 printf '%s\n' 'new bin' > "$SOURCE_DIR/bin/clean.sh"
 printf '%s\n' 'new lib' > "$SOURCE_DIR/lib/manage/remove.sh"
-for CONFIG_DIR in "$HOME/.config/mole" "$HOME/shared root"; do
+for CONFIG_DIR in "$HOME/.config/spaceclean" "$HOME/shared root"; do
     INSTALL_DIR="$HOME/install"
     rm -rf "$INSTALL_DIR"
     mkdir -p "$CONFIG_DIR/bin" "$CONFIG_DIR/lib/manage" "$INSTALL_DIR"
-    printf '%s\n' '#!/bin/bash' 'SCRIPT_DIR=/pinned/config' 'old launcher' > "$INSTALL_DIR/mole"
+    printf '%s\n' '#!/bin/bash' 'SCRIPT_DIR=/pinned/config' 'old launcher' > "$INSTALL_DIR/spaceclean"
     printf '%s\n' 'stale lib' > "$CONFIG_DIR/lib/manage/remove.sh"
     chmod 444 "$CONFIG_DIR/lib/manage/remove.sh"
     chmod 555 "$CONFIG_DIR/lib/manage"
@@ -674,13 +674,13 @@ for CONFIG_DIR in "$HOME/.config/mole" "$HOME/shared root"; do
     chmod 755 "$CONFIG_DIR/lib/manage"
     printf 'config=%s rc=%s\n%s\n' "$CONFIG_DIR" "$rc" "$out"
     [[ "$rc" -eq 1 ]] || exit 1
-    grep -q '^old launcher$' "$INSTALL_DIR/mole" || { echo "launcher was replaced"; exit 1; }
-    grep -q '^SCRIPT_DIR=/pinned/config$' "$INSTALL_DIR/mole" || { echo "launcher lost its pin"; exit 1; }
-    [[ "$out" == *"Could not replace Mole files in $CONFIG_DIR/lib"* ]] || exit 1
+    grep -q '^old launcher$' "$INSTALL_DIR/spaceclean" || { echo "launcher was replaced"; exit 1; }
+    grep -q '^SCRIPT_DIR=/pinned/config$' "$INSTALL_DIR/spaceclean" || { echo "launcher lost its pin"; exit 1; }
+    [[ "$out" == *"Could not replace Space-Clean files in $CONFIG_DIR/lib"* ]] || exit 1
 done
 EOF
 	[ "$status" -eq 0 ] || { echo "$output"; return 1; }
-	[[ "$output" == *"sudo chown -R $(id -un) $HOME/.config/mole/lib && mo update"* ]] || { echo "$output"; return 1; }
+	[[ "$output" == *"sudo chown -R $(id -un) $HOME/.config/spaceclean/lib && sc update"* ]] || { echo "$output"; return 1; }
 	[[ "$output" == *'find '*'shared\ root/lib ! -user '* ]] || { echo "$output"; return 1; }
 	[[ "$output" != *"chown -R $(id -un) $HOME/shared"* ]] || { echo "$output"; return 1; }
 }
@@ -706,8 +706,8 @@ for name in plain hybrid; do
 			printf 'SCRIPT_DIR=%s/config\n' "$HOME"
 		fi
 		printf '%s\n' 'VERSION="1.2.3"'
-	} > "$INSTALL_DIR/mole"
-	chmod +x "$INSTALL_DIR/mole"
+	} > "$INSTALL_DIR/spaceclean"
+	chmod +x "$INSTALL_DIR/spaceclean"
 	[[ "$(get_installed_version)" == "1.2.3" ]] || { printf 'NO_VERSION:%s\n' "$name"; exit 1; }
 done
 EOF
@@ -737,8 +737,8 @@ ICON_SUCCESS='ok' ICON_ERROR='err' ICON_ADMIN='adm'
 MOLE_ASSUME_SUDO_AUTH=1
 
 mkdir -p "$CONFIG_DIR/bin" "$CONFIG_DIR/lib/core" "$SOURCE_DIR/lib/core"
-printf '#!/bin/bash\nVERSION="9.9.9"\n' > "$SOURCE_DIR/mole"
-printf '#!/bin/bash\n' > "$SOURCE_DIR/mo"
+printf '#!/bin/bash\nVERSION="9.9.9"\n' > "$SOURCE_DIR/spaceclean"
+printf '#!/bin/bash\n' > "$SOURCE_DIR/sc"
 # A refused sudo must leave the old modules whole, not an old launcher over
 # new ones, so the gate has to run before the module copy.
 printf 'new lib\n' > "$SOURCE_DIR/lib/core/common.sh"
@@ -763,8 +763,8 @@ EOF
 	[ "$status" -eq 0 ] || return 1
 	[[ "$output" == *"HANDLED_FAILURE"* ]] || return 1
 	[[ "$output" == *"CONFIG_LIB:old lib"* ]] || { echo "$output"; return 1; }
-	[[ "$output" == *"sudo -v && mo update"* ]] || return 1
-	[[ "$output" != *"SUCCESS:Installed mole"* ]] || return 1
+	[[ "$output" == *"sudo -v && sc update"* ]] || return 1
+	[[ "$output" != *"SUCCESS:Installed spaceclean"* ]] || return 1
 	[[ "$output" != *"DOWNLOAD_CALLED"* ]] || return 1
 }
 
@@ -782,9 +782,9 @@ ICON_ERROR='err'
 mkdir -p "$INSTALL_DIR" "$CONFIG_DIR/lib/core" "$SOURCE_DIR"
 touch "$CONFIG_DIR/lib/core/common.sh"
 # The old entry script survived a failed copy: runnable, wrong version.
-printf '#!/bin/bash\nVERSION="1.45.0"\nexit 0\n' > "$INSTALL_DIR/mole"
-chmod +x "$INSTALL_DIR/mole"
-printf '#!/bin/bash\nVERSION="1.47.0"\n' > "$SOURCE_DIR/mole"
+printf '#!/bin/bash\nVERSION="1.45.0"\nexit 0\n' > "$INSTALL_DIR/spaceclean"
+chmod +x "$INSTALL_DIR/spaceclean"
+printf '#!/bin/bash\nVERSION="1.47.0"\n' > "$SOURCE_DIR/spaceclean"
 
 log_error() { echo "ERROR:$*"; }
 log_warning() { echo "WARNING:$*"; }
@@ -811,12 +811,12 @@ trace="$HOME/probe.trace"
 mkdir -p "$INSTALL_DIR" "$CONFIG_DIR/lib/core" "$fake_bin"
 : > "$CONFIG_DIR/lib/core/common.sh"
 
-cat > "$INSTALL_DIR/mole" <<'MOLE'
+cat > "$INSTALL_DIR/spaceclean" <<'MOLE'
 #!/bin/bash
 VERSION="9.9.9"
 sleep 3
 MOLE
-chmod +x "$INSTALL_DIR/mole"
+chmod +x "$INSTALL_DIR/spaceclean"
 
 cat > "$fake_bin/gtimeout" <<'TIMEOUT'
 #!/bin/bash
@@ -836,8 +836,8 @@ if verify_installation; then
 	echo "UNEXPECTED_HELP_PROBE_SUCCESS"
 	exit 1
 fi
-grep -qF -- "-k|1|5|$INSTALL_DIR/mole|--version" "$trace"
-grep -qF -- "-k|1|5|$INSTALL_DIR/mole|--help" "$trace"
+grep -qF -- "-k|1|5|$INSTALL_DIR/spaceclean|--version" "$trace"
+grep -qF -- "-k|1|5|$INSTALL_DIR/spaceclean|--help" "$trace"
 EOF
 
 	[ "$status" -eq 0 ] || {
@@ -958,7 +958,7 @@ log_error() { printf 'ERROR:%s\n' "$*"; }
 stop_line_spinner() { :; }
 release_install_lock() { :; }
 
-INSTALL_SOURCE_TMP=$(mktemp -d "${TMPDIR}mole-source.XXXXXX")
+INSTALL_SOURCE_TMP=$(mktemp -d "${TMPDIR}spaceclean-source.XXXXXX")
 source_tmp="$INSTALL_SOURCE_TMP"
 printf 'downloaded source\n' > "$source_tmp/payload"
 cleanup_installer
@@ -1013,7 +1013,7 @@ EOF
 }
 
 @test "source download mktemp template derives from TMPDIR" {
-	run grep -qE 'mktemp -d "\$\{TMPDIR:-/tmp\}/mole\.XXXXXX"' "$PROJECT_ROOT/install.sh"
+	run grep -qE 'mktemp -d "\$\{TMPDIR:-/tmp\}/spaceclean\.XXXXXX"' "$PROJECT_ROOT/install.sh"
 	[ "$status" -eq 0 ] || {
 		echo "$output"
 		return 1
@@ -1056,9 +1056,9 @@ fi
 acl_rule="everyone deny writeattr,file_inherit,directory_inherit"
 /bin/chmod +a "$acl_rule" "$INSTALL_DIR"
 acquire_install_lock
-lock_path="$INSTALL_DIR/.mole-update.lock/kernel.lock"
+lock_path="$INSTALL_DIR/.spaceclean-update.lock/kernel.lock"
 [[ "$INSTALL_LOCK_PATH" == "$lock_path" ]] || exit 1
-if /bin/ls -lde "$INSTALL_DIR/.mole-update.lock" | /usr/bin/grep -Eq '^[[:space:]]+[0-9]+:'; then
+if /bin/ls -lde "$INSTALL_DIR/.spaceclean-update.lock" | /usr/bin/grep -Eq '^[[:space:]]+[0-9]+:'; then
 	echo "UNEXPECTED_INHERITED_INSTALL_LOCK_ACL"
 	exit 1
 fi
@@ -1148,15 +1148,15 @@ fi
 unlink "$lock_path"
 acquire_install_lock
 release_install_lock
-! compgen -G "$INSTALL_DIR/.mole-update.lock/control.*" > /dev/null || exit 1
+! compgen -G "$INSTALL_DIR/.spaceclean-update.lock/control.*" > /dev/null || exit 1
 
 declare -f acquire_install_lock | grep -q '/usr/bin/lockf'
 ! grep -q 'trap cleanup_tmp EXIT' "$PROJECT_ROOT/install.sh" || exit 1
 grep -q "trap 'cleanup_installer' EXIT" "$PROJECT_ROOT/install.sh"
-! grep -qF 'Another Mole installation or update is already writing' "$PROJECT_ROOT/install.sh" || exit 1
+! grep -qF 'Another Space-Clean installation or update is already writing' "$PROJECT_ROOT/install.sh" || exit 1
 # Both call sites route through the reporter, and each cause keeps its own
 # remedy. A single catch-all lock message is the regression being pinned.
-! grep -qF 'Could not acquire the Mole installation lock for' "$PROJECT_ROOT/install.sh" || exit 1
+! grep -qF 'Could not acquire the Space-Clean installation lock for' "$PROJECT_ROOT/install.sh" || exit 1
 [[ "$(grep -c 'report_install_lock_failure$' "$PROJECT_ROOT/install.sh")" -eq 2 ]] || exit 1
 # Pin the reason codes, not the wording. Pinning a sentence is what let the
 # first fix swap one vague message for another and lock it in as a
@@ -1287,10 +1287,10 @@ set -euo pipefail
 mole_source_installer
 
 commit="0123456789abcdef0123456789abcdef01234567"
-[[ "$(source_archive_url main "$commit")" == "https://github.com/tw93/mole/archive/$commit.tar.gz" ]] || exit 1
-[[ "$(source_archive_url main "")" == "https://github.com/tw93/mole/archive/refs/heads/main.tar.gz" ]] || exit 1
-[[ "$(source_archive_url dev "")" == "https://github.com/tw93/mole/archive/refs/heads/dev.tar.gz" ]] || exit 1
-[[ "$(source_archive_url V1.2.3 "")" == "https://github.com/tw93/mole/archive/refs/tags/V1.2.3.tar.gz" ]] || exit 1
+[[ "$(source_archive_url main "$commit")" == "https://github.com/engpaulopeixoto/Space-Clean/archive/$commit.tar.gz" ]] || exit 1
+[[ "$(source_archive_url main "")" == "https://github.com/engpaulopeixoto/Space-Clean/archive/refs/heads/main.tar.gz" ]] || exit 1
+[[ "$(source_archive_url dev "")" == "https://github.com/engpaulopeixoto/Space-Clean/archive/refs/heads/dev.tar.gz" ]] || exit 1
+[[ "$(source_archive_url V1.2.3 "")" == "https://github.com/engpaulopeixoto/Space-Clean/archive/refs/tags/V1.2.3.tar.gz" ]] || exit 1
 EOF
 
 	[ "$status" -eq 0 ] || {
@@ -1320,7 +1320,7 @@ EOF
 set -euo pipefail
 mole_source_installer
 
-stubdir="$(mktemp -d "${TMPDIR:-/tmp}/mole-gh-stub.XXXXXX")"
+stubdir="$(mktemp -d "${TMPDIR:-/tmp}/spaceclean-gh-stub.XXXXXX")"
 cat > "$stubdir/gh" <<'STUB'
 #!/bin/bash
 printf '%s\n' "$*" >> "$GH_TRACE"
@@ -1331,8 +1331,8 @@ esac
 exit 0
 STUB
 chmod +x "$stubdir/gh"
-target="$(mktemp "${TMPDIR:-/tmp}/mole-att-file.XXXXXX")"
-GH_TRACE="$(mktemp "${TMPDIR:-/tmp}/mole-gh-trace.XXXXXX")"
+target="$(mktemp "${TMPDIR:-/tmp}/spaceclean-att-file.XXXXXX")"
+GH_TRACE="$(mktemp "${TMPDIR:-/tmp}/spaceclean-gh-trace.XXXXXX")"
 export GH_TRACE
 
 # gh missing -> cannot verify (2)
@@ -1351,7 +1351,7 @@ export GH_TRACE
 ( PATH="$stubdir:$PATH"; export STUB_AUTH_RC=0 STUB_VERIFY_RC=1; verify_release_attestation "$target" ) && rc=0 || rc=$?
 [ "$rc" -eq 1 ] || { echo "WRONG: verify-fail rc=$rc want 1"; exit 1; }
 
-grep -Fq "attestation verify $target --repo tw93/Mole --deny-self-hosted-runners" "$GH_TRACE" || {
+grep -Fq "attestation verify $target --repo engpaulopeixoto/Space-Clean --deny-self-hosted-runners" "$GH_TRACE" || {
     echo "WRONG: attestation verification was not repository-scoped"
     cat "$GH_TRACE"
     exit 1
@@ -1377,7 +1377,7 @@ log_success() { echo "SUCCESS:$*"; }
 log_error() { echo "ERROR:$*"; }
 
 asset="status-darwin-amd64"
-file="$(mktemp "${TMPDIR:-/tmp}/mole-asset.XXXXXX")"
+file="$(mktemp "${TMPDIR:-/tmp}/spaceclean-asset.XXXXXX")"
 printf 'release-binary' > "$file"
 hash="$(printf 'release-binary' | shasum -a 256 | awk '{print $1}')"
 download_release_checksums() { printf '%s  %s\n' "$hash" "$asset" > "$2"; return 0; }
@@ -1493,7 +1493,7 @@ INSTALL_LOCK_PATH=""; INSTALL_LOCK_CONTROL=""; INSTALL_LOCK_HOLDER_PID=""; INSTA
 log_error() { printf 'ERROR:%s\n' "$*"; }
 
 acquire_install_lock || { echo "ACQUIRE_FAILED:$INSTALL_LOCK_FAILURE"; exit 1; }
-mutex="$INSTALL_DIR/.mole-update.lock/holder"
+mutex="$INSTALL_DIR/.spaceclean-update.lock/holder"
 [[ -d "$mutex" ]] || { echo "NO_MUTEX_HELD"; exit 1; }
 
 # A second acquire must be refused while this one holds the mutex.
@@ -1524,8 +1524,8 @@ EOF
 	# not RUN this, and a comment explaining why it was dropped is not a call.
 	# A bare grep flagged exactly that comment and read as a real regression.
 	if command grep -vE '^[[:space:]]*#' "$PROJECT_ROOT/install.sh" |
-		command grep -q 'brew list mole'; then
-		echo "brew list mole is back in install.sh"
+		command grep -q 'brew list spaceclean'; then
+		echo "brew list spaceclean is back in install.sh"
 		return 1
 	fi
 	command grep -q 'homebrew_owns_mole()' "$PROJECT_ROOT/install.sh" || {
@@ -1537,13 +1537,13 @@ EOF
 	# no Cellar anywhere means not owned, and brew is never executed.
 	mole_source_installer
 	local fake_prefix="$BATS_TEST_TMPDIR/fakebrew"
-	mkdir -p "$fake_prefix/Cellar/mole"
+	mkdir -p "$fake_prefix/Cellar/spaceclean"
 	HOMEBREW_PREFIX="$fake_prefix" homebrew_owns_mole || {
 		echo "cellar dir not detected"
 		return 1
 	}
 	if HOMEBREW_PREFIX="$BATS_TEST_TMPDIR/empty" homebrew_owns_mole 2> /dev/null &&
-		[[ ! -d /opt/homebrew/Cellar/mole && ! -d /usr/local/Cellar/mole ]]; then
+		[[ ! -d /opt/homebrew/Cellar/spaceclean && ! -d /usr/local/Cellar/spaceclean ]]; then
 		echo "claimed ownership with no cellar anywhere"
 		return 1
 	fi
@@ -1566,7 +1566,7 @@ EOF_INNER
 		return 1
 	}
 	[[ "$output" == *"ROOT_REFUSED"* ]] || return 1
-	[[ "$output" == *"Run Mole without sudo"* ]] || return 1
+	[[ "$output" == *"Run Space-Clean without sudo"* ]] || return 1
 	[[ "$output" == *"USER_ACCEPTED"* ]] || return 1
 	# The gate must run at top level, before any install work starts.
 	run grep -Fn "refuse_root_invocation \"\${EUID:-0}\" || exit 1" "$PROJECT_ROOT/install.sh"
@@ -1587,7 +1587,7 @@ EOF_INNER
 set -euo pipefail
 source "$PROJECT_ROOT/install.sh"
 trap 'stop_line_spinner' EXIT
-start_line_spinner "Fetching Mole source..."
+start_line_spinner "Fetching Space-Clean source..."
 [[ -n "$_SPINNER_PID" ]] || { echo "NO_SPINNER" > "$SPINNER_MARKER"; exit 1; }
 sleep 1
 if kill -0 "$_SPINNER_PID" 2> /dev/null; then
@@ -1616,7 +1616,7 @@ EOF
 		return 1
 	}
 	local frames
-	frames=$(grep -o "Fetching Mole source" "$raw" | wc -l | tr -d ' ')
+	frames=$(grep -o "Fetching Space-Clean source" "$raw" | wc -l | tr -d ' ')
 	[[ "$frames" -ge 2 ]] || {
 		echo "frames=$frames"
 		return 1
@@ -1739,7 +1739,7 @@ EOF2
 		echo "$output"
 		return 1
 	}
-	[[ "$output" == *"github.com did not complete"* && "$output" == *"run mo update again"* ]] || {
+	[[ "$output" == *"github.com did not complete"* && "$output" == *"run sc update again"* ]] || {
 		echo "$output"
 		return 1
 	}
@@ -1748,7 +1748,7 @@ EOF2
 @test "a failed source archive download blames the network before the tag" {
 	run awk '
 		/^[[:space:]]*#/ { next }
-		/Could not download Mole \$\{branch\} from GitHub/ { net = NR }
+		/Could not download Space-Clean \$\{branch\} from GitHub/ { net = NR }
 		/confirm the tag exists/ { tag = NR }
 		/Check if tag exists/ { stale = 1 }
 		END { exit (!net || !tag || tag <= net || stale) }
@@ -1757,7 +1757,7 @@ EOF2
 	[ "$status" -eq 0 ]
 }
 
-@test "installer warns instead of uninstalling a Homebrew Mole it did not invoke" {
+@test "installer warns instead of uninstalling a Homebrew Space-Clean it did not invoke" {
 	run env HOME="$HOME" PROJECT_ROOT="$PROJECT_ROOT" /bin/bash --noprofile --norc << 'EOF'
 set -euo pipefail
 mole_source_installer
@@ -1770,10 +1770,10 @@ run_install_probe_with_timeout() {
 	printf '14.0\n'
 }
 INSTALL_DIR="$HOME/manual/bin"
-mkdir -p "$INSTALL_DIR" "$HOME/fakebrew/Cellar/mole" "$HOME/fake-bin"
-cp "$PROJECT_ROOT/mole" "$INSTALL_DIR/mole"
-chmod +x "$INSTALL_DIR/mole"
-# The active mole is the manual copy above; brew's Cellar exists separately.
+mkdir -p "$INSTALL_DIR" "$HOME/fakebrew/Cellar/spaceclean" "$HOME/fake-bin"
+cp "$PROJECT_ROOT/spaceclean" "$INSTALL_DIR/spaceclean"
+chmod +x "$INSTALL_DIR/spaceclean"
+# The active spaceclean is the manual copy above; brew's Cellar exists separately.
 cat > "$HOME/fake-bin/brew" << 'STUB'
 #!/bin/bash
 printf '%s\n' "$*" >> "$BREW_TRACE"
@@ -1799,7 +1799,7 @@ EOF
 	}
 	[[ "$output" == *"CONTINUED=yes"* ]] || return 1
 	[[ "$output" == *"Homebrew"* ]] || return 1
-	[[ "$output" == *"brew uninstall --force mole"* ]] || return 1
+	[[ "$output" == *"brew uninstall --force spaceclean"* ]] || return 1
 	[[ "$output" != *"BREW_CALLED"* ]]
 }
 

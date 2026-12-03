@@ -7,10 +7,10 @@ _MOLE_CACHES_MODULE_PATH="$_MOLE_CACHES_MODULE_DIR/${BASH_SOURCE[0]##*/}"
 # shellcheck disable=SC1091
 source "$_MOLE_CACHES_MODULE_DIR/purge_shared.sh"
 # Analyzers before 1.48.0 wrote one flat `<hash>.cache` per scanned directory
-# straight into ~/.cache/mole with no cap; one user reached 1.88M files and
+# straight into ~/.cache/spaceclean with no cap; one user reached 1.88M files and
 # 7.82GB, and listing that directory froze Mole Mac's Analyze and even `ls`.
 # The analyzer sweeps them on its own start, which users who never run
-# `mo analyze` again never reach, so clean starts the same sweep. It matches
+# `sc analyze` again never reach, so clean starts the same sweep. It matches
 # the analyzer's predicate exactly (regular `*.cache` files and the overview
 # snapshot at the top level, never the shell's state files or subdirectories),
 # runs in the background because a large store takes minutes to unlink, and is
@@ -19,12 +19,12 @@ sweep_legacy_analyzer_cache_now() {
     local root="$1"
     [[ -d "$root" && ! -L "$root" ]] || return 0
     local -a legacy_match=(-mindepth 1 -maxdepth 1 -type f \( -name '*.cache' -o -name 'overview_sizes.json' \))
-    command find "$root" "${legacy_match[@]}" -delete 2> /dev/null || true # SAFE: Mole's own regenerable analyzer cache, top-level regular files only
+    command find "$root" "${legacy_match[@]}" -delete 2> /dev/null || true # SAFE: Space-Clean's own regenerable analyzer cache, top-level regular files only
 }
 
 start_legacy_analyzer_cache_sweep() {
     [[ "${DRY_RUN:-false}" == "true" || "${MOLE_DRY_RUN:-0}" == "1" ]] && return 0
-    local root="$HOME/.cache/mole"
+    local root="$HOME/.cache/spaceclean"
     [[ -d "$root" && ! -L "$root" ]] || return 0
     [[ -n "$(command find "$root" -mindepth 1 -maxdepth 1 -type f -name '*.cache' -print -quit 2> /dev/null)" ]] || return 0
     (sweep_legacy_analyzer_cache_now "$root") < /dev/null > /dev/null 2>&1 &
@@ -34,7 +34,7 @@ start_legacy_analyzer_cache_sweep() {
 # Preflight TCC prompts once to avoid mid-run interruptions.
 check_tcc_permissions() {
     [[ -t 1 ]] || return 0
-    local permission_flag="$HOME/.cache/mole/permissions_granted"
+    local permission_flag="$HOME/.cache/spaceclean/permissions_granted"
     [[ -f "$permission_flag" ]] && return 0
     local -a tcc_dirs=(
         "$HOME/Library/Caches"
@@ -280,7 +280,7 @@ discover_project_cache_roots() {
         [[ -n "$root" ]] || continue
         configured=true
         [[ -d "$root" ]] && roots+=("$root")
-    done < <(mole_purge_read_paths_config "$HOME/.config/mole/purge_paths" 2> /dev/null)
+    done < <(mole_purge_read_paths_config "$HOME/.config/spaceclean/purge_paths" 2> /dev/null)
 
     if [[ "$configured" == "false" ]]; then
         for root in "${MOLE_PURGE_DEFAULT_SEARCH_PATHS[@]}"; do

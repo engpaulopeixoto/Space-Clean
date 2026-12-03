@@ -63,8 +63,8 @@ TIERS = [
         "MOLE_TEST_NO_AUTH=1 bats tests/update.bats tests/cli.bats tests/install_checksum.bats; "
         "fail-closed verification kept (.claude/rules/install-update.md); scripts/e2e_macos.py before release",
         [
-            "mole",
-            "mo",
+            "spaceclean",
+            "sc",
             "install.sh",
             "lib/manage/update.sh",
             "lib/manage/remove.sh",

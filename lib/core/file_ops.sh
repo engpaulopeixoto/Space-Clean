@@ -1,5 +1,5 @@
 #!/bin/bash
-# Mole - File Operations
+# Space-Clean - File Operations
 # Safe file and directory manipulation with validation
 
 set -euo pipefail
@@ -320,9 +320,9 @@ _mole_sqlite_family_base_path() {
 # inside a single sweep, and the old code forked pgrep up to three times per
 # cache directory.
 #
-# Lines that must not vote are dropped here: Mole's own process, and the
+# Lines that must not vote are dropped here: Space-Clean's own process, and the
 # measurement tools it forks over the very path being judged. `du -skPx
-# ~/Library/Caches/<id>` puts <id> in the table purely because Mole is looking
+# ~/Library/Caches/<id>` puts <id> in the table purely because Space-Clean is looking
 # at it, which would make every slowly-measured cache report its owner as live.
 _MOLE_PROCESS_TABLE=""
 _MOLE_PROCESS_TABLE_STATE=""
@@ -359,9 +359,9 @@ _mole_load_process_table() {
     # filter would silently shorten the table into a false "owner is idle".
     local filtered=""
 
-    # Mole must not vote on itself. `pgrep -f` skipped the caller for free;
+    # Space-Clean must not vote on itself. `pgrep -f` skipped the caller for free;
     # a raw table does not, and every candidate id reaches this code as an
-    # argument, so the shell running `mo clean` (and any wrapper above it)
+    # argument, so the shell running `sc clean` (and any wrapper above it)
     # carries that id in its own argv. Walking the ppid chain drops the whole
     # invoking tree, which is also what excludes the `du` and `find` children
     # forked to MEASURE the very directory being judged.
@@ -411,7 +411,7 @@ _mole_load_process_table() {
                 if (base == "du" || base == "find" || base == "mdfind" ||
                     base == "ps" || base == "grep" || base == "stat" ||
                     base == "ls" || base == "rm") continue
-                if (index(tolower(text[pid]), "com.tw93.mole") > 0) continue
+                if (index(tolower(text[pid]), "com.tw93.spaceclean") > 0) continue
                 if (pid in exe) print text[pid] "\037" exe[pid]
                 else print text[pid]
             }
@@ -476,7 +476,7 @@ _mole_user_cache_owner_process_state() {
     # Feed the table by here-string, never through a pipe. `grep -q` exits on
     # its first match, and the printf still writing into that closed pipe takes
     # SIGPIPE, which bash reports as "printf: write error: Broken pipe" on
-    # stderr; during `mo clean` that lands in the middle of the user's output.
+    # stderr; during `sc clean` that lands in the middle of the user's output.
     local state=1
     if LC_ALL=C grep -qiF -- "$owner" <<< "$table"; then
         state=0
@@ -796,7 +796,7 @@ _mole_paths_have_open_handle() {
     # the flag on, run_with_timeout writes its own "[TIMEOUT] Running with ..."
     # line into the same stream, the buffer is never empty, and every probe
     # downgrades to "could not tell". Measured on this Mac: 10 of 25 real cache
-    # databases flipped from cleanable to kept under `mo clean --debug`, so the
+    # databases flipped from cleanable to kept under `sc clean --debug`, so the
     # flag meant to explain the run was quietly changing it.
     open_records=$(MO_DEBUG=0 _mole_run_complete_lsof "$MOLE_TIMEOUT_QUICK_DETECT_SEC" \
         -F n -- "$@" 2>&1) || lsof_rc=$?
@@ -1505,7 +1505,7 @@ _mole_record_clean_cancellation() {
     fi
 }
 
-# Name what a clean cancellation came from, so the summary and mole.log can say
+# Name what a clean cancellation came from, so the summary and spaceclean.log can say
 # what timed out instead of only the exit status. A cancellation unwinds from
 # the innermost caller outward, so the first label wins and the step runners
 # only fill the gap when nothing deeper knew a better name.
@@ -2064,7 +2064,7 @@ _mole_privileged_path_has_mutable_ancestor() {
             if [[ ${EUID:-0} -eq "$invoking_uid" ]]; then
                 [[ -w "$probe" ]] && return 0
             elif [[ ${EUID:-0} -eq 0 ]]; then
-                # Under `sudo mo`, the shell's -w probe reflects root rather
+                # Under `sudo sc`, the shell's -w probe reflects root rather
                 # than the invoking user. Drop authority for the ACL check so
                 # immutable system parents do not become false positives.
                 local acl_probe_rc=0
@@ -2475,7 +2475,7 @@ _mole_report_unverified_delete() {
 #                         or MOLE_TEST_NO_AUTH=1; Trash moves go here via `mv`
 #                         instead of Finder/trash CLI. Required for bats.
 #   MOLE_DELETE_LOG       Override the log file path (default:
-#                         ~/Library/Logs/mole/deletions.log)
+#                         ~/Library/Logs/spaceclean/deletions.log)
 #
 # Returns 0 on success and a nonzero MOLE_ERR_* code on failure. Always appends a tab-separated line to
 # the deletions log: <iso_ts>\t<mode>\t<size_kb>\t<status>\t<path>.
@@ -2916,7 +2916,7 @@ APPLESCRIPT
 # the default $2. These seams choose a root that cleanup deletes from, some
 # through sudo, so like MOLE_TEST_TRASH_DIR they are read only under
 # MOLE_TEST_MODE / MOLE_TEST_NO_AUTH: an exported value in a real run cannot
-# redirect what Mole removes.
+# redirect what Space-Clean removes.
 mole_test_path_override() {
     local name="$1" fallback="${2:-}" value=""
     if [[ "${MOLE_TEST_MODE:-0}" == "1" || "${MOLE_TEST_NO_AUTH:-0}" == "1" ]]; then
@@ -3028,7 +3028,7 @@ _mole_prepare_privileged_trash_stage_root() {
     # Refuse an existing symlink before any ownership or mode operation. Only
     # root can mutate /Library, but a stale privileged symlink must not make
     # chown/chmod follow into an unrelated tree. Then mkdir -p rather than
-    # test-then-mkdir: two concurrent Mole processes can both see a missing root,
+    # test-then-mkdir: two concurrent Space-Clean processes can both see a missing root,
     # and the loser of a plain mkdir would abort a Trash move that was safe.
     # Tolerating EEXIST costs nothing, because the verification below is what
     # actually decides whether this root can anchor the operation.
@@ -3067,10 +3067,10 @@ _mole_create_privileged_trash_stage() {
 }
 
 # The staging root is deliberately persistent. Removing it when it looked empty
-# raced with a concurrent Mole process that had just validated it and was about
+# raced with a concurrent Space-Clean process that had just validated it and was about
 # to mktemp inside, turning a safe Trash move into a spurious failure.
 #
-# `mo remove` deliberately leaves it behind too. It is an empty root-owned
+# `sc remove` deliberately leaves it behind too. It is an empty root-owned
 # directory, and removing it would add a privileged step to an uninstall that
 # may need no privileges at all: a ~/.local-only install would meet a sudo
 # prompt for nothing. Any non-empty state is a payload a failed Trash move
@@ -3161,7 +3161,7 @@ _mole_move_path_to_user_trash() {
     base="${base##*/}"
     base="${base//:/__}"
     base="${base//\//__}"
-    [[ -n "$base" && "$base" != "." && "$base" != ".." ]] || base="mole-trash-item"
+    [[ -n "$base" && "$base" != "." && "$base" != ".." ]] || base="spaceclean-trash-item"
 
     local dest="$trash_dir/$base"
     local ts suffix
@@ -3519,7 +3519,7 @@ _mole_delete_log() {
     local status="$3"
     local target="$4"
 
-    local log_file="${MOLE_DELETE_LOG:-$HOME/Library/Logs/mole/deletions.log}"
+    local log_file="${MOLE_DELETE_LOG:-$HOME/Library/Logs/spaceclean/deletions.log}"
     local log_dir
     log_dir="${log_file%/*}"
     [[ "$log_dir" != "$log_file" ]] || log_dir="."
@@ -4219,7 +4219,7 @@ safe_sudo_find_delete() {
 # directory, after printing the total of everything it could read. Uninstall
 # needs a complete size (#1404), so by default that is a failure. A cleanup
 # total passes "readable" and takes the readable bytes: a directory the user
-# cannot list cannot be removed by Mole either, so those bytes are exactly what
+# cannot list cannot be removed by Space-Clean either, so those bytes are exactly what
 # the cleanup can free, and dropping them counted the whole item as 0.
 get_path_size_kb() {
     local path="$1"
@@ -4407,7 +4407,7 @@ diagnose_removal_failure() {
             if declare -F check_touchid_support > /dev/null 2>&1 && check_touchid_support > /dev/null 2>&1; then
                 suggestion="Check your credentials or restart Terminal"
             else
-                suggestion="Try 'mole touchid' to enable fingerprint auth"
+                suggestion="Try 'spaceclean touchid' to enable fingerprint auth"
             fi
             ;;
         "$MOLE_ERR_READONLY_FS")
@@ -4415,22 +4415,22 @@ diagnose_removal_failure() {
             suggestion="Check if disk needs repair"
             ;;
         "$MOLE_ERR_PROTECTED_PATH")
-            reason="protected by Mole safety rules"
+            reason="protected by Space-Clean safety rules"
             ;;
         "$MOLE_ERR_PRIVACY_DENIED")
             reason="macOS denied Trash access"
             suggestion="Try moving the item to Trash in Finder. Run with --debug for details"
             ;;
         "$MOLE_ERR_MUTABLE_PARENT")
-            reason="Mole cannot safely use elevated deletion below a user-writable parent"
-            suggestion="Move the app to Trash in Finder; Mole will leave protected containers and app data untouched"
+            reason="Space-Clean cannot safely use elevated deletion below a user-writable parent"
+            suggestion="Move the app to Trash in Finder; Space-Clean will leave protected containers and app data untouched"
             ;;
         *)
             reason="permission denied"
             if declare -F check_touchid_support > /dev/null 2>&1 && check_touchid_support > /dev/null 2>&1; then
                 suggestion="Try running again or check file ownership"
             else
-                suggestion="Try 'mole touchid' or check with 'ls -l'"
+                suggestion="Try 'spaceclean touchid' or check with 'ls -l'"
             fi
             ;;
     esac

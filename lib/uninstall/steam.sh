@@ -1,9 +1,9 @@
 #!/bin/bash
-# Mole - Steam launcher detection
+# Space-Clean - Steam launcher detection
 #
 # Steam's "create desktop shortcut" writes a tiny shell launcher that only
 # opens `steam://run/<appid>`. Its bundle size is the launcher's size, not
-# the installed game, so Mole labels these apps as Steam-managed instead of
+# the installed game, so Space-Clean labels these apps as Steam-managed instead of
 # presenting the shortcut size as the removable application size.
 
 set -euo pipefail

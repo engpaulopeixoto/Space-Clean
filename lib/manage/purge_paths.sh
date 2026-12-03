@@ -13,12 +13,12 @@ if [[ -z "${PURGE_TARGETS:-}" ]]; then
 fi
 
 # Config file path (prefer the shared project constant when available)
-PURGE_PATHS_CONFIG="${PURGE_PATHS_CONFIG:-${PURGE_CONFIG_FILE:-$HOME/.config/mole/purge_paths}}"
+PURGE_PATHS_CONFIG="${PURGE_PATHS_CONFIG:-${PURGE_CONFIG_FILE:-$HOME/.config/spaceclean/purge_paths}}"
 
 # Ensure config file exists with helpful template
 ensure_config_template() {
     if [[ ! -f "$PURGE_PATHS_CONFIG" ]]; then
-        if ! write_purge_config "# Mole Purge Paths - Directories to scan for project artifacts
+        if ! write_purge_config "# Space-Clean Purge Paths - Directories to scan for project artifacts
 # Add one path per line (supports ~ for home directory)
 # Delete all paths to use defaults
 #
@@ -128,7 +128,7 @@ manage_purge_paths() {
     if command -v "$editor" > /dev/null 2>&1; then
         "$editor" "$PURGE_PATHS_CONFIG" || return $?
     else
-        /bin/bash -c "$editor \"\$@\"" mole-editor "$PURGE_PATHS_CONFIG" || return $?
+        /bin/bash -c "$editor \"\$@\"" spaceclean-editor "$PURGE_PATHS_CONFIG" || return $?
     fi
 
     # Reload and show updated status
@@ -136,7 +136,7 @@ manage_purge_paths() {
 
     echo ""
     echo -e "${GREEN}${ICON_SUCCESS}${NC} Configuration updated"
-    echo -e "${GRAY}Run 'mo purge' to clean with new paths${NC}"
+    echo -e "${GRAY}Run 'sc purge' to clean with new paths${NC}"
     echo ""
 }
 

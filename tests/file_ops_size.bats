@@ -421,7 +421,7 @@ EOF
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
     # Uninstall keeps the strict contract (#1404).
     [[ "$output" == *"STRICT=[] rc=1"* ]] || { echo "$output"; return 1; }
-    # A folder Mole cannot list cannot be removed either, so the readable
+    # A folder Space-Clean cannot list cannot be removed either, so the readable
     # bytes are what a cleanup frees; dropping them counted the item as 0.
     [[ "$output" == *"READABLE=$expected rc=0"* ]] || { echo "$output"; return 1; }
     [[ "$output" == *"CLEANUP=$expected"* ]] || { echo "$output"; return 1; }

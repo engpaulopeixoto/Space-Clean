@@ -5,7 +5,7 @@ set -euo pipefail
 readonly ORPHAN_AGE_THRESHOLD=${MOLE_ORPHAN_AGE_DAYS:-30}
 readonly CLAUDE_VM_ORPHAN_AGE_THRESHOLD=7
 readonly ORPHAN_AGE_WALK_BUDGET_SEC=60
-readonly INSTALLED_APPS_CACHE_COMPLETE_MARKER="# mole-installed-apps-cache:v3:complete"
+readonly INSTALLED_APPS_CACHE_COMPLETE_MARKER="# spaceclean-installed-apps-cache:v3:complete"
 # Args: $1=target_dir, $2=label, optional $3=scan stderr file, $4...=find exclusions
 clean_ds_store_tree() {
     local target="$1"
@@ -148,7 +148,7 @@ publish_installed_apps_cache() {
 
 # A LaunchAgent plist's name claims that bundle id's data for the orphan scan
 # only while its job can still run. A dead agent kept its app's leftovers out
-# of `mo clean` forever, as the Mac app found with an agent that opened a
+# of `sc clean` forever, as the Mac app found with an agent that opened a
 # deleted helper through /usr/bin/open. Every doubt keeps the claim: a plist
 # that cannot be read or is not understood, a program named without an
 # absolute path (launchd resolves it through PATH), a path on /Volumes (an
@@ -527,7 +527,7 @@ scan_installed_apps() {
     MOLE_APP_SCAN_FAILURE_DETAIL=""
     # Cache installed app scans briefly. Only a current-schema file with the
     # completeness footer can authorize orphan decisions.
-    local cache_file="$HOME/.cache/mole/installed_apps_cache"
+    local cache_file="$HOME/.cache/spaceclean/installed_apps_cache"
     local cache_age_seconds=300 # 5 minutes
     if [[ -f "$cache_file" ]]; then
         local cache_mtime=""
@@ -909,7 +909,7 @@ is_bundle_orphaned() {
             # installed", so a transient Spotlight stall marked a live app as
             # an orphan and deleted its data. On timeout/error, keep the app
             # and do not poison the cache. Returning 124 here used to cancel
-            # the rest of `mo clean` (#1584). A signal still cancels.
+            # the rest of `sc clean` (#1584). A signal still cancels.
             local app_exists _mdfind_rc=0
             app_exists=$(run_with_timeout "$MOLE_TIMEOUT_MEDIUM_PROBE_SEC" mdfind "kMDItemCFBundleIdentifier == '$bundle_id'" 2> /dev/null) || _mdfind_rc=$?
             if [[ $_mdfind_rc -ge 128 ]]; then
@@ -2563,14 +2563,14 @@ clean_orphaned_system_services() {
 
 }
 
-# Policy: mo clean does NOT touch user LaunchAgents (~/Library/LaunchAgents),
+# Policy: sc clean does NOT touch user LaunchAgents (~/Library/LaunchAgents),
 # they are user-owned automation and not generic cleanup targets.
 
 # ============================================================================
 # Orphaned container stubs
 # ============================================================================
 
-# Whether a stub container's app is still installed anywhere Mole scans.
+# Whether a stub container's app is still installed anywhere Space-Clean scans.
 # Defined at file scope so callers and tests can pin it deterministically.
 _container_stub_app_exists() {
     local bundle_id="$1"

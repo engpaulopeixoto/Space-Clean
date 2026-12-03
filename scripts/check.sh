@@ -1,5 +1,5 @@
 #!/bin/bash
-# Code quality checks for Mole.
+# Code quality checks for Space-Clean.
 # Auto-formats code, then runs lint and syntax checks.
 
 set -euo pipefail
@@ -20,7 +20,7 @@ Options:
 EOF
 }
 
-# Mole-Diagnose.command is support-only: a private reply hands it over as one
+# Space-Clean-Diagnose.command is support-only: a private reply hands it over as one
 # pasted command, and it must never be linked from a public surface such as
 # the README, docs, or issue templates (maintainer 2026-09-21, mirrored from
 # the Mole Mac repo). Maintainer guidance may name it; public pages may not.
@@ -30,7 +30,7 @@ check_diagnostic_placement() {
 
     for file in "$@"; do
         [[ -f "$file" ]] || continue
-        if grep -n 'Mole-Diagnose' "$file" | sed "s|^|$file:|; s|\$| (support-only diagnostic script on a public surface)|"; then
+        if grep -n 'Space-Clean-Diagnose' "$file" | sed "s|^|$file:|; s|\$| (support-only diagnostic script on a public surface)|"; then
             status=1
         fi
     done
@@ -82,9 +82,9 @@ readonly ICON_ERROR="☻"
 readonly ICON_WARNING="●"
 readonly ICON_LIST="•"
 
-echo -e "${BLUE}=== Mole Check, ${MODE} ===${NC}\n"
+echo -e "${BLUE}=== Space-Clean Check, ${MODE} ===${NC}\n"
 
-SHELL_FILES=$(find . -type f \( -name "*.sh" -o -name "mole" \) \
+SHELL_FILES=$(find . -type f \( -name "*.sh" -o -name "spaceclean" \) \
     -not -path "./.git/*" \
     -not -path "*/node_modules/*" \
     -not -path "*/tests/tmp-*/*" \
@@ -103,7 +103,7 @@ if [[ "$MODE" == "format" ]]; then
 
     if command -v goimports > /dev/null 2>&1; then
         echo -e "${YELLOW}Formatting Go code, goimports...${NC}"
-        goimports -w -local github.com/tw93/mole ./cmd ./internal
+        goimports -w -local github.com/engpaulopeixoto/Space-Clean ./cmd ./internal
         echo -e "${GREEN}${ICON_SUCCESS} Go formatting complete${NC}\n"
     elif command -v go > /dev/null 2>&1; then
         echo -e "${YELLOW}Formatting Go code, gofmt...${NC}"
@@ -128,7 +128,7 @@ if [[ "$MODE" != "check" ]]; then
 
     if command -v goimports > /dev/null 2>&1; then
         echo -e "${YELLOW}2. Formatting Go code, goimports...${NC}"
-        goimports -w -local github.com/tw93/mole ./cmd ./internal
+        goimports -w -local github.com/engpaulopeixoto/Space-Clean ./cmd ./internal
         echo -e "${GREEN}${ICON_SUCCESS} Go formatting applied${NC}\n"
     elif command -v go > /dev/null 2>&1; then
         echo -e "${YELLOW}2. Formatting Go code, gofmt...${NC}"
@@ -165,7 +165,7 @@ fi
 
 echo -e "${YELLOW}4. Running ShellCheck...${NC}"
 if command -v shellcheck > /dev/null 2>&1; then
-    if shellcheck mole install.sh bin/*.sh lib/*/*.sh scripts/*.sh; then
+    if shellcheck spaceclean install.sh bin/*.sh lib/*/*.sh scripts/*.sh; then
         echo -e "${GREEN}${ICON_SUCCESS} ShellCheck passed${NC}\n"
     else
         echo -e "${RED}${ICON_ERROR} ShellCheck failed${NC}\n"
@@ -176,8 +176,8 @@ else
 fi
 
 echo -e "${YELLOW}5. Running syntax check...${NC}"
-if ! bash -n mole; then
-    echo -e "${RED}${ICON_ERROR} Syntax check failed, mole${NC}\n"
+if ! bash -n spaceclean; then
+    echo -e "${RED}${ICON_ERROR} Syntax check failed, spaceclean${NC}\n"
     exit 1
 fi
 if ! bash -n install.sh; then
@@ -207,7 +207,7 @@ echo -e "${GREEN}${ICON_SUCCESS} Syntax check passed${NC}\n"
 # /bin/bash 3.2 leaves $'\u200d' as the six characters \u200d, so a code point
 # written that way never matches anything (get_display_width carried a dead
 # ZWJ adjustment this way). Write the UTF-8 bytes instead: $'\xe2\x80\x8d'.
-unicode_escape_files=(mole install.sh bin/*.sh lib/*/*.sh scripts/*.sh)
+unicode_escape_files=(spaceclean install.sh bin/*.sh lib/*/*.sh scripts/*.sh)
 while IFS= read -r test_file; do unicode_escape_files+=("$test_file"); done < <(find tests -type f \( -name '*.bats' -o -name '*.bash' -o -name '*.sh' \))
 unicode_escape_status=0
 unicode_escape_hits=$(grep -nE "\\\$'(\\\\[^uU]|[^'\\\\])*\\\\[uU][0-9A-Fa-f]" "${unicode_escape_files[@]}") || unicode_escape_status=$?
@@ -228,7 +228,7 @@ fi
 #
 # python3 is a hard requirement here, not an optional tool like shfmt: six Bats
 # files already fail without it, so a developer who can run the suite can run
-# this. Mole itself never shells out to python3, so this stays a dev-only need.
+# this. Space-Clean itself never shells out to python3, so this stays a dev-only need.
 if ! command -v python3 > /dev/null 2>&1; then
     echo -e "${RED}${ICON_ERROR} python3 not installed; it is required by the test suite and this check${NC}\n"
     exit 1

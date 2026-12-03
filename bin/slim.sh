@@ -1,5 +1,5 @@
 #!/bin/bash
-# Mole - Slim command
+# Space-Clean - Slim command
 # Remove the Intel code from universal apps on Apple Silicon. Every app is
 # slimmed on a clone, verified, and only then swapped in; the original goes
 # to the Trash.
@@ -8,7 +8,7 @@ set -euo pipefail
 
 # User state and installed tools must never run with inherited root privileges.
 if [[ "$EUID" -eq 0 ]]; then
-    printf '%s\n' 'Run Mole without sudo; mo slim only changes apps you own.' >&2
+    printf '%s\n' 'Run Space-Clean without sudo; sc slim only changes apps you own.' >&2
     exit 1
 fi
 
@@ -55,13 +55,13 @@ SLIM_FAILED_NAMES=()
 SLIM_FAILED_REASONS=()
 
 show_slim_help() {
-    echo "Usage: mo slim [OPTIONS]"
+    echo "Usage: sc slim [OPTIONS]"
     echo ""
     echo "Remove the Intel code from universal apps on Apple Silicon."
     echo "Each app is slimmed on a copy that must pass code signing and Gatekeeper"
     echo "checks before it replaces the original, which moves to the Trash."
     echo "App updates bring the Intel code back."
-    echo "Apps protected by ~/.config/mole/whitelist are skipped."
+    echo "Apps protected by ~/.config/spaceclean/whitelist are skipped."
     echo ""
     echo "Options:"
     echo "  --dry-run, -n     List apps and reclaimable space without changes"
@@ -534,7 +534,7 @@ slim_thin_file() {
     mode=$("$STAT_BSD" -f %Lp "$file") || return 1
     # Bundle contents can already include any fixed suffix, including a link.
     # Create the output exclusively rather than opening a bundle-owned path.
-    out=$(mktemp "$file.mole-slim.XXXXXX") || return 1
+    out=$(mktemp "$file.spaceclean-slim.XXXXXX") || return 1
     # head stops reading once it has the slice, so when the slice is not the
     # last one tail dies of SIGPIPE; the size and Mach-O checks below are what
     # decide whether the copy is whole.
@@ -817,7 +817,7 @@ show_slim_summary() {
         if [[ "$reason" == "still running" ]]; then
             local them="them"
             [[ "$names" == *", "* ]] || them="it"
-            details+=("${GRAY}${ICON_REVIEW} Quit ${them}, then run mo slim again${NC}")
+            details+=("${GRAY}${ICON_REVIEW} Quit ${them}, then run sc slim again${NC}")
         fi
     done
 
@@ -831,7 +831,7 @@ show_slim_summary() {
 
 slim_preflight() {
     if ! slim_host_is_apple_silicon; then
-        printf 'mo slim needs an Apple Silicon Mac; on an Intel Mac the Intel code is the code that runs.\n' >&2
+        printf 'sc slim needs an Apple Silicon Mac; on an Intel Mac the Intel code is the code that runs.\n' >&2
         return "$SLIM_EXIT_UNSUPPORTED"
     fi
     load_mole_whitelist "$HOME" || return 1
@@ -851,7 +851,7 @@ main() {
             "--dry-run" | "-n") export MOLE_DRY_RUN=1 ;;
             *)
                 echo "Unknown option: $arg" >&2
-                echo "Use 'mo slim --help' for supported options." >&2
+                echo "Use 'sc slim --help' for supported options." >&2
                 exit 1
                 ;;
         esac
@@ -880,7 +880,7 @@ main() {
     if [[ "${MOLE_DRY_RUN:-0}" == "1" || ! -t 0 || ! -t 1 ]]; then
         print_slim_list
         if [[ "${MOLE_DRY_RUN:-0}" != "1" ]]; then
-            printf 'Run mo slim in a terminal to choose apps.\n'
+            printf 'Run sc slim in a terminal to choose apps.\n'
         fi
         return 0
     fi

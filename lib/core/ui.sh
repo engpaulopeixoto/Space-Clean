@@ -1,5 +1,5 @@
 #!/bin/bash
-# Mole - UI Components
+# Space-Clean - UI Components
 # Terminal UI utilities: cursor control, keyboard input, spinners, menus
 
 set -euo pipefail
@@ -33,7 +33,7 @@ show_cursor() { [[ -t 1 ]] && printf '\033[?25h' >&2 || true; }
 mole_report_program_status() {
     [[ -t 2 ]] || return 0
     local kind="${2:-}"
-    printf '\033]7501;state=%s:app=mole%s\033\134' "$1" "${kind:+:kind=$kind}" >&2 || true
+    printf '\033]7501;state=%s:app=spaceclean%s\033\134' "$1" "${kind:+:kind=$kind}" >&2 || true
 }
 
 # Terminal columns a string takes, the width charmbracelet/x/ansi StringWidth
@@ -557,7 +557,7 @@ create_inline_spinner_control_dir() {
     local control_root="$MOLE_RESOLVED_TMPDIR"
 
     [[ -d "$control_root" && ! -L "$control_root" ]] || return 1
-    INLINE_SPINNER_CONTROL_DIR=$(umask 077 && mktemp -d "$control_root/.mole-spinner.XXXXXX") || return 1
+    INLINE_SPINNER_CONTROL_DIR=$(umask 077 && mktemp -d "$control_root/.spaceclean-spinner.XXXXXX") || return 1
     [[ -d "$INLINE_SPINNER_CONTROL_DIR" && ! -L "$INLINE_SPINNER_CONTROL_DIR" && -O "$INLINE_SPINNER_CONTROL_DIR" ]] || return 1
     MOLE_TEMP_DIRS+=("$INLINE_SPINNER_CONTROL_DIR")
 }

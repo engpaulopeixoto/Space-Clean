@@ -77,7 +77,7 @@ SCRIPT
             "$fixture/Library/Application Support/com.conductor.app/bin" \
             "$fixture/Conductor/workspaces/repo/workspace" \
             "$fixture/Conductor/archived-contexts/repo/workspace" \
-            "$fixture/.conductor/projects/workspace" "$fixture/.config/mole"
+            "$fixture/.conductor/projects/workspace" "$fixture/.config/spaceclean"
         printf 'cache\n' > "$fixture/Library/Caches/com.conductor.app/data"
         printf 'diagnostic\n' > "$fixture/Library/Logs/com.conductor.app/app.log"
         local state
@@ -97,7 +97,7 @@ SCRIPT
         done
         if [[ "$mode" == whitelist ]]; then
             printf '%s\n' "$fixture/Library/Caches/com.conductor.app" \
-                "$fixture/Library/Logs/com.conductor.app" > "$fixture/.config/mole/whitelist"
+                "$fixture/Library/Logs/com.conductor.app" > "$fixture/.config/spaceclean/whitelist"
         fi
         run env -u DENO_DIR HOME="$fixture" CONDUCTOR_MODE="$mode" \
             MOLE_TEST_MODE=1 MOLE_TEST_NO_AUTH=1 /bin/bash --noprofile --norc << 'SCRIPT'

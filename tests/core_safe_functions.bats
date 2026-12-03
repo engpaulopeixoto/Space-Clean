@@ -355,7 +355,7 @@ SCRIPT
     # checkout, and a checkout under /private/tmp hits the temp-root allowlist
     # before the protection check, so use a synthetic home outside every
     # allowlisted root. Nothing is created there.
-    local home="/Users/mole-test-home-1517"
+    local home="/Users/spaceclean-test-home-1517"
 
     run env HOME="$home" /bin/bash -c "source '$PROJECT_ROOT/lib/core/common.sh'; validate_path_for_deletion '$home/.Trash/com.sogou.inputmethod.sogou.plist'"
     [ "$status" -eq 0 ]
@@ -380,10 +380,10 @@ SCRIPT
     run /bin/bash -c "source '$PROJECT_ROOT/lib/core/common.sh'; validate_path_for_deletion '/dev'"
     [ "$status" -eq 1 ]
 
-    run /bin/bash -c "source '$PROJECT_ROOT/lib/core/common.sh'; validate_path_for_deletion '/private/tmp/mole-old-artifact'"
+    run /bin/bash -c "source '$PROJECT_ROOT/lib/core/common.sh'; validate_path_for_deletion '/private/tmp/spaceclean-old-artifact'"
     [ "$status" -eq 0 ]
 
-    run /bin/bash -c "source '$PROJECT_ROOT/lib/core/common.sh'; validate_path_for_deletion '/private/var/tmp/mole-old-artifact'"
+    run /bin/bash -c "source '$PROJECT_ROOT/lib/core/common.sh'; validate_path_for_deletion '/private/var/tmp/spaceclean-old-artifact'"
     [ "$status" -eq 0 ]
 
     run /bin/bash -c "source '$PROJECT_ROOT/lib/core/common.sh'; validate_path_for_deletion '/private/var/folders/test/a/C/com.example.App/cache'"
@@ -416,10 +416,10 @@ SCRIPT
     # A synthetic.conf link such as /src -> System/Volumes/Data/src needs root
     # and a reboot, so drive the same rule through the firmlinks every Mac has.
     # Nothing exists at these paths; the verdict is policy only.
-    run /bin/bash -c "source '$PROJECT_ROOT/lib/core/common.sh'; validate_path_for_deletion '/System/Volumes/Data/Users/mole-test-home-1814/src/app/node_modules'"
+    run /bin/bash -c "source '$PROJECT_ROOT/lib/core/common.sh'; validate_path_for_deletion '/System/Volumes/Data/Users/spaceclean-test-home-1814/src/app/node_modules'"
     [ "$status" -eq 0 ]
 
-    run /bin/bash -c "source '$PROJECT_ROOT/lib/core/common.sh'; validate_path_for_deletion '/System/Volumes/Data/private/tmp/mole-old-artifact'"
+    run /bin/bash -c "source '$PROJECT_ROOT/lib/core/common.sh'; validate_path_for_deletion '/System/Volumes/Data/private/tmp/spaceclean-old-artifact'"
     [ "$status" -eq 0 ]
 
     # The volume's own System tree is not the directory the root calls /System.
@@ -2837,7 +2837,7 @@ rc=0
 safe_sudo_find_delete "$TARGET_DIR" "*.log" "1" "f" "1" || rc=$?
 printf 'RC=%s\nCOUNT=%s\n' "$rc" "${MOLE_SAFE_SUDO_FIND_DELETE_COUNT:-unset}"
 [[ -e "$TARGET_FILE" ]] && printf 'SURVIVED\n'
-cat "$HOME/Library/Logs/mole/operations.log" 2> /dev/null || true
+cat "$HOME/Library/Logs/spaceclean/operations.log" 2> /dev/null || true
 SCRIPT
 
     [ "$status" -eq 0 ] || return 1
@@ -3050,7 +3050,7 @@ _mole_privileged_path_has_mutable_ancestor() { return 1; }
 rc=0
 safe_sudo_find_delete "$TARGET_DIR" "*.log" "0" "f" "1" || rc=$?
 printf 'RC=%s\nCOUNT=%s\n' "$rc" "${MOLE_SAFE_SUDO_FIND_DELETE_COUNT:-unset}"
-cat "$HOME/Library/Logs/mole/operations.log" 2> /dev/null || true
+cat "$HOME/Library/Logs/spaceclean/operations.log" 2> /dev/null || true
 SCRIPT
 
     [ "$status" -eq 0 ] || return 1
@@ -3230,7 +3230,7 @@ printf 'RC=%s\n' "$rc"
 printf 'XARGS_CALLS=%s\n' "$(grep -c 'SUDO:-n xargs' "$TRACE" || true)"
 cat "$TRACE"
 echo "--OPLOG--"
-cat "$HOME/Library/Logs/mole/operations.log" 2> /dev/null || true
+cat "$HOME/Library/Logs/spaceclean/operations.log" 2> /dev/null || true
 log_operation_session_end clean 2 0
 exit 0
 SCRIPT
@@ -3249,7 +3249,7 @@ SCRIPT
     [[ "$output" == *"REMOVED $target_dir/b.log (batch)"* ]] || return 1
     [[ "$output" != *"INTERACTIVE_SUDO"* ]] || return 1
 
-    run env HOME="$HOME" MOLE_TEST_NO_AUTH=1 "$PROJECT_ROOT/mole" history --json
+    run env HOME="$HOME" MOLE_TEST_NO_AUTH=1 "$PROJECT_ROOT/spaceclean" history --json
     [[ "$status" -eq 0 ]] || { echo "$output"; return 1; }
     printf '%s\n' "$output" | python3 -c '
 import json, sys
@@ -3379,7 +3379,7 @@ set -e
 printf 'RC=%s\n' "$rc"
 [[ -e "$TARGET_DIR/a.log" ]] && echo "A_SURVIVED" || echo "A_REMOVED"
 echo "--OPLOG--"
-cat "$HOME/Library/Logs/mole/operations.log" 2> /dev/null || true
+cat "$HOME/Library/Logs/spaceclean/operations.log" 2> /dev/null || true
 exit 0
 SCRIPT
     chmod +x "$script"
@@ -3942,7 +3942,7 @@ EOF
 
 # One vendor's Squirrel `ShipIt` used to claim another vendor's cache: the old
 # probe accepted the bare last DNS label (`pgrep -x ShipIt`), and Claude's
-# running ShipIt made Mole treat VS Code's idle cache as live. Measured on a
+# running ShipIt made Space-Clean treat VS Code's idle cache as live. Measured on a
 # real process table, leaf-only matching called 34 of 59 idle caches busy.
 # Parity with the Mac app's ProcessGuard.processListMentionsCacheOwner.
 @test "cache owner probe requires corroboration for a shared leaf name (#1390)" {
@@ -4225,10 +4225,10 @@ EOF
 	}
 }
 
-# Mole's own size probe runs `du` over the very directory it is judging, so the
-# cache id appears in the table because Mole is looking at it. Counting that as
+# Space-Clean's own size probe runs `du` over the very directory it is judging, so the
+# cache id appears in the table because Space-Clean is looking at it. Counting that as
 # ownership would hide every cache that takes long enough to measure.
-@test "cache owner probe ignores Mole's own measurement processes" {
+@test "cache owner probe ignores Space-Clean's own measurement processes" {
     run env HOME="$HOME" PROJECT_ROOT="$PROJECT_ROOT" /bin/bash --noprofile --norc <<'EOF'
 set -euo pipefail
 source "$PROJECT_ROOT/lib/core/file_ops.sh"
@@ -4236,7 +4236,7 @@ ps() {
     cat <<TABLE
   PID  PPID COMM             ARGS
   701     1 /usr/bin/du du -skPx $HOME/Library/Caches/com.example.SampleApp
-  702     1 /bin/sh sh -c mole clean
+  702     1 /bin/sh sh -c spaceclean clean
 TABLE
 }
 state=0

@@ -469,12 +469,12 @@ find_app_files 'invalid_bundle' ''"
     local root="$HOME/Library/Containers/io.playcover.PlayCover"
     local bundle="$root/Applications/fit.mole.probe.app"
     mkdir -p "$bundle" "$root/App Settings" "$root/Keymapping" "$root/Entitlements" \
-        "$root/PlayChain" "$HOME/Applications/PlayCover/Mole Probe.app" \
+        "$root/PlayChain" "$HOME/Applications/PlayCover/Space-Clean Probe.app" \
         "$HOME/Applications/PlayCover/Other.app"
     printf '%s\n' '<plist><dict><key>CFBundleIdentifier</key><string>fit.mole.probe</string></dict></plist>' > "$bundle/Info.plist"
     : > "$bundle/MoleProbe"
-    ln -s "$bundle/Info.plist" "$HOME/Applications/PlayCover/Mole Probe.app/Info.plist"
-    ln -s "$bundle/MoleProbe" "$HOME/Applications/PlayCover/Mole Probe.app/MoleProbe"
+    ln -s "$bundle/Info.plist" "$HOME/Applications/PlayCover/Space-Clean Probe.app/Info.plist"
+    ln -s "$bundle/MoleProbe" "$HOME/Applications/PlayCover/Space-Clean Probe.app/MoleProbe"
     # Points at the bundle, but holds a real file too: not a PlayCover alias.
     ln -s "$bundle/Info.plist" "$HOME/Applications/PlayCover/Other.app/Info.plist"
     : > "$HOME/Applications/PlayCover/Other.app/Notes.txt"
@@ -488,30 +488,30 @@ find_app_files 'invalid_bundle' ''"
     mkdir -p "$root/Keymapping/fit.mole.probe" "$root/Keymapping/fit.mole.probex"
     : > "$root/Keymapping/fit.mole.probe/default.plist"
     # Since PlayCover's macOS 27 change the alias holds a copy of Info.plist.
-    mkdir -p "$HOME/Applications/PlayCover/Mole Probe Copy.app" "$HOME/Applications/PlayCover/Forged.app"
-    cp "$bundle/Info.plist" "$HOME/Applications/PlayCover/Mole Probe Copy.app/Info.plist"
-    ln -s "$bundle/MoleProbe" "$HOME/Applications/PlayCover/Mole Probe Copy.app/MoleProbe"
+    mkdir -p "$HOME/Applications/PlayCover/Space-Clean Probe Copy.app" "$HOME/Applications/PlayCover/Forged.app"
+    cp "$bundle/Info.plist" "$HOME/Applications/PlayCover/Space-Clean Probe Copy.app/Info.plist"
+    ln -s "$bundle/MoleProbe" "$HOME/Applications/PlayCover/Space-Clean Probe Copy.app/MoleProbe"
     # A copied plist naming another app is not this bundle's alias.
     printf '%s\n' '<plist><dict><key>CFBundleIdentifier</key><string>fit.mole.other</string></dict></plist>' \
         > "$HOME/Applications/PlayCover/Forged.app/Info.plist"
     ln -s "$bundle/MoleProbe" "$HOME/Applications/PlayCover/Forged.app/MoleProbe"
 
-    result=$(find_app_files "fit.mole.probe" "Mole Probe" "$bundle")
+    result=$(find_app_files "fit.mole.probe" "Space-Clean Probe" "$bundle")
 
     [[ "$result" == *"$root/Keymapping/fit.mole.probe"$'\n'* || "$result" == *"$root/Keymapping/fit.mole.probe" ]] || return 1
     [[ "$result" != *"fit.mole.probex"* ]] || return 1
-    [[ "$result" == *"$HOME/Applications/PlayCover/Mole Probe Copy.app"* ]] || return 1
+    [[ "$result" == *"$HOME/Applications/PlayCover/Space-Clean Probe Copy.app"* ]] || return 1
     [[ "$result" != *"Forged.app"* ]] || return 1
     [[ "$result" == *"$root/App Settings/fit.mole.probe.plist"* ]] || return 1
     [[ "$result" == *"$root/Keymapping/fit.mole.probe.plist"* ]] || return 1
     [[ "$result" == *"$root/Entitlements/fit.mole.probe.plist"* ]] || return 1
-    [[ "$result" == *"$HOME/Applications/PlayCover/Mole Probe.app"* ]] || return 1
+    [[ "$result" == *"$HOME/Applications/PlayCover/Space-Clean Probe.app"* ]] || return 1
     [[ "$result" != *"PlayChain"* ]] || return 1
     [[ "$result" != *"fit.mole.probe.other.plist"* ]] || return 1
     [[ "$result" != *"Other.app"* ]] || return 1
 
     # The same bundle id from any other app path gets none of these.
-    result=$(find_app_files "fit.mole.probe" "Mole Probe" "$HOME/Applications/Mole Probe.app")
+    result=$(find_app_files "fit.mole.probe" "Space-Clean Probe" "$HOME/Applications/Space-Clean Probe.app")
     [[ "$result" != *"io.playcover.PlayCover"* ]] || return 1
     [[ "$result" != *"Applications/PlayCover"* ]]
 }
@@ -528,13 +528,13 @@ source "$PROJECT_ROOT/lib/core/log.sh"
 source "$PROJECT_ROOT/lib/core/app_protection.sh"
 # force_kill_app silences pgrep, so the stub records its arguments in a file.
 pgrep() { echo "PGREP:$*" >> "$HOME/pgrep.log"; return 1; }
-force_kill_app "Mole Probe" "$HOME/Library/Containers/io.playcover.PlayCover/Applications/fit.mole.probe.app"
+force_kill_app "Space-Clean Probe" "$HOME/Library/Containers/io.playcover.PlayCover/Applications/fit.mole.probe.app"
 cat "$HOME/pgrep.log"
 EOF
 
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
     [[ "$output" == *"PGREP:-x MoleProbe"* ]] || return 1
-    [[ "$output" != *"PGREP:-x Mole Probe"* ]]
+    [[ "$output" != *"PGREP:-x Space-Clean Probe"* ]]
 }
 
 @test "find_app_files finds the crash reporter and Darwin cache folders named by the exact bundle id (#1736)" {

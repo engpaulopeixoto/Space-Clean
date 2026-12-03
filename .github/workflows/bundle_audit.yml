@@ -1,6 +1,6 @@
 name: Bundle Drift Audit
 
-# Monthly check that mole's protected bundle lists still cover every system
+# Monthly check that spaceclean's protected bundle lists still cover every system
 # app shipped in the latest macOS image. Opens an issue if /System/Applications
 # contains a bundle ID not matched by the protection patterns.
 

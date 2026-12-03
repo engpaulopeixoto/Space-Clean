@@ -1124,16 +1124,16 @@ func TestSparkline(t *testing.T) {
 }
 
 func TestRenderHeaderErrorReturnsMoleOnce(t *testing.T) {
-	header, mole := renderHeader(MetricsSnapshot{}, "boom", 0, 120, false)
+	header, spaceclean := renderHeader(MetricsSnapshot{}, "boom", 0, 120, false)
 
-	if mole != "" {
-		t.Fatalf("renderHeader() mole return should be empty on error to avoid duplicate render, got %q", mole)
+	if spaceclean != "" {
+		t.Fatalf("renderHeader() spaceclean return should be empty on error to avoid duplicate render, got %q", spaceclean)
 	}
 	if !strings.Contains(header, "ERROR: boom") {
 		t.Fatalf("renderHeader() missing error text, got %q", header)
 	}
 	if strings.Count(header, "/\\_/\\") != 1 {
-		t.Fatalf("renderHeader() should contain one mole frame in error state, got %d", strings.Count(header, "/\\_/\\"))
+		t.Fatalf("renderHeader() should contain one spaceclean frame in error state, got %d", strings.Count(header, "/\\_/\\"))
 	}
 }
 
@@ -1899,7 +1899,7 @@ func TestModelViewErrorRendersSingleMole(t *testing.T) {
 
 	view := m.View()
 	if strings.Count(view, "/\\_/\\") != 1 {
-		t.Fatalf("model.View() should render one mole frame in error state, got %d", strings.Count(view, "/\\_/\\"))
+		t.Fatalf("model.View() should render one spaceclean frame in error state, got %d", strings.Count(view, "/\\_/\\"))
 	}
 }
 

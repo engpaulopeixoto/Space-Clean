@@ -41,7 +41,7 @@ for kept in "$root/plugins/state" "$root/.analysis-cache/state" "$HOME/.pub-cach
     [[ -f "$kept" ]] || { echo "LOST:$kept"; exit 1; }
 done
 [[ "$files_cleaned" == 2 ]] || exit 1
-grep -q 'REMOVED.*\.analysis-driver/' "$HOME/Library/Logs/mole/operations.log" || exit 1
+grep -q 'REMOVED.*\.analysis-driver/' "$HOME/Library/Logs/spaceclean/operations.log" || exit 1
 EOF
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
 }

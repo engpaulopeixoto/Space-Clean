@@ -1,5 +1,5 @@
 #!/bin/bash
-# Mole - Application Protection
+# Space-Clean - Application Protection
 # System critical and data-protected application lists
 
 set -euo pipefail
@@ -157,7 +157,7 @@ should_protect_from_uninstall() {
 }
 
 # Print the vendor name when an app must be removed through its official
-# uninstaller instead of Mole's generic Trash/delete path.
+# uninstaller instead of Space-Clean's generic Trash/delete path.
 official_uninstaller_vendor() {
     local bundle_id="${1:-}"
     local display_name="${2:-}"
@@ -365,7 +365,7 @@ _mole_is_shared_home_state_root() {
 # userdata under this one root, so an uninstall must never offer the root or
 # anything inside it, whichever app is being removed. Exact root only: the
 # character classes cover the case-insensitive spellings of the same directory,
-# not similarly named siblings. mo clean still reaches the rebuildable caches
+# not similarly named siblings. sc clean still reaches the rebuildable caches
 # inside it, so callers apply this in uninstall mode only.
 _mole_is_steam_library_path() {
     local path="${1%/}"
@@ -422,7 +422,7 @@ should_protect_path() {
             # Chromium extension storage: settings, state, declarative rules and
             # the MV3 service worker scripts. Mole Mac once offered Service
             # Worker/ScriptCache and broke MV3 extensions. No rule lists these;
-            # this keeps a future glob from reaching them (Mole CLI (Windows)
+            # this keeps a future glob from reaching them (Space-Clean CLI (Windows)
             # e4e29c99). Service Worker/CacheStorage stays cleanable.
             */"Local Extension Settings" | */"Local Extension Settings/"* | \
                 */"Sync Extension Settings" | */"Sync Extension Settings/"* | \
@@ -563,8 +563,8 @@ should_protect_path() {
         */Library/Preferences/com.apple.dock.plist | */Library/Preferences/com.apple.finder.plist)
             return 0
             ;;
-        # Protect Mole's own runtime logs so cleanup cannot delete its active log targets.
-        */Library/Logs/mole | */Library/Logs/mole/ | */Library/Logs/mole/*)
+        # Protect Space-Clean's own runtime logs so cleanup cannot delete its active log targets.
+        */Library/Logs/spaceclean | */Library/Logs/spaceclean/ | */Library/Logs/spaceclean/*)
             return 0
             ;;
         # Codex Crashpad pending crash reports are disposable diagnostics and
@@ -2894,7 +2894,7 @@ force_kill_app() {
         done
     fi
 
-    # match_pattern comes from the bundle, not from Mole: probe and signal its
+    # match_pattern comes from the bundle, not from Space-Clean: probe and signal its
     # literal name only. A name that cannot be a real process name (empty or
     # holding a control byte) is refused instead of reaching pgrep, whose
     # empty pattern matches every process.

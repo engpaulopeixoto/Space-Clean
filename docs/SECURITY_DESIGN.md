@@ -1,8 +1,8 @@
-# Mole Security Design
+# Space-Clean Security Design
 
-This document describes the safety mechanisms that prevent Mole from
+This document describes the safety mechanisms that prevent Space-Clean from
 destroying data it shouldn't. It is written for reviewers, contributors,
-and anyone evaluating Mole for production use.
+and anyone evaluating Space-Clean for production use.
 
 The corresponding implementation lives in `lib/core/file_ops.sh`,
 `lib/core/app_protection.sh`, and `lib/core/app_protection_data.sh`. Path
@@ -11,15 +11,15 @@ and `tests/path_validation_fuzz.bats`.
 
 ## Threat model
 
-Mole is a user-invoked CLI that performs three classes of destructive
+Space-Clean is a user-invoked CLI that performs three classes of destructive
 operations on the local machine:
 
 1. **Cleanup**: remove caches, logs, and temp data the OS or apps regenerate.
 2. **Uninstall**: remove an app bundle and its data directories.
-3. **Trash routing**: move user-selected files in `mo analyze` to Trash.
+3. **Trash routing**: move user-selected files in `sc analyze` to Trash.
 
 We assume:
-- The invoking user has shell access and runs mole intentionally.
+- The invoking user has shell access and runs spaceclean intentionally.
 - The user is **not** trying to attack their own machine.
 - The user **does** make mistakes (typo a path, click wrong menu, run
   cleanup with stale config).
@@ -27,9 +27,9 @@ We assume:
   may not follow Apple naming conventions.
 
 We are **not** defending against:
-- A user who runs `sudo mole` with malicious flags they typed in deliberately.
+- A user who runs `sudo spaceclean` with malicious flags they typed in deliberately.
 - A compromised macOS host where SIP is disabled and `/System` is writable.
-- Supply-chain compromise of the mole binary itself (covered separately
+- Supply-chain compromise of the spaceclean binary itself (covered separately
   by signed releases + SHA256SUMS attestations in `release.yml`).
 
 The lines we will not cross, regardless of input:
@@ -53,13 +53,13 @@ The lines we will not cross, regardless of input:
 
 ## Layer 1: `validate_path_for_deletion`
 
-Every cleanup and app-data removal in mole funnels through `mole_delete` /
+Every cleanup and app-data removal in spaceclean funnels through `mole_delete` /
 `safe_remove` / `safe_sudo_remove`, which all call
 `validate_path_for_deletion` before touching the filesystem. Raw `rm` is
-limited to the annotated bypasses of Layer 2 and to mole's own files:
+limited to the annotated bypasses of Layer 2 and to spaceclean's own files:
 `install.sh` removes its staged and temporary files (its `safe_rm` refuses
-anything outside temp roots), and `mo remove` unlinks launchers that passed
-its launcher-signature check with plain `rm -f` and removes the Mole-owned
+anything outside temp roots), and `sc remove` unlinks launchers that passed
+its launcher-signature check with plain `rm -f` and removes the Space-Clean-owned
 cache and log directories with `rm -rf` annotated `# SAFE:`. The validator
 applies six independent checks. Any one rejecting kills the operation.
 
@@ -148,7 +148,7 @@ before the code can land.
 
 For current uses, grep `# SAFE:`. Anchored by symbol rather than line number,
 because line refs rot: `_remove_verified_container_stub` in `lib/clean/apps.sh`,
-`cleanup_temp_files` and the Mole-temp-root sweeps in `lib/core/base.sh`, and
+`cleanup_temp_files` and the Space-Clean-temp-root sweeps in `lib/core/base.sh`, and
 the orphan-tmp cleanup in `scripts/test.sh`.
 
 `_remove_verified_container_stub` is the one bypass worth understanding before
@@ -193,14 +193,14 @@ drift, mdls timeout regression, SIP path changes, and CI matrix updates.
 
 ## Layer 4: Trash routing default
 
-`mo analyze` and `mo uninstall` (default since #723) route deletions to the
-macOS Trash. `mo analyze` (`moveToTrash` in `cmd/analyze/delete.go`) tries
+`sc analyze` and `sc uninstall` (default since #723) route deletions to the
+macOS Trash. `sc analyze` (`moveToTrash` in `cmd/analyze/delete.go`) tries
 Apple's `/usr/bin/trash` first, then an atomic no-overwrite rename into the
 per-volume Trash, and uses Finder AppleScript only as the last fallback.
 This gives users the standard Apple-native "Put Back" recovery flow.
-`mo clean`'s batched cleanup path, `mo purge`, and `mo installer` delete
-permanently; `mo uninstall --permanent` opts out of Trash, and
-`mo analyze` always uses Trash.
+`sc clean`'s batched cleanup path, `sc purge`, and `sc installer` delete
+permanently; `sc uninstall --permanent` opts out of Trash, and
+`sc analyze` always uses Trash.
 
 The `trash` and `osascript` calls use a 30-second timeout (`trashTimeout`)
 so a hung Finder can't wedge the binary, and the Finder path escapes both
@@ -239,17 +239,17 @@ a corresponding test that fails before your code lands.
 - **No code signing of the cleanup config.** We rely on filesystem
   permissions to protect the protection lists from tampering. If a
   user can edit `lib/core/app_protection_data.sh` they can already
-  edit `mole` itself; the threat model says we don't defend that.
-- **No anti-rollback.** A user who restores an old mole binary or
+  edit `spaceclean` itself; the threat model says we don't defend that.
+- **No anti-rollback.** A user who restores an old spaceclean binary or
   installs a forked build with weaker lists gets weaker protection.
   We address this through release signing, not runtime checks.
 - **No protection for arbitrary user paths.** `~/Documents/important`
   has no special status. The user is responsible for selecting safe
-  cleanup targets; mole only guarantees system integrity.
+  cleanup targets; spaceclean only guarantees system integrity.
 - **No telemetry.** We never report what was scanned, deleted, or
   attempted. Mistakes are diagnosed locally via the operation log
-  `~/Library/Logs/mole/operations.log` (`MO_NO_OPLOG=1` disables it) and
-  the deletions log `~/Library/Logs/mole/deletions.log` that `mole_delete`
+  `~/Library/Logs/spaceclean/operations.log` (`MO_NO_OPLOG=1` disables it) and
+  the deletions log `~/Library/Logs/spaceclean/deletions.log` that `mole_delete`
   appends to.
 
 ## When to update this document
@@ -258,4 +258,4 @@ a corresponding test that fails before your code lands.
 - The validator gains a new check class or relaxes an existing one.
 - A new app protection list is introduced.
 
-Last reviewed: 2026-10-08 (mole V1.59.0).
+Last reviewed: 2026-10-08 (spaceclean V1.59.0).

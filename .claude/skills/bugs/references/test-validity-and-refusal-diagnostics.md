@@ -4,7 +4,7 @@ Read this reference when a regression passes unexpectedly, fails only in the ful
 
 ## 11. A test that cannot fail
 
-Several Mole regressions were "covered" by assertions that passed on the pre-fix implementation. Prove the test reaches production code and observe it fail before applying the fix.
+Several Space-Clean regressions were "covered" by assertions that passed on the pre-fix implementation. Prove the test reaches production code and observe it fail before applying the fix.
 
 ### Assertion and branch traps
 

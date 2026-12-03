@@ -42,7 +42,7 @@ func createInsightEntries() []dirEntry {
 		})
 	}
 
-	// Cleanable paths: things mo clean can remove or the user can safely delete.
+	// Cleanable paths: things sc clean can remove or the user can safely delete.
 	// System Caches (~Library/Caches) is intentionally omitted here because the
 	// specific cache subdirectories below are already its children; listing both
 	// would double-count the same bytes.

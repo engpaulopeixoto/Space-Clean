@@ -1,5 +1,5 @@
 #!/bin/bash
-# Mole - pkgutil receipt helpers.
+# Space-Clean - pkgutil receipt helpers.
 # Finds package-installed app bundles outside the standard app locations.
 
 set -euo pipefail
@@ -16,7 +16,7 @@ pkg_receipt_nonstandard_app_paths() {
 
     local require_complete=0
     [[ "${1:-}" == "--require-complete" ]] && require_complete=1
-    local cache_file="${MOLE_PKG_RECEIPT_CACHE_FILE:-$HOME/.cache/mole/pkg_receipt_apps_v1}"
+    local cache_file="${MOLE_PKG_RECEIPT_CACHE_FILE:-$HOME/.cache/spaceclean/pkg_receipt_apps_v1}"
     local cache_ttl=3600
     local now_epoch=0
     if declare -f get_epoch_seconds > /dev/null 2>&1; then
@@ -222,7 +222,7 @@ pkg_receipt_nonstandard_app_paths() {
             fi
         fi
         local cache_tmp
-        cache_tmp=$(mktemp "${TMPDIR:-/tmp}/mole.pkg_receipts.XXXXXX" 2> /dev/null || true)
+        cache_tmp=$(mktemp "${TMPDIR:-/tmp}/spaceclean.pkg_receipts.XXXXXX" 2> /dev/null || true)
         if [[ -n "$cache_tmp" ]]; then
             printf '#receipts:%s\n' "$receipts_fingerprint" > "$cache_tmp"
             if [[ ${#seen_apps[@]} -gt 0 ]]; then

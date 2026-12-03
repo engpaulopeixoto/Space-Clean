@@ -1,3 +1,3 @@
 final: _prev: {
-  mole = final.callPackage ./package.nix { };
+  spaceclean = final.callPackage ./package.nix { };
 }

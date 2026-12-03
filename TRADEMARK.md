@@ -1,3 +1,7 @@
+> **Note:** Space-Clean is a fork of Mole. The policy below is the upstream Mole
+> trademark policy, kept here as-is. Space-Clean follows it by using its own name
+> and not presenting itself as Mole or as endorsed by the Mole project.
+
 # Trademark Policy
 
 The "Mole" name and logo are trademarks of the Mole project. GPL-3.0 covers the

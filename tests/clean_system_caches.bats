@@ -4,7 +4,7 @@ load helpers/common
 
 setup_file() {
     mole_test_setup_home clean-caches
-    mkdir -p "$HOME/.cache/mole"
+    mkdir -p "$HOME/.cache/spaceclean"
     mkdir -p "$HOME/Library/Caches"
     mkdir -p "$HOME/Library/Logs"
 }
@@ -30,13 +30,13 @@ setup() {
     }
     export -f run_with_timeout
 
-    rm -f "$HOME/.cache/mole/permissions_granted"
+    rm -f "$HOME/.cache/spaceclean/permissions_granted"
 }
 
 @test "check_tcc_permissions skips in non-interactive mode" {
     run /bin/bash -c "source '$PROJECT_ROOT/lib/core/common.sh'; source '$PROJECT_ROOT/lib/clean/caches.sh'; check_tcc_permissions" < /dev/null
     [ "$status" -eq 0 ]
-    [[ ! -f "$HOME/.cache/mole/permissions_granted" ]]
+    [[ ! -f "$HOME/.cache/spaceclean/permissions_granted" ]]
 }
 
 @test "check_tcc_permissions reports blocked only while awaiting first-run permissions" {
@@ -59,7 +59,7 @@ setup() {
         echo interactive >> "$TRACE"
         check_tcc_permissions
         check_tcc_permissions  # The successful preflight left its flag.
-        rm -f "$HOME/.cache/mole/permissions_granted"
+        rm -f "$HOME/.cache/spaceclean/permissions_granted"
         ls() { return 0; }
         check_tcc_permissions  # All directories were already accessible.
         echo finished >> "$TRACE"
@@ -867,7 +867,7 @@ EOF
     [[ "$output" == *INTERRUPTED* ]] || return 1
 }
 
-@test "mo clean starts the project cache scan before its first section and stops it on exit" {
+@test "sc clean starts the project cache scan before its first section and stops it on exit" {
     local clean_source="$PROJECT_ROOT/bin/clean.sh"
     local code
     code=$(grep -vE '^[[:space:]]*#' "$clean_source")
@@ -1633,9 +1633,9 @@ EOF
     local root="$fixture_home/Library/CustomProjects"
     local cache_file="$root/app/.next/cache/test.cache"
     local find_log="$fixture_home/find.log"
-    mkdir -p "$fixture_home/.config/mole" "$root/app/.next/cache"
+    mkdir -p "$fixture_home/.config/spaceclean" "$root/app/.next/cache"
     touch "$root/app/package.json" "$cache_file"
-    printf '%s\n' "$root" > "$fixture_home/.config/mole/purge_paths"
+    printf '%s\n' "$root" > "$fixture_home/.config/spaceclean/purge_paths"
 
     cat > "$fixture_home/log-find" <<'SCRIPT'
 #!/bin/bash
@@ -1780,9 +1780,9 @@ EOF
 @test "discover_project_cache_roots dedupes aliased roots by filesystem identity" {
     mkdir -p "$HOME/code/demo/.dart_tool"
     touch "$HOME/code/demo/pubspec.yaml"
-    mkdir -p "$HOME/.config/mole"
+    mkdir -p "$HOME/.config/spaceclean"
     ln -s "$HOME/code" "$HOME/Code"
-    printf '%s\n' "$HOME/Code" > "$HOME/.config/mole/purge_paths"
+    printf '%s\n' "$HOME/Code" > "$HOME/.config/spaceclean/purge_paths"
 
     run env HOME="$HOME" PROJECT_ROOT="$PROJECT_ROOT" /bin/bash --noprofile --norc <<'EOF'
 set -euo pipefail
@@ -1798,9 +1798,9 @@ EOF
 }
 
 @test "clean_project_caches skips stalled root scans" {
-    mkdir -p "$HOME/.config/mole"
+    mkdir -p "$HOME/.config/spaceclean"
     mkdir -p "$HOME/SlowProjects/app"
-    printf '%s\n' "$HOME/SlowProjects" > "$HOME/.config/mole/purge_paths"
+    printf '%s\n' "$HOME/SlowProjects" > "$HOME/.config/spaceclean/purge_paths"
 
     local fake_bin
     fake_bin="$(mktemp -d "$HOME/find-timeout.XXXXXX")"
@@ -1845,7 +1845,7 @@ EOF
     (( elapsed < 5 )) || return 1
     [[ "$output" == *"Project caches · skipped 1 slow/incomplete root scan"* ]] || return 1
 
-	rm -rf "$HOME/.config/mole" "$HOME/SlowProjects" "$fake_bin"
+	rm -rf "$HOME/.config/spaceclean" "$HOME/SlowProjects" "$fake_bin"
 }
 
 @test "clean_project_caches propagates an interrupted root scan" {
@@ -2510,9 +2510,9 @@ EOF
 }
 
 @test "project cache discovery respects configured scope over default and automatic roots" {
-    mkdir -p "$HOME/.config/mole" "$HOME/Code/demo" "$HOME/Documents/demo" "$HOME/Library/CloudStorage/demo" "$HOME/selected root"
+    mkdir -p "$HOME/.config/spaceclean" "$HOME/Code/demo" "$HOME/Documents/demo" "$HOME/Library/CloudStorage/demo" "$HOME/selected root"
     touch "$HOME/Code/demo/pyproject.toml" "$HOME/Documents/demo/pyproject.toml"
-    printf '%s\n' "$HOME/selected root" "$HOME/offline" > "$HOME/.config/mole/purge_paths"
+    printf '%s\n' "$HOME/selected root" "$HOME/offline" > "$HOME/.config/spaceclean/purge_paths"
     run env PROJECT_ROOT="$PROJECT_ROOT" /bin/bash --noprofile --norc <<'BASH'
 source "$PROJECT_ROOT/lib/core/common.sh"
 source "$PROJECT_ROOT/lib/clean/caches.sh"

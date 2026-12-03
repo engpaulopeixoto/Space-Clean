@@ -79,9 +79,9 @@ assert_slim_whitelist_change() {
 		slim_signing_team() { echo ABCDE12345; }
 		slim_preflight || exit 9
 		collect_slim_candidates || exit 8
-		mkdir -p "$HOME/.config/mole"
+		mkdir -p "$HOME/.config/spaceclean"
 		if [[ "$3" == before ]]; then
-			printf "%s\n" "$2" > "$HOME/.config/mole/whitelist"
+			printf "%s\n" "$2" > "$HOME/.config/spaceclean/whitelist"
 			ditto() { echo COPIED; return 1; }
 		else
 			protected_app="$2"
@@ -89,9 +89,9 @@ assert_slim_whitelist_change() {
 			slim_verify_copy() {
 				echo VERIFIED >&2
 				if [[ "$phase" == unavailable ]]; then
-					mkdir "$HOME/.config/mole/whitelist"
+					mkdir "$HOME/.config/spaceclean/whitelist"
 				else
-					printf "%s\n" "$protected_app" > "$HOME/.config/mole/whitelist"
+					printf "%s\n" "$protected_app" > "$HOME/.config/spaceclean/whitelist"
 				fi
 			}
 		fi
@@ -190,16 +190,16 @@ slim_env() {
 	run slim_env HOME="$BATS_TEST_TMPDIR/home" MOLE_SLIM_TEST_HOST_ARM64=1 /bin/bash -c '
 		source "$1"
 		slim_signing_team() { echo ABCDE12345; }
-		mkdir -p "$HOME/.config/mole"
+		mkdir -p "$HOME/.config/spaceclean"
 		for mode in --dry-run --debug; do
 			for pattern in "$2" "$2/Contents/MacOS/Fixture" "${2%/*}/Fi*.app"; do
-				printf "%s" "$pattern" > "$HOME/.config/mole/whitelist"
+				printf "%s" "$pattern" > "$HOME/.config/spaceclean/whitelist"
 				main "$mode" || exit 1
 				[[ "${SLIM_APP_NAMES[*]}" == Keep ]] || { echo "listed=${SLIM_APP_NAMES[*]}"; exit 2; }
 				unset MOLE_DRY_RUN
 			done
 		done
-		printf "%s\n" "${2%/*}" > "$HOME/.config/mole/whitelist"
+		printf "%s\n" "${2%/*}" > "$HOME/.config/spaceclean/whitelist"
 		main --dry-run || exit 3
 		[[ ${#SLIM_APP_PATHS[@]} -eq 0 ]] || exit 4
 		echo WHITELIST_OK
@@ -213,7 +213,7 @@ slim_env() {
 @test "slim stops before scanning when its whitelist is unreadable" {
 	run slim_env HOME="$BATS_TEST_TMPDIR/home" MOLE_SLIM_TEST_HOST_ARM64=1 /bin/bash -c '
 		source "$1"
-		mkdir -p "$HOME/.config/mole/whitelist"
+		mkdir -p "$HOME/.config/spaceclean/whitelist"
 		collect_slim_candidates() { echo SCANNED; return 1; }
 		main --dry-run
 	' bash "$PROJECT_ROOT/bin/slim.sh"
@@ -312,13 +312,13 @@ slim_env() {
 	[[ "$output" == *"Unknown option"* ]]
 }
 
-@test "mo slim is routed and listed in help" {
-	run env HOME="$HOME" "$PROJECT_ROOT/mole" slim --help
+@test "sc slim is routed and listed in help" {
+	run env HOME="$HOME" "$PROJECT_ROOT/spaceclean" slim --help
 
 	[ "$status" -eq 0 ]
-	[[ "$output" == *"Usage: mo slim"* ]] || return 1
-	run env HOME="$HOME" "$PROJECT_ROOT/mole" --help
-	[[ "$output" == *"mo slim"* ]]
+	[[ "$output" == *"Usage: sc slim"* ]] || return 1
+	run env HOME="$HOME" "$PROJECT_ROOT/spaceclean" --help
+	[[ "$output" == *"sc slim"* ]]
 }
 
 @test "slim refuses on an Intel host and says why" {
@@ -798,13 +798,13 @@ exec /usr/bin/codesign \"\$@\""
 	local file="$BATS_TEST_TMPDIR/thin-me" outside="$BATS_TEST_TMPDIR/outside"
 	cp "$FIXTURE_BIN_DIR/fat-exe" "$file"
 	printf 'keep outside' > "$outside"
-	ln -s "$outside" "$file.mole-slim"
+	ln -s "$outside" "$file.spaceclean-slim"
 	run slim_env /bin/bash -c '
 		source "$1"
 		slim_thin_file "$2"
 	' bash "$PROJECT_ROOT/bin/slim.sh" "$file"
 	[[ "$(cat "$outside")" == "keep outside" ]] || return 1
 	[ "$status" -eq 0 ] || { echo "$output"; return 1; }
-	[ -L "$file.mole-slim" ]
+	[ -L "$file.spaceclean-slim" ]
 	[[ "$(lipo -archs "$file")" == arm64 ]]
 }

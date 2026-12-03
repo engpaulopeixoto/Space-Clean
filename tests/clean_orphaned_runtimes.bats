@@ -264,7 +264,7 @@ EOF
 
 @test "a probe timeout skips the review instead of cancelling the run" {
     # The review only prints a hint. A cold CoreSimulatorService that
-    # outlives the probe budget must not end `mo clean` with exit 124 and
+    # outlives the probe budget must not end `sc clean` with exit 124 and
     # skip every later section.
     run_check_with_probe_status 124
     [ "$status" -eq 0 ] || { echo "status=$status $output"; return 1; }

@@ -13,7 +13,7 @@ import (
 
 	"github.com/charmbracelet/x/ansi"
 
-	"github.com/tw93/mole/internal/units"
+	"github.com/engpaulopeixoto/space-clean/internal/units"
 )
 
 // Left-aligned block elements filling 1/8 through 7/8 of a cell, indexed by

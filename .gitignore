@@ -69,7 +69,7 @@ cmd/analyze/analyze
 cmd/status/status
 /status
 /analyze
-mole-analyze
+spaceclean-analyze
 # Go binaries
 bin/analyze-go
 bin/status-go

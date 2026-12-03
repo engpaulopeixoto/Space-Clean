@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Release end-to-end run of Mole CLI (macOS) on a real Mac, driven like a user.
+"""Release end-to-end run of Space-Clean CLI (macOS) on a real Mac, driven like a user.
 
 Installs a throwaway app (IINA, verified against its GitHub digest and Apple
 notarization), launches it so it writes real leftovers, uninstalls it with
-`mo uninstall` through a real terminal, finds its DMG with `mo installer` and
-deletes it from `mo analyze`, then runs every other command read-only.
+`sc uninstall` through a real terminal, finds its DMG with `sc installer` and
+deletes it from `sc analyze`, then runs every other command read-only.
 
 Only the fixture app, its leftovers and its DMG are changed; clean, optimize,
 purge and the rest run as dry runs, and nothing asks for a password. The run
@@ -12,7 +12,7 @@ refuses to start when the Mac already has the fixture app or any of its data,
 so it never removes something the user owns. Removed items go to the Trash.
 
 Usage: scripts/e2e_macos.py [--skip-build] [--keep-going]
-Report: ~/Library/Logs/mole-e2e/<run>/report.json plus one transcript per step.
+Report: ~/Library/Logs/spaceclean-e2e/<run>/report.json plus one transcript per step.
 """
 
 import argparse
@@ -37,13 +37,13 @@ import urllib.error
 import urllib.request
 
 ROOT = Path(__file__).resolve().parents[1]
-MOLE = ROOT / "mole"
+MOLE = ROOT / "spaceclean"
 HOME = Path.home()
 FIXTURE_REPO = "iina/iina"
 FIXTURE_APP = "IINA"
 FIXTURE_BUNDLE = "com.colliderli.iina"
 APP_PATH = Path("/Applications") / f"{FIXTURE_APP}.app"
-OPLOG = HOME / "Library/Logs/mole/operations.log"
+OPLOG = HOME / "Library/Logs/spaceclean/operations.log"
 TRASH = HOME / ".Trash"
 LEFTOVER_ROOTS = [
     "Library/Preferences", "Library/Application Support", "Library/Caches",
@@ -162,11 +162,11 @@ class Terminal:
 class Run:
     def __init__(self, keep_going):
         self.id = time.strftime("%Y%m%d-%H%M%S")
-        self.dir = HOME / "Library/Logs/mole-e2e" / self.id
+        self.dir = HOME / "Library/Logs/spaceclean-e2e" / self.id
         self.dir.mkdir(parents=True, exist_ok=True)
         self.keep_going = keep_going
         self.steps = []
-        self.token = f"mole-e2e-{self.id}"
+        self.token = f"spaceclean-e2e-{self.id}"
         self.started = time.strftime("%Y-%m-%d %H:%M:%S")
         self.dmg = None
         self.leftovers = []
@@ -302,7 +302,7 @@ def download(run):
 
 
 def install(run):
-    mount = Path(tempfile.mkdtemp(prefix="mole-e2e-mnt-"))
+    mount = Path(tempfile.mkdtemp(prefix="spaceclean-e2e-mnt-"))
     attach = capture(["/usr/bin/hdiutil", "attach", "-nobrowse", "-readonly", "-noautoopen",
                       "-mountpoint", str(mount), str(run.dmg)])
     if attach.returncode:
@@ -381,7 +381,7 @@ def uninstall(run):
     finally:
         term.close()
     if rc != 0:
-        raise StepFailed(f"mo uninstall exited {rc}")
+        raise StepFailed(f"sc uninstall exited {rc}")
     if APP_PATH.exists():
         raise StepFailed(f"{APP_PATH} is still there")
     remaining = [p for p in fixture_traces() if p in run.leftovers]
@@ -398,14 +398,14 @@ def uninstall(run):
 def history(run):
     result = capture([str(MOLE), "history", "--json", "--limit", "50"])
     if result.returncode:
-        raise StepFailed(f"mo history --json exited {result.returncode}")
+        raise StepFailed(f"sc history --json exited {result.returncode}")
     sessions = json.loads(result.stdout).get("sessions", [])
     if not any(s.get("command") == "uninstall" and s.get("started_at", "") >= run.started
                and s.get("actions", {}).get("trashed", 0) > 0 for s in sessions):
-        raise StepFailed("mo history --json has no uninstall from this run that moved items to the Trash")
+        raise StepFailed("sc history --json has no uninstall from this run that moved items to the Trash")
     text = capture([str(MOLE), "history", "--limit", "20"])
     if text.returncode or FIXTURE_APP not in text.stdout:
-        raise StepFailed("mo history text does not show the uninstall")
+        raise StepFailed("sc history text does not show the uninstall")
 
 
 def installer(run):
@@ -420,7 +420,7 @@ def installer(run):
     if not found:
         raise StepFailed(f"{run.dmg.name} is not listed")
     if rc != 0:
-        raise StepFailed(f"mo installer --dry-run exited {rc}")
+        raise StepFailed(f"sc installer --dry-run exited {rc}")
     if not run.dmg.exists():
         raise StepFailed("a dry run removed the DMG")
 
@@ -461,7 +461,7 @@ def analyze(run):
     finally:
         term.close()
     if rc != 0:
-        raise StepFailed(f"mo analyze exited {rc}")
+        raise StepFailed(f"sc analyze exited {rc}")
     if run.dmg.name not in trashed(run.dmg.stem):
         raise StepFailed("the DMG is not in the Trash")
     if run.dmg.name not in oplog_since(offset):
@@ -470,7 +470,7 @@ def analyze(run):
 
 
 SMOKE = [
-    (["--version"], r"Mole version"),
+    (["--version"], r"Space-Clean version"),
     (["--help"], r"Usage|COMMANDS|Commands"),
     *[([cmd, "--help"], r"Usage") for cmd in (
         "clean", "uninstall", "analyze", "status", "optimize", "purge", "installer",
@@ -494,23 +494,23 @@ def smoke(run):
             result = capture([str(MOLE), *args], timeout=900)
             out = result.stdout + result.stderr
         except subprocess.TimeoutExpired:
-            failures.append(f"mo {' '.join(args)} timed out")
+            failures.append(f"sc {' '.join(args)} timed out")
             continue
-        log.append(f"$ mo {' '.join(args)}  (exit {result.returncode})\n{plain(out.encode())}\n")
+        log.append(f"$ sc {' '.join(args)}  (exit {result.returncode})\n{plain(out.encode())}\n")
         if result.returncode != 0:
-            failures.append(f"mo {' '.join(args)} exited {result.returncode}")
+            failures.append(f"sc {' '.join(args)} exited {result.returncode}")
         elif PASSWORD.search(out.encode()):
-            failures.append(f"mo {' '.join(args)} asked for a password")
+            failures.append(f"sc {' '.join(args)} asked for a password")
         elif args == ["status", "--json"]:
             json.loads(result.stdout)
         elif pattern and not re.search(pattern, plain(out.encode())):
-            failures.append(f"mo {' '.join(args)} printed no {pattern!r}")
+            failures.append(f"sc {' '.join(args)} printed no {pattern!r}")
     analyze_json = capture([str(MOLE), "analyze", "--json", str(ROOT / "docs")])
-    log.append(f"$ mo analyze --json docs  (exit {analyze_json.returncode})\n")
+    log.append(f"$ sc analyze --json docs  (exit {analyze_json.returncode})\n")
     try:
         json.loads(analyze_json.stdout)
     except ValueError:
-        failures.append("mo analyze --json printed invalid JSON")
+        failures.append("sc analyze --json printed invalid JSON")
     run.log("smoke").write_text("\n".join(log))
     if failures:
         raise StepFailed("; ".join(failures))
@@ -525,7 +525,7 @@ def main():
     if platform.system() != "Darwin":
         sys.exit("macOS only")
     run = Run(args.keep_going)
-    print(f"Mole e2e {run.id}, report in {run.dir}")
+    print(f"Space-Clean e2e {run.id}, report in {run.dir}")
     try:
         ready = run.step("preflight", lambda: preflight(run))
     except Refused as exc:
@@ -538,10 +538,10 @@ def main():
     downloaded = run.step("download fixture", lambda: download(run), ready=ready)
     installed = run.step("install fixture", lambda: install(run), ready=downloaded)
     launched = run.step("launch fixture", lambda: launch(run), ready=installed)
-    removed = run.step("mo uninstall", lambda: uninstall(run), ready=launched)
-    run.step("mo history", lambda: history(run), ready=removed)
-    run.step("mo installer --dry-run", lambda: installer(run), ready=downloaded)
-    run.step("mo analyze delete", lambda: analyze(run), ready=removed)
+    removed = run.step("sc uninstall", lambda: uninstall(run), ready=launched)
+    run.step("sc history", lambda: history(run), ready=removed)
+    run.step("sc installer --dry-run", lambda: installer(run), ready=downloaded)
+    run.step("sc analyze delete", lambda: analyze(run), ready=removed)
     run.step("smoke commands", lambda: smoke(run), ready=ready)
 
     leftover = [str(APP_PATH)] if APP_PATH.exists() else []

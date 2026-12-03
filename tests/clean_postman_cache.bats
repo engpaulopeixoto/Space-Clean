@@ -58,7 +58,7 @@ for kept in "$root/collections/Cache/keep" "$root/Cache/keep" "$root/history/kee
     [[ -f "$kept" ]] || exit 1
 done
 [[ "$files_cleaned" == 8 ]] || exit 1
-grep -q 'REMOVED.*Partitions/' "$HOME/Library/Logs/mole/operations.log" || exit 1
+grep -q 'REMOVED.*Partitions/' "$HOME/Library/Logs/spaceclean/operations.log" || exit 1
 EOF
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
     [ "$(printf '%s\n' "$output" | grep -c 'Postman partition')" -eq 1 ] || { echo "$output"; return 1; }

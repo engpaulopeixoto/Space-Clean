@@ -1212,7 +1212,7 @@ EOF
 set -euo pipefail
 source "$PROJECT_ROOT/lib/core/common.sh"
 source "$PROJECT_ROOT/lib/clean/dev.sh"
-STAT_BSD="$HOME/fake-bin/stat"  # Mole calls stat through STAT_BSD
+STAT_BSD="$HOME/fake-bin/stat"  # Space-Clean calls stat through STAT_BSD
 set +e
 _plan_versioned_agent_cleanup_targets "$HOME/versions" 1
 rc=$?
