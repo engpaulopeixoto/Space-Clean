@@ -29,14 +29,32 @@ final class MenuBarOrganizer: NSObject {
     @ObservationIgnored private var separator: NSStatusItem?
     @ObservationIgnored private var autoTask: Task<Void, Never>?
     @ObservationIgnored private var fitTask: Task<Void, Never>?
+    /// The separator's frame at rest (not stretched), on screen.
+    @ObservationIgnored private var restEdge: CGFloat?
+    @ObservationIgnored private var restMinX: CGFloat?
+    private static let fitKey = "menuBarOrganizer.fitWidths"
+    /// macOS keeps some room free next to the notch; measured at about 40 points.
+    private static let fitMargin: CGFloat = 40
     @ObservationIgnored private var observers: [NSObjectProtocol] = []
     @ObservationIgnored private let defaults = UserDefaults.standard
 
     private static let enabledKey = "menuBarOrganizer.enabled"
     private static let autoKey = "menuBarOrganizer.autoCollapse"
     private static let collapsedKey = "menuBarOrganizer.collapsed"
-    private static let arrowName = "SpaceClean.MenuBarArrow"
-    private static let separatorName = "SpaceClean.MenuBarSeparator"
+    /// Bumped to place the items afresh. macOS remembers where an item with a
+    /// given autosave name last stood and ignores a new preferred position
+    /// for it, so a reset needs names it has never seen.
+    private static let generationKey = "menuBarOrganizer.generation"
+    /// Generation 1 is the first with the arrow placed next to the system icons.
+    private static let firstPlacedGeneration = 1
+    private var generation: Int { defaults.integer(forKey: Self.generationKey) }
+    private var arrowName: String { Self.names(generation).arrow }
+    private var separatorName: String { Self.names(generation).separator }
+
+    private static func names(_ generation: Int) -> (arrow: String, separator: String) {
+        let suffix = generation > 0 ? ".\(generation)" : ""
+        return ("SpaceClean.MenuBarArrow" + suffix, "SpaceClean.MenuBarSeparator" + suffix)
+    }
 
     override private init() {
         enabled = UserDefaults.standard.bool(forKey: Self.enabledKey)
@@ -93,10 +111,16 @@ final class MenuBarOrganizer: NSObject {
         }
         misplaced = false
         autoTask?.cancel()
+        // Where the separator rests, read before it is stretched.
+        if let separator, separator.length == NSStatusItem.variableLength,
+           let frame = separator.button?.window?.frame {
+            restEdge = frame.maxX
+            restMinX = frame.minX
+        }
         collapsed = true
         defaults.set(true, forKey: Self.collapsedKey)
         refreshArrow()
-        fitCollapsed()
+        applyFit()
     }
 
     func expand() {
@@ -110,52 +134,73 @@ final class MenuBarOrganizer: NSObject {
         if autoCollapse { scheduleAutoCollapse() }
     }
 
-    /// Stretches the separator over all the free room to its left. On a
-    /// screen with a notch that room ends at the notch; elsewhere it ends at
-    /// the app menus, which change with the active app, so the width is
-    /// tried and shrunk until macOS lays the separator out.
-    private func fitCollapsed() {
+    /// Stretches the separator over the free room to its left. On a screen
+    /// with a notch that room ends at the notch; elsewhere it ends at the app
+    /// menus. macOS ignores a width that does not fit, and every try that
+    /// does not fit shows the hidden icons for a moment, so the first try is
+    /// a little short of the room, failures step down, and the width that
+    /// fit is remembered and used straight away next time.
+    private func applyFit() {
         fitTask?.cancel()
-        guard let separator else { return }
-        // Measure from the separator's resting place.
-        separator.length = NSStatusItem.variableLength
-        separator.button?.image = Self.separatorImage
+        guard let separator, let restEdge, let restMinX,
+              let screen = separator.button?.window?.screen ?? NSScreen.main
+        else { return }
+        let leftLimit = screen.auxiliaryTopRightArea?.minX ?? screen.frame.minX
+        let key = fitKey(screen)
+        var widths = defaults.dictionary(forKey: Self.fitKey) as? [String: Double] ?? [:]
+        var length = widths[key].map { CGFloat($0) } ?? (restMinX - leftLimit - Self.fitMargin).rounded(.down)
+        guard length > 20 else { return }
+        separator.button?.image = nil
+        separator.length = length
         fitTask = Task { [weak self] in
-            try? await Task.sleep(for: .milliseconds(250))
-            guard let self, !Task.isCancelled, self.collapsed,
-                  let window = separator.button?.window, let screen = window.screen
-            else { return }
-            let rightEdge = window.frame.maxX
-            let leftLimit = screen.auxiliaryTopRightArea?.minX ?? screen.frame.minX
-            separator.button?.image = nil
-            // Largest width that macOS still lays out: try the whole room, then
-            // narrow down between the last width that fit and the last that did not.
-            var fits: CGFloat = 0
-            var fails = (window.frame.minX - leftLimit - 2).rounded(.down) + 1
-            var length = fails - 1
-            for _ in 0 ..< 10 where length > 20 {
-                separator.length = length
-                try? await Task.sleep(for: .milliseconds(350))
-                guard !Task.isCancelled, self.collapsed else { return }
-                // Laid out: its right edge stayed put and it grew to the left.
-                if let frame = separator.button?.window?.frame,
-                   abs(frame.maxX - rightEdge) < 3, frame.width >= length - 1 {
-                    fits = length
-                } else {
-                    fails = length
+            for _ in 0 ..< 20 {
+                try? await Task.sleep(for: .milliseconds(300))
+                guard let self, !Task.isCancelled, self.collapsed else { return }
+                if self.separatorFits(restEdge: restEdge) {
+                    if widths[key] != Double(length) {
+                        widths[key] = Double(length)
+                        self.defaults.set(widths, forKey: Self.fitKey)
+                    }
+                    return
                 }
-                if fails - fits <= 12 { break }
-                length = fits > 0 ? ((fits + fails) / 2).rounded(.down) : (length * 0.8).rounded(.down)
+                length = (length - max(16, length * 0.12)).rounded(.down)
+                guard length > 20 else { return }
+                separator.length = length
             }
-            if separator.length != fits, fits > 0 { separator.length = fits }
         }
     }
 
+    /// macOS laid the stretched separator out: its right edge stayed where
+    /// it rests and it is as wide as asked.
+    private func separatorFits(restEdge: CGFloat) -> Bool {
+        guard let separator, let frame = separator.button?.window?.frame else { return false }
+        return abs(frame.maxX - restEdge) < 3 && frame.width >= separator.length - 1
+    }
+
+    /// The free room depends on the screen and where the separator rests; on
+    /// a screen without a notch it also depends on the active app's menus.
+    private func fitKey(_ screen: NSScreen) -> String {
+        var key = "\(Int(screen.frame.width))x\(Int(screen.frame.height))@\(Int(restMinX ?? 0))"
+        if screen.auxiliaryTopRightArea == nil {
+            key += "/" + (NSWorkspace.shared.frontmostApplication?.bundleIdentifier ?? "-")
+        }
+        return key
+    }
+
+    /// Called when the active app or the screens change: keep the width while
+    /// it still fits, so the hidden icons do not flash back.
+    fileprivate func refit() {
+        guard collapsed, let restEdge else { return }
+        if !separatorFits(restEdge: restEdge) { applyFit() }
+    }
+
     private func install() {
+        // Items from before the arrow was placed by the system icons: start over.
+        if generation < Self.firstPlacedGeneration { bumpGeneration() }
         // First time: the arrow right next to the system icons, the separator
         // just left of it (positions count in points from the right edge; 0
         // means none). macOS keeps them updated when the user drags the items.
-        for (name, position) in [(Self.arrowName, 1.0), (Self.separatorName, 2.0)] {
+        for (name, position) in [(arrowName, 1.0), (separatorName, 2.0)] {
             let key = "NSStatusItem Preferred Position \(name)"
             if defaults.object(forKey: key) == nil { defaults.set(position, forKey: key) }
         }
@@ -164,7 +209,7 @@ final class MenuBarOrganizer: NSObject {
             let refit: @Sendable (Notification) -> Void = { _ in
                 Task { @MainActor in
                     let organizer = MenuBarOrganizer.shared
-                    if organizer.collapsed { organizer.fitCollapsed() }
+                    organizer.refit()
                 }
             }
             observers = [
@@ -177,7 +222,7 @@ final class MenuBarOrganizer: NSObject {
         if arrow == nil {
             // Created first, so macOS places it right of the separator.
             let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-            item.autosaveName = Self.arrowName
+            item.autosaveName = arrowName
             item.behavior = []
             if let button = item.button {
                 button.target = self
@@ -189,7 +234,7 @@ final class MenuBarOrganizer: NSObject {
         }
         if separator == nil {
             let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-            item.autosaveName = Self.separatorName
+            item.autosaveName = separatorName
             item.behavior = []
             item.button?.image = Self.separatorImage
             item.button?.toolTip = "Ícones à esquerda desta barra ficam ocultos"
@@ -208,12 +253,23 @@ final class MenuBarOrganizer: NSObject {
         for item in [arrow, separator].compactMap({ $0 }) { NSStatusBar.system.removeStatusItem(item) }
         arrow = nil
         separator = nil
+        restEdge = nil
+        restMinX = nil
         collapsed = false
         defaults.set(false, forKey: Self.collapsedKey)
-        for name in [Self.arrowName, Self.separatorName] {
-            defaults.removeObject(forKey: "NSStatusItem Preferred Position \(name)")
-        }
+        bumpGeneration()
         if enabled { install() }
+    }
+
+    /// Moves to new autosave names and drops what macOS saved for the old ones.
+    private func bumpGeneration() {
+        let old = Self.names(generation)
+        for name in [old.arrow, old.separator] {
+            for prefix in ["NSStatusItem Preferred Position", "NSStatusItem Visible", "NSStatusItem VisibleCC"] {
+                defaults.removeObject(forKey: "\(prefix) \(name)")
+            }
+        }
+        defaults.set(generation + 1, forKey: Self.generationKey)
     }
 
     private func refreshArrow() {
