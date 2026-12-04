@@ -81,12 +81,15 @@ final class MenuBarOrganizer: NSObject {
         enabled = on
         defaults.set(on, forKey: Self.enabledKey)
         if on {
-            install()
+            // macOS drops the saved positions of hidden items and then places
+            // them wherever it likes (often left of every icon, with nothing
+            // to hide), so turning on always starts next to the system icons.
+            resetPositions()
         } else {
             expand()
-            // Hidden, not removed: removing would drop the saved positions.
-            arrow?.isVisible = false
-            separator?.isVisible = false
+            for item in [arrow, separator].compactMap({ $0 }) { NSStatusBar.system.removeStatusItem(item) }
+            arrow = nil
+            separator = nil
         }
     }
 
