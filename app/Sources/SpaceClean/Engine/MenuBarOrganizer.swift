@@ -35,8 +35,20 @@ final class MenuBarOrganizer: NSObject {
     private static let enabledKey = "menuBarOrganizer.enabled"
     private static let autoKey = "menuBarOrganizer.autoCollapse"
     private static let collapsedKey = "menuBarOrganizer.collapsed"
-    private static let arrowName = "SpaceClean.MenuBarArrow"
-    private static let separatorName = "SpaceClean.MenuBarSeparator"
+    /// Bumped to place the items afresh. macOS remembers where an item with a
+    /// given autosave name last stood and ignores a new preferred position
+    /// for it, so a reset needs names it has never seen.
+    private static let generationKey = "menuBarOrganizer.generation"
+    /// Generation 1 is the first with the arrow placed next to the system icons.
+    private static let firstPlacedGeneration = 1
+    private var generation: Int { defaults.integer(forKey: Self.generationKey) }
+    private var arrowName: String { Self.names(generation).arrow }
+    private var separatorName: String { Self.names(generation).separator }
+
+    private static func names(_ generation: Int) -> (arrow: String, separator: String) {
+        let suffix = generation > 0 ? ".\(generation)" : ""
+        return ("SpaceClean.MenuBarArrow" + suffix, "SpaceClean.MenuBarSeparator" + suffix)
+    }
 
     override private init() {
         enabled = UserDefaults.standard.bool(forKey: Self.enabledKey)
@@ -152,10 +164,12 @@ final class MenuBarOrganizer: NSObject {
     }
 
     private func install() {
+        // Items from before the arrow was placed by the system icons: start over.
+        if generation < Self.firstPlacedGeneration { bumpGeneration() }
         // First time: the arrow right next to the system icons, the separator
         // just left of it (positions count in points from the right edge; 0
         // means none). macOS keeps them updated when the user drags the items.
-        for (name, position) in [(Self.arrowName, 1.0), (Self.separatorName, 2.0)] {
+        for (name, position) in [(arrowName, 1.0), (separatorName, 2.0)] {
             let key = "NSStatusItem Preferred Position \(name)"
             if defaults.object(forKey: key) == nil { defaults.set(position, forKey: key) }
         }
@@ -177,7 +191,7 @@ final class MenuBarOrganizer: NSObject {
         if arrow == nil {
             // Created first, so macOS places it right of the separator.
             let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-            item.autosaveName = Self.arrowName
+            item.autosaveName = arrowName
             item.behavior = []
             if let button = item.button {
                 button.target = self
@@ -189,7 +203,7 @@ final class MenuBarOrganizer: NSObject {
         }
         if separator == nil {
             let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-            item.autosaveName = Self.separatorName
+            item.autosaveName = separatorName
             item.behavior = []
             item.button?.image = Self.separatorImage
             item.button?.toolTip = "Ícones à esquerda desta barra ficam ocultos"
@@ -210,10 +224,19 @@ final class MenuBarOrganizer: NSObject {
         separator = nil
         collapsed = false
         defaults.set(false, forKey: Self.collapsedKey)
-        for name in [Self.arrowName, Self.separatorName] {
-            defaults.removeObject(forKey: "NSStatusItem Preferred Position \(name)")
-        }
+        bumpGeneration()
         if enabled { install() }
+    }
+
+    /// Moves to new autosave names and drops what macOS saved for the old ones.
+    private func bumpGeneration() {
+        let old = Self.names(generation)
+        for name in [old.arrow, old.separator] {
+            for prefix in ["NSStatusItem Preferred Position", "NSStatusItem Visible", "NSStatusItem VisibleCC"] {
+                defaults.removeObject(forKey: "\(prefix) \(name)")
+            }
+        }
+        defaults.set(generation + 1, forKey: Self.generationKey)
     }
 
     private func refreshArrow() {
