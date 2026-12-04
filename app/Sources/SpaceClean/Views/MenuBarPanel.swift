@@ -299,7 +299,6 @@ struct MenuBarPanel: View {
             if let error = toggles.loginError {
                 Caption(error)
             }
-            organizerRow
             HStack(spacing: 8) {
                 Button { show(nil) } label: {
                     Label("Abrir o Space-Clean", systemImage: "macwindow")
@@ -315,41 +314,6 @@ struct MenuBarPanel: View {
                 }
                 .buttonStyle(PanelButtonStyle())
                 .help("Encerrar o Space-Clean")
-            }
-        }
-    }
-
-    /// Hide chosen menu bar icons behind a separator (MenuBarOrganizer).
-    private var organizerRow: some View {
-        let organizer = MenuBarOrganizer.shared
-        return VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: 8) {
-                Button { organizer.setEnabled(!organizer.enabled) } label: {
-                    Label("Organizar a barra de menus", systemImage: organizer.enabled ? "menubar.arrow.up.rectangle" : "menubar.rectangle")
-                        .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(PanelButtonStyle(active: organizer.enabled))
-                .help("Esconde os ícones que você escolher atrás de um separador")
-                if organizer.enabled {
-                    Button { organizer.toggle() } label: {
-                        Image(systemName: organizer.collapsed ? "eye" : "eye.slash")
-                    }
-                    .buttonStyle(PanelButtonStyle())
-                    .help(organizer.collapsed ? "Mostrar ícones ocultos" : "Ocultar ícones")
-                    Button { organizer.setAutoCollapse(!organizer.autoCollapse) } label: {
-                        Image(systemName: "timer")
-                    }
-                    .buttonStyle(PanelButtonStyle(active: organizer.autoCollapse))
-                    .help("Ocultar sozinho 10 segundos depois de mostrar")
-                }
-            }
-            if organizer.enabled {
-                Text(organizer.misplaced
-                    ? "O separador estava à direita da seta; os dois voltaram ao lugar. Clique na seta de novo."
-                    : "Ao ocultar, somem os ícones à esquerda do separador ⏐. Segure ⌘ e arraste para a direita dele os que devem ficar sempre à vista. A seta mostra e oculta.")
-                    .font(.system(size: 10.5))
-                    .foregroundStyle(organizer.misplaced ? Color(hex: 0xF5C26B) : .white.opacity(0.55))
-                    .fixedSize(horizontal: false, vertical: true)
             }
         }
     }

@@ -95,24 +95,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             NSApp.setActivationPolicy(.regular)
             NSApp.activate(ignoringOtherApps: true)
         }
-        MenuBarOrganizer.shared.restore()
         WindowSnapshot.scheduleIfRequested()
-        // Development: SPACECLEAN_ORGANIZER_TEST=1 turns the organizer on,
-        // hides, shows, and prints where its items sit after each step.
-        if ProcessInfo.processInfo.environment["SPACECLEAN_ORGANIZER_TEST"] == "1" {
-            Task { @MainActor in
-                let organizer = MenuBarOrganizer.shared
-                organizer.setEnabled(true)
-                try? await Task.sleep(for: .seconds(1))
-                FileHandle.standardError.write(Data((organizer.debugDescription() + "\n").utf8))
-                organizer.collapse()
-                try? await Task.sleep(for: .seconds(6))
-                FileHandle.standardError.write(Data((organizer.debugDescription() + "\n").utf8))
-                organizer.expand()
-                try? await Task.sleep(for: .seconds(1))
-                FileHandle.standardError.write(Data((organizer.debugDescription() + "\n").utf8))
-            }
-        }
     }
 
     /// The app's own window, not the menu bar panel or a sheet.
