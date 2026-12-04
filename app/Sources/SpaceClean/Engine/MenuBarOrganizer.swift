@@ -29,6 +29,12 @@ final class MenuBarOrganizer: NSObject {
     @ObservationIgnored private var separator: NSStatusItem?
     @ObservationIgnored private var autoTask: Task<Void, Never>?
     @ObservationIgnored private var fitTask: Task<Void, Never>?
+    /// The separator's frame at rest (not stretched), on screen.
+    @ObservationIgnored private var restEdge: CGFloat?
+    @ObservationIgnored private var restMinX: CGFloat?
+    private static let fitKey = "menuBarOrganizer.fitWidths"
+    /// macOS keeps some room free next to the notch; measured at about 40 points.
+    private static let fitMargin: CGFloat = 40
     @ObservationIgnored private var observers: [NSObjectProtocol] = []
     @ObservationIgnored private let defaults = UserDefaults.standard
 
@@ -105,10 +111,16 @@ final class MenuBarOrganizer: NSObject {
         }
         misplaced = false
         autoTask?.cancel()
+        // Where the separator rests, read before it is stretched.
+        if let separator, separator.length == NSStatusItem.variableLength,
+           let frame = separator.button?.window?.frame {
+            restEdge = frame.maxX
+            restMinX = frame.minX
+        }
         collapsed = true
         defaults.set(true, forKey: Self.collapsedKey)
         refreshArrow()
-        fitCollapsed()
+        applyFit()
     }
 
     func expand() {
@@ -122,45 +134,64 @@ final class MenuBarOrganizer: NSObject {
         if autoCollapse { scheduleAutoCollapse() }
     }
 
-    /// Stretches the separator over all the free room to its left. On a
-    /// screen with a notch that room ends at the notch; elsewhere it ends at
-    /// the app menus, which change with the active app, so the width is
-    /// tried and shrunk until macOS lays the separator out.
-    private func fitCollapsed() {
+    /// Stretches the separator over the free room to its left. On a screen
+    /// with a notch that room ends at the notch; elsewhere it ends at the app
+    /// menus. macOS ignores a width that does not fit, and every try that
+    /// does not fit shows the hidden icons for a moment, so the first try is
+    /// a little short of the room, failures step down, and the width that
+    /// fit is remembered and used straight away next time.
+    private func applyFit() {
         fitTask?.cancel()
-        guard let separator else { return }
-        // Measure from the separator's resting place.
-        separator.length = NSStatusItem.variableLength
-        separator.button?.image = Self.separatorImage
+        guard let separator, let restEdge, let restMinX,
+              let screen = separator.button?.window?.screen ?? NSScreen.main
+        else { return }
+        let leftLimit = screen.auxiliaryTopRightArea?.minX ?? screen.frame.minX
+        let key = fitKey(screen)
+        var widths = defaults.dictionary(forKey: Self.fitKey) as? [String: Double] ?? [:]
+        var length = widths[key].map { CGFloat($0) } ?? (restMinX - leftLimit - Self.fitMargin).rounded(.down)
+        guard length > 20 else { return }
+        separator.button?.image = nil
+        separator.length = length
         fitTask = Task { [weak self] in
-            try? await Task.sleep(for: .milliseconds(250))
-            guard let self, !Task.isCancelled, self.collapsed,
-                  let window = separator.button?.window, let screen = window.screen
-            else { return }
-            let rightEdge = window.frame.maxX
-            let leftLimit = screen.auxiliaryTopRightArea?.minX ?? screen.frame.minX
-            separator.button?.image = nil
-            // Largest width that macOS still lays out: try the whole room, then
-            // narrow down between the last width that fit and the last that did not.
-            var fits: CGFloat = 0
-            var fails = (window.frame.minX - leftLimit - 2).rounded(.down) + 1
-            var length = fails - 1
-            for _ in 0 ..< 10 where length > 20 {
-                separator.length = length
-                try? await Task.sleep(for: .milliseconds(350))
-                guard !Task.isCancelled, self.collapsed else { return }
-                // Laid out: its right edge stayed put and it grew to the left.
-                if let frame = separator.button?.window?.frame,
-                   abs(frame.maxX - rightEdge) < 3, frame.width >= length - 1 {
-                    fits = length
-                } else {
-                    fails = length
+            for _ in 0 ..< 20 {
+                try? await Task.sleep(for: .milliseconds(300))
+                guard let self, !Task.isCancelled, self.collapsed else { return }
+                if self.separatorFits(restEdge: restEdge) {
+                    if widths[key] != Double(length) {
+                        widths[key] = Double(length)
+                        self.defaults.set(widths, forKey: Self.fitKey)
+                    }
+                    return
                 }
-                if fails - fits <= 12 { break }
-                length = fits > 0 ? ((fits + fails) / 2).rounded(.down) : (length * 0.8).rounded(.down)
+                length = (length - max(16, length * 0.12)).rounded(.down)
+                guard length > 20 else { return }
+                separator.length = length
             }
-            if separator.length != fits, fits > 0 { separator.length = fits }
         }
+    }
+
+    /// macOS laid the stretched separator out: its right edge stayed where
+    /// it rests and it is as wide as asked.
+    private func separatorFits(restEdge: CGFloat) -> Bool {
+        guard let separator, let frame = separator.button?.window?.frame else { return false }
+        return abs(frame.maxX - restEdge) < 3 && frame.width >= separator.length - 1
+    }
+
+    /// The free room depends on the screen and where the separator rests; on
+    /// a screen without a notch it also depends on the active app's menus.
+    private func fitKey(_ screen: NSScreen) -> String {
+        var key = "\(Int(screen.frame.width))x\(Int(screen.frame.height))@\(Int(restMinX ?? 0))"
+        if screen.auxiliaryTopRightArea == nil {
+            key += "/" + (NSWorkspace.shared.frontmostApplication?.bundleIdentifier ?? "-")
+        }
+        return key
+    }
+
+    /// Called when the active app or the screens change: keep the width while
+    /// it still fits, so the hidden icons do not flash back.
+    fileprivate func refit() {
+        guard collapsed, let restEdge else { return }
+        if !separatorFits(restEdge: restEdge) { applyFit() }
     }
 
     private func install() {
@@ -178,7 +209,7 @@ final class MenuBarOrganizer: NSObject {
             let refit: @Sendable (Notification) -> Void = { _ in
                 Task { @MainActor in
                     let organizer = MenuBarOrganizer.shared
-                    if organizer.collapsed { organizer.fitCollapsed() }
+                    organizer.refit()
                 }
             }
             observers = [
@@ -222,6 +253,8 @@ final class MenuBarOrganizer: NSObject {
         for item in [arrow, separator].compactMap({ $0 }) { NSStatusBar.system.removeStatusItem(item) }
         arrow = nil
         separator = nil
+        restEdge = nil
+        restMinX = nil
         collapsed = false
         defaults.set(false, forKey: Self.collapsedKey)
         bumpGeneration()
