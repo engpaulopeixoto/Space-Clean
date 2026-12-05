@@ -2,10 +2,12 @@
 # Builds "Space-Clean.app" from this Swift package.
 # usage: app/build_app.sh            -> app/build/Space-Clean.app
 #        app/build_app.sh --install  -> also copies it to /Applications
+#        app/build_app.sh --dmg      -> also makes app/build/Space-Clean-<version>.dmg
 set -euo pipefail
 
 APP_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 OUT="$APP_DIR/build/Space-Clean.app"
+VERSION="0.1.0"
 
 cd "$APP_DIR"
 swift build -c release
@@ -44,7 +46,7 @@ cat > "$APP/Contents/Info.plist" << 'PLIST'
     <key>CFBundleExecutable</key><string>SpaceClean</string>
     <key>CFBundleIconFile</key><string>AppIcon</string>
     <key>CFBundlePackageType</key><string>APPL</string>
-    <key>CFBundleShortVersionString</key><string>0.1.0</string>
+    <key>CFBundleShortVersionString</key><string>VERSION</string>
     <key>CFBundleVersion</key><string>1</string>
     <key>CFBundleDevelopmentRegion</key><string>pt-BR</string>
     <key>LSMinimumSystemVersion</key><string>14.0</string>
@@ -52,6 +54,7 @@ cat > "$APP/Contents/Info.plist" << 'PLIST'
 </dict>
 </plist>
 PLIST
+sed -i '' "s/<string>VERSION<\/string>/<string>$VERSION<\/string>/" "$APP/Contents/Info.plist"
 # Sign with the "Space-Clean Dev" certificate when this Mac has one
 # (app/make_signing_cert.sh creates it): the same signature on every build lets
 # macOS keep Full Disk Access and folder permissions. Without it, an ad-hoc
@@ -78,4 +81,19 @@ if [[ "${1:-}" == "--install" ]]; then
     rm -rf "$DEST" # SAFE: the copy of this app that --install put there
     ditto "$APP" "$DEST"
     echo "Instalado: $DEST"
+fi
+
+if [[ "${1:-}" == "--dmg" ]]; then
+    # Disk image with the app and a link to /Applications, so it installs by
+    # dragging one onto the other.
+    DMG="$APP_DIR/build/Space-Clean-$VERSION.dmg"
+    DMG_ROOT="$STAGE/dmg"
+    mkdir -p "$DMG_ROOT"
+    ditto "$APP" "$DMG_ROOT/Space-Clean.app"
+    ln -s /Applications "$DMG_ROOT/Applications"
+    rm -f "$DMG" # SAFE: build output this script owns
+    hdiutil create -quiet -volname "Space-Clean $VERSION" -srcfolder "$DMG_ROOT" -fs HFS+ -format UDZO "$DMG"
+    codesign --force --sign "$SIGN_ID" "$DMG" > /dev/null
+    hdiutil verify -quiet "$DMG"
+    echo "Imagem de disco: $DMG"
 fi
