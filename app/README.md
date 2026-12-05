@@ -18,6 +18,8 @@ app/build_app.sh
 open app/build/Space-Clean.app
 ```
 
+Para distribuir, `app/build_app.sh --dmg` gera também `app/build/Space-Clean-<versão>.dmg`: ao abrir, basta arrastar o Space-Clean para a pasta Aplicativos. A versão fica em `VERSION`, no começo do script. O app é assinado com o certificado local "Space-Clean Dev" (ou sem identidade), não com um Developer ID da Apple; em outro Mac, a primeira abertura pede clique direito › Abrir. O app também precisa do comando `spaceclean` instalado nesse Mac (veja abaixo onde ele é procurado).
+
 ## Onde o app procura o `spaceclean`
 
 1. Variável `SPACECLEAN_PATH`
