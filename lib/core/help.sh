@@ -84,6 +84,7 @@ show_uninstall_help() {
     echo "$(mole_tr '  --permanent       Bypass macOS Trash and rm -rf immediately')"
     echo "$(mole_tr '  --with-data       Start with all personal data selected; press D to keep any')"
     echo "$(mole_tr '  --keep-data       Start with no personal data selected; press D to choose')"
+    echo "$(mole_tr '  --select-data=FILE Start with exactly the personal data listed in FILE selected')"
     echo "$(mole_tr '  --whitelist       Not supported for uninstall (use clean/optimize)')"
     echo "$(mole_tr '  --debug           Show detailed operation logs')"
     echo "$(mole_tr '  -h, --help        Show this help message')"

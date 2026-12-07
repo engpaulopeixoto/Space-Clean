@@ -77,6 +77,7 @@ struct MenuBarPanel: View {
     @Environment(\.openWindow) private var openWindow
     @Environment(SystemToggles.self) private var toggles
     @State private var model = MenuBarModel()
+    @State private var watcher = AppWatcher.shared
 
     private let columns = [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)]
 
@@ -101,6 +102,7 @@ struct MenuBarPanel: View {
                 }
                 .frame(maxWidth: .infinity, minHeight: 300)
             }
+            alerts
             footer
         }
         .padding(12)
@@ -271,6 +273,31 @@ struct MenuBarPanel: View {
         }
     }
 
+    // MARK: Alerts
+
+    /// Low disk and apps that left leftovers behind: one tap to the right screen.
+    @ViewBuilder
+    private var alerts: some View {
+        if let disk = DiskWatch.status(), disk.low {
+            Button { show(.clean) } label: {
+                Label("Pouco espaço: \(ByteFormat.string(disk.free)) livres. Limpar agora",
+                      systemImage: "externaldrive.badge.exclamationmark")
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .buttonStyle(PanelButtonStyle(active: true))
+        }
+        if !watcher.pending.isEmpty {
+            Button { show(nil, request: "leftovers") } label: {
+                Label(watcher.pending.count == 1
+                      ? "\(watcher.pending[0].name) deixou arquivos para trás"
+                      : "\(watcher.pending.count) apps removidos deixaram arquivos",
+                      systemImage: "trash")
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .buttonStyle(PanelButtonStyle(active: true))
+        }
+    }
+
     // MARK: Footer
 
     private var footer: some View {
@@ -308,6 +335,16 @@ struct MenuBarPanel: View {
                     Label("Limpar", systemImage: "sparkles")
                 }
                 .buttonStyle(PanelButtonStyle())
+                Button { show(nil, request: "leftovers") } label: {
+                    Image(systemName: "archivebox")
+                }
+                .buttonStyle(PanelButtonStyle())
+                .help("Resíduos de apps removidos")
+                Button { show(.history) } label: {
+                    Image(systemName: "clock.arrow.circlepath")
+                }
+                .buttonStyle(PanelButtonStyle())
+                .help("Histórico")
                 Spacer()
                 Button { NSApp.terminate(nil) } label: {
                     Image(systemName: "power")
@@ -326,8 +363,8 @@ struct MenuBarPanel: View {
         .frame(maxWidth: .infinity)
     }
 
-    private func show(_ section: AppSection?) {
-        if let section { UserDefaults.standard.set(section.rawValue, forKey: "requestedSection") }
+    private func show(_ section: AppSection?, request: String? = nil) {
+        if let wanted = request ?? section?.rawValue { UserDefaults.standard.set(wanted, forKey: "requestedSection") }
         openWindow(id: "main")
         NSApp.activate(ignoringOtherApps: true)
     }

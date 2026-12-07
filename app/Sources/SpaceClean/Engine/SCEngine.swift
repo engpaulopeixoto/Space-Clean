@@ -3,9 +3,11 @@ import Foundation
 import Observation
 
 /// Runs the `spaceclean` command line, which does all the real work.
-/// The app never deletes anything itself: the CLI does, with the same
-/// protections it has in Terminal. Previews and cleanup run here without a
-/// terminal; uninstall still opens in Terminal, where the CLI confirms.
+/// Cleaning, optimizing and uninstalling are the CLI's, with the same
+/// protections it has in Terminal. The app itself only moves to the Trash
+/// what the person picked on its own screens (leftovers of removed apps,
+/// duplicates, large old files), logs each one like the CLI does, and can put
+/// it back from the History screen.
 @Observable
 final class SCEngine {
     private(set) var executableURL: URL?

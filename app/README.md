@@ -1,6 +1,22 @@
 # Space Clean para Mac (app de janela)
 
-App em SwiftUI que mostra o Space Clean numa janela: barra lateral com **Limpar**, **Desinstalar**, **Otimizar**, **Analisar** e **Status**. Todo o trabalho é feito pelo comando `spaceclean` (o mesmo do terminal); o app só mostra prévias e dados, e as ações que apagam algo abrem no Terminal para você confirmar.
+**Versão 1.0.** App em SwiftUI que mostra o Space Clean numa janela, com as abas **Limpar**, **Apps**, **Otimizar**, **Analisar**, **Status** e **Histórico**, mais um painel na barra de menus. Limpar, otimizar e desinstalar são feitos pelo comando `spaceclean` (o mesmo do terminal), com as mesmas proteções. O próprio app só move para a Lixeira o que você marcou nas telas dele (resíduos de apps removidos, duplicados, arquivos grandes antigos), registra cada item como a linha de comando faz e permite restaurar pelo Histórico.
+
+## O que tem na 1.0
+
+- **Apps › Desinstalar**: o plano da linha de comando aparece item por item; você marca ou desmarca cada dado pessoal antes de confirmar (`--select-data`).
+- **Apps › Resíduos**: restos de apps que já saíram do Mac (pastas com o identificador de um app que não está mais instalado, App Groups de fabricantes sem app, agentes e itens de início de sessão que apontam para nada). Também avisa quando um app é arrastado para o Lixo fora do Space Clean e oferece limpar o que ele deixou.
+- **Analisar**: mapa do disco, **Duplicados** (idênticos byte a byte), **Grandes e antigos** (acima de 100 MB sem uso há 6 meses), **Projetos** (prévia do `sc purge`) e **Instaladores** (prévia do `sc installer`). A limpeza de projetos e instaladores abre no Terminal, onde a linha de comando confirma.
+- **Histórico**: cada execução e cada item removido; o que ainda está na Lixeira volta para o lugar com um clique.
+- **Barra de menus**: aviso de pouco espaço, apps removidos com resíduos e atalhos para Limpar, Resíduos e Histórico.
+- **Ajustes (⌘,)**: aviso de disco cheio, verificação agendada semanal ou mensal (só prévia, nunca apaga sozinha) e busca de novas versões do app (releases `app-v*` no GitHub).
+
+## Testes
+
+```bash
+cd app
+swift test
+```
 
 ## Rodar durante o desenvolvimento
 
@@ -18,7 +34,17 @@ app/build_app.sh
 open app/build/Space Clean.app
 ```
 
-Para distribuir, `app/build_app.sh --dmg` gera também `app/build/Space Clean <versão>.dmg`: ao abrir, basta arrastar o Space Clean para a pasta Aplicativos. A versão fica em `VERSION`, no começo do script. O app é assinado com o certificado local "Space-Clean Dev" (ou sem identidade), não com um Developer ID da Apple; em outro Mac, a primeira abertura pede clique direito › Abrir. O app também precisa do comando `spaceclean` instalado nesse Mac (veja abaixo onde ele é procurado).
+`app/build_app.sh --install` copia o app para /Applications e `--dmg` gera `app/build/Space Clean <versão>.dmg` (dá para passar os dois). A versão fica em `VERSION`, no começo do script.
+
+Sem mais nada, o app é assinado com o certificado local "Space-Clean Dev" (ou sem identidade); em outro Mac, a primeira abertura pede clique direito › Abrir. Para distribuir sem esse aviso:
+
+```bash
+xcrun notarytool store-credentials spaceclean-notary
+SPACECLEAN_DEVELOPER_ID="Developer ID Application: Seu Nome (TEAMID)" \
+SPACECLEAN_NOTARY_PROFILE=spaceclean-notary app/build_app.sh --dmg
+```
+
+Com `SPACECLEAN_DEVELOPER_ID` o app e o .dmg são assinados com runtime endurecido e carimbo de tempo; com `SPACECLEAN_NOTARY_PROFILE` o .dmg também vai para a notarização da Apple e recebe o ticket (`stapler`). Para o app avisar de novas versões, publique o .dmg num release do GitHub com a tag `app-v<versão>` (por exemplo `app-v1.0.0`). O app também precisa do comando `spaceclean` instalado nesse Mac (veja abaixo onde ele é procurado).
 
 ## Onde o app procura o `spaceclean`
 

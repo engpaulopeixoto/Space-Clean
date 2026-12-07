@@ -34,11 +34,16 @@ final class AppsModel {
     }
 
     enum Tab: String, CaseIterable {
-        case uninstall = "Desinstalar", update = "Atualizar"
+        case uninstall = "Desinstalar", update = "Atualizar", leftovers = "Resíduos"
     }
 
-    var tab: Tab = ProcessInfo.processInfo.environment["SPACECLEAN_APPS_TAB"] == "update" ? .update : .uninstall
+    var tab: Tab = switch ProcessInfo.processInfo.environment["SPACECLEAN_APPS_TAB"] {
+    case "update": .update
+    case "leftovers": .leftovers
+    default: .uninstall
+    }
     let updates = UpdatesModel()
+    let leftovers = LeftoversModel()
 
     private(set) var records: [AppRecord] = []
     private(set) var running: Set<String> = []
@@ -115,6 +120,7 @@ struct AppsView: View {
         switch model.tab {
         case .uninstall: uninstallBody
         case .update: UpdatesView(model: model.updates, tabPicker: AnyView(tabPicker))
+        case .leftovers: LeftoversView(model: model.leftovers, tabPicker: AnyView(tabPicker))
         }
     }
 
@@ -127,6 +133,9 @@ struct AppsView: View {
                 } label: {
                     HStack(spacing: 5) {
                         Text(tab.rawValue)
+                        if tab == .leftovers, !AppWatcher.shared.pending.isEmpty {
+                            Circle().fill(Color(hex: 0xF5C26B)).frame(width: 6, height: 6)
+                        }
                         if tab == .update, model.updates.phase == .ready, !model.updates.updates.isEmpty {
                             Text("\(model.updates.updates.count)")
                                 .font(.system(size: 10, weight: .bold))

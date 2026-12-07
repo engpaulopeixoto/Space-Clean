@@ -506,6 +506,54 @@ SH
     [[ "$output" == *", including personal data"* ]] || { echo "$output"; return 1; }
 }
 
+@test "--select-data selects exactly the listed discovered paths, holdbacks included, and adds none" {
+    run env HOME="$HOME/select-data-review" PROJECT_ROOT="$PROJECT_ROOT" /bin/bash --noprofile --norc <<'SH'
+set -euo pipefail
+source "$PROJECT_ROOT/lib/core/common.sh"
+source "$PROJECT_ROOT/lib/ui/menu_paginated.sh"
+source "$PROJECT_ROOT/lib/uninstall/batch.sh"
+one_data="$HOME/Library/Application Support/One"
+one_group="$HOME/Library/Group Containers/group.com.example.one"
+one_prefs="$HOME/Library/Preferences/com.example.one.plist"
+stranger="$HOME/Library/Application Support/Stranger"
+one_app="$HOME/Applications/One.app"
+mkdir -p "$one_data" "$one_group" "$one_app" "$stranger" "$HOME/Library/Preferences"
+touch "$one_prefs"
+one=$(printf '%s\n' "$one_data" "$one_group" "$one_prefs" | base64 | tr -d '\n')
+app_details=("One|$one_app|com.example.one|12|$one||true|false|false|||||none||||")
+running_apps=() sudo_apps=() brew_cask_apps=() leftover_notes=()
+total_estimated_size=12
+get_path_size_kb() { printf '10\n'; }
+calculate_total_size() { if [[ -n "$1" ]]; then printf '1\n'; else printf '0\n'; fi; }
+drain_pending_input() { :; }
+paginated_multi_select() { return 9; }
+# The group container (a holdback) and a path the scan never found.
+MOLE_UNINSTALL_DATA_SELECTION=$(printf '%s\n' "$one_group" "$stranger")
+MOLE_UNINSTALL_WITH_DATA=list MOLE_DRY_RUN=1 MOLE_TEST_MODE=1 _batch_preview_and_confirm <<< ''
+IFS='|' read -r _ _ _ _ result _ <<< "${app_details[0]}"
+files=$(decode_file_list "$result" One)
+[[ "$files" == *"$one_group"* ]] || exit 1
+[[ "$files" != *"$one_data"* && "$files" != *"$one_prefs"* ]] || exit 1
+[[ "$files" != *"$stranger"* ]] || exit 1
+SH
+    [ "$status" -eq 0 ] || { echo "$output"; return 1; }
+}
+
+@test "uninstall reads --select-data from a file and refuses a missing one" {
+    local list="$BATS_TEST_TMPDIR/selection.txt"
+    printf '%s\n' "/tmp/a path/one" "relative/ignored" "/tmp/two" > "$list"
+    run env HOME="$HOME" PROJECT_ROOT="$PROJECT_ROOT" LIST="$list" /bin/bash --noprofile --norc <<'SH'
+set -euo pipefail
+source "$PROJECT_ROOT/bin/uninstall.sh"
+_uninstall_read_data_selection "$LIST"
+printf '[%s]\n' "$MOLE_UNINSTALL_DATA_SELECTION"
+if _uninstall_read_data_selection "$LIST.missing"; then echo accepted-missing; fi
+SH
+    [ "$status" -eq 0 ] || { echo "$output"; return 1; }
+    [[ "$output" == *"[/tmp/a path/one"$'\n'"/tmp/two]"* ]] || { echo "$output"; return 1; }
+    [[ "$output" != *accepted-missing* ]] || { echo "$output"; return 1; }
+}
+
 @test "--with-data holds back CrossOver, Whisky and OpenEmu game libraries" {
     run env HOME="$HOME/with-data-games" PROJECT_ROOT="$PROJECT_ROOT" /bin/bash --noprofile --norc <<'SH'
 set -euo pipefail

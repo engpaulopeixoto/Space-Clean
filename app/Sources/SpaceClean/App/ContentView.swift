@@ -9,6 +9,8 @@ struct ContentView: View {
     @State private var optimize = OptimizeModel()
     @State private var apps = AppsModel()
     @State private var analyze = AnalyzeModel()
+    @State private var history = HistoryModel()
+    @State private var analyzeExtras = AnalyzeExtras()
     /// Set by the menu bar panel ("Limpar") to bring a section forward.
     @AppStorage("requestedSection") private var requestedSection = ""
 
@@ -22,6 +24,10 @@ struct ContentView: View {
                     .padding(.bottom, 6)
 
                 FullDiskAccessBanner()
+                RemovedAppsBanner {
+                    apps.tab = .leftovers
+                    section = .apps
+                }
 
                 Group {
                     if engine.executableURL == nil {
@@ -31,8 +37,9 @@ struct ContentView: View {
                         case .clean: CleanView(model: clean, run: cleanRun)
                         case .apps: AppsView(model: apps)
                         case .optimize: OptimizeView(model: optimize)
-                        case .analyze: AnalyzeView(model: analyze)
+                        case .analyze: AnalyzeScreen(model: analyze, extras: analyzeExtras)
                         case .status: StatusView()
+                        case .history: HistoryView(model: history)
                         }
                     }
                 }
@@ -55,6 +62,13 @@ struct ContentView: View {
 
 extension ContentView {
     fileprivate func takeRequestedSection() {
+        // "leftovers" is the Resíduos tab inside Apps (menu bar, notifications).
+        if requestedSection == "leftovers" {
+            apps.tab = .leftovers
+            section = .apps
+            requestedSection = ""
+            return
+        }
         guard let wanted = AppSection(rawValue: requestedSection) else { return }
         section = wanted
         requestedSection = ""
@@ -115,7 +129,8 @@ private struct LogoMenu: View {
 
     var body: some View {
         Menu {
-            Button("Histórico de limpezas") { engine.openInTerminal(["history"]) }
+            Button("Histórico") { UserDefaults.standard.set(AppSection.history.rawValue, forKey: "requestedSection") }
+            SettingsLink { Text("Ajustes…") }
             Button("Abrir o Space Clean no Terminal") { engine.openInTerminal([]) }
             if !permissions.touchIDForSudo {
                 Button("Usar Touch ID no lugar da senha") { engine.openInTerminal(["touchid"]) }
@@ -124,7 +139,10 @@ private struct LogoMenu: View {
                 permissions.openFullDiskAccessSettings()
             }
             Divider()
-            Button("Buscar atualizações") { engine.openInTerminal(["update"]) }
+            Button("Buscar atualizações do app") {
+                Task { await AppVersionCheck.shared.checkAndReport() }
+            }
+            Button("Atualizar a ferramenta de linha de comando") { engine.openInTerminal(["update"]) }
             Button("Sobre o Space Clean") {
                 NSApp.activate(ignoringOtherApps: true)
                 NSApp.orderFrontStandardAboutPanel(nil)
@@ -203,6 +221,44 @@ private struct FullDiskAccessBanner: View {
             .padding(.horizontal, 16)
             .padding(.vertical, 12)
             .glassSurface(RoundedRectangle(cornerRadius: GlassRadius.card, style: .continuous), tint: Color(hex: 0xF5C26B).opacity(0.12))
+            .frame(maxWidth: 760)
+            .padding(.horizontal, 24)
+            .padding(.bottom, 6)
+        }
+    }
+}
+
+/// Shown when an app left the Applications folder outside Space Clean and
+/// left files behind (see AppWatcher).
+private struct RemovedAppsBanner: View {
+    let open: () -> Void
+    @State private var watcher = AppWatcher.shared
+
+    var body: some View {
+        if !watcher.pending.isEmpty {
+            let count = watcher.pending.reduce(0) { $0 + $1.residues.count }
+            HStack(spacing: 12) {
+                Image(systemName: "trash.circle")
+                    .font(.system(size: 18))
+                    .foregroundStyle(Theme.accent)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(watcher.pending.count == 1
+                        ? "\(watcher.pending[0].name) foi removido e deixou \(count) \(count == 1 ? "item" : "itens")"
+                        : "\(watcher.pending.count) apps foram removidos e deixaram \(count) itens")
+                        .font(.system(size: 12.5, weight: .semibold))
+                    Text("Revise e limpe o que sobrou deles.")
+                        .font(.system(size: 11))
+                        .foregroundStyle(.white.opacity(0.65))
+                }
+                Spacer(minLength: 8)
+                Button("Ver resíduos", action: open)
+                    .buttonStyle(ChipButtonStyle(active: true))
+                Button("Ignorar") { watcher.pending.forEach(watcher.dismiss) }
+                    .buttonStyle(ChipButtonStyle())
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 10)
+            .glassSurface(RoundedRectangle(cornerRadius: GlassRadius.card, style: .continuous))
             .frame(maxWidth: 760)
             .padding(.horizontal, 24)
             .padding(.bottom, 6)

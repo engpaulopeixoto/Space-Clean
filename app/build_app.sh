@@ -1,13 +1,35 @@
 #!/bin/bash
 # Builds "Space Clean.app" from this Swift package.
-# usage: app/build_app.sh            -> app/build/Space Clean.app
-#        app/build_app.sh --install  -> also copies it to /Applications
-#        app/build_app.sh --dmg      -> also makes app/build/Space Clean <version>.dmg
+# usage: app/build_app.sh                  -> app/build/Space Clean.app
+#        app/build_app.sh --install        -> also copies it to /Applications
+#        app/build_app.sh --dmg            -> also makes app/build/Space Clean <version>.dmg
+#        app/build_app.sh --install --dmg  -> both
+#
+# Distribution outside this Mac (optional):
+#   SPACECLEAN_DEVELOPER_ID="Developer ID Application: Name (TEAMID)" signs with
+#   the hardened runtime and a secure timestamp, as Gatekeeper requires;
+#   SPACECLEAN_NOTARY_PROFILE=<profile> (made once with
+#   `xcrun notarytool store-credentials <profile>`) also notarizes the .dmg and
+#   staples the ticket, so it opens without warnings on any Mac.
 set -euo pipefail
+
+INSTALL=0
+MAKE_DMG=0
+for arg in "$@"; do
+    case "$arg" in
+        --install) INSTALL=1 ;;
+        --dmg) MAKE_DMG=1 ;;
+        *)
+            echo "Opção desconhecida: $arg (use --install e/ou --dmg)" >&2
+            exit 2
+            ;;
+    esac
+done
 
 APP_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 OUT="$APP_DIR/build/Space Clean.app"
-VERSION="0.1.0"
+VERSION="1.0.0"
+BUILD_NUMBER="100"
 
 cd "$APP_DIR"
 swift build -c release
@@ -69,14 +91,17 @@ cat > "$APP/Contents/Info.plist" << 'PLIST'
     <key>CFBundleIconFile</key><string>AppIcon</string>
     <key>CFBundlePackageType</key><string>APPL</string>
     <key>CFBundleShortVersionString</key><string>VERSION</string>
-    <key>CFBundleVersion</key><string>1</string>
+    <key>CFBundleVersion</key><string>BUILD_NUMBER</string>
     <key>CFBundleDevelopmentRegion</key><string>pt-BR</string>
     <key>LSMinimumSystemVersion</key><string>14.0</string>
     <key>NSHighResolutionCapable</key><true/>
+    <key>LSApplicationCategoryType</key><string>public.app-category.utilities</string>
+    <key>NSAppleEventsUsageDescription</key><string>O Space Clean usa os Eventos do Sistema para listar e remover itens de início de sessão de apps desinstalados.</string>
 </dict>
 </plist>
 PLIST
-sed -i '' "s/<string>VERSION<\/string>/<string>$VERSION<\/string>/" "$APP/Contents/Info.plist"
+sed -i '' -e "s/<string>VERSION<\/string>/<string>$VERSION<\/string>/" \
+    -e "s/<string>BUILD_NUMBER<\/string>/<string>$BUILD_NUMBER<\/string>/" "$APP/Contents/Info.plist"
 if [[ $HAS_GLASS_ICON == 1 ]]; then
     /usr/libexec/PlistBuddy -c "Add :CFBundleIconName string AppIcon" "$APP/Contents/Info.plist"
 fi
@@ -84,14 +109,24 @@ fi
 # (app/make_signing_cert.sh creates it): the same signature on every build lets
 # macOS keep Full Disk Access and folder permissions. Without it, an ad-hoc
 # signature still runs, but macOS treats each build as a new app.
-SIGN_ID="${SPACECLEAN_SIGN_IDENTITY:-Space-Clean Dev}"
-if ! security find-certificate -c "$SIGN_ID" > /dev/null 2>&1; then
-    echo "Aviso: certificado \"$SIGN_ID\" não encontrado; assinando sem identidade (rode app/make_signing_cert.sh)." >&2
-    SIGN_ID="-"
+SIGN_ARGS=()
+if [[ -n "${SPACECLEAN_DEVELOPER_ID:-}" ]]; then
+    SIGN_ID="$SPACECLEAN_DEVELOPER_ID"
+    SIGN_ARGS=(--options runtime --timestamp)
+else
+    SIGN_ID="${SPACECLEAN_SIGN_IDENTITY:-Space-Clean Dev}"
+    if ! security find-certificate -c "$SIGN_ID" > /dev/null 2>&1; then
+        echo "Aviso: certificado \"$SIGN_ID\" não encontrado; assinando sem identidade (rode app/make_signing_cert.sh)." >&2
+        SIGN_ID="-"
+    fi
+fi
+if [[ -n "${SPACECLEAN_NOTARY_PROFILE:-}" && -z "${SPACECLEAN_DEVELOPER_ID:-}" ]]; then
+    echo "SPACECLEAN_NOTARY_PROFILE precisa de SPACECLEAN_DEVELOPER_ID: a Apple só notariza apps assinados com Developer ID." >&2
+    exit 2
 fi
 xattr -cr "$APP"
-codesign --force --sign "$SIGN_ID" "$APP" > /dev/null
-codesign --verify "$APP"
+codesign --force "${SIGN_ARGS[@]+"${SIGN_ARGS[@]}"}" --sign "$SIGN_ID" "$APP" > /dev/null
+codesign --verify --strict "$APP"
 
 # ditto keeps the signed bundle intact; attributes iCloud adds to the copy
 # later do not touch the signed contents.
@@ -100,7 +135,7 @@ mkdir -p "$(dirname "$OUT")"
 ditto "$APP" "$OUT"
 echo "Pronto: $OUT"
 
-if [[ "${1:-}" == "--install" ]]; then
+if [[ $INSTALL == 1 ]]; then
     DEST="/Applications/Space Clean.app"
     osascript -e 'quit app "Space Clean"' > /dev/null 2>&1 || true
     osascript -e 'quit app "Space-Clean"' > /dev/null 2>&1 || true
@@ -111,7 +146,7 @@ if [[ "${1:-}" == "--install" ]]; then
     echo "Instalado: $DEST"
 fi
 
-if [[ "${1:-}" == "--dmg" ]]; then
+if [[ $MAKE_DMG == 1 ]]; then
     # Disk image with the app and a link to /Applications, so it installs by
     # dragging one onto the other.
     DMG="$APP_DIR/build/Space Clean $VERSION.dmg"
@@ -121,7 +156,13 @@ if [[ "${1:-}" == "--dmg" ]]; then
     ln -s /Applications "$DMG_ROOT/Applications"
     rm -f "$DMG" # SAFE: build output this script owns
     hdiutil create -quiet -volname "Space Clean $VERSION" -srcfolder "$DMG_ROOT" -fs HFS+ -format UDZO "$DMG"
-    codesign --force --sign "$SIGN_ID" "$DMG" > /dev/null
+    codesign --force "${SIGN_ARGS[@]+"${SIGN_ARGS[@]}"}" --sign "$SIGN_ID" "$DMG" > /dev/null
     hdiutil verify -quiet "$DMG"
+    if [[ -n "${SPACECLEAN_NOTARY_PROFILE:-}" ]]; then
+        echo "Enviando para a notarização da Apple (leva alguns minutos)..."
+        xcrun notarytool submit "$DMG" --keychain-profile "$SPACECLEAN_NOTARY_PROFILE" --wait
+        xcrun stapler staple "$DMG"
+        spctl --assess --type open --context context:primary-signature "$DMG"
+    fi
     echo "Imagem de disco: $DMG"
 fi

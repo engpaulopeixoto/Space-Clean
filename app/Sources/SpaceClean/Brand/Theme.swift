@@ -13,10 +13,10 @@ extension Color {
     }
 }
 
-/// The five screens, in tab order. They share one calm night sky and one
+/// The six screens, in tab order. They share one calm night sky and one
 /// accent, so the color is left to what matters (data, the main action).
 enum AppSection: String, CaseIterable, Identifiable {
-    case clean, apps, optimize, analyze, status
+    case clean, apps, optimize, analyze, status, history
 
     var id: String { rawValue }
 
@@ -27,6 +27,7 @@ enum AppSection: String, CaseIterable, Identifiable {
         case .optimize: "Otimizar"
         case .analyze: "Analisar"
         case .status: "Status"
+        case .history: "Histórico"
         }
     }
 
@@ -299,7 +300,10 @@ struct GlassCard<Content: View>: View {
     @Environment(\.insideGlassPanel) private var insideGlassPanel
 
     var body: some View {
+        // Light text on the glass: glass that adapts to a light backdrop
+        // would otherwise draw the card's text dark on the dark sky.
         let body = content
+            .foregroundStyle(.white)
             .padding(padding)
             .frame(maxWidth: .infinity, alignment: .leading)
         if insideGlassPanel {

@@ -3854,6 +3854,10 @@ _mole_i18n_lookup() {
                     _MOLE_T='Procurando contêineres órfãos...'
                     return 0
                     ;;
+                'Selection file not readable: %s')
+                    _MOLE_T='Arquivo de seleção ilegível: %s'
+                    return 0
+                    ;;
                 'Touch ID migrated to sudo_local')
                     _MOLE_T='Touch ID migrado para o sudo_local'
                     return 0
@@ -8076,6 +8080,10 @@ _mole_i18n_lookup() {
                     ;;
                 '  %s%s%s External volume cleanup · %scould not bind mounted volume, no changes%s')
                     _MOLE_T='  %s%s%s Limpeza de volume externo · %snão foi possível vincular o volume montado, nada alterado%s'
+                    return 0
+                    ;;
+                '  --select-data=FILE Start with exactly the personal data listed in FILE selected')
+                    _MOLE_T='  --select-data=FILE Começa só com os dados pessoais listados em FILE selecionados'
                     return 0
                     ;;
                 '%s%s%s Skipped %s cloud-synced %s in non-interactive mode (confirmation required)')

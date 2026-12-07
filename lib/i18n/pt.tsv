@@ -361,6 +361,8 @@
   --limit N        Show the most recent N entries, 1-200	  --limit N        Mostra os N registros mais recentes, 1-200
   --list            List installed apps with the exact name sc uninstall accepts	  --list            Lista os apps instalados com o nome exato que sc uninstall aceita
   --nightly         Install latest unreleased main branch build	  --nightly         Instala a build mais recente não lançada da branch main
+  --select-data=FILE Start with exactly the personal data listed in FILE selected	  --select-data=FILE Começa só com os dados pessoais listados em FILE selecionados
+Selection file not readable: %s	Arquivo de seleção ilegível: %s
   --paths         Edit custom scan directories	  --paths         Edita as pastas de varredura personalizadas
   --permanent       Bypass macOS Trash and rm -rf immediately	  --permanent       Ignora a Lixeira do macOS e apaga com rm -rf imediatamente
   --proc-cpu-alerts               Enable high-CPU process alerts (default true)	  --proc-cpu-alerts               Ativa alertas de processos com CPU alta (padrão true)
