@@ -18,7 +18,7 @@ enum Brand {
     static let card = Color(nsColor: .controlBackgroundColor)
 }
 
-/// The Space-Clean mark: a ringed planet with two sparkles on the brand
+/// The Space Clean mark: a ringed planet with two sparkles on the brand
 /// gradient. Drawn in vector so it stays sharp at any size; the reference
 /// artwork is app/design/logo/logo.svg (an 824-unit tile inside a 1024 canvas),
 /// and every coordinate below is taken from that tile.

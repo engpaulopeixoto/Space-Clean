@@ -1,6 +1,6 @@
-# Space-Clean para Mac (app de janela)
+# Space Clean para Mac (app de janela)
 
-App em SwiftUI que mostra o Space-Clean numa janela: barra lateral com **Limpar**, **Desinstalar**, **Otimizar**, **Analisar** e **Status**. Todo o trabalho é feito pelo comando `spaceclean` (o mesmo do terminal); o app só mostra prévias e dados, e as ações que apagam algo abrem no Terminal para você confirmar.
+App em SwiftUI que mostra o Space Clean numa janela: barra lateral com **Limpar**, **Desinstalar**, **Otimizar**, **Analisar** e **Status**. Todo o trabalho é feito pelo comando `spaceclean` (o mesmo do terminal); o app só mostra prévias e dados, e as ações que apagam algo abrem no Terminal para você confirmar.
 
 ## Rodar durante o desenvolvimento
 
@@ -11,14 +11,14 @@ swift run
 
 Ou abra `app/Package.swift` no Xcode e clique em Run.
 
-## Gerar o Space-Clean.app
+## Gerar o Space Clean.app
 
 ```bash
 app/build_app.sh
-open app/build/Space-Clean.app
+open app/build/Space Clean.app
 ```
 
-Para distribuir, `app/build_app.sh --dmg` gera também `app/build/Space-Clean-<versão>.dmg`: ao abrir, basta arrastar o Space-Clean para a pasta Aplicativos. A versão fica em `VERSION`, no começo do script. O app é assinado com o certificado local "Space-Clean Dev" (ou sem identidade), não com um Developer ID da Apple; em outro Mac, a primeira abertura pede clique direito › Abrir. O app também precisa do comando `spaceclean` instalado nesse Mac (veja abaixo onde ele é procurado).
+Para distribuir, `app/build_app.sh --dmg` gera também `app/build/Space Clean <versão>.dmg`: ao abrir, basta arrastar o Space Clean para a pasta Aplicativos. A versão fica em `VERSION`, no começo do script. O app é assinado com o certificado local "Space-Clean Dev" (ou sem identidade), não com um Developer ID da Apple; em outro Mac, a primeira abertura pede clique direito › Abrir. O app também precisa do comando `spaceclean` instalado nesse Mac (veja abaixo onde ele é procurado).
 
 ## Onde o app procura o `spaceclean`
 

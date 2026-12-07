@@ -21,7 +21,7 @@ struct SpaceCleanApp: App {
     }
 
     var body: some Scene {
-        WindowGroup("Space-Clean", id: "main") {
+        WindowGroup("Space Clean", id: "main") {
             Group {
                 // Development: SPACECLEAN_SECTION=menubar shows the menu bar
                 // panel in a window, so it can be captured with SPACECLEAN_SNAPSHOT.

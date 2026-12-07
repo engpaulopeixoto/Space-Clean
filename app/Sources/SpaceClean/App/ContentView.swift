@@ -116,7 +116,7 @@ private struct LogoMenu: View {
     var body: some View {
         Menu {
             Button("Histórico de limpezas") { engine.openInTerminal(["history"]) }
-            Button("Abrir o Space-Clean no Terminal") { engine.openInTerminal([]) }
+            Button("Abrir o Space Clean no Terminal") { engine.openInTerminal([]) }
             if !permissions.touchIDForSudo {
                 Button("Usar Touch ID no lugar da senha") { engine.openInTerminal(["touchid"]) }
             }
@@ -125,7 +125,7 @@ private struct LogoMenu: View {
             }
             Divider()
             Button("Buscar atualizações") { engine.openInTerminal(["update"]) }
-            Button("Sobre o Space-Clean") {
+            Button("Sobre o Space Clean") {
                 NSApp.activate(ignoringOtherApps: true)
                 NSApp.orderFrontStandardAboutPanel(nil)
             }
@@ -137,7 +137,7 @@ private struct LogoMenu: View {
         .buttonStyle(.plain)
         .menuIndicator(.hidden)
         .fixedSize()
-        .help("Menu do Space-Clean")
+        .help("Menu do Space Clean")
     }
 }
 
@@ -155,7 +155,7 @@ private struct CLIBadge: View {
         .padding(.horizontal, 12)
         .padding(.vertical, 7)
         .glassSurface(Capsule())
-        .help(engine.executableURL?.path ?? "Instale o Space-Clean com ./install.sh")
+        .help(engine.executableURL?.path ?? "Instale o Space Clean com ./install.sh")
     }
 }
 
@@ -163,7 +163,7 @@ private struct MissingCLIView: View {
     var body: some View {
         VStack(spacing: 16) {
             PlanetView(style: .moon, size: 200)
-            Text("Space-Clean não encontrado")
+            Text("Space Clean não encontrado")
                 .font(.system(size: 22, weight: .bold))
             Text("O app usa o comando `spaceclean` por baixo. Instale-o rodando `./install.sh` na pasta do projeto, ou defina a variável SPACECLEAN_PATH com o caminho do executável.")
                 .multilineTextAlignment(.center)
@@ -189,7 +189,7 @@ private struct FullDiskAccessBanner: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Dê o Acesso Total ao Disco uma vez")
                         .font(.system(size: 12.5, weight: .semibold))
-                    Text("Assim o macOS para de pedir permissão pasta por pasta. Ative o Space-Clean (e o Terminal) em Ajustes › Privacidade e Segurança.")
+                    Text("Assim o macOS para de pedir permissão pasta por pasta. Ative o Space Clean (e o Terminal) em Ajustes › Privacidade e Segurança.")
                         .font(.system(size: 11))
                         .foregroundStyle(.white.opacity(0.65))
                         .fixedSize(horizontal: false, vertical: true)

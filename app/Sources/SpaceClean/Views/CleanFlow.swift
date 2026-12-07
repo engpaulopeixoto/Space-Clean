@@ -58,7 +58,7 @@ enum CleanCategory {
         case "device_backups": "Firmwares antigos de iPhone e iPad."
         case "time_machine": "Backups do Time Machine que não terminaram."
         case "trash": "Tudo o que está no Lixo. Não pode ser recuperado depois de esvaziado."
-        default: "Só mostra o espaço ocupado; o Space-Clean não apaga isso. Revise no Finder ou no app correspondente."
+        default: "Só mostra o espaço ocupado; o Space Clean não apaga isso. Revise no Finder ou no app correspondente."
         }
     }
 }
@@ -375,7 +375,7 @@ private struct AdminBanner: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text("Os caches do sistema ficaram de fora")
                     .font(.system(size: 12.5, weight: .semibold))
-                Text("Eles só podem ser lidos com a permissão de administrador. Autorize uma vez e o Space-Clean analisa de novo.")
+                Text("Eles só podem ser lidos com a permissão de administrador. Autorize uma vez e o Space Clean analisa de novo.")
                     .font(.system(size: 11))
                     .foregroundStyle(.white.opacity(0.6))
             }

@@ -1,7 +1,7 @@
 import AppKit
 import SwiftUI
 
-/// Totals of what Space-Clean has done, read from `sc history --json`.
+/// Totals of what Space Clean has done, read from `sc history --json`.
 struct HistoryTotals {
     var cleanedBytes: Int64 = 0
     var uninstalled = 0
@@ -294,14 +294,14 @@ struct MenuBarPanel: View {
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(PanelButtonStyle(active: toggles.openAtLogin))
-                .help("Abre o Space-Clean na barra de menus quando você entra no Mac")
+                .help("Abre o Space Clean na barra de menus quando você entra no Mac")
             }
             if let error = toggles.loginError {
                 Caption(error)
             }
             HStack(spacing: 8) {
                 Button { show(nil) } label: {
-                    Label("Abrir o Space-Clean", systemImage: "macwindow")
+                    Label("Abrir o Space Clean", systemImage: "macwindow")
                 }
                 .buttonStyle(PanelButtonStyle(prominent: true))
                 Button { show(.clean) } label: {
@@ -313,7 +313,7 @@ struct MenuBarPanel: View {
                     Image(systemName: "power")
                 }
                 .buttonStyle(PanelButtonStyle())
-                .help("Encerrar o Space-Clean")
+                .help("Encerrar o Space Clean")
             }
         }
     }
@@ -494,7 +494,7 @@ enum MenuBarIcon {
             return true
         }
         image.isTemplate = true
-        image.accessibilityDescription = "Space-Clean"
+        image.accessibilityDescription = "Space Clean"
         return image
     }()
 

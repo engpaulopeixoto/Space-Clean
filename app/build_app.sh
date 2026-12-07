@@ -1,12 +1,12 @@
 #!/bin/bash
-# Builds "Space-Clean.app" from this Swift package.
-# usage: app/build_app.sh            -> app/build/Space-Clean.app
+# Builds "Space Clean.app" from this Swift package.
+# usage: app/build_app.sh            -> app/build/Space Clean.app
 #        app/build_app.sh --install  -> also copies it to /Applications
-#        app/build_app.sh --dmg      -> also makes app/build/Space-Clean-<version>.dmg
+#        app/build_app.sh --dmg      -> also makes app/build/Space Clean <version>.dmg
 set -euo pipefail
 
 APP_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-OUT="$APP_DIR/build/Space-Clean.app"
+OUT="$APP_DIR/build/Space Clean.app"
 VERSION="0.1.0"
 
 cd "$APP_DIR"
@@ -19,7 +19,7 @@ BIN="$(swift build -c release --show-bin-path)/SpaceClean"
 # that carries it ("resource fork, Finder information, or similar detritus").
 STAGE="$(mktemp -d "${TMPDIR:-/tmp}/spaceclean-app.XXXXXX")"
 trap 'rm -rf "$STAGE"' EXIT # SAFE: scratch folder this script created
-APP="$STAGE/Space-Clean.app"
+APP="$STAGE/Space Clean.app"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BIN" "$APP/Contents/MacOS/SpaceClean"
 
@@ -62,8 +62,8 @@ cat > "$APP/Contents/Info.plist" << 'PLIST'
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-    <key>CFBundleName</key><string>Space-Clean</string>
-    <key>CFBundleDisplayName</key><string>Space-Clean</string>
+    <key>CFBundleName</key><string>Space Clean</string>
+    <key>CFBundleDisplayName</key><string>Space Clean</string>
     <key>CFBundleIdentifier</key><string>com.engpaulopeixoto.spaceclean</string>
     <key>CFBundleExecutable</key><string>SpaceClean</string>
     <key>CFBundleIconFile</key><string>AppIcon</string>
@@ -95,15 +95,18 @@ codesign --verify "$APP"
 
 # ditto keeps the signed bundle intact; attributes iCloud adds to the copy
 # later do not touch the signed contents.
-rm -rf "$OUT" # SAFE: build output this script owns
+rm -rf "$OUT" "$APP_DIR/build/Space-Clean.app" # SAFE: build output this script owns (and its old name)
 mkdir -p "$(dirname "$OUT")"
 ditto "$APP" "$OUT"
 echo "Pronto: $OUT"
 
 if [[ "${1:-}" == "--install" ]]; then
-    DEST="/Applications/Space-Clean.app"
+    DEST="/Applications/Space Clean.app"
+    osascript -e 'quit app "Space Clean"' > /dev/null 2>&1 || true
     osascript -e 'quit app "Space-Clean"' > /dev/null 2>&1 || true
     rm -rf "$DEST" # SAFE: the copy of this app that --install put there
+    # The app used to be called "Space-Clean"; drop that older copy.
+    rm -rf "/Applications/Space-Clean.app" # SAFE: this app's own copy under its old name
     ditto "$APP" "$DEST"
     echo "Instalado: $DEST"
 fi
@@ -111,13 +114,13 @@ fi
 if [[ "${1:-}" == "--dmg" ]]; then
     # Disk image with the app and a link to /Applications, so it installs by
     # dragging one onto the other.
-    DMG="$APP_DIR/build/Space-Clean-$VERSION.dmg"
+    DMG="$APP_DIR/build/Space Clean $VERSION.dmg"
     DMG_ROOT="$STAGE/dmg"
     mkdir -p "$DMG_ROOT"
-    ditto "$APP" "$DMG_ROOT/Space-Clean.app"
+    ditto "$APP" "$DMG_ROOT/Space Clean.app"
     ln -s /Applications "$DMG_ROOT/Applications"
     rm -f "$DMG" # SAFE: build output this script owns
-    hdiutil create -quiet -volname "Space-Clean $VERSION" -srcfolder "$DMG_ROOT" -fs HFS+ -format UDZO "$DMG"
+    hdiutil create -quiet -volname "Space Clean $VERSION" -srcfolder "$DMG_ROOT" -fs HFS+ -format UDZO "$DMG"
     codesign --force --sign "$SIGN_ID" "$DMG" > /dev/null
     hdiutil verify -quiet "$DMG"
     echo "Imagem de disco: $DMG"
