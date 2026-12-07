@@ -1,3 +1,4 @@
+import AppKit
 import SwiftUI
 
 extension Color {
@@ -77,28 +78,38 @@ struct SpaceBackdrop: View {
     }
 }
 
-/// Fixed stars (seeded, so they never jump), a few of them twinkling.
+/// Fixed stars (seeded, so they never jump), a few of them twinkling. The
+/// still stars are drawn once; only the twinkling ones are redrawn.
 struct Starfield: View {
     var count = 150
+    @Environment(\.animationsAllowed) private var animationsAllowed
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 15)) { timeline in
-            let t = timeline.date.timeIntervalSinceReferenceDate
-            Canvas { context, size in
-                var rng = SeededGenerator(seed: 42)
-                for i in 0..<count {
-                    let x = CGFloat.random(in: 0...1, using: &rng) * size.width
-                    let y = CGFloat.random(in: 0...1, using: &rng) * size.height
-                    let r = CGFloat.random(in: 0.35...1.3, using: &rng)
-                    let base = Double.random(in: 0.12...0.6, using: &rng)
-                    let speed = Double.random(in: 0.4...1.4, using: &rng)
-                    let twinkle = i % 6 == 0 ? 0.55 + 0.45 * sin(t * speed + Double(i)) : 1
-                    let star = Path(ellipseIn: CGRect(x: x - r, y: y - r, width: r * 2, height: r * 2))
-                    context.fill(star, with: .color(.white.opacity(base * twinkle)))
-                }
+        ZStack {
+            Canvas { context, size in draw(in: &context, size: size, time: nil) }
+            // The twinkle is slow, so 8 frames a second look the same as more.
+            TimelineView(.animation(minimumInterval: 1.0 / 8, paused: !animationsAllowed)) { timeline in
+                let t = timeline.date.timeIntervalSinceReferenceDate
+                Canvas { context, size in draw(in: &context, size: size, time: t) }
             }
         }
         .allowsHitTesting(false)
+    }
+
+    /// With no time, the still stars; with a time, the twinkling ones at that moment.
+    private func draw(in context: inout GraphicsContext, size: CGSize, time: Double?) {
+        var rng = SeededGenerator(seed: 42)
+        for i in 0..<count {
+            let x = CGFloat.random(in: 0...1, using: &rng) * size.width
+            let y = CGFloat.random(in: 0...1, using: &rng) * size.height
+            let r = CGFloat.random(in: 0.35...1.3, using: &rng)
+            let base = Double.random(in: 0.12...0.6, using: &rng)
+            let speed = Double.random(in: 0.4...1.4, using: &rng)
+            guard (i % 6 == 0) == (time != nil) else { continue }
+            let opacity = time.map { base * (0.55 + 0.45 * sin($0 * speed + Double(i))) } ?? base
+            let star = Path(ellipseIn: CGRect(x: x - r, y: y - r, width: r * 2, height: r * 2))
+            context.fill(star, with: .color(.white.opacity(opacity)))
+        }
     }
 }
 
@@ -135,9 +146,11 @@ struct PlanetView: View {
     var size: CGFloat = 260
     var ring = false
     var spinning = true
+    @Environment(\.animationsAllowed) private var animationsAllowed
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: !spinning)) { timeline in
+        // The surface drifts slowly, so 10 frames a second are enough.
+        TimelineView(.animation(minimumInterval: 1.0 / 10, paused: !spinning || !animationsAllowed)) { timeline in
             let phase = timeline.date.timeIntervalSinceReferenceDate
             Canvas { context, canvas in
                 PlanetArt.draw(style, ring: ring, phase: phase, in: &context, side: canvas.width)
@@ -362,5 +375,121 @@ struct CardTitle: View {
         }
         .foregroundStyle(.white.opacity(0.7))
         .frame(height: 22)
+    }
+}
+
+// MARK: - Energy
+
+/// Saving energy: the animated backgrounds and planets, and the Status
+/// refresh, run only while their window can be seen (not minimized, covered,
+/// on another Space or hidden with the app). Animations also stop under Low
+/// Power Mode and "Reduce motion".
+private struct WindowVisibleKey: EnvironmentKey {
+    static let defaultValue = true
+}
+
+private struct AnimationsAllowedKey: EnvironmentKey {
+    static let defaultValue = true
+}
+
+extension EnvironmentValues {
+    /// Whether the window that shows this view can be seen.
+    var windowVisible: Bool {
+        get { self[WindowVisibleKey.self] }
+        set { self[WindowVisibleKey.self] = newValue }
+    }
+
+    /// Whether decorative animations should run.
+    var animationsAllowed: Bool {
+        get { self[AnimationsAllowedKey.self] }
+        set { self[AnimationsAllowedKey.self] = newValue }
+    }
+}
+
+/// Low Power Mode, kept current.
+@MainActor
+@Observable
+final class PowerState {
+    static let shared = PowerState()
+    private(set) var lowPower = ProcessInfo.processInfo.isLowPowerModeEnabled
+
+    private init() {
+        NotificationCenter.default.addObserver(
+            forName: Notification.Name.NSProcessInfoPowerStateDidChange, object: nil, queue: .main
+        ) { _ in
+            MainActor.assumeIsolated { PowerState.shared.lowPower = ProcessInfo.processInfo.isLowPowerModeEnabled }
+        }
+    }
+}
+
+extension View {
+    /// Put on the root view of a window: publishes `windowVisible` and
+    /// `animationsAllowed` to everything inside it.
+    func tracksWindowVisibility() -> some View {
+        modifier(WindowVisibilityTracker())
+    }
+}
+
+private struct WindowVisibilityTracker: ViewModifier {
+    @State private var visible = true
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func body(content: Content) -> some View {
+        content
+            .environment(\.windowVisible, visible)
+            .environment(\.animationsAllowed, visible && !reduceMotion && !PowerState.shared.lowPower)
+            .background(WindowOcclusionReader { visible = $0 })
+    }
+}
+
+/// Reports whether its window is visible, from macOS's occlusion state.
+private struct WindowOcclusionReader: NSViewRepresentable {
+    let onChange: (Bool) -> Void
+
+    func makeNSView(context: Context) -> ReaderView {
+        let view = ReaderView()
+        view.onChange = onChange
+        return view
+    }
+
+    func updateNSView(_ view: ReaderView, context: Context) {
+        view.onChange = onChange
+    }
+
+    final class ReaderView: NSView {
+        var onChange: ((Bool) -> Void)?
+        private var observer: NSObjectProtocol?
+        private var last: Bool?
+
+        override func viewDidMoveToWindow() {
+            super.viewDidMoveToWindow()
+            if let observer { NotificationCenter.default.removeObserver(observer) }
+            observer = nil
+            guard let window else {
+                report(false)
+                return
+            }
+            observer = NotificationCenter.default.addObserver(
+                forName: NSWindow.didChangeOcclusionStateNotification, object: window, queue: .main
+            ) { [weak self] _ in
+                MainActor.assumeIsolated { self?.update() }
+            }
+            update()
+        }
+
+        private func update() {
+            report(window?.occlusionState.contains(.visible) ?? false)
+        }
+
+        private func report(_ visible: Bool) {
+            guard visible != last else { return }
+            last = visible
+            // Not during a view update: SwiftUI may be laying this view out.
+            DispatchQueue.main.async { [weak self] in self?.onChange?(visible) }
+        }
+
+        deinit {
+            if let observer { NotificationCenter.default.removeObserver(observer) }
+        }
     }
 }

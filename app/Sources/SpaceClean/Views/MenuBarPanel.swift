@@ -110,6 +110,7 @@ struct MenuBarPanel: View {
         }
         .foregroundStyle(.white)
         .environment(\.colorScheme, .dark)
+        .tracksWindowVisibility()
         .onAppear { model.start(engine: engine); toggles.refresh() }
         .onDisappear { model.stop() }
     }
