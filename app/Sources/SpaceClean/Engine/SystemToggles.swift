@@ -19,7 +19,7 @@ final class SystemToggles {
             let result = IOPMAssertionCreateWithName(
                 kIOPMAssertionTypePreventUserIdleDisplaySleep as CFString,
                 IOPMAssertionLevel(kIOPMAssertionLevelOn),
-                "Space-Clean: tela ligada" as CFString,
+                "Space Clean: tela ligada" as CFString,
                 &assertion
             )
             keepAwake = result == kIOReturnSuccess

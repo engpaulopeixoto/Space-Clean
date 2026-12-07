@@ -5,7 +5,7 @@ import Foundation
 ///
 /// Each source updates through its own official path: Homebrew through
 /// `brew upgrade --cask`, the App Store in the App Store, and Sparkle apps
-/// through their own updater. Space-Clean never replaces an app bundle itself.
+/// through their own updater. Space Clean never replaces an app bundle itself.
 struct AppUpdate: Identifiable, Hashable {
     enum Source: String, CaseIterable {
         case homebrew = "Homebrew"
@@ -337,7 +337,7 @@ enum AppUpdateChecker {
 
     static func fetch(_ url: URL) async throws -> Data {
         var request = URLRequest(url: url, timeoutInterval: 15)
-        request.setValue("Space-Clean", forHTTPHeaderField: "User-Agent")
+        request.setValue("Space Clean", forHTTPHeaderField: "User-Agent")
         let (data, response) = try await URLSession.shared.data(for: request)
         if let http = response as? HTTPURLResponse, !(200..<300).contains(http.statusCode) {
             throw URLError(.badServerResponse)

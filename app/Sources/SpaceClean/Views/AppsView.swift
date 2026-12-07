@@ -129,21 +129,25 @@ struct AppsView: View {
                                 .font(.system(size: 10, weight: .bold))
                                 .padding(.horizontal, 5)
                                 .padding(.vertical, 1)
-                                .background(Color(hex: 0xB78CFF).opacity(0.35), in: Capsule())
+                                .background(Theme.accent.opacity(0.35), in: Capsule())
                         }
                     }
                     .font(.system(size: 12, weight: .semibold))
-                    .padding(.horizontal, 12)
+                    .padding(.horizontal, 14)
                     .padding(.vertical, 6)
-                    .background(model.tab == tab ? .white.opacity(0.14) : .clear, in: Capsule())
-                    .foregroundStyle(model.tab == tab ? .white : .white.opacity(0.6))
+                    .background {
+                        if model.tab == tab {
+                            Capsule().fill(.white.opacity(0.18)).overlay(Capsule().strokeBorder(.white.opacity(0.12)))
+                        }
+                    }
+                    .foregroundStyle(model.tab == tab ? .white : .white.opacity(0.68))
                     .contentShape(Capsule())
                 }
                 .buttonStyle(.plain)
             }
         }
-        .padding(2)
-        .background(.white.opacity(0.05), in: Capsule())
+        .padding(4)
+        .glassSurface(Capsule())
     }
 
     private var uninstallBody: some View {
@@ -191,11 +195,12 @@ struct AppsView: View {
                     .rotationEffect(.degrees(model.loading ? 360 : 0))
                     .animation(model.loading ? .linear(duration: 1).repeatForever(autoreverses: false) : .default, value: model.loading)
             }
-            .buttonStyle(ChipButtonStyle())
+            .buttonStyle(GlassIconButtonStyle(size: 34))
             .help("Atualizar a lista")
 
             Spacer()
 
+            HStack(spacing: 2) {
             ForEach(AppsModel.Sort.allCases, id: \.self) { sort in
                 Button {
                     model.toggleSort(sort)
@@ -210,6 +215,10 @@ struct AppsView: View {
                 }
                 .buttonStyle(ChipButtonStyle(active: model.sort == sort))
             }
+            }
+            .padding(4)
+            .environment(\.insideGlassPanel, true)
+            .glassSurface(Capsule())
 
             HStack(spacing: 5) {
                 Image(systemName: "magnifyingglass").foregroundStyle(.white.opacity(0.5))
@@ -218,9 +227,9 @@ struct AppsView: View {
                     .frame(width: 130)
             }
             .font(.system(size: 12))
-            .padding(.horizontal, 10)
-            .padding(.vertical, 6)
-            .background(.white.opacity(0.07), in: Capsule())
+            .padding(.horizontal, 12)
+            .padding(.vertical, 9)
+            .glassSurface(Capsule(), interactive: true)
             .padding(.leading, 6)
         }
     }
@@ -295,8 +304,7 @@ struct AppsView: View {
         }
         .padding(.horizontal, 20)
         .padding(.vertical, 12)
-        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(.white.opacity(0.1)))
+        .glassSurface(RoundedRectangle(cornerRadius: GlassRadius.card, style: .continuous))
         .padding(.horizontal, 28)
         .padding(.bottom, 18)
     }
@@ -337,12 +345,12 @@ private struct AppRow: View {
                 Spacer()
                 Image(systemName: selected ? "checkmark.square.fill" : "square")
                     .font(.system(size: 18))
-                    .foregroundStyle(selected ? Color(hex: 0xB78CFF) : .white.opacity(0.35))
+                    .foregroundStyle(selected ? Theme.accent : .white.opacity(0.35))
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 10)
             .background(
-                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                RoundedRectangle(cornerRadius: GlassRadius.row, style: .continuous)
                     .fill(.white.opacity(selected ? 0.10 : (hovering ? 0.05 : 0)))
             )
             .contentShape(Rectangle())

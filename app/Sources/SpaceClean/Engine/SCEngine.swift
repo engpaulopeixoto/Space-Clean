@@ -144,7 +144,7 @@ final class SCEngine {
         guard let url = executableURL else { return }
         let quoted = ([url.path] + arguments).map(Self.shellQuote).joined(separator: " ")
         let run = authenticateFirst
-            ? "echo 'O Space-Clean precisa da senha de administrador para ver os caches do sistema.'\nsudo -v && \(quoted)"
+            ? "echo 'O Space Clean precisa da senha de administrador para ver os caches do sistema.'\nsudo -v && \(quoted)"
             : quoted
         let script = """
         #!/bin/bash

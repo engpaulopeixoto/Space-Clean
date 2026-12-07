@@ -1,12 +1,12 @@
 #!/bin/bash
-# Builds "Space-Clean.app" from this Swift package.
-# usage: app/build_app.sh            -> app/build/Space-Clean.app
+# Builds "Space Clean.app" from this Swift package.
+# usage: app/build_app.sh            -> app/build/Space Clean.app
 #        app/build_app.sh --install  -> also copies it to /Applications
-#        app/build_app.sh --dmg      -> also makes app/build/Space-Clean-<version>.dmg
+#        app/build_app.sh --dmg      -> also makes app/build/Space Clean <version>.dmg
 set -euo pipefail
 
 APP_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-OUT="$APP_DIR/build/Space-Clean.app"
+OUT="$APP_DIR/build/Space Clean.app"
 VERSION="0.1.0"
 
 cd "$APP_DIR"
@@ -19,7 +19,7 @@ BIN="$(swift build -c release --show-bin-path)/SpaceClean"
 # that carries it ("resource fork, Finder information, or similar detritus").
 STAGE="$(mktemp -d "${TMPDIR:-/tmp}/spaceclean-app.XXXXXX")"
 trap 'rm -rf "$STAGE"' EXIT # SAFE: scratch folder this script created
-APP="$STAGE/Space-Clean.app"
+APP="$STAGE/Space Clean.app"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BIN" "$APP/Contents/MacOS/SpaceClean"
 
@@ -35,13 +35,35 @@ for size in 16 32 128 256 512; do
     fi
 done
 iconutil -c icns "$ICONSET" -o "$APP/Contents/Resources/AppIcon.icns"
+
+# Liquid Glass icon (macOS 26 and later): design/AppIcon.icon holds the Icon
+# Composer settings; its layers come from the drawing code, like the icon
+# above. actool (Xcode 26 or later) compiles it into Assets.car, which macOS
+# 26 shows with glass, dark, clear and tinted looks, plus an AppIcon.icns for
+# earlier macOS that replaces the one above. Without that actool, the .icns
+# above stays.
+ICON_SRC="$STAGE/AppIcon.icon"
+mkdir -p "$ICON_SRC/Assets" "$STAGE/icon-out"
+cp "$APP_DIR/design/AppIcon.icon/icon.json" "$ICON_SRC/"
+"$BIN" --export-icon-layers "$ICON_SRC/Assets"
+HAS_GLASS_ICON=0
+if xcrun actool "$ICON_SRC" --compile "$STAGE/icon-out" --platform macosx \
+    --minimum-deployment-target 14.0 --app-icon AppIcon --include-all-app-icons \
+    --output-partial-info-plist "$STAGE/icon-out/partial.plist" > /dev/null 2>&1 &&
+    [[ -f "$STAGE/icon-out/Assets.car" ]]; then
+    cp "$STAGE/icon-out/Assets.car" "$APP/Contents/Resources/"
+    [[ -f "$STAGE/icon-out/AppIcon.icns" ]] && cp "$STAGE/icon-out/AppIcon.icns" "$APP/Contents/Resources/"
+    HAS_GLASS_ICON=1
+else
+    echo "Aviso: actool sem suporte a .icon (precisa do Xcode 26+); usando só o ícone clássico." >&2
+fi
 cat > "$APP/Contents/Info.plist" << 'PLIST'
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-    <key>CFBundleName</key><string>Space-Clean</string>
-    <key>CFBundleDisplayName</key><string>Space-Clean</string>
+    <key>CFBundleName</key><string>Space Clean</string>
+    <key>CFBundleDisplayName</key><string>Space Clean</string>
     <key>CFBundleIdentifier</key><string>com.engpaulopeixoto.spaceclean</string>
     <key>CFBundleExecutable</key><string>SpaceClean</string>
     <key>CFBundleIconFile</key><string>AppIcon</string>
@@ -55,6 +77,9 @@ cat > "$APP/Contents/Info.plist" << 'PLIST'
 </plist>
 PLIST
 sed -i '' "s/<string>VERSION<\/string>/<string>$VERSION<\/string>/" "$APP/Contents/Info.plist"
+if [[ $HAS_GLASS_ICON == 1 ]]; then
+    /usr/libexec/PlistBuddy -c "Add :CFBundleIconName string AppIcon" "$APP/Contents/Info.plist"
+fi
 # Sign with the "Space-Clean Dev" certificate when this Mac has one
 # (app/make_signing_cert.sh creates it): the same signature on every build lets
 # macOS keep Full Disk Access and folder permissions. Without it, an ad-hoc
@@ -70,15 +95,18 @@ codesign --verify "$APP"
 
 # ditto keeps the signed bundle intact; attributes iCloud adds to the copy
 # later do not touch the signed contents.
-rm -rf "$OUT" # SAFE: build output this script owns
+rm -rf "$OUT" "$APP_DIR/build/Space-Clean.app" # SAFE: build output this script owns (and its old name)
 mkdir -p "$(dirname "$OUT")"
 ditto "$APP" "$OUT"
 echo "Pronto: $OUT"
 
 if [[ "${1:-}" == "--install" ]]; then
-    DEST="/Applications/Space-Clean.app"
+    DEST="/Applications/Space Clean.app"
+    osascript -e 'quit app "Space Clean"' > /dev/null 2>&1 || true
     osascript -e 'quit app "Space-Clean"' > /dev/null 2>&1 || true
     rm -rf "$DEST" # SAFE: the copy of this app that --install put there
+    # The app used to be called "Space-Clean"; drop that older copy.
+    rm -rf "/Applications/Space-Clean.app" # SAFE: this app's own copy under its old name
     ditto "$APP" "$DEST"
     echo "Instalado: $DEST"
 fi
@@ -86,13 +114,13 @@ fi
 if [[ "${1:-}" == "--dmg" ]]; then
     # Disk image with the app and a link to /Applications, so it installs by
     # dragging one onto the other.
-    DMG="$APP_DIR/build/Space-Clean-$VERSION.dmg"
+    DMG="$APP_DIR/build/Space Clean $VERSION.dmg"
     DMG_ROOT="$STAGE/dmg"
     mkdir -p "$DMG_ROOT"
-    ditto "$APP" "$DMG_ROOT/Space-Clean.app"
+    ditto "$APP" "$DMG_ROOT/Space Clean.app"
     ln -s /Applications "$DMG_ROOT/Applications"
     rm -f "$DMG" # SAFE: build output this script owns
-    hdiutil create -quiet -volname "Space-Clean $VERSION" -srcfolder "$DMG_ROOT" -fs HFS+ -format UDZO "$DMG"
+    hdiutil create -quiet -volname "Space Clean $VERSION" -srcfolder "$DMG_ROOT" -fs HFS+ -format UDZO "$DMG"
     codesign --force --sign "$SIGN_ID" "$DMG" > /dev/null
     hdiutil verify -quiet "$DMG"
     echo "Imagem de disco: $DMG"

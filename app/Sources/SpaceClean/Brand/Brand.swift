@@ -18,7 +18,7 @@ enum Brand {
     static let card = Color(nsColor: .controlBackgroundColor)
 }
 
-/// The Space-Clean mark: a ringed planet with two sparkles on the brand
+/// The Space Clean mark: a ringed planet with two sparkles on the brand
 /// gradient. Drawn in vector so it stays sharp at any size; the reference
 /// artwork is app/design/logo/logo.svg (an 824-unit tile inside a 1024 canvas),
 /// and every coordinate below is taken from that tile.
@@ -39,12 +39,32 @@ enum LogoArtwork {
     private static let tile: CGFloat = 824
     private static let center = CGPoint(x: 412, y: 440)
 
+    /// The parts of the mark, drawn as separate layers in the Liquid Glass
+    /// app icon (see `AppIconLayers`).
+    enum Part: CaseIterable {
+        case planet, sparkles
+    }
+
     static func draw(in context: inout GraphicsContext, side: CGFloat) {
         context.scaleBy(x: side / tile, y: side / tile)
 
         let background = Path(roundedRect: CGRect(x: 0, y: 0, width: tile, height: tile), cornerRadius: 185, style: .continuous)
         context.fill(background, with: .linearGradient(Brand.logoGradient, startPoint: .zero, endPoint: CGPoint(x: tile, y: tile)))
+        drawPlanet(in: &context)
+        drawSparkles(in: &context)
+    }
 
+    /// One part alone, on a transparent `side` square that stands for the
+    /// whole tile (the icon's full canvas).
+    static func draw(_ part: Part, in context: inout GraphicsContext, side: CGFloat) {
+        context.scaleBy(x: side / tile, y: side / tile)
+        switch part {
+        case .planet: drawPlanet(in: &context)
+        case .sparkles: drawSparkles(in: &context)
+        }
+    }
+
+    private static func drawPlanet(in context: inout GraphicsContext) {
         let ring = ringPath()
         let ringStyle = StrokeStyle(lineWidth: 30, lineCap: .round)
         context.stroke(ring, with: .color(.white), style: ringStyle)
@@ -67,7 +87,9 @@ enum LogoArtwork {
         var front = context
         front.clip(to: Path(CGRect(x: -tile, y: 0, width: tile * 2, height: tile)).applying(ringTransform))
         front.stroke(ring, with: .color(.white), style: ringStyle)
+    }
 
+    private static func drawSparkles(in context: inout GraphicsContext) {
         context.fill(sparkle(at: CGPoint(x: 635, y: 220), arm: 70), with: .color(.white))
         context.fill(sparkle(at: CGPoint(x: 200, y: 195), arm: 40), with: .color(.white.opacity(0.85)))
         context.fill(Path(ellipseIn: CGRect(x: 218, y: 678, width: 24, height: 24)), with: .color(.white.opacity(0.7)))
@@ -110,6 +132,25 @@ struct AppIconView: View {
         let renderer = ImageRenderer(content: AppIconView())
         renderer.scale = 1
         return renderer.nsImage
+    }
+
+    /// The mark's parts as 1024 px transparent PNGs, the layers of the Liquid
+    /// Glass icon (AppIcon.icon) that build_app.sh compiles with actool.
+    @MainActor
+    static func exportLayers(to folder: URL) -> Bool {
+        for part in LogoArtwork.Part.allCases {
+            let view = Canvas { context, canvas in
+                LogoArtwork.draw(part, in: &context, side: canvas.width)
+            }
+            .frame(width: 1024, height: 1024)
+            let renderer = ImageRenderer(content: view)
+            renderer.scale = 1
+            guard let cg = renderer.cgImage,
+                  let data = NSBitmapImageRep(cgImage: cg).representation(using: .png, properties: [:]),
+                  (try? data.write(to: folder.appendingPathComponent("\(part).png"))) != nil
+            else { return false }
+        }
+        return true
     }
 
     /// Writes a 1024 px PNG, used by build_app.sh to make AppIcon.icns.

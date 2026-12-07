@@ -13,7 +13,8 @@ extension Color {
     }
 }
 
-/// The five screens, in tab order. Each has its own night-sky colors.
+/// The five screens, in tab order. They share one calm night sky and one
+/// accent, so the color is left to what matters (data, the main action).
 enum AppSection: String, CaseIterable, Identifiable {
     case clean, apps, optimize, analyze, status
 
@@ -29,26 +30,12 @@ enum AppSection: String, CaseIterable, Identifiable {
         }
     }
 
-    /// Top and bottom colors of the window background.
-    var backdrop: [Color] {
-        switch self {
-        case .clean: [Color(hex: 0x1A2447), Color(hex: 0x0C1026)]
-        case .apps: [Color(hex: 0x2B1B44), Color(hex: 0x110B20)]
-        case .optimize: [Color(hex: 0x0F3036), Color(hex: 0x07161A)]
-        case .analyze: [Color(hex: 0x352610), Color(hex: 0x150F07)]
-        case .status: [Color(hex: 0x13301F), Color(hex: 0x08140D)]
-        }
-    }
+    /// Top and bottom colors of the window background: a near-black graphite
+    /// with a faint cool cast, the same on every screen.
+    var backdrop: [Color] { [Color(hex: 0x15171D), Color(hex: 0x0A0B0F)] }
 
-    var accent: Color {
-        switch self {
-        case .clean: Color(hex: 0x5B9BFF)
-        case .apps: Color(hex: 0xB78CFF)
-        case .optimize: Color(hex: 0x4FD1C5)
-        case .analyze: Color(hex: 0xF0B260)
-        case .status: Color(hex: 0x5FD38D)
-        }
-    }
+    /// The one accent: the main button and the selected items.
+    var accent: Color { Theme.accent }
 
     /// SPACECLEAN_SECTION=status (etc.) opens on that screen; a development aid.
     static var initial: AppSection {
@@ -58,7 +45,11 @@ enum AppSection: String, CaseIterable, Identifiable {
     }
 }
 
-/// Window background: the section's gradient, a soft glow and a field of stars.
+enum Theme {
+    static let accent = Color(hex: 0x5B9BFF)
+}
+
+/// Window background: a quiet gradient, a faint light from above and a few stars.
 struct SpaceBackdrop: View {
     let section: AppSection
 
@@ -66,12 +57,12 @@ struct SpaceBackdrop: View {
         ZStack {
             LinearGradient(colors: section.backdrop, startPoint: .top, endPoint: .bottom)
             RadialGradient(
-                colors: [section.accent.opacity(0.16), .clear],
-                center: UnitPoint(x: 0.5, y: 0.38),
+                colors: [.white.opacity(0.045), .clear],
+                center: UnitPoint(x: 0.5, y: 0.0),
                 startRadius: 0,
-                endRadius: 560
+                endRadius: 700
             )
-            Starfield()
+            Starfield(count: 70, brightness: 0.55)
         }
         .ignoresSafeArea()
         .animation(.easeInOut(duration: 0.5), value: section)
@@ -82,6 +73,8 @@ struct SpaceBackdrop: View {
 /// still stars are drawn once; only the twinkling ones are redrawn.
 struct Starfield: View {
     var count = 150
+    /// Scales every star's opacity (1 = as drawn).
+    var brightness = 1.0
     @Environment(\.animationsAllowed) private var animationsAllowed
 
     var body: some View {
@@ -103,7 +96,7 @@ struct Starfield: View {
             let x = CGFloat.random(in: 0...1, using: &rng) * size.width
             let y = CGFloat.random(in: 0...1, using: &rng) * size.height
             let r = CGFloat.random(in: 0.35...1.3, using: &rng)
-            let base = Double.random(in: 0.12...0.6, using: &rng)
+            let base = Double.random(in: 0.12...0.6, using: &rng) * brightness
             let speed = Double.random(in: 0.4...1.4, using: &rng)
             guard (i % 6 == 0) == (time != nil) else { continue }
             let opacity = time.map { base * (0.55 + 0.45 * sin($0 * speed + Double(i))) } ?? base
@@ -298,57 +291,75 @@ enum PlanetArt {
 
 // MARK: - Shared building blocks
 
-/// Translucent panel used on the dark screens.
+/// A Liquid Glass panel floating over the night sky. Inside the menu bar
+/// panel, which is glass itself, it is a light fill instead.
 struct GlassCard<Content: View>: View {
     var padding: CGFloat = 16
     @ViewBuilder var content: Content
+    @Environment(\.insideGlassPanel) private var insideGlassPanel
 
     var body: some View {
-        content
+        let body = content
             .padding(padding)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-            .overlay(
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .strokeBorder(.white.opacity(0.08), lineWidth: 1)
-            )
+        if insideGlassPanel {
+            let shape = RoundedRectangle(cornerRadius: GlassRadius.panelTile, style: .continuous)
+            body
+                .background(.white.opacity(0.07), in: shape)
+                .overlay(shape.strokeBorder(.white.opacity(0.08), lineWidth: 1))
+        } else {
+            body.glassSurface(RoundedRectangle(cornerRadius: GlassRadius.card, style: .continuous))
+        }
     }
 }
 
-/// Large white capsule button, the main action of a screen.
+/// Large glass capsule, the main action of a screen. Prominent, the glass is
+/// tinted with the screen's accent (or `tint`); otherwise it is clear glass.
 struct PillButtonStyle: ButtonStyle {
     var prominent = true
-    var tint: Color = .white
+    var tint: Color?
+    @Environment(\.sectionAccent) private var accent
+    @Environment(\.isEnabled) private var isEnabled
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.system(size: 15, weight: .semibold))
-            .foregroundStyle(prominent ? Color.black.opacity(0.85) : .white)
+            .foregroundStyle(.white)
+            .shadow(color: .black.opacity(prominent ? 0.25 : 0), radius: 2, y: 1)
             .frame(minWidth: 200)
             .padding(.vertical, 13)
             .padding(.horizontal, 24)
-            .background(
-                Capsule().fill(prominent ? tint : Color.white.opacity(0.10))
-            )
-            .overlay(Capsule().strokeBorder(.white.opacity(prominent ? 0 : 0.12)))
-            .opacity(configuration.isPressed ? 0.8 : 1)
-            .scaleEffect(configuration.isPressed ? 0.98 : 1)
             .contentShape(Capsule())
+            .glassSurface(Capsule(), tint: prominent ? (tint ?? accent).opacity(0.85) : nil, interactive: true)
+            .opacity(isEnabled ? 1 : 0.5)
+            .scaleEffect(configuration.isPressed ? 0.97 : 1)
+            .animation(.spring(duration: 0.25), value: configuration.isPressed)
     }
 }
 
-/// Small rounded button for toolbars on the dark screens.
+/// Small button for the toolbars on the screens: plain text that turns into a
+/// glass capsule when active (a light pill when it already sits on glass).
 struct ChipButtonStyle: ButtonStyle {
     var active = false
+    @Environment(\.insideGlassPanel) private var insideGlassPanel
 
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label
+        let label = configuration.label
             .font(.system(size: 12, weight: .semibold))
-            .foregroundStyle(active ? .white : .white.opacity(0.65))
-            .padding(.horizontal, 11)
+            .foregroundStyle(active ? .white : .white.opacity(configuration.isPressed ? 0.9 : 0.68))
+            .padding(.horizontal, 12)
             .padding(.vertical, 6)
-            .background(Capsule().fill(.white.opacity(active ? 0.14 : (configuration.isPressed ? 0.1 : 0))))
             .contentShape(Capsule())
+        if active && insideGlassPanel {
+            label.background(Capsule().fill(.white.opacity(0.18)).overlay(Capsule().strokeBorder(.white.opacity(0.12))))
+        } else if active {
+            label
+                .glassSurface(Capsule(), interactive: true)
+                .scaleEffect(configuration.isPressed ? 0.96 : 1)
+                .animation(.spring(duration: 0.25), value: configuration.isPressed)
+        } else {
+            label
+        }
     }
 }
 

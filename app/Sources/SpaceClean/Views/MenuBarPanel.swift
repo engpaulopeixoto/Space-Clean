@@ -1,7 +1,7 @@
 import AppKit
 import SwiftUI
 
-/// Totals of what Space-Clean has done, read from `sc history --json`.
+/// Totals of what Space Clean has done, read from `sc history --json`.
 struct HistoryTotals {
     var cleanedBytes: Int64 = 0
     var uninstalled = 0
@@ -105,11 +105,10 @@ struct MenuBarPanel: View {
         }
         .padding(12)
         .frame(width: 360)
-        .background {
-            LinearGradient(colors: [Color(hex: 0x14183A), Color(hex: 0x0B0D22)], startPoint: .top, endPoint: .bottom)
-        }
+        .background { PanelBackdrop() }
         .foregroundStyle(.white)
         .environment(\.colorScheme, .dark)
+        .environment(\.insideGlassPanel, true)
         .tracksWindowVisibility()
         .onAppear { model.start(engine: engine); toggles.refresh() }
         .onDisappear { model.stop() }
@@ -172,7 +171,7 @@ struct MenuBarPanel: View {
         let (label, color) = Self.pressure(memory?.pressure)
         return Tile(icon: "memorychip", title: "Memória", badge: label, badgeColor: color) {
             Value(Int((memory?.usedPercent ?? 0).rounded()), unit: "%")
-            Sparkline(values: model.memoryHistory, maxValue: 100, color: Color(hex: 0xF5C26B))
+            Sparkline(values: model.memoryHistory, maxValue: 100, color: Theme.accent)
                 .frame(height: 18)
             Caption(memory.map { "\(Self.ram($0.used)) de \(Self.ram($0.total))" } ?? "")
         }
@@ -282,7 +281,7 @@ struct MenuBarPanel: View {
                 total("\(model.totals.optimized)", "otimizações")
             }
             .padding(.vertical, 8)
-            .background(.white.opacity(0.05), in: RoundedRectangle(cornerRadius: 10))
+            .background(.white.opacity(0.06), in: RoundedRectangle(cornerRadius: GlassRadius.panelTile, style: .continuous))
             HStack(spacing: 8) {
                 Button { toggles.setKeepAwake(!toggles.keepAwake) } label: {
                     Label("Tela ligada", systemImage: toggles.keepAwake ? "sun.max.fill" : "sun.max")
@@ -295,14 +294,14 @@ struct MenuBarPanel: View {
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(PanelButtonStyle(active: toggles.openAtLogin))
-                .help("Abre o Space-Clean na barra de menus quando você entra no Mac")
+                .help("Abre o Space Clean na barra de menus quando você entra no Mac")
             }
             if let error = toggles.loginError {
                 Caption(error)
             }
             HStack(spacing: 8) {
                 Button { show(nil) } label: {
-                    Label("Abrir o Space-Clean", systemImage: "macwindow")
+                    Label("Abrir o Space Clean", systemImage: "macwindow")
                 }
                 .buttonStyle(PanelButtonStyle(prominent: true))
                 Button { show(.clean) } label: {
@@ -314,7 +313,7 @@ struct MenuBarPanel: View {
                     Image(systemName: "power")
                 }
                 .buttonStyle(PanelButtonStyle())
-                .help("Encerrar o Space-Clean")
+                .help("Encerrar o Space Clean")
             }
         }
     }
@@ -400,15 +399,28 @@ private struct PanelButtonStyle: ButtonStyle {
             .font(.system(size: 11.5, weight: .semibold))
             .padding(.horizontal, 10)
             .padding(.vertical, 6)
-            .foregroundStyle(prominent ? Color(hex: 0x0B0D22) : active ? Color(hex: 0xF5C26B) : .white.opacity(0.85))
-            .background(
-                prominent ? AnyShapeStyle(.white)
-                    : active ? AnyShapeStyle(Color(hex: 0xF5C26B).opacity(0.18)) : AnyShapeStyle(.white.opacity(0.1)),
-                in: Capsule()
-            )
-            .overlay(Capsule().strokeBorder(active ? Color(hex: 0xF5C26B).opacity(0.5) : .clear))
-            .opacity(configuration.isPressed ? 0.7 : 1)
+            .foregroundStyle(active ? Color(hex: 0xFFD58A) : .white.opacity(prominent ? 1 : 0.88))
             .contentShape(Capsule())
+            .glassSurface(
+                Capsule(),
+                tint: prominent ? Color(hex: 0x5B9BFF).opacity(0.85) : active ? Color(hex: 0xF5C26B).opacity(0.25) : nil,
+                interactive: true
+            )
+            .scaleEffect(configuration.isPressed ? 0.96 : 1)
+            .animation(.spring(duration: 0.25), value: configuration.isPressed)
+    }
+}
+
+/// On macOS 26 and later the menu bar window is Liquid Glass itself: a
+/// translucent graphite tint keeps the panel's look and its text legible
+/// while letting that glass show through. Earlier, the tint is opaque.
+private struct PanelBackdrop: View {
+    var body: some View {
+        if #available(macOS 26.0, *) {
+            LinearGradient(colors: [Color(hex: 0x15171D, opacity: 0.86), Color(hex: 0x0A0B0F, opacity: 0.92)], startPoint: .top, endPoint: .bottom)
+        } else {
+            LinearGradient(colors: [Color(hex: 0x15171D), Color(hex: 0x0A0B0F)], startPoint: .top, endPoint: .bottom)
+        }
     }
 }
 
@@ -482,7 +494,7 @@ enum MenuBarIcon {
             return true
         }
         image.isTemplate = true
-        image.accessibilityDescription = "Space-Clean"
+        image.accessibilityDescription = "Space Clean"
         return image
     }()
 

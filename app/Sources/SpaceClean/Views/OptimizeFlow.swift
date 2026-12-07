@@ -246,11 +246,8 @@ struct OptimizeView: View {
             if model.phase != .running {
                 Button { model.reset() } label: {
                     Image(systemName: "xmark")
-                        .font(.system(size: 12, weight: .semibold))
-                        .frame(width: 30, height: 30)
-                        .background(.white.opacity(0.08), in: Circle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(GlassIconButtonStyle(size: 32))
                 .help("Fechar")
             }
         }
@@ -291,8 +288,8 @@ struct OptimizeView: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(14)
-        .background(.white.opacity(0.04), in: RoundedRectangle(cornerRadius: 12))
+        .padding(16)
+        .glassSurface(RoundedRectangle(cornerRadius: GlassRadius.card, style: .continuous))
     }
 
     private func row(_ task: OptimizeTask) -> some View {
@@ -338,7 +335,10 @@ struct OptimizeView: View {
                 .padding(.bottom, 12)
             }
         }
-        .background(.white.opacity(task.state == .running ? 0.09 : 0.05), in: RoundedRectangle(cornerRadius: 12))
+        .glassSurface(
+            RoundedRectangle(cornerRadius: 18, style: .continuous),
+            tint: task.state == .running ? Theme.accent.opacity(0.16) : nil
+        )
         .opacity(model.phase == .running && task.state == .pending ? 0.55 : 1)
     }
 

@@ -242,7 +242,7 @@ struct StatusView: View {
         return MetricCard(icon: "memorychip", title: "Memória", badge: badge, badgeColor: color) {
             VStack(alignment: .leading, spacing: 8) {
                 BigNumber(value: "\(Int((memory?.usedPercent ?? 0).rounded()))", unit: "%")
-                Sparkline(values: memoryHistory, maxValue: 100, color: Color(hex: 0xE7B45A))
+                Sparkline(values: memoryHistory, maxValue: 100, color: Theme.accent)
                     .frame(height: 26)
                 Text(memory.map { m in
                     var text = "\(ByteFormat.string(m.used)) de \(ByteFormat.string(m.total))"
@@ -261,7 +261,7 @@ struct StatusView: View {
         return MetricCard(icon: "internaldrive", title: "Espaço livre", badge: disk.map { ByteFormat.string($0.total) }) {
             VStack(alignment: .leading, spacing: 8) {
                 BigNumber(value: ByteFormat.string(free), unit: "")
-                ProgressBar(fraction: (disk?.usedPercent ?? 0) / 100, color: Color(hex: 0xE7B45A))
+                ProgressBar(fraction: (disk?.usedPercent ?? 0) / 100, color: (disk?.usedPercent ?? 0) > 90 ? Color(hex: 0xF5C26B) : Theme.accent)
                 Text(disk.map { "\(ByteFormat.string($0.used)) usados · \(Int($0.usedPercent.rounded()))%" } ?? "")
                     .font(.system(size: 11.5))
                     .foregroundStyle(.white.opacity(0.55))
@@ -276,7 +276,7 @@ struct StatusView: View {
             MetricCard(icon: "battery.100", title: "Bateria", badge: health) {
                 VStack(alignment: .leading, spacing: 8) {
                     BigNumber(value: "\(Int(battery.percent ?? 0))", unit: "%")
-                    ProgressBar(fraction: (battery.percent ?? 0) / 100, color: Color(hex: 0x5FD38D))
+                    ProgressBar(fraction: (battery.percent ?? 0) / 100, color: (battery.percent ?? 100) < 20 ? Color(hex: 0xFF7A7A) : Theme.accent)
                     Text([batteryStatus(battery.status), battery.cycleCount.map { "\($0) ciclos" }].compactMap { $0 }.joined(separator: " · "))
                         .font(.system(size: 11.5))
                         .foregroundStyle(.white.opacity(0.55))
@@ -299,8 +299,8 @@ struct StatusView: View {
             VStack(alignment: .leading, spacing: 8) {
                 BigNumber(value: value, unit: unit)
                 ZStack {
-                    Sparkline(values: rxHistory, maxValue: nil, color: Color(hex: 0x5FD38D))
-                    Sparkline(values: txHistory, maxValue: rxHistory.max(), color: Color(hex: 0x5B9BFF))
+                    Sparkline(values: rxHistory, maxValue: nil, color: Theme.accent)
+                    Sparkline(values: txHistory, maxValue: rxHistory.max(), color: .white.opacity(0.45))
                 }
                 .frame(height: 26)
                 let (up, upUnit) = rate(main?.tx ?? 0)

@@ -58,7 +58,7 @@ enum CleanCategory {
         case "device_backups": "Firmwares antigos de iPhone e iPad."
         case "time_machine": "Backups do Time Machine que não terminaram."
         case "trash": "Tudo o que está no Lixo. Não pode ser recuperado depois de esvaziado."
-        default: "Só mostra o espaço ocupado; o Space-Clean não apaga isso. Revise no Finder ou no app correspondente."
+        default: "Só mostra o espaço ocupado; o Space Clean não apaga isso. Revise no Finder ou no app correspondente."
         }
     }
 }
@@ -235,11 +235,8 @@ struct CleanReviewView: View {
     private func iconButton(_ symbol: String, help: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: symbol)
-                .font(.system(size: 12, weight: .semibold))
-                .frame(width: 30, height: 30)
-                .background(.white.opacity(0.08), in: Circle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(GlassIconButtonStyle(size: 32))
         .help(help)
     }
 
@@ -268,7 +265,7 @@ struct CleanReviewView: View {
                 Spacer(minLength: 12)
                 Text(ByteFormat.string(section.bytes))
                     .font(.system(size: 12.5, weight: .semibold, design: .rounded))
-                    .foregroundStyle(isOn ? Color(hex: 0x7FB2FF) : .white.opacity(0.4))
+                    .foregroundStyle(isOn ? Theme.accent : .white.opacity(0.4))
                 Image(systemName: "chevron.down")
                     .font(.system(size: 11, weight: .semibold))
                     .foregroundStyle(.white.opacity(0.5))
@@ -280,7 +277,7 @@ struct CleanReviewView: View {
             .onTapGesture { toggleExpanded(section.id) }
             if isOpen { itemList(section.items) }
         }
-        .background(.white.opacity(0.05), in: RoundedRectangle(cornerRadius: 12))
+        .glassSurface(RoundedRectangle(cornerRadius: 18, style: .continuous))
         .opacity(isOn ? 1 : 0.75)
     }
 
@@ -312,7 +309,8 @@ struct CleanReviewView: View {
             .onTapGesture { toggleExpanded(id) }
             if isOpen { itemList(reviewOnly) }
         }
-        .background(.white.opacity(0.03), in: RoundedRectangle(cornerRadius: 12))
+        .glassSurface(RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .opacity(0.85)
     }
 
     private func itemList(_ items: [ScanItem]) -> some View {
@@ -377,7 +375,7 @@ private struct AdminBanner: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text("Os caches do sistema ficaram de fora")
                     .font(.system(size: 12.5, weight: .semibold))
-                Text("Eles só podem ser lidos com a permissão de administrador. Autorize uma vez e o Space-Clean analisa de novo.")
+                Text("Eles só podem ser lidos com a permissão de administrador. Autorize uma vez e o Space Clean analisa de novo.")
                     .font(.system(size: 11))
                     .foregroundStyle(.white.opacity(0.6))
             }
@@ -385,9 +383,8 @@ private struct AdminBanner: View {
             Button("Autorizar", action: authorize)
                 .buttonStyle(ChipButtonStyle(active: true))
         }
-        .padding(12)
-        .background(Color(hex: 0xF5C26B).opacity(0.08), in: RoundedRectangle(cornerRadius: 12))
-        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Color(hex: 0xF5C26B).opacity(0.25)))
+        .padding(14)
+        .glassSurface(RoundedRectangle(cornerRadius: 18, style: .continuous), tint: Color(hex: 0xF5C26B).opacity(0.14))
     }
 }
 
