@@ -195,7 +195,7 @@ struct UpdatesView: View {
                     .animation(model.phase == .checking ? .linear(duration: 1).repeatForever(autoreverses: false) : .default,
                                value: model.phase == .checking)
             }
-            .buttonStyle(ChipButtonStyle())
+            .buttonStyle(GlassIconButtonStyle(size: 34))
             .disabled(model.phase == .checking || model.anyRunning)
             .help("Procurar atualizações de novo")
 
@@ -332,7 +332,7 @@ private struct UpdateRow: View {
         .padding(.horizontal, 16)
         .padding(.vertical, 10)
         .background(
-            RoundedRectangle(cornerRadius: 10, style: .continuous)
+            RoundedRectangle(cornerRadius: GlassRadius.row, style: .continuous)
                 .fill(.white.opacity(hovering ? 0.05 : 0))
         )
         .onHover { hovering = $0 }

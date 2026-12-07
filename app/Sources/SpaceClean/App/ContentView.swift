@@ -45,6 +45,7 @@ struct ContentView: View {
             }
         }
         .preferredColorScheme(.dark)
+        .environment(\.sectionAccent, section.accent)
         .tracksWindowVisibility()
         .animation(.easeInOut(duration: 0.25), value: section)
         .onAppear(perform: takeRequestedSection)
@@ -60,8 +61,9 @@ extension ContentView {
     }
 }
 
-/// Centered tab bar in a capsule, with the logo menu on its left and the
-/// command-line status on the right of the window.
+/// Floating Liquid Glass tab bar, centered, with the logo menu on its left and
+/// the command-line status on the right of the window. The selected tab is a
+/// light pill that slides between the tabs.
 private struct TopBar: View {
     @Binding var section: AppSection
     @Namespace private var pill
@@ -71,17 +73,21 @@ private struct TopBar: View {
             HStack(spacing: 2) {
                 LogoMenu()
                 ForEach(Array(AppSection.allCases.enumerated()), id: \.element) { index, item in
+                    let selected = section == item
                     Button {
-                        withAnimation(.spring(duration: 0.35)) { section = item }
+                        withAnimation(.spring(duration: 0.4, bounce: 0.25)) { section = item }
                     } label: {
                         Text(item.title)
                             .font(.system(size: 13, weight: .semibold))
-                            .foregroundStyle(section == item ? Color.black.opacity(0.85) : .white.opacity(0.72))
+                            .foregroundStyle(selected ? .white : .white.opacity(0.7))
                             .padding(.horizontal, 18)
                             .padding(.vertical, 8)
                             .background {
-                                if section == item {
-                                    Capsule().fill(.white).matchedGeometryEffect(id: "pill", in: pill)
+                                if selected {
+                                    Capsule()
+                                        .fill(.white.opacity(0.16))
+                                        .overlay(Capsule().strokeBorder(.white.opacity(0.14)))
+                                        .matchedGeometryEffect(id: "pill", in: pill)
                                 }
                             }
                             .contentShape(Capsule())
@@ -91,8 +97,7 @@ private struct TopBar: View {
                 }
             }
             .padding(5)
-            .background(.white.opacity(0.07), in: Capsule())
-            .overlay(Capsule().strokeBorder(.white.opacity(0.08)))
+            .glassSurface(Capsule(), interactive: true)
 
             HStack {
                 Spacer()
@@ -100,7 +105,7 @@ private struct TopBar: View {
             }
             .padding(.trailing, 20)
         }
-        .frame(height: 50)
+        .frame(height: 54)
     }
 }
 
@@ -146,10 +151,10 @@ private struct CLIBadge: View {
             Text(ready ? "CLI conectado" : "CLI não encontrado")
                 .font(.system(size: 11.5, weight: .semibold))
         }
-        .foregroundStyle(.white.opacity(0.8))
-        .padding(.horizontal, 11)
-        .padding(.vertical, 6)
-        .background(.white.opacity(0.07), in: Capsule())
+        .foregroundStyle(.white.opacity(0.85))
+        .padding(.horizontal, 12)
+        .padding(.vertical, 7)
+        .glassSurface(Capsule())
         .help(engine.executableURL?.path ?? "Instale o Space-Clean com ./install.sh")
     }
 }
@@ -195,10 +200,9 @@ private struct FullDiskAccessBanner: View {
                 Button("Agora não") { dismissed = true }
                     .buttonStyle(ChipButtonStyle())
             }
-            .padding(.horizontal, 14)
-            .padding(.vertical, 10)
-            .background(.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 12))
-            .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(.white.opacity(0.08)))
+            .padding(.horizontal, 16)
+            .padding(.vertical, 12)
+            .glassSurface(RoundedRectangle(cornerRadius: GlassRadius.card, style: .continuous), tint: Color(hex: 0xF5C26B).opacity(0.12))
             .frame(maxWidth: 760)
             .padding(.horizontal, 24)
             .padding(.bottom, 6)

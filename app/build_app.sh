@@ -35,6 +35,28 @@ for size in 16 32 128 256 512; do
     fi
 done
 iconutil -c icns "$ICONSET" -o "$APP/Contents/Resources/AppIcon.icns"
+
+# Liquid Glass icon (macOS 26 and later): design/AppIcon.icon holds the Icon
+# Composer settings; its layers come from the drawing code, like the icon
+# above. actool (Xcode 26 or later) compiles it into Assets.car, which macOS
+# 26 shows with glass, dark, clear and tinted looks, plus an AppIcon.icns for
+# earlier macOS that replaces the one above. Without that actool, the .icns
+# above stays.
+ICON_SRC="$STAGE/AppIcon.icon"
+mkdir -p "$ICON_SRC/Assets" "$STAGE/icon-out"
+cp "$APP_DIR/design/AppIcon.icon/icon.json" "$ICON_SRC/"
+"$BIN" --export-icon-layers "$ICON_SRC/Assets"
+HAS_GLASS_ICON=0
+if xcrun actool "$ICON_SRC" --compile "$STAGE/icon-out" --platform macosx \
+    --minimum-deployment-target 14.0 --app-icon AppIcon --include-all-app-icons \
+    --output-partial-info-plist "$STAGE/icon-out/partial.plist" > /dev/null 2>&1 \
+    && [[ -f "$STAGE/icon-out/Assets.car" ]]; then
+    cp "$STAGE/icon-out/Assets.car" "$APP/Contents/Resources/"
+    [[ -f "$STAGE/icon-out/AppIcon.icns" ]] && cp "$STAGE/icon-out/AppIcon.icns" "$APP/Contents/Resources/"
+    HAS_GLASS_ICON=1
+else
+    echo "Aviso: actool sem suporte a .icon (precisa do Xcode 26+); usando só o ícone clássico." >&2
+fi
 cat > "$APP/Contents/Info.plist" << 'PLIST'
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -55,6 +77,9 @@ cat > "$APP/Contents/Info.plist" << 'PLIST'
 </plist>
 PLIST
 sed -i '' "s/<string>VERSION<\/string>/<string>$VERSION<\/string>/" "$APP/Contents/Info.plist"
+if [[ $HAS_GLASS_ICON == 1 ]]; then
+    /usr/libexec/PlistBuddy -c "Add :CFBundleIconName string AppIcon" "$APP/Contents/Info.plist"
+fi
 # Sign with the "Space-Clean Dev" certificate when this Mac has one
 # (app/make_signing_cert.sh creates it): the same signature on every build lets
 # macOS keep Full Disk Access and folder permissions. Without it, an ad-hoc

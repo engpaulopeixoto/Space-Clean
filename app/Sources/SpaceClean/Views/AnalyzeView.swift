@@ -117,7 +117,7 @@ struct AnalyzeView: View {
             } label: {
                 Image(systemName: "chevron.left")
             }
-            .buttonStyle(ChipButtonStyle())
+            .buttonStyle(GlassIconButtonStyle(size: 32))
             .disabled(model.trail.isEmpty || model.loading)
             .opacity(model.trail.isEmpty ? 0.35 : 1)
 
@@ -136,14 +136,14 @@ struct AnalyzeView: View {
             } label: {
                 Label("Terminal", systemImage: "terminal")
             }
-            .buttonStyle(ChipButtonStyle())
+            .buttonStyle(ChipButtonStyle(active: true))
             .help("Abrir o Analisar no Terminal, onde dá para mover itens para a Lixeira com segurança")
             Button {
                 Task { await model.load(engine: engine, force: true) }
             } label: {
                 Image(systemName: "arrow.clockwise")
             }
-            .buttonStyle(ChipButtonStyle())
+            .buttonStyle(GlassIconButtonStyle(size: 32))
             .disabled(model.loading)
         }
     }
@@ -156,7 +156,7 @@ struct AnalyzeView: View {
                 Text("Medindo pastas...").foregroundStyle(.white.opacity(0.6))
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(.white.opacity(0.04), in: RoundedRectangle(cornerRadius: 14))
+            .glassSurface(RoundedRectangle(cornerRadius: GlassRadius.card, style: .continuous))
         } else if let error = model.errorText {
             FailureView(message: error) { Task { await model.load(engine: engine, force: true) } }
         } else {
@@ -182,8 +182,11 @@ struct AnalyzeView: View {
                     .buttonStyle(ChipButtonStyle(active: !model.showFiles))
                 Button("Maiores arquivos") { model.showFiles = true }
                     .buttonStyle(ChipButtonStyle(active: model.showFiles))
-                Spacer()
             }
+            .padding(4)
+            .environment(\.insideGlassPanel, true)
+            .glassSurface(Capsule())
+            .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.top, 18)
             .padding(.bottom, 6)
 
@@ -263,7 +266,7 @@ private struct PathRow: View {
             .padding(.horizontal, 10)
             .padding(.vertical, 8)
             .background(
-                RoundedRectangle(cornerRadius: 9, style: .continuous)
+                RoundedRectangle(cornerRadius: GlassRadius.row, style: .continuous)
                     .fill(.white.opacity(highlighted || hovering ? 0.09 : 0))
             )
             .contentShape(Rectangle())
@@ -284,7 +287,8 @@ private struct Treemap: View {
     @Binding var hovered: String?
     let open: (DiskReport.Entry) -> Void
 
-    private static let palette: [UInt32] = [0xC98A4B, 0xA8693A, 0xD9A35E, 0x8C5A33, 0xB97A46, 0x9C6B45, 0xE0B377, 0x7E5230]
+    /// Quiet tones of the accent, darker as the blocks get smaller.
+    private static let palette: [UInt32] = [0x3E5F96, 0x35527F, 0x2F4770, 0x2A3F62, 0x263856, 0x22324C, 0x1F2D44, 0x1C293D]
 
     var body: some View {
         GeometryReader { proxy in
@@ -310,9 +314,9 @@ private struct Treemap: View {
             open(entry)
         } label: {
             ZStack {
-                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
                     .fill(color.opacity(isHovered ? 0.95 : 0.75))
-                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
                     .strokeBorder(.white.opacity(isHovered ? 0.5 : 0.08), lineWidth: 1)
                 if size.width > 80, size.height > 38 {
                     VStack(spacing: 2) {

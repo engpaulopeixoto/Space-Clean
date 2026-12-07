@@ -31,3 +31,9 @@ As telas **Analisar** e **Status** usam os binários Go (`bin/analyze-go`, `bin/
 ## Logo
 
 O logo provisório fica em `Sources/SpaceClean/Brand/Brand.swift` (`LogoView`), junto com as cores. Quando o logo final existir, é só trocar ali.
+
+## Visual (Liquid Glass)
+
+O app segue o design Liquid Glass da Apple: a barra de abas, os cartões e os botões são vidro sobre um céu noturno neutro, com uma única cor de destaque (`Theme.accent`). Os componentes ficam em `Sources/SpaceClean/Brand/Glass.swift` e `Theme.swift`. No macOS 26 ou mais novo eles usam o vidro nativo do sistema (`glassEffect`); no macOS 14 e 15, um material translúcido com o mesmo formato.
+
+O ícone também é Liquid Glass: `design/AppIcon.icon/icon.json` guarda os ajustes do Icon Composer, e as camadas (planeta e brilhos) saem do mesmo código do logo. O `build_app.sh` compila esse ícone com o `actool` do Xcode 26 ou mais novo; sem ele, o app usa só o ícone clássico.

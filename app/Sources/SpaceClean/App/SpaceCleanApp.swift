@@ -14,6 +14,10 @@ struct SpaceCleanApp: App {
         if let i = args.firstIndex(of: "--export-icon"), i + 1 < args.count {
             exit(AppIconView.exportPNG(to: URL(fileURLWithPath: args[i + 1])) ? 0 : 1)
         }
+        // `--export-icon-layers <folder>`: the Liquid Glass icon's layers.
+        if let i = args.firstIndex(of: "--export-icon-layers"), i + 1 < args.count {
+            exit(AppIconView.exportLayers(to: URL(fileURLWithPath: args[i + 1])) ? 0 : 1)
+        }
     }
 
     var body: some Scene {
