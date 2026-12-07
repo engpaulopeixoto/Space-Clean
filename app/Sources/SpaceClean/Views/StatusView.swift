@@ -131,6 +131,7 @@ struct StatusSnapshot: Decodable {
 }
 
 struct StatusView: View {
+    @Environment(\.windowVisible) private var windowVisible
     @Environment(SCEngine.self) private var engine
     @State private var snapshot: StatusSnapshot?
     @State private var errorText: String?
@@ -172,10 +173,12 @@ struct StatusView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
-        .task {
-            while !Task.isCancelled {
+        // Each refresh runs `spaceclean status`: only while the window is seen.
+        .task(id: windowVisible) {
+            while windowVisible, !Task.isCancelled {
                 await refresh()
-                try? await Task.sleep(for: .seconds(2))
+                // A refresh costs almost a second of CPU, so not too often.
+                try? await Task.sleep(for: .seconds(5))
             }
         }
     }

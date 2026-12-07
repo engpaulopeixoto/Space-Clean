@@ -45,6 +45,7 @@ struct ContentView: View {
             }
         }
         .preferredColorScheme(.dark)
+        .tracksWindowVisibility()
         .animation(.easeInOut(duration: 0.25), value: section)
         .onAppear(perform: takeRequestedSection)
         .onChange(of: requestedSection) { takeRequestedSection() }
