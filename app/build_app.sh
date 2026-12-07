@@ -49,8 +49,8 @@ cp "$APP_DIR/design/AppIcon.icon/icon.json" "$ICON_SRC/"
 HAS_GLASS_ICON=0
 if xcrun actool "$ICON_SRC" --compile "$STAGE/icon-out" --platform macosx \
     --minimum-deployment-target 14.0 --app-icon AppIcon --include-all-app-icons \
-    --output-partial-info-plist "$STAGE/icon-out/partial.plist" > /dev/null 2>&1 \
-    && [[ -f "$STAGE/icon-out/Assets.car" ]]; then
+    --output-partial-info-plist "$STAGE/icon-out/partial.plist" > /dev/null 2>&1 &&
+    [[ -f "$STAGE/icon-out/Assets.car" ]]; then
     cp "$STAGE/icon-out/Assets.car" "$APP/Contents/Resources/"
     [[ -f "$STAGE/icon-out/AppIcon.icns" ]] && cp "$STAGE/icon-out/AppIcon.icns" "$APP/Contents/Resources/"
     HAS_GLASS_ICON=1
