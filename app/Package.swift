@@ -14,5 +14,10 @@ let package = Package(
             name: "SpaceClean",
             path: "Sources/SpaceClean"
         ),
+        .testTarget(
+            name: "SpaceCleanTests",
+            dependencies: ["SpaceClean"],
+            path: "Tests/SpaceCleanTests"
+        ),
     ]
 )

@@ -125,6 +125,15 @@ _uninstall_own_identifier_data() {
     return 1
 }
 
+# Whether a discovered personal path is one of the --select-data paths.
+_uninstall_path_in_data_selection() {
+    local path="$1" chosen
+    while IFS= read -r chosen; do
+        [[ -n "$chosen" && "$chosen" == "$path" ]] && return 0
+    done <<< "${MOLE_UNINSTALL_DATA_SELECTION:-}"
+    return 1
+}
+
 # shellcheck disable=SC2154  # Arrays belong to the calling batch preview scope.
 _uninstall_prepare_data_review() {
     local detail name app id total encoded remainder files path automatic personal i=0 embedded preselect
@@ -156,8 +165,12 @@ _uninstall_prepare_data_review() {
                     case "${MOLE_UNINSTALL_WITH_DATA:-0}" in
                         1) preselect=1 ;;
                         own) ! _uninstall_own_identifier_data "$path" "$id" "$embedded" || preselect=1 ;;
+                        # --select-data: the person already chose this path,
+                        # as D would, so the holdbacks do not apply.
+                        list) ! _uninstall_path_in_data_selection "$path" || preselect=2 ;;
                     esac
-                    if [[ "$preselect" == "1" ]] && ! _uninstall_data_preselect_holdback "$path"; then
+                    if [[ "$preselect" == "2" ]] ||
+                        { [[ "$preselect" == "1" ]] && ! _uninstall_data_preselect_holdback "$path"; }; then
                         _review_selected_paths+=("$path")
                     fi
                 fi

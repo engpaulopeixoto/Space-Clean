@@ -8,6 +8,7 @@ struct SpaceCleanApp: App {
     @State private var toggles = SystemToggles()
 
     init() {
+        Prefs.registerDefaults()
         // `SpaceClean --export-icon <file.png>` renders the app icon and quits;
         // build_app.sh uses it so the icon has one source, the drawing code.
         let args = CommandLine.arguments
@@ -47,9 +48,48 @@ struct SpaceCleanApp: App {
                 .environment(permissions)
                 .environment(toggles)
         } label: {
-            Image(nsImage: MenuBarIcon.image)
+            MenuBarLabel()
+                .environment(engine)
         }
         .menuBarExtraStyle(.window)
+
+        // Ajustes do Space Clean (⌘,).
+        Settings {
+            SettingsView()
+                .environment(engine)
+        }
+    }
+}
+
+/// The menu bar icon. It exists for the app's whole life, so it is where the
+/// background services get the engine and a way to open the window.
+private struct MenuBarLabel: View {
+    @Environment(\.openWindow) private var openWindow
+    @Environment(SCEngine.self) private var engine
+
+    var body: some View {
+        Image(nsImage: MenuBarIcon.image)
+            .onAppear {
+                WindowOpener.openMain = { openWindow(id: "main") }
+                AppServices.start(engine: engine)
+            }
+    }
+}
+
+/// Everything that runs in the background while the app is open (in the
+/// window or only in the menu bar), each behind its own switch in Ajustes.
+@MainActor
+enum AppServices {
+    private static var started = false
+
+    static func start(engine: SCEngine) {
+        guard !started, ProcessInfo.processInfo.environment["SPACECLEAN_SNAPSHOT"] == nil else { return }
+        started = true
+        Notifier.shared.setUp()
+        AppWatcher.shared.start()
+        DiskWatch.shared.start()
+        CleanSchedule.shared.start(engine: engine)
+        AppVersionCheck.shared.startDaily()
     }
 }
 

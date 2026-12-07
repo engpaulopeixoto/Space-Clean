@@ -34,11 +34,16 @@ final class AppsModel {
     }
 
     enum Tab: String, CaseIterable {
-        case uninstall = "Desinstalar", update = "Atualizar"
+        case uninstall = "Desinstalar", update = "Atualizar", leftovers = "Resíduos"
     }
 
-    var tab: Tab = ProcessInfo.processInfo.environment["SPACECLEAN_APPS_TAB"] == "update" ? .update : .uninstall
+    var tab: Tab = switch ProcessInfo.processInfo.environment["SPACECLEAN_APPS_TAB"] {
+    case "update": .update
+    case "leftovers": .leftovers
+    default: .uninstall
+    }
     let updates = UpdatesModel()
+    let leftovers = LeftoversModel()
 
     private(set) var records: [AppRecord] = []
     private(set) var running: Set<String> = []
@@ -105,13 +110,17 @@ struct AppsView: View {
     @Bindable var model: AppsModel
     @Environment(SCEngine.self) private var engine
     @State private var uninstall = UninstallRunModel()
-    @State private var pendingUninstall: [String] = []
+    @State private var pendingUninstall: [InstalledApp] = []
+    /// Remove each app's data along with it (`--with-data`). On by default:
+    /// an uninstall should leave nothing behind.
+    @AppStorage("uninstallWithData") private var uninstallWithData = true
     @State private var authorizing = false
 
     var body: some View {
         switch model.tab {
         case .uninstall: uninstallBody
         case .update: UpdatesView(model: model.updates, tabPicker: AnyView(tabPicker))
+        case .leftovers: LeftoversView(model: model.leftovers, tabPicker: AnyView(tabPicker))
         }
     }
 
@@ -124,6 +133,9 @@ struct AppsView: View {
                 } label: {
                     HStack(spacing: 5) {
                         Text(tab.rawValue)
+                        if tab == .leftovers, !AppWatcher.shared.pending.isEmpty {
+                            Circle().fill(Color(hex: 0xF5C26B)).frame(width: 6, height: 6)
+                        }
                         if tab == .update, model.updates.phase == .ready, !model.updates.updates.isEmpty {
                             Text("\(model.updates.updates.count)")
                                 .font(.system(size: 10, weight: .bold))
@@ -181,7 +193,7 @@ struct AppsView: View {
             .interactiveDismissDisabled()
         }
         .sheet(isPresented: $authorizing) {
-            AdminAuthSheet { uninstall.start(engine: engine, apps: pendingUninstall) }
+            AdminAuthSheet { uninstall.start(engine: engine, apps: pendingUninstall, withData: uninstallWithData) }
         }
     }
 
@@ -269,12 +281,12 @@ struct AppsView: View {
 
     /// The CLI may need sudo, and on the app's terminal its password prompt
     /// would be invisible, so the app asks first when sudo has no session.
-    private func startUninstall(_ names: [String]) {
-        pendingUninstall = names
+    private func startUninstall(_ apps: [InstalledApp]) {
+        pendingUninstall = apps
         Task {
             let ready = await Task.detached { AdminAuthSheet.sudoReady() }.value
             if ready {
-                uninstall.start(engine: engine, apps: names)
+                uninstall.start(engine: engine, apps: apps, withData: uninstallWithData)
             } else {
                 authorizing = true
             }
@@ -293,10 +305,15 @@ struct AppsView: View {
                     .foregroundStyle(.white.opacity(0.6))
             }
             Spacer()
+            Toggle("Remoção completa", isOn: $uninstallWithData)
+                .toggleStyle(.switch)
+                .controlSize(.small)
+                .font(.system(size: 12, weight: .medium))
+                .help("Remove também os dados, preferências e caches dos apps, sem deixar resíduos. Desligado, só o app e os arquivos temporários saem.")
             Button("Limpar seleção") { model.selection.removeAll() }
                 .buttonStyle(ChipButtonStyle())
             Button {
-                startUninstall(chosen.map(\.app.uninstallName))
+                startUninstall(chosen.map(\.app))
             } label: {
                 Label("Desinstalar", systemImage: "trash")
             }

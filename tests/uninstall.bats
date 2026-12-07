@@ -6008,6 +6008,16 @@ INNER
     run_uninstall_main_with_data_probe --with-data --permanent
     [ "$status" -eq 0 ] || return 1
     [[ "$output" == *"with_data=1 delete_mode=permanent"* ]] || return 1
+
+    local list="${BATS_TEST_TMPDIR:-$HOME}/select-data.txt"
+    printf '%s\n' "$HOME/Library/Application Support/One" > "$list"
+    run_uninstall_main_with_data_probe "--select-data=$list"
+    [ "$status" -eq 0 ] || return 1
+    [[ "$output" == *"with_data=list delete_mode=trash"* ]] || return 1
+
+    run_uninstall_main_with_data_probe "--select-data=$list.missing"
+    [ "$status" -eq 1 ] || return 1
+    [[ "$output" == *"Selection file not readable"* ]] || return 1
 }
 
 @test "uninstall main still rejects unknown flags next to --with-data" {

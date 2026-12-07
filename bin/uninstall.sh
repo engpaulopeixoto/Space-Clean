@@ -2124,6 +2124,21 @@ uninstall_list_apps() {
     return 0
 }
 
+# Reads a --select-data file into MOLE_UNINSTALL_DATA_SELECTION: absolute
+# paths, one per line, at most 4096 of them; other lines are ignored.
+_uninstall_read_data_selection() {
+    local file="$1" line count=0
+    [[ -n "$file" && -f "$file" && -r "$file" ]] || return 1
+    MOLE_UNINSTALL_DATA_SELECTION=""
+    while IFS= read -r line || [[ -n "$line" ]]; do
+        [[ "$line" == /* ]] || continue
+        count=$((count + 1))
+        [[ $count -le 4096 ]] || break
+        MOLE_UNINSTALL_DATA_SELECTION=$(append_line "$MOLE_UNINSTALL_DATA_SELECTION" "$line")
+    done < "$file"
+    return 0
+}
+
 main() {
     # Set current command for operation logging
     export MOLE_CURRENT_COMMAND="uninstall"
@@ -2137,6 +2152,8 @@ main() {
     # the environment: the app's own identifier data by default (`own`), every
     # personal path with --with-data, none with --keep-data.
     MOLE_UNINSTALL_WITH_DATA=own
+    # Paths chosen ahead of the review (--select-data=FILE), one per line.
+    MOLE_UNINSTALL_DATA_SELECTION=""
 
     # Parse flags and collect app name arguments
     local -a app_name_args=()
@@ -2161,6 +2178,16 @@ main() {
                 ;;
             "--keep-data")
                 MOLE_UNINSTALL_WITH_DATA=0
+                ;;
+            --select-data=*)
+                # The app's own review: start with exactly these personal
+                # paths selected. Only paths the scan itself discovered can
+                # be selected; the file cannot add any.
+                if ! _uninstall_read_data_selection "${arg#--select-data=}"; then
+                    echo "$(mole_t 'Selection file not readable: %s' "${arg#--select-data=}")" >&2
+                    exit 1
+                fi
+                MOLE_UNINSTALL_WITH_DATA=list
                 ;;
             "--list")
                 list_mode=1
