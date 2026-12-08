@@ -135,7 +135,7 @@ private struct FinderToolbar: View {
             }
             .buttonStyle(ChipButtonStyle())
             .disabled(model.scanning)
-            Text(summary).font(.system(size: 12)).foregroundStyle(.white.opacity(0.6))
+            Text(summary).font(.system(size: 12)).foregroundStyle(.ink.opacity(0.6))
             Spacer()
             if model.scanning {
                 ProgressView().controlSize(.small)
@@ -161,7 +161,7 @@ private struct FileLine: View {
             Button(action: toggle) {
                 Image(systemName: checked ? "checkmark.square.fill" : "square")
                     .font(.system(size: 14))
-                    .foregroundStyle(checked ? .white : .white.opacity(0.45))
+                    .foregroundStyle(checked ? .ink : .ink.opacity(0.45))
             }
             .buttonStyle(.plain)
             VStack(alignment: .leading, spacing: 2) {
@@ -176,7 +176,7 @@ private struct FileLine: View {
                     }
                 }
                 .font(.system(size: 10.5))
-                .foregroundStyle(.white.opacity(0.5))
+                .foregroundStyle(.ink.opacity(0.5))
             }
             Spacer()
             Text(ByteFormat.string(file.size)).font(.system(size: 12, weight: .semibold, design: .rounded))
@@ -190,7 +190,7 @@ private struct FileLine: View {
         }
         .padding(.vertical, 5)
         .padding(.horizontal, 8)
-        .background(.white.opacity(0.03), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+        .background(.ink.opacity(0.03), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
     }
 }
 
@@ -202,7 +202,7 @@ private struct FinderFooter: View {
     var body: some View {
         HStack {
             if !model.note.isEmpty {
-                Text(model.note).font(.system(size: 12)).foregroundStyle(.white.opacity(0.75))
+                Text(model.note).font(.system(size: 12)).foregroundStyle(.ink.opacity(0.75))
             }
             Spacer()
             let chosen = files.filter { chosenSet.contains($0.path) }
@@ -231,11 +231,11 @@ struct DuplicatesView: View {
             VStack(alignment: .leading, spacing: 10) {
                 FinderToolbar(model: model, summary: summary)
                 Text("Arquivos idênticos byte a byte (a partir de 1 MB). A cópia mais antiga de cada grupo fica desmarcada para não sobrar nenhum grupo sem original. Pastas de sistema, Library e pastas de projetos não entram.")
-                    .font(.system(size: 11.5)).foregroundStyle(.white.opacity(0.55))
+                    .font(.system(size: 11.5)).foregroundStyle(.ink.opacity(0.55))
                     .fixedSize(horizontal: false, vertical: true)
                 if groups.isEmpty {
                     Text(model.scanning ? "Procurando..." : model.result == nil ? "Clique em Procurar." : "Nenhum duplicado encontrado.")
-                        .font(.system(size: 12)).foregroundStyle(.white.opacity(0.6))
+                        .font(.system(size: 12)).foregroundStyle(.ink.opacity(0.6))
                         .frame(maxWidth: .infinity, minHeight: 160)
                 } else {
                     ScrollView {
@@ -278,10 +278,10 @@ struct LargeFilesView: View {
             VStack(alignment: .leading, spacing: 10) {
                 FinderToolbar(model: model, summary: summary)
                 Text("Arquivos acima de 100 MB que ninguém abriu nem mudou nos últimos 6 meses. Nada vem marcado: escolha o que pode ir.")
-                    .font(.system(size: 11.5)).foregroundStyle(.white.opacity(0.55))
+                    .font(.system(size: 11.5)).foregroundStyle(.ink.opacity(0.55))
                 if files.isEmpty {
                     Text(model.scanning ? "Procurando..." : model.result == nil ? "Clique em Procurar." : "Nenhum arquivo grande esquecido.")
-                        .font(.system(size: 12)).foregroundStyle(.white.opacity(0.6))
+                        .font(.system(size: 12)).foregroundStyle(.ink.opacity(0.6))
                         .frame(maxWidth: .infinity, minHeight: 160)
                 } else {
                     ScrollView {
@@ -366,13 +366,13 @@ struct PreviewView: View {
                     }
                     .buttonStyle(ChipButtonStyle(active: true))
                 }
-                Text(detail).font(.system(size: 11.5)).foregroundStyle(.white.opacity(0.55))
+                Text(detail).font(.system(size: 11.5)).foregroundStyle(.ink.opacity(0.55))
                     .fixedSize(horizontal: false, vertical: true)
                 ScrollView {
                     VStack(alignment: .leading, spacing: 2) {
                         if model.lines.isEmpty {
                             Text(model.running ? "Procurando..." : "A prévia só lista; nada é apagado.")
-                                .foregroundStyle(.white.opacity(0.6))
+                                .foregroundStyle(.ink.opacity(0.6))
                         }
                         ForEach(Array(model.lines.enumerated()), id: \.offset) { _, line in
                             Text(line).textSelection(.enabled)

@@ -203,7 +203,7 @@ struct OptimizeView: View {
                 Text("Verificando o que pode ser feito...")
                     .font(.system(size: 18, weight: .semibold))
                 Text("\(model.tasks.count) tarefas encontradas")
-                    .foregroundStyle(.white.opacity(0.55))
+                    .foregroundStyle(.ink.opacity(0.55))
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         case .ready, .running, .finished:
@@ -240,7 +240,7 @@ struct OptimizeView: View {
                 Text(title).font(.system(size: 24, weight: .bold))
                 Text(subtitle)
                     .font(.system(size: 12.5))
-                    .foregroundStyle(.white.opacity(0.6))
+                    .foregroundStyle(.ink.opacity(0.6))
             }
             Spacer()
             if model.phase != .running {
@@ -302,7 +302,7 @@ struct OptimizeView: View {
                     Text(OptimizeCatalog.title(task.name)).font(.system(size: 13.5, weight: .semibold))
                     Text(OptimizeCatalog.detail(task.name))
                         .font(.system(size: 11.5))
-                        .foregroundStyle(.white.opacity(0.55))
+                        .foregroundStyle(.ink.opacity(0.55))
                         .lineLimit(1)
                 }
                 Spacer(minLength: 12)
@@ -314,7 +314,7 @@ struct OptimizeView: View {
                 if !lines.isEmpty {
                     Image(systemName: "chevron.down")
                         .font(.system(size: 11, weight: .semibold))
-                        .foregroundStyle(.white.opacity(0.5))
+                        .foregroundStyle(.ink.opacity(0.5))
                         .rotationEffect(.degrees(isOpen ? 180 : 0))
                 }
             }
@@ -347,32 +347,32 @@ struct OptimizeView: View {
         case (.running, .running):
             ProgressView().controlSize(.small)
         case (.running, .pending):
-            Image(systemName: "circle.dotted").foregroundStyle(.white.opacity(0.4))
+            Image(systemName: "circle.dotted").foregroundStyle(.ink.opacity(0.4))
         case (_, .finished):
             switch task.outcome {
-            case .done: Image(systemName: "checkmark.circle.fill").foregroundStyle(Color(hex: 0x5FD38D))
-            case .attention: Image(systemName: "exclamationmark.circle.fill").foregroundStyle(Color(hex: 0xF5C26B))
-            case .failed: Image(systemName: "xmark.circle.fill").foregroundStyle(Color(hex: 0xFF7A7A))
-            case .nothing: Image(systemName: "minus.circle").foregroundStyle(.white.opacity(0.45))
+            case .done: Image(systemName: "checkmark.circle.fill").foregroundStyle(Theme.good)
+            case .attention: Image(systemName: "exclamationmark.circle.fill").foregroundStyle(Theme.warn)
+            case .failed: Image(systemName: "xmark.circle.fill").foregroundStyle(Theme.bad)
+            case .nothing: Image(systemName: "minus.circle").foregroundStyle(.ink.opacity(0.45))
             }
         default:
             Image(systemName: task.preview.contains { $0.kind == .attention } ? "exclamationmark.circle" : "wrench.and.screwdriver")
-                .foregroundStyle(task.preview.contains { $0.kind == .attention } ? Color(hex: 0xF5C26B) : Color(hex: 0xB9C2E0))
+                .foregroundStyle(task.preview.contains { $0.kind == .attention } ? Theme.warn : Theme.mist)
         }
     }
 
     private func badge(_ task: OptimizeTask) -> (String, Color)? {
         guard task.state == .finished else {
             if model.phase == .ready, task.preview.contains(where: { $0.kind == .attention }) {
-                return ("ver aviso", Color(hex: 0xF5C26B))
+                return ("ver aviso", Theme.warn)
             }
             return nil
         }
         switch task.outcome {
-        case .done: return ("feita", Color(hex: 0x5FD38D))
-        case .attention: return ("aviso", Color(hex: 0xF5C26B))
-        case .failed: return ("falhou", Color(hex: 0xFF7A7A))
-        case .nothing: return ("nada a fazer", .white.opacity(0.45))
+        case .done: return ("feita", Theme.good)
+        case .attention: return ("aviso", Theme.warn)
+        case .failed: return ("falhou", Theme.bad)
+        case .nothing: return ("nada a fazer", .ink.opacity(0.45))
         }
     }
 
@@ -383,7 +383,7 @@ struct OptimizeView: View {
                 .foregroundStyle(color(line.kind))
             Text(line.text)
                 .font(.system(size: 12))
-                .foregroundStyle(.white.opacity(0.8))
+                .foregroundStyle(.ink.opacity(0.8))
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -401,10 +401,10 @@ struct OptimizeView: View {
 
     private func color(_ kind: OptimizeLine.Kind) -> Color {
         switch kind {
-        case .done: Color(hex: 0x5FD38D)
-        case .attention, .review: Color(hex: 0xF5C26B)
-        case .error: Color(hex: 0xFF7A7A)
-        default: .white.opacity(0.5)
+        case .done: Theme.good
+        case .attention, .review: Theme.warn
+        case .error: Theme.bad
+        default: .ink.opacity(0.5)
         }
     }
 
@@ -412,7 +412,7 @@ struct OptimizeView: View {
         HStack {
             Text(footerNote)
                 .font(.system(size: 11.5))
-                .foregroundStyle(.white.opacity(0.5))
+                .foregroundStyle(.ink.opacity(0.5))
             Spacer()
             switch model.phase {
             case .ready:

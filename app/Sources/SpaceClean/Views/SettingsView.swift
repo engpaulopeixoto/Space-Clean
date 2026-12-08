@@ -8,10 +8,20 @@ struct SettingsView: View {
     @AppStorage(Prefs.schedule) private var schedule = CleanSchedule.Frequency.off.rawValue
     @AppStorage(Prefs.checkAppUpdates) private var checkAppUpdates = true
     @AppStorage("uninstallWithData") private var uninstallWithData = true
+    @AppStorage(Prefs.appearance) private var appearance = AppAppearance.system.rawValue
     @State private var versions = AppVersionCheck.shared
 
     var body: some View {
         Form {
+            Section("Aparência") {
+                Picker("Tema", selection: $appearance) {
+                    ForEach(AppAppearance.allCases) { Text($0.title).tag($0.rawValue) }
+                }
+                .pickerStyle(.radioGroup)
+                Text("Automática segue o modo claro ou escuro do Mac e muda junto com ele.")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+
             Section("Desinstalar") {
                 Toggle("Remoção completa por padrão", isOn: $uninstallWithData)
                 Text("Remove também os dados, preferências e caches dos apps desinstalados.")
@@ -66,6 +76,7 @@ struct SettingsView: View {
             }
         }
         .formStyle(.grouped)
+        .onChange(of: appearance) { AppAppearance.apply(AppAppearance(rawValue: appearance) ?? .system) }
         .frame(width: 520)
         .frame(minHeight: 560)
     }

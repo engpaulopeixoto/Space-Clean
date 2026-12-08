@@ -212,7 +212,7 @@ struct CleanReviewView: View {
                     .font(.system(size: 24, weight: .bold))
                 Text(subtitle)
                     .font(.system(size: 12.5))
-                    .foregroundStyle(.white.opacity(0.6))
+                    .foregroundStyle(.ink.opacity(0.6))
             }
             Spacer()
             HStack(spacing: 6) {
@@ -251,7 +251,7 @@ struct CleanReviewView: View {
                 } label: {
                     Image(systemName: isOn ? "checkmark.square.fill" : "square")
                         .font(.system(size: 17))
-                        .foregroundStyle(isOn ? Color(hex: 0x5B9BFF) : .white.opacity(0.45))
+                        .foregroundStyle(isOn ? Theme.accent : .ink.opacity(0.45))
                 }
                 .buttonStyle(.plain)
                 VStack(alignment: .leading, spacing: 3) {
@@ -259,16 +259,16 @@ struct CleanReviewView: View {
                         .font(.system(size: 13.5, weight: .semibold))
                     Text(CleanCategory.detail(for: key))
                         .font(.system(size: 11.5))
-                        .foregroundStyle(.white.opacity(0.55))
+                        .foregroundStyle(.ink.opacity(0.55))
                         .lineLimit(1)
                 }
                 Spacer(minLength: 12)
                 Text(ByteFormat.string(section.bytes))
                     .font(.system(size: 12.5, weight: .semibold, design: .rounded))
-                    .foregroundStyle(isOn ? Theme.accent : .white.opacity(0.4))
+                    .foregroundStyle(isOn ? Theme.accent : .ink.opacity(0.4))
                 Image(systemName: "chevron.down")
                     .font(.system(size: 11, weight: .semibold))
-                    .foregroundStyle(.white.opacity(0.5))
+                    .foregroundStyle(.ink.opacity(0.5))
                     .rotationEffect(.degrees(isOpen ? 180 : 0))
             }
             .padding(.horizontal, 16)
@@ -288,19 +288,19 @@ struct CleanReviewView: View {
             HStack(spacing: 14) {
                 Image(systemName: "eye")
                     .font(.system(size: 14))
-                    .foregroundStyle(.white.opacity(0.45))
+                    .foregroundStyle(.ink.opacity(0.45))
                     .frame(width: 17)
                 VStack(alignment: .leading, spacing: 3) {
                     Text("Revisar por conta própria").font(.system(size: 13.5, weight: .semibold))
                     Text(CleanCategory.detail(for: nil))
                         .font(.system(size: 11.5))
-                        .foregroundStyle(.white.opacity(0.55))
+                        .foregroundStyle(.ink.opacity(0.55))
                         .lineLimit(1)
                 }
                 Spacer(minLength: 12)
                 Image(systemName: "chevron.down")
                     .font(.system(size: 11, weight: .semibold))
-                    .foregroundStyle(.white.opacity(0.5))
+                    .foregroundStyle(.ink.opacity(0.5))
                     .rotationEffect(.degrees(isOpen ? 180 : 0))
             }
             .padding(.horizontal, 16)
@@ -320,14 +320,14 @@ struct CleanReviewView: View {
                     VStack(alignment: .leading, spacing: 1) {
                         Text(item.label).font(.system(size: 12))
                         if !item.detail.isEmpty {
-                            Text(item.detail).font(.system(size: 10.5)).foregroundStyle(.white.opacity(0.45))
+                            Text(item.detail).font(.system(size: 10.5)).foregroundStyle(.ink.opacity(0.45))
                         }
                     }
                     Spacer()
                     if let bytes = item.bytes {
                         Text(ByteFormat.string(bytes))
                             .font(.system(size: 11.5, design: .rounded))
-                            .foregroundStyle(.white.opacity(0.6))
+                            .foregroundStyle(.ink.opacity(0.6))
                     }
                 }
                 .padding(.vertical, 5)
@@ -371,20 +371,20 @@ private struct AdminBanner: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            Image(systemName: "lock.fill").foregroundStyle(Color(hex: 0xF5C26B))
+            Image(systemName: "lock.fill").foregroundStyle(Theme.warn)
             VStack(alignment: .leading, spacing: 2) {
                 Text("Os caches do sistema ficaram de fora")
                     .font(.system(size: 12.5, weight: .semibold))
                 Text("Eles só podem ser lidos com a permissão de administrador. Autorize uma vez e o Space Clean analisa de novo.")
                     .font(.system(size: 11))
-                    .foregroundStyle(.white.opacity(0.6))
+                    .foregroundStyle(.ink.opacity(0.6))
             }
             Spacer()
             Button("Autorizar", action: authorize)
                 .buttonStyle(ChipButtonStyle(active: true))
         }
         .padding(14)
-        .glassSurface(RoundedRectangle(cornerRadius: 18, style: .continuous), tint: Color(hex: 0xF5C26B).opacity(0.14))
+        .glassSurface(RoundedRectangle(cornerRadius: 18, style: .continuous), tint: Theme.warn.opacity(0.14))
     }
 }
 
@@ -500,12 +500,12 @@ struct CleanRunningView: View {
                 .contentTransition(.opacity)
             Text(run.lastItem ?? "Preparando...")
                 .font(.system(size: 13))
-                .foregroundStyle(.white.opacity(0.6))
+                .foregroundStyle(.ink.opacity(0.6))
                 .lineLimit(1)
                 .padding(.top, 6)
             Text("\(run.itemsDone) etapas concluídas")
                 .font(.system(size: 11.5))
-                .foregroundStyle(.white.opacity(0.4))
+                .foregroundStyle(.ink.opacity(0.4))
                 .padding(.top, 4)
             Spacer()
         }

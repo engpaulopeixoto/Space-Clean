@@ -168,7 +168,7 @@ struct StatusView: View {
             } else {
                 VStack(spacing: 14) {
                     PlanetView(style: .sun, size: 160)
-                    Text("Lendo os sensores...").foregroundStyle(.white.opacity(0.6))
+                    Text("Lendo os sensores...").foregroundStyle(.ink.opacity(0.6))
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
@@ -214,7 +214,7 @@ struct StatusView: View {
                     Spacer(minLength: 0)
                     Text(s.uptime.map { "ligado há \($0)" } ?? "")
                         .font(.system(size: 11.5))
-                        .foregroundStyle(.white.opacity(0.55))
+                        .foregroundStyle(.ink.opacity(0.55))
                 }
                 Spacer()
                 PlanetView(style: .sun, size: 86)
@@ -231,7 +231,7 @@ struct StatusView: View {
                 CoreBars(values: cpu?.perCore ?? [])
                 Text(cpuFooter(cpu))
                     .font(.system(size: 11.5))
-                    .foregroundStyle(.white.opacity(0.55))
+                    .foregroundStyle(.ink.opacity(0.55))
             }
         }
     }
@@ -250,7 +250,7 @@ struct StatusView: View {
                     return text
                 } ?? "")
                 .font(.system(size: 11.5))
-                .foregroundStyle(.white.opacity(0.55))
+                .foregroundStyle(.ink.opacity(0.55))
             }
         }
     }
@@ -261,10 +261,10 @@ struct StatusView: View {
         return MetricCard(icon: "internaldrive", title: "Espaço livre", badge: disk.map { ByteFormat.string($0.total) }) {
             VStack(alignment: .leading, spacing: 8) {
                 BigNumber(value: ByteFormat.string(free), unit: "")
-                ProgressBar(fraction: (disk?.usedPercent ?? 0) / 100, color: (disk?.usedPercent ?? 0) > 90 ? Color(hex: 0xF5C26B) : Theme.accent)
+                ProgressBar(fraction: (disk?.usedPercent ?? 0) / 100, color: (disk?.usedPercent ?? 0) > 90 ? Theme.warn : Theme.accent)
                 Text(disk.map { "\(ByteFormat.string($0.used)) usados · \(Int($0.usedPercent.rounded()))%" } ?? "")
                     .font(.system(size: 11.5))
-                    .foregroundStyle(.white.opacity(0.55))
+                    .foregroundStyle(.ink.opacity(0.55))
             }
         }
     }
@@ -276,17 +276,17 @@ struct StatusView: View {
             MetricCard(icon: "battery.100", title: "Bateria", badge: health) {
                 VStack(alignment: .leading, spacing: 8) {
                     BigNumber(value: "\(Int(battery.percent ?? 0))", unit: "%")
-                    ProgressBar(fraction: (battery.percent ?? 0) / 100, color: (battery.percent ?? 100) < 20 ? Color(hex: 0xFF7A7A) : Theme.accent)
+                    ProgressBar(fraction: (battery.percent ?? 0) / 100, color: (battery.percent ?? 100) < 20 ? Theme.bad : Theme.accent)
                     Text([batteryStatus(battery.status), battery.cycleCount.map { "\($0) ciclos" }].compactMap { $0 }.joined(separator: " · "))
                         .font(.system(size: 11.5))
-                        .foregroundStyle(.white.opacity(0.55))
+                        .foregroundStyle(.ink.opacity(0.55))
                 }
             }
         } else {
             MetricCard(icon: "powerplug", title: "Energia", badge: nil) {
                 VStack(alignment: .leading, spacing: 8) {
                     BigNumber(value: s.thermal?.systemPower.map { String(format: "%.0f", $0) } ?? "–", unit: "W")
-                    Text("consumo do sistema").font(.system(size: 11.5)).foregroundStyle(.white.opacity(0.55))
+                    Text("consumo do sistema").font(.system(size: 11.5)).foregroundStyle(.ink.opacity(0.55))
                 }
             }
         }
@@ -300,13 +300,13 @@ struct StatusView: View {
                 BigNumber(value: value, unit: unit)
                 ZStack {
                     Sparkline(values: rxHistory, maxValue: nil, color: Theme.accent)
-                    Sparkline(values: txHistory, maxValue: rxHistory.max(), color: .white.opacity(0.45))
+                    Sparkline(values: txHistory, maxValue: rxHistory.max(), color: .ink.opacity(0.45))
                 }
                 .frame(height: 26)
                 let (up, upUnit) = rate(main?.tx ?? 0)
                 Text("download · envio \(up) \(upUnit)")
                     .font(.system(size: 11.5))
-                    .foregroundStyle(.white.opacity(0.55))
+                    .foregroundStyle(.ink.opacity(0.55))
             }
         }
     }
@@ -318,15 +318,15 @@ struct StatusView: View {
                 if devices.isEmpty {
                     Text("Nenhum aparelho conectado")
                         .font(.system(size: 12.5))
-                        .foregroundStyle(.white.opacity(0.55))
+                        .foregroundStyle(.ink.opacity(0.55))
                 }
                 ForEach(devices.prefix(4), id: \.name) { device in
                     HStack {
-                        Circle().fill(Color(hex: 0x5FD38D)).frame(width: 6, height: 6)
+                        Circle().fill(Theme.good).frame(width: 6, height: 6)
                         Text(device.name).font(.system(size: 12.5)).lineLimit(1)
                         Spacer()
                         if let level = device.battery, !level.isEmpty {
-                            Text(level).font(.system(size: 11)).foregroundStyle(.white.opacity(0.55))
+                            Text(level).font(.system(size: 11)).foregroundStyle(.ink.opacity(0.55))
                         }
                     }
                 }
@@ -340,7 +340,7 @@ struct StatusView: View {
             VStack(alignment: .leading, spacing: 5) {
                 Text(s.hardware?.model ?? "Mac").font(.system(size: 17, weight: .bold))
                 ForEach([s.hardware?.cpuModel, s.hardware?.totalRam.map { "\($0) de memória" }, s.hardware?.osVersion, s.procs.map { "\($0) processos" }].compactMap { $0 }, id: \.self) { line in
-                    Text(line).font(.system(size: 12)).foregroundStyle(.white.opacity(0.6))
+                    Text(line).font(.system(size: 12)).foregroundStyle(.ink.opacity(0.6))
                 }
                 Spacer(minLength: 0)
             }
@@ -363,10 +363,10 @@ struct StatusView: View {
 
     private func pressureBadge(_ pressure: String?) -> (String?, Color) {
         switch pressure {
-        case "warn": ("Pressão alta", Color(hex: 0xF5C26B))
-        case "critical": ("Crítica", Color(hex: 0xFF7A7A))
-        case nil: (nil, .white)
-        default: ("Normal", Color(hex: 0x5FD38D))
+        case "warn": ("Pressão alta", Theme.warn)
+        case "critical": ("Crítica", Theme.bad)
+        case nil: (nil, .ink)
+        default: ("Normal", Theme.good)
         }
     }
 
@@ -394,7 +394,7 @@ private struct MetricCard<Content: View>: View {
     let icon: String
     let title: String
     let badge: String?
-    var badgeColor: Color = .white.opacity(0.6)
+    var badgeColor: Color = .ink.opacity(0.6)
     @ViewBuilder var content: Content
 
     var body: some View {
@@ -419,7 +419,7 @@ private struct BigNumber: View {
                 .contentTransition(.numericText())
             Text(unit)
                 .font(.system(size: 13, weight: .semibold))
-                .foregroundStyle(.white.opacity(0.6))
+                .foregroundStyle(.ink.opacity(0.6))
         }
         .animation(.default, value: value)
     }
@@ -432,7 +432,7 @@ struct CoreBars: View {
         HStack(alignment: .bottom, spacing: 3) {
             ForEach(Array(values.enumerated()), id: \.offset) { _, value in
                 RoundedRectangle(cornerRadius: 2)
-                    .fill(value > 70 ? Color(hex: 0xF5C26B) : Color(hex: 0x5B9BFF))
+                    .fill(value > 70 ? Theme.warn : Theme.accent)
                     .frame(height: max(3, 26 * value / 100))
                     .frame(maxWidth: .infinity)
             }
@@ -449,7 +449,7 @@ struct ProgressBar: View {
     var body: some View {
         GeometryReader { proxy in
             ZStack(alignment: .leading) {
-                Capsule().fill(.white.opacity(0.1))
+                Capsule().fill(.ink.opacity(0.1))
                 Capsule()
                     .fill(color.gradient)
                     .frame(width: proxy.size.width * min(max(fraction, 0), 1))
@@ -507,7 +507,7 @@ private struct ProcessTable: View {
                 }
                 .font(.system(size: 10.5, weight: .bold))
                 .tracking(0.6)
-                .foregroundStyle(.white.opacity(0.5))
+                .foregroundStyle(.ink.opacity(0.5))
                 .padding(.horizontal, 16)
                 .padding(.vertical, 10)
 
@@ -519,7 +519,7 @@ private struct ProcessTable: View {
                             } else {
                                 Image(systemName: "gearshape")
                                     .font(.system(size: 12))
-                                    .foregroundStyle(.white.opacity(0.5))
+                                    .foregroundStyle(.ink.opacity(0.5))
                                     .frame(width: 18, height: 18)
                             }
                             Text(process.name).font(.system(size: 13, weight: .medium)).lineLimit(1)
@@ -528,15 +528,15 @@ private struct ProcessTable: View {
                         Text(process.memoryBytes.map { ByteFormat.string($0) } ?? String(format: "%.1f%%", process.memory))
                             .frame(width: 90, alignment: .trailing)
                         HStack(spacing: 8) {
-                            ProgressBar(fraction: min(process.cpu, 100) / 100, color: process.cpu > 70 ? Color(hex: 0xFF7A7A) : .white.opacity(0.7))
+                            ProgressBar(fraction: min(process.cpu, 100) / 100, color: process.cpu > 70 ? Theme.bad : .ink.opacity(0.7))
                                 .frame(width: 70)
                             Text(String(format: "%.1f", process.cpu).replacingOccurrences(of: ".", with: ","))
-                                .foregroundStyle(process.cpu > 70 ? Color(hex: 0xFF7A7A) : .white)
+                                .foregroundStyle(process.cpu > 70 ? Theme.bad : .ink)
                                 .frame(width: 44, alignment: .trailing)
                         }
                         .frame(width: 170, alignment: .trailing)
                         Text("\(process.pid)")
-                            .foregroundStyle(.white.opacity(0.55))
+                            .foregroundStyle(.ink.opacity(0.55))
                             .frame(width: 70, alignment: .trailing)
                     }
                     .font(.system(size: 12.5, design: .rounded))

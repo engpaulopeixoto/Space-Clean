@@ -206,7 +206,7 @@ struct UpdatesView: View {
                      ? "Verificado agora"
                      : "Verificado " + Self.relative.localizedString(for: date, relativeTo: .now))
                     .font(.system(size: 11.5))
-                    .foregroundStyle(.white.opacity(0.5))
+                    .foregroundStyle(.ink.opacity(0.5))
             }
         }
     }
@@ -218,7 +218,7 @@ struct UpdatesView: View {
                 .font(.system(size: 13, weight: .semibold))
             Text("Homebrew, App Store e os apps com atualizador próprio.")
                 .font(.system(size: 11.5))
-                .foregroundStyle(.white.opacity(0.55))
+                .foregroundStyle(.ink.opacity(0.55))
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
@@ -230,7 +230,7 @@ struct UpdatesView: View {
                 ForEach(model.notes, id: \.self) { note in
                     Label(note, systemImage: "exclamationmark.triangle")
                         .font(.system(size: 11.5))
-                        .foregroundStyle(Color(hex: 0xFFC56B))
+                        .foregroundStyle(Theme.warn)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.horizontal, 16)
                         .padding(.bottom, 6)
@@ -253,14 +253,14 @@ struct UpdatesView: View {
     private var header: some View {
         HStack {
             Text("Atualizações disponíveis").font(.system(size: 12, weight: .semibold))
-            Text("\(model.updates.count)").font(.system(size: 12)).foregroundStyle(.white.opacity(0.5))
+            Text("\(model.updates.count)").font(.system(size: 12)).foregroundStyle(.ink.opacity(0.5))
             if model.phase == .checking {
                 ProgressView().controlSize(.small).padding(.leading, 4)
             }
             Spacer()
             Text("\(model.checkedCount) apps verificados")
                 .font(.system(size: 11.5))
-                .foregroundStyle(.white.opacity(0.5))
+                .foregroundStyle(.ink.opacity(0.5))
             if model.brewUpdates.count > 1 {
                 Button {
                     model.upgradeAllHomebrew()
@@ -280,12 +280,12 @@ struct UpdatesView: View {
         VStack(spacing: 8) {
             Image(systemName: "checkmark.seal.fill")
                 .font(.system(size: 34))
-                .foregroundStyle(Color(hex: 0x5FD38D))
+                .foregroundStyle(Theme.good)
             Text("Tudo em dia")
                 .font(.system(size: 15, weight: .semibold))
             Text("Nenhum dos \(model.checkedCount) apps tem versão nova nas fontes verificadas.")
                 .font(.system(size: 12))
-                .foregroundStyle(.white.opacity(0.6))
+                .foregroundStyle(.ink.opacity(0.6))
         }
         .frame(maxWidth: .infinity)
         .padding(.top, 60)
@@ -314,10 +314,10 @@ private struct UpdateRow: View {
                 HStack(spacing: 5) {
                     Text(update.installed)
                     Image(systemName: "arrow.right").font(.system(size: 9, weight: .bold))
-                    Text(update.available).foregroundStyle(Color(hex: 0x5FD38D))
+                    Text(update.available).foregroundStyle(Theme.good)
                 }
                 .font(.system(size: 11.5))
-                .foregroundStyle(.white.opacity(0.6))
+                .foregroundStyle(.ink.opacity(0.6))
                 if let detail {
                     Text(detail.text)
                         .font(.system(size: 11))
@@ -333,7 +333,7 @@ private struct UpdateRow: View {
         .padding(.vertical, 10)
         .background(
             RoundedRectangle(cornerRadius: GlassRadius.row, style: .continuous)
-                .fill(.white.opacity(hovering ? 0.05 : 0))
+                .fill(.ink.opacity(hovering ? 0.05 : 0))
         )
         .onHover { hovering = $0 }
         .contextMenu {
@@ -357,7 +357,7 @@ private struct UpdateRow: View {
                     .resizable()
                     .scaledToFit()
                     .padding(6)
-                    .foregroundStyle(.white.opacity(0.6))
+                    .foregroundStyle(.ink.opacity(0.6))
             }
         }
         .frame(width: 38, height: 38)
@@ -371,7 +371,7 @@ private struct UpdateRow: View {
         case .done:
             Image(systemName: "checkmark.circle.fill")
                 .font(.system(size: 18))
-                .foregroundStyle(Color(hex: 0x5FD38D))
+                .foregroundStyle(Theme.good)
         case .idle, .failed:
             Button(action: action) {
                 Label(buttonTitle, systemImage: buttonIcon)
@@ -399,18 +399,18 @@ private struct UpdateRow: View {
 
     private var sourceColor: Color {
         switch update.source {
-        case .homebrew: Color(hex: 0xFFC56B)
-        case .appStore: Color(hex: 0x7FB8FF)
-        case .sparkle: Color(hex: 0xB78CFF)
+        case .homebrew: Theme.warn
+        case .appStore: Theme.sky
+        case .sparkle: Theme.violet
         }
     }
 
     private var detail: (text: String, color: Color)? {
         switch state {
         case .idle: nil
-        case .running(let line): (line, .white.opacity(0.55))
-        case .done(let text): (text, Color(hex: 0x5FD38D))
-        case .failed(let text): (text, Color(hex: 0xFF8A8A))
+        case .running(let line): (line, .ink.opacity(0.55))
+        case .done(let text): (text, Theme.good)
+        case .failed(let text): (text, Theme.bad)
         }
     }
 }

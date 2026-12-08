@@ -79,7 +79,7 @@ struct Hero<Actions: View>: View {
                 .padding(.top, 8)
             Text(message)
                 .font(.system(size: 14))
-                .foregroundStyle(.white.opacity(0.65))
+                .foregroundStyle(.ink.opacity(0.65))
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: 440)
                 .padding(.top, 8)
@@ -113,7 +113,7 @@ private struct ScanningView: View {
                 .animation(.default, value: model.totalBytes)
                 .padding(.top, 6)
             Text(model.current.map { "Verificando \($0)" } ?? "Preparando...")
-                .foregroundStyle(.white.opacity(0.6))
+                .foregroundStyle(.ink.opacity(0.6))
                 .padding(.top, 6)
             Button("Parar") { model.cancel() }
                 .buttonStyle(PillButtonStyle(prominent: false))
@@ -188,11 +188,11 @@ private struct SectionCard: View {
                         Image(systemName: "chevron.right")
                             .font(.system(size: 11, weight: .bold))
                             .rotationEffect(.degrees(expanded ? 90 : 0))
-                            .foregroundStyle(.white.opacity(0.5))
+                            .foregroundStyle(.ink.opacity(0.5))
                         Text(section.name).font(.system(size: 14, weight: .semibold))
                         Text("\(section.items.count)")
                             .font(.system(size: 11, weight: .semibold))
-                            .foregroundStyle(.white.opacity(0.5))
+                            .foregroundStyle(.ink.opacity(0.5))
                         Spacer()
                         if showBytes, section.bytes > 0 {
                             Text(ByteFormat.string(section.bytes))
@@ -206,26 +206,26 @@ private struct SectionCard: View {
                 .buttonStyle(.plain)
 
                 if expanded {
-                    Divider().overlay(.white.opacity(0.06))
+                    Divider().overlay(.ink.opacity(0.06))
                     ForEach(section.items) { item in
                         HStack(spacing: 10) {
                             Image(systemName: item.kind == .action ? "circle.fill" : "exclamationmark.circle.fill")
                                 .font(.system(size: item.kind == .action ? 5 : 12))
-                                .foregroundStyle(item.kind == .action ? .white.opacity(0.4) : Color(hex: 0xF5C26B))
+                                .foregroundStyle(item.kind == .action ? .ink.opacity(0.4) : Theme.warn)
                                 .frame(width: 14)
                             VStack(alignment: .leading, spacing: 1) {
                                 Text(item.label).font(.system(size: 13))
                                 if !item.detail.isEmpty {
                                     Text(item.detail)
                                         .font(.system(size: 11))
-                                        .foregroundStyle(.white.opacity(0.5))
+                                        .foregroundStyle(.ink.opacity(0.5))
                                 }
                             }
                             Spacer()
                             if showBytes, let bytes = item.bytes {
                                 Text(ByteFormat.string(bytes))
                                     .font(.system(size: 12, design: .rounded))
-                                    .foregroundStyle(.white.opacity(0.7))
+                                    .foregroundStyle(.ink.opacity(0.7))
                             }
                         }
                         .padding(.horizontal, 16)
@@ -246,9 +246,9 @@ struct FailureView: View {
         VStack(spacing: 14) {
             Image(systemName: "exclamationmark.triangle.fill")
                 .font(.system(size: 36))
-                .foregroundStyle(Color(hex: 0xF5C26B))
+                .foregroundStyle(Theme.warn)
             Text("Não foi possível concluir").font(.system(size: 20, weight: .bold))
-            Text(message).foregroundStyle(.white.opacity(0.65))
+            Text(message).foregroundStyle(.ink.opacity(0.65))
             Button("Tentar de novo", action: retry)
                 .buttonStyle(PillButtonStyle(prominent: false))
         }
