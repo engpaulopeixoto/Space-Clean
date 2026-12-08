@@ -11,6 +11,23 @@ extension Color {
             opacity: opacity
         )
     }
+
+    /// One color for the dark look and another for the light one, chosen by
+    /// the appearance of the window that draws it.
+    init(dark: UInt32, light: UInt32, opacity: Double = 1) {
+        func ns(_ hex: UInt32) -> NSColor {
+            NSColor(srgbRed: CGFloat((hex >> 16) & 0xFF) / 255, green: CGFloat((hex >> 8) & 0xFF) / 255,
+                    blue: CGFloat(hex & 0xFF) / 255, alpha: CGFloat(opacity))
+        }
+        self.init(nsColor: NSColor(name: nil) { appearance in
+            appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua ? ns(dark) : ns(light)
+        })
+    }
+}
+
+extension ShapeStyle where Self == Color {
+    /// Text and line color: white on the night sky, graphite on the light sky.
+    static var ink: Color { Theme.ink }
 }
 
 /// The six screens, in tab order. They share one calm night sky and one
@@ -31,9 +48,10 @@ enum AppSection: String, CaseIterable, Identifiable {
         }
     }
 
-    /// Top and bottom colors of the window background: a near-black graphite
-    /// with a faint cool cast, the same on every screen.
-    var backdrop: [Color] { [Color(hex: 0x15171D), Color(hex: 0x0A0B0F)] }
+    /// Top and bottom colors of the window background, the same on every
+    /// screen: a near-black graphite with a faint cool cast in the dark look,
+    /// a soft cool gray in the light one.
+    var backdrop: [Color] { Theme.backdrop }
 
     /// The one accent: the main button and the selected items.
     var accent: Color { Theme.accent }
@@ -46,24 +64,39 @@ enum AppSection: String, CaseIterable, Identifiable {
     }
 }
 
+/// The palette. Every color has a dark version (the night sky, the app's
+/// original look) and a light one, picked by the window's appearance. The
+/// light versions are deeper, so they keep their contrast on a light sky.
 enum Theme {
-    static let accent = Color(hex: 0x5B9BFF)
+    static let accent = Color(dark: 0x5B9BFF, light: 0x2F6FE4)
+    static let ink = Color(dark: 0xFFFFFF, light: 0x1B1E26)
+    static let good = Color(dark: 0x5FD38D, light: 0x1E9E55)
+    static let warn = Color(dark: 0xF5C26B, light: 0xB7791F)
+    static let bad = Color(dark: 0xFF7A7A, light: 0xD63B3B)
+    static let violet = Color(dark: 0xB78CFF, light: 0x7B4FD6)
+    static let sky = Color(dark: 0x7FB8FF, light: 0x2F6FE4)
+    static let mist = Color(dark: 0xB9C2E0, light: 0x5A6380)
+    static let backdrop = [Color(dark: 0x15171D, light: 0xF4F6FA), Color(dark: 0x0A0B0F, light: 0xE3E7EE)]
 }
 
-/// Window background: a quiet gradient, a faint light from above and a few stars.
+/// Window background: a quiet gradient, a faint light from above and, at
+/// night, a few stars.
 struct SpaceBackdrop: View {
     let section: AppSection
+    @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
         ZStack {
             LinearGradient(colors: section.backdrop, startPoint: .top, endPoint: .bottom)
             RadialGradient(
-                colors: [.white.opacity(0.045), .clear],
+                colors: [.white.opacity(colorScheme == .dark ? 0.045 : 0.7), .clear],
                 center: UnitPoint(x: 0.5, y: 0.0),
                 startRadius: 0,
                 endRadius: 700
             )
-            Starfield(count: 70, brightness: 0.55)
+            if colorScheme == .dark {
+                Starfield(count: 70, brightness: 0.55)
+            }
         }
         .ignoresSafeArea()
         .animation(.easeInOut(duration: 0.5), value: section)
@@ -300,17 +333,17 @@ struct GlassCard<Content: View>: View {
     @Environment(\.insideGlassPanel) private var insideGlassPanel
 
     var body: some View {
-        // Light text on the glass: glass that adapts to a light backdrop
-        // would otherwise draw the card's text dark on the dark sky.
+        // The theme's text color: glass that adapts to its backdrop would
+        // otherwise pick a text color of its own.
         let body = content
-            .foregroundStyle(.white)
+            .foregroundStyle(.ink)
             .padding(padding)
             .frame(maxWidth: .infinity, alignment: .leading)
         if insideGlassPanel {
             let shape = RoundedRectangle(cornerRadius: GlassRadius.panelTile, style: .continuous)
             body
-                .background(.white.opacity(0.07), in: shape)
-                .overlay(shape.strokeBorder(.white.opacity(0.08), lineWidth: 1))
+                .background(.ink.opacity(0.07), in: shape)
+                .overlay(shape.strokeBorder(.ink.opacity(0.08), lineWidth: 1))
         } else {
             body.glassSurface(RoundedRectangle(cornerRadius: GlassRadius.card, style: .continuous))
         }
@@ -328,7 +361,7 @@ struct PillButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.system(size: 15, weight: .semibold))
-            .foregroundStyle(.white)
+            .foregroundStyle(prominent ? Color.white : Color.ink)
             .shadow(color: .black.opacity(prominent ? 0.25 : 0), radius: 2, y: 1)
             .frame(minWidth: 200)
             .padding(.vertical, 13)
@@ -350,12 +383,12 @@ struct ChipButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         let label = configuration.label
             .font(.system(size: 12, weight: .semibold))
-            .foregroundStyle(active ? .white : .white.opacity(configuration.isPressed ? 0.9 : 0.68))
+            .foregroundStyle(active ? .ink : .ink.opacity(configuration.isPressed ? 0.9 : 0.68))
             .padding(.horizontal, 12)
             .padding(.vertical, 6)
             .contentShape(Capsule())
         if active && insideGlassPanel {
-            label.background(Capsule().fill(.white.opacity(0.18)).overlay(Capsule().strokeBorder(.white.opacity(0.12))))
+            label.background(Capsule().fill(.ink.opacity(0.18)).overlay(Capsule().strokeBorder(.ink.opacity(0.12))))
         } else if active {
             label
                 .glassSurface(Capsule(), interactive: true)
@@ -372,7 +405,7 @@ struct CardTitle: View {
     let icon: String
     let text: String
     var badge: String?
-    var badgeColor: Color = .white.opacity(0.6)
+    var badgeColor: Color = .ink.opacity(0.6)
 
     var body: some View {
         HStack(spacing: 6) {
@@ -385,10 +418,10 @@ struct CardTitle: View {
                     .foregroundStyle(badgeColor)
                     .padding(.horizontal, 7)
                     .padding(.vertical, 3)
-                    .background(.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 5))
+                    .background(.ink.opacity(0.08), in: RoundedRectangle(cornerRadius: 5))
             }
         }
-        .foregroundStyle(.white.opacity(0.7))
+        .foregroundStyle(.ink.opacity(0.7))
         .frame(height: 22)
     }
 }

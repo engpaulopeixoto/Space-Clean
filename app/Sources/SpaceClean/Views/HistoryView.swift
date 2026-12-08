@@ -141,7 +141,7 @@ struct HistoryView: View {
                 } else if model.loading && model.report == nil {
                     ProgressView().frame(maxWidth: .infinity, minHeight: 120)
                 } else if (model.report?.sessions ?? []).isEmpty {
-                    Text("Nada registrado ainda.").font(.system(size: 12)).foregroundStyle(.white.opacity(0.6))
+                    Text("Nada registrado ainda.").font(.system(size: 12)).foregroundStyle(.ink.opacity(0.6))
                 } else {
                     ScrollView {
                         VStack(spacing: 6) {
@@ -158,10 +158,10 @@ struct HistoryView: View {
             Image(systemName: Self.icon(session.command))
                 .font(.system(size: 13))
                 .frame(width: 26, height: 26)
-                .background(.white.opacity(0.08), in: Circle())
+                .background(.ink.opacity(0.08), in: Circle())
             VStack(alignment: .leading, spacing: 2) {
                 Text(Self.title(session.command)).font(.system(size: 12.5, weight: .semibold))
-                Text(session.startedAt ?? "–").font(.system(size: 11)).foregroundStyle(.white.opacity(0.55))
+                Text(session.startedAt ?? "–").font(.system(size: 11)).foregroundStyle(.ink.opacity(0.55))
             }
             Spacer()
             VStack(alignment: .trailing, spacing: 2) {
@@ -169,15 +169,15 @@ struct HistoryView: View {
                     Text(size).font(.system(size: 12, weight: .semibold, design: .rounded))
                 }
                 if let items = session.items, items > 0 {
-                    Text(items == 1 ? "1 item" : "\(items) itens").font(.system(size: 11)).foregroundStyle(.white.opacity(0.55))
+                    Text(items == 1 ? "1 item" : "\(items) itens").font(.system(size: 11)).foregroundStyle(.ink.opacity(0.55))
                 }
                 if let failed = session.failedTasks, failed > 0 {
-                    Text("\(failed) com erro").font(.system(size: 11)).foregroundStyle(Color(hex: 0xF5C26B))
+                    Text("\(failed) com erro").font(.system(size: 11)).foregroundStyle(Theme.warn)
                 }
             }
         }
         .padding(8)
-        .background(.white.opacity(0.04), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .background(.ink.opacity(0.04), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
     }
 
     private var visibleDeletions: [HistoryReport.Deletion] {
@@ -201,11 +201,11 @@ struct HistoryView: View {
                     .buttonStyle(ChipButtonStyle())
                 }
                 if !model.message.isEmpty {
-                    Text(model.message).font(.system(size: 12)).foregroundStyle(.white.opacity(0.75))
+                    Text(model.message).font(.system(size: 12)).foregroundStyle(.ink.opacity(0.75))
                 }
                 if visibleDeletions.isEmpty {
                     Text(model.loading ? "Lendo..." : "Nenhum item.")
-                        .font(.system(size: 12)).foregroundStyle(.white.opacity(0.6))
+                        .font(.system(size: 12)).foregroundStyle(.ink.opacity(0.6))
                         .frame(maxWidth: .infinity, minHeight: 120)
                 } else {
                     ScrollView {
@@ -216,7 +216,7 @@ struct HistoryView: View {
                 }
                 Text("Restaurar devolve o item da Lixeira para onde ele estava. Itens apagados de vez ou já esvaziados da Lixeira não voltam.")
                     .font(.system(size: 11))
-                    .foregroundStyle(.white.opacity(0.5))
+                    .foregroundStyle(.ink.opacity(0.5))
             }
         }
     }
@@ -238,7 +238,7 @@ struct HistoryView: View {
                     }
                 }
                 .font(.system(size: 10.5))
-                .foregroundStyle(.white.opacity(0.5))
+                .foregroundStyle(.ink.opacity(0.5))
             }
             Spacer()
             if model.restorable[deletion.path] != nil {
@@ -248,7 +248,7 @@ struct HistoryView: View {
         }
         .padding(.vertical, 5)
         .padding(.horizontal, 8)
-        .background(.white.opacity(0.03), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+        .background(.ink.opacity(0.03), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
     }
 
     static func title(_ command: String) -> String {

@@ -60,7 +60,7 @@ O logo provisório fica em `Sources/SpaceClean/Brand/Brand.swift` (`LogoView`), 
 
 ## Visual (Liquid Glass)
 
-O app segue o design Liquid Glass da Apple: a barra de abas, os cartões e os botões são vidro sobre um céu noturno neutro, com uma única cor de destaque (`Theme.accent`). Os componentes ficam em `Sources/SpaceClean/Brand/Glass.swift` e `Theme.swift`. No macOS 26 ou mais novo eles usam o vidro nativo do sistema (`glassEffect`); no macOS 14 e 15, um material translúcido com o mesmo formato.
+O app segue o design Liquid Glass da Apple: a barra de abas, os cartões e os botões são vidro sobre um fundo neutro, com uma única cor de destaque (`Theme.accent`). Há duas versões: a **escura** (céu noturno com estrelas) e a **clara** (cinza-claro, sem estrelas). Em **Ajustes › Aparência** dá para escolher Automática (segue o modo claro/escuro do Mac), Clara ou Escura. Todas as cores ficam em `Theme` com uma versão para cada modo (`Color(dark:light:)`); o texto usa `.ink`, branco no escuro e grafite no claro. Para tirar prints de um modo só: `SPACECLEAN_APPEARANCE=light` ou `dark`. Os componentes ficam em `Sources/SpaceClean/Brand/Glass.swift` e `Theme.swift`. No macOS 26 ou mais novo eles usam o vidro nativo do sistema (`glassEffect`); no macOS 14 e 15, um material translúcido com o mesmo formato.
 
 O ícone também é Liquid Glass: `design/AppIcon.icon/icon.json` guarda os ajustes do Icon Composer, e as camadas (planeta e brilhos) saem do mesmo código do logo. O `build_app.sh` compila esse ícone com o `actool` do Xcode 26 ou mais novo; sem ele, o app usa só o ícone clássico.
 

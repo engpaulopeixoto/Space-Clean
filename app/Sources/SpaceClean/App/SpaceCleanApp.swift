@@ -107,6 +107,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        AppAppearance.apply()
         // Run outside an app bundle (swift run) there is no .icns to show.
         if Bundle.main.bundleIdentifier == nil, let icon = AppIconView.image() {
             NSApp.applicationIconImage = icon

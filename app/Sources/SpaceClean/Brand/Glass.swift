@@ -35,7 +35,7 @@ extension View {
                     if let tint { shape.fill(tint.opacity(0.55)) }
                 }
             }
-            .overlay(shape.stroke(.white.opacity(0.14), lineWidth: 1))
+            .overlay(shape.stroke(.ink.opacity(0.14), lineWidth: 1))
         }
     }
 
@@ -74,7 +74,7 @@ private struct InsideGlassPanelKey: EnvironmentKey {
 
 /// The current screen's accent, for tinted glass.
 private struct SectionAccentKey: EnvironmentKey {
-    static let defaultValue = Color(hex: 0x5B9BFF)
+    static let defaultValue = Theme.accent
 }
 
 extension EnvironmentValues {
@@ -96,7 +96,7 @@ struct GlassIconButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.system(size: 12, weight: .semibold))
-            .foregroundStyle(.white.opacity(0.9))
+            .foregroundStyle(.ink.opacity(0.9))
             .frame(width: size, height: size)
             .contentShape(Circle())
             .glassSurface(Circle(), interactive: true)
@@ -123,14 +123,14 @@ struct GlassSegmented<Item: Hashable, Label: View>: View {
                 } label: {
                     label(item)
                         .font(.system(size: fontSize, weight: .semibold))
-                        .foregroundStyle(selected ? .white : .white.opacity(0.68))
+                        .foregroundStyle(selected ? .ink : .ink.opacity(0.68))
                         .padding(.horizontal, 14)
                         .padding(.vertical, 6)
                         .background {
                             if selected {
                                 Capsule()
-                                    .fill(.white.opacity(0.18))
-                                    .overlay(Capsule().strokeBorder(.white.opacity(0.12)))
+                                    .fill(.ink.opacity(0.18))
+                                    .overlay(Capsule().strokeBorder(.ink.opacity(0.12)))
                                     .matchedGeometryEffect(id: "pill", in: pill)
                             }
                         }

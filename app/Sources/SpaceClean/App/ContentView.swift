@@ -51,7 +51,6 @@ struct ContentView: View {
                 .id(section)
             }
         }
-        .preferredColorScheme(.dark)
         .environment(\.sectionAccent, section.accent)
         .tracksWindowVisibility()
         .animation(.easeInOut(duration: 0.25), value: section)
@@ -93,14 +92,14 @@ private struct TopBar: View {
                     } label: {
                         Text(item.title)
                             .font(.system(size: 13, weight: .semibold))
-                            .foregroundStyle(selected ? .white : .white.opacity(0.7))
+                            .foregroundStyle(selected ? .ink : .ink.opacity(0.7))
                             .padding(.horizontal, 18)
                             .padding(.vertical, 8)
                             .background {
                                 if selected {
                                     Capsule()
-                                        .fill(.white.opacity(0.16))
-                                        .overlay(Capsule().strokeBorder(.white.opacity(0.14)))
+                                        .fill(.ink.opacity(0.16))
+                                        .overlay(Capsule().strokeBorder(.ink.opacity(0.14)))
                                         .matchedGeometryEffect(id: "pill", in: pill)
                                 }
                             }
@@ -165,11 +164,11 @@ private struct CLIBadge: View {
     var body: some View {
         let ready = engine.executableURL != nil
         HStack(spacing: 6) {
-            Circle().fill(ready ? Color(hex: 0x5FD38D) : .red).frame(width: 7, height: 7)
+            Circle().fill(ready ? Theme.good : .red).frame(width: 7, height: 7)
             Text(ready ? "CLI conectado" : "CLI não encontrado")
                 .font(.system(size: 11.5, weight: .semibold))
         }
-        .foregroundStyle(.white.opacity(0.85))
+        .foregroundStyle(.ink.opacity(0.85))
         .padding(.horizontal, 12)
         .padding(.vertical, 7)
         .glassSurface(Capsule())
@@ -185,7 +184,7 @@ private struct MissingCLIView: View {
                 .font(.system(size: 22, weight: .bold))
             Text("O app usa o comando `spaceclean` por baixo. Instale-o rodando `./install.sh` na pasta do projeto, ou defina a variável SPACECLEAN_PATH com o caminho do executável.")
                 .multilineTextAlignment(.center)
-                .foregroundStyle(.white.opacity(0.65))
+                .foregroundStyle(.ink.opacity(0.65))
                 .frame(maxWidth: 460)
         }
         .padding(40)
@@ -203,13 +202,13 @@ private struct FullDiskAccessBanner: View {
             HStack(spacing: 12) {
                 Image(systemName: "externaldrive.badge.checkmark")
                     .font(.system(size: 16))
-                    .foregroundStyle(Color(hex: 0xF5C26B))
+                    .foregroundStyle(Theme.warn)
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Dê o Acesso Total ao Disco uma vez")
                         .font(.system(size: 12.5, weight: .semibold))
                     Text("Assim o macOS para de pedir permissão pasta por pasta. Ative o Space Clean (e o Terminal) em Ajustes › Privacidade e Segurança.")
                         .font(.system(size: 11))
-                        .foregroundStyle(.white.opacity(0.65))
+                        .foregroundStyle(.ink.opacity(0.65))
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: 8)
@@ -220,7 +219,7 @@ private struct FullDiskAccessBanner: View {
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 12)
-            .glassSurface(RoundedRectangle(cornerRadius: GlassRadius.card, style: .continuous), tint: Color(hex: 0xF5C26B).opacity(0.12))
+            .glassSurface(RoundedRectangle(cornerRadius: GlassRadius.card, style: .continuous), tint: Theme.warn.opacity(0.12))
             .frame(maxWidth: 760)
             .padding(.horizontal, 24)
             .padding(.bottom, 6)
@@ -248,7 +247,7 @@ private struct RemovedAppsBanner: View {
                         .font(.system(size: 12.5, weight: .semibold))
                     Text("Revise e limpe o que sobrou deles.")
                         .font(.system(size: 11))
-                        .foregroundStyle(.white.opacity(0.65))
+                        .foregroundStyle(.ink.opacity(0.65))
                 }
                 Spacer(minLength: 8)
                 Button("Ver resíduos", action: open)

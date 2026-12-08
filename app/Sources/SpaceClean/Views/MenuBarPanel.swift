@@ -98,7 +98,7 @@ struct MenuBarPanel: View {
                     PlanetView(style: .sun, size: 90)
                     Text("Lendo os sensores...")
                         .font(.system(size: 12))
-                        .foregroundStyle(.white.opacity(0.6))
+                        .foregroundStyle(.ink.opacity(0.6))
                 }
                 .frame(maxWidth: .infinity, minHeight: 300)
             }
@@ -108,8 +108,7 @@ struct MenuBarPanel: View {
         .padding(12)
         .frame(width: 360)
         .background { PanelBackdrop() }
-        .foregroundStyle(.white)
-        .environment(\.colorScheme, .dark)
+        .foregroundStyle(.ink)
         .environment(\.insideGlassPanel, true)
         .tracksWindowVisibility()
         .onAppear { model.start(engine: engine); toggles.refresh() }
@@ -149,8 +148,8 @@ struct MenuBarPanel: View {
             .lineLimit(1)
             .padding(.horizontal, 7)
             .padding(.vertical, 3)
-            .background(.white.opacity(0.08), in: Capsule())
-            .foregroundStyle(.white.opacity(0.75))
+            .background(.ink.opacity(0.08), in: Capsule())
+            .foregroundStyle(.ink.opacity(0.75))
     }
 
     // MARK: Tiles
@@ -162,7 +161,7 @@ struct MenuBarPanel: View {
             if let cores = cpu?.perCore, !cores.isEmpty {
                 CoreBars(values: cores).frame(height: 18).clipped()
             } else {
-                ProgressBar(fraction: (cpu?.usage ?? 0) / 100, color: Color(hex: 0x5B9BFF))
+                ProgressBar(fraction: (cpu?.usage ?? 0) / 100, color: Theme.accent)
             }
             Caption(cpu?.coreCount.map { "\($0) núcleos" } ?? "")
         }
@@ -189,9 +188,9 @@ struct MenuBarPanel: View {
                     .font(.system(size: 22, weight: .bold, design: .rounded))
                 Text(parts.dropFirst().joined())
                     .font(.system(size: 11, weight: .semibold))
-                    .foregroundStyle(.white.opacity(0.6))
+                    .foregroundStyle(.ink.opacity(0.6))
             }
-            ProgressBar(fraction: (disk?.usedPercent ?? 0) / 100, color: Color(hex: 0x5B9BFF))
+            ProgressBar(fraction: (disk?.usedPercent ?? 0) / 100, color: Theme.accent)
                 .frame(height: 18)
             Caption(disk.map { "\(Int($0.usedPercent.rounded()))% de \(Int((Double($0.total) / 1e9).rounded())) GB usado" } ?? "")
         }
@@ -204,9 +203,9 @@ struct MenuBarPanel: View {
         return Tile(icon: "network", title: "Rede", badge: main?.name == "en0" ? "Wi-Fi" : main?.name) {
             HStack(alignment: .firstTextBaseline, spacing: 3) {
                 Text(rx.0).font(.system(size: 22, weight: .bold, design: .rounded))
-                Text(rx.1).font(.system(size: 11, weight: .semibold)).foregroundStyle(.white.opacity(0.6))
+                Text(rx.1).font(.system(size: 11, weight: .semibold)).foregroundStyle(.ink.opacity(0.6))
             }
-            Sparkline(values: model.rxHistory, maxValue: nil, color: Color(hex: 0x5B9BFF))
+            Sparkline(values: model.rxHistory, maxValue: nil, color: Theme.accent)
                 .frame(height: 18)
             Caption("envio \(tx.0) \(tx.1)")
         }
@@ -226,7 +225,7 @@ struct MenuBarPanel: View {
                                 .font(.system(size: 24, weight: .bold, design: .rounded))
                             Text(Self.batteryStatus(battery.status))
                                 .font(.system(size: 11, weight: .semibold))
-                                .foregroundStyle(.white.opacity(0.6))
+                                .foregroundStyle(.ink.opacity(0.6))
                         }
                     }
                 }
@@ -250,21 +249,21 @@ struct MenuBarPanel: View {
                     Text("% CPU").frame(width: 46, alignment: .trailing)
                 }
                 .font(.system(size: 10, weight: .semibold))
-                .foregroundStyle(.white.opacity(0.5))
+                .foregroundStyle(.ink.opacity(0.5))
                 ForEach(Array(list)) { process in
                     HStack(spacing: 6) {
                         if let icon = NSRunningApplication(processIdentifier: pid_t(process.pid))?.icon {
                             Image(nsImage: icon).resizable().frame(width: 14, height: 14)
                         } else {
-                            Image(systemName: "gearshape").font(.system(size: 10)).foregroundStyle(.white.opacity(0.45))
+                            Image(systemName: "gearshape").font(.system(size: 10)).foregroundStyle(.ink.opacity(0.45))
                                 .frame(width: 14, height: 14)
                         }
                         Text(process.name).lineLimit(1).frame(maxWidth: .infinity, alignment: .leading)
                         Text(process.memoryBytes.map { ByteFormat.string($0) } ?? "–")
-                            .foregroundStyle(.white.opacity(0.7))
+                            .foregroundStyle(.ink.opacity(0.7))
                             .frame(width: 70, alignment: .trailing)
                         Text(String(format: "%.1f", process.cpu).replacingOccurrences(of: ".", with: ","))
-                            .foregroundStyle(process.cpu > 50 ? Color(hex: 0xF5C26B) : .white.opacity(0.85))
+                            .foregroundStyle(process.cpu > 50 ? Theme.warn : .ink.opacity(0.85))
                             .frame(width: 46, alignment: .trailing)
                     }
                     .font(.system(size: 11.5, design: .rounded))
@@ -308,7 +307,7 @@ struct MenuBarPanel: View {
                 total("\(model.totals.optimized)", "otimizações")
             }
             .padding(.vertical, 8)
-            .background(.white.opacity(0.06), in: RoundedRectangle(cornerRadius: GlassRadius.panelTile, style: .continuous))
+            .background(.ink.opacity(0.06), in: RoundedRectangle(cornerRadius: GlassRadius.panelTile, style: .continuous))
             HStack(spacing: 8) {
                 Button { toggles.setKeepAwake(!toggles.keepAwake) } label: {
                     Label("Tela ligada", systemImage: toggles.keepAwake ? "sun.max.fill" : "sun.max")
@@ -358,7 +357,7 @@ struct MenuBarPanel: View {
     private func total(_ value: String, _ label: String) -> some View {
         VStack(spacing: 2) {
             Text(value).font(.system(size: 16, weight: .bold, design: .rounded))
-            Text(label).font(.system(size: 10)).foregroundStyle(.white.opacity(0.55))
+            Text(label).font(.system(size: 10)).foregroundStyle(.ink.opacity(0.55))
         }
         .frame(maxWidth: .infinity)
     }
@@ -382,9 +381,9 @@ struct MenuBarPanel: View {
 
     static func healthColor(_ score: Int) -> Color {
         switch score {
-        case 70...: Color(hex: 0x5FD38D)
-        case 50..<70: Color(hex: 0xF5C26B)
-        default: Color(hex: 0xFF7A7A)
+        case 70...: Theme.good
+        case 50..<70: Theme.warn
+        default: Theme.bad
         }
     }
 
@@ -405,10 +404,10 @@ struct MenuBarPanel: View {
 
     static func pressure(_ value: String?) -> (String?, Color) {
         switch value {
-        case "warn": ("Alta", Color(hex: 0xF5C26B))
-        case "critical": ("Crítica", Color(hex: 0xFF7A7A))
-        case nil: (nil, .white)
-        default: ("Normal", Color(hex: 0x5FD38D))
+        case "warn": ("Alta", Theme.warn)
+        case "critical": ("Crítica", Theme.bad)
+        case nil: (nil, .ink)
+        default: ("Normal", Theme.good)
         }
     }
 
@@ -436,11 +435,11 @@ private struct PanelButtonStyle: ButtonStyle {
             .font(.system(size: 11.5, weight: .semibold))
             .padding(.horizontal, 10)
             .padding(.vertical, 6)
-            .foregroundStyle(active ? Color(hex: 0xFFD58A) : .white.opacity(prominent ? 1 : 0.88))
+            .foregroundStyle(active ? Theme.warn : prominent ? Color.white : Color.ink.opacity(0.88))
             .contentShape(Capsule())
             .glassSurface(
                 Capsule(),
-                tint: prominent ? Color(hex: 0x5B9BFF).opacity(0.85) : active ? Color(hex: 0xF5C26B).opacity(0.25) : nil,
+                tint: prominent ? Theme.accent.opacity(0.85) : active ? Theme.warn.opacity(0.25) : nil,
                 interactive: true
             )
             .scaleEffect(configuration.isPressed ? 0.96 : 1)
@@ -454,9 +453,9 @@ private struct PanelButtonStyle: ButtonStyle {
 private struct PanelBackdrop: View {
     var body: some View {
         if #available(macOS 26.0, *) {
-            LinearGradient(colors: [Color(hex: 0x15171D, opacity: 0.86), Color(hex: 0x0A0B0F, opacity: 0.92)], startPoint: .top, endPoint: .bottom)
+            LinearGradient(colors: [Color(dark: 0x15171D, light: 0xF6F7FA, opacity: 0.86), Color(dark: 0x0A0B0F, light: 0xE6E9EF, opacity: 0.92)], startPoint: .top, endPoint: .bottom)
         } else {
-            LinearGradient(colors: [Color(hex: 0x15171D), Color(hex: 0x0A0B0F)], startPoint: .top, endPoint: .bottom)
+            LinearGradient(colors: Theme.backdrop, startPoint: .top, endPoint: .bottom)
         }
     }
 }
@@ -465,7 +464,7 @@ private struct Tile<Content: View>: View {
     let icon: String
     let title: String
     var badge: String?
-    var badgeColor: Color = .white.opacity(0.6)
+    var badgeColor: Color = .ink.opacity(0.6)
     @ViewBuilder var content: Content
 
     var body: some View {
@@ -489,7 +488,7 @@ private struct Value: View {
             Text("\(number)")
                 .font(.system(size: 22, weight: .bold, design: .rounded))
                 .contentTransition(.numericText())
-            Text(unit).font(.system(size: 11, weight: .semibold)).foregroundStyle(.white.opacity(0.6))
+            Text(unit).font(.system(size: 11, weight: .semibold)).foregroundStyle(.ink.opacity(0.6))
         }
         .animation(.default, value: number)
     }
@@ -502,7 +501,7 @@ private struct Caption: View {
     var body: some View {
         Text(text)
             .font(.system(size: 10.5))
-            .foregroundStyle(.white.opacity(0.55))
+            .foregroundStyle(.ink.opacity(0.55))
             .lineLimit(1)
     }
 }

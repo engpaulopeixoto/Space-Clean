@@ -78,7 +78,7 @@ struct LeftoversView: View {
                     .font(.system(size: 14, weight: .semibold))
                 Text(watcher.pending.map(\.name).joined(separator: ", ") + " saíram da pasta Aplicativos e deixaram arquivos para trás.")
                     .font(.system(size: 12))
-                    .foregroundStyle(.white.opacity(0.65))
+                    .foregroundStyle(.ink.opacity(0.65))
                 ResidueListView(
                     residues: watcher.pending.flatMap(\.residues),
                     selection: $watcher.selection,
@@ -103,7 +103,7 @@ struct LeftoversView: View {
                     .font(.system(size: 14, weight: .semibold))
                 Text("Pastas, preferências e caches com o identificador de um app que não está mais instalado. Só vêm marcados os que ninguém usa há mais de 30 dias e que não são de um fabricante com outro app instalado.")
                     .font(.system(size: 12))
-                    .foregroundStyle(.white.opacity(0.65))
+                    .foregroundStyle(.ink.opacity(0.65))
                     .fixedSize(horizontal: false, vertical: true)
                 ResidueListView(
                     residues: model.items,

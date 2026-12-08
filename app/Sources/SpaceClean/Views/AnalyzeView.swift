@@ -129,7 +129,7 @@ struct AnalyzeView: View {
             if let report = model.report {
                 Text("Total \(ByteFormat.string(report.totalSize))")
                     .font(.system(size: 12))
-                    .foregroundStyle(.white.opacity(0.65))
+                    .foregroundStyle(.ink.opacity(0.65))
             }
             Button {
                 engine.openInTerminal(["analyze"] + (model.trail.last.map { [$0] } ?? []))
@@ -153,7 +153,7 @@ struct AnalyzeView: View {
         if model.loading {
             VStack(spacing: 14) {
                 ProgressView().controlSize(.large)
-                Text("Medindo pastas...").foregroundStyle(.white.opacity(0.6))
+                Text("Medindo pastas...").foregroundStyle(.ink.opacity(0.6))
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .glassSurface(RoundedRectangle(cornerRadius: GlassRadius.card, style: .continuous))
@@ -172,7 +172,7 @@ struct AnalyzeView: View {
             if let report = model.report {
                 Text("\(entries.count) itens · \(ByteFormat.string(report.totalSize))")
                     .font(.system(size: 14, weight: .semibold))
-                    .foregroundStyle(.white.opacity(0.8))
+                    .foregroundStyle(.ink.opacity(0.8))
             } else {
                 Text(" ").font(.system(size: 14))
             }
@@ -197,7 +197,7 @@ struct AnalyzeView: View {
                         if files.isEmpty {
                             Text("Nenhum arquivo grande aqui.")
                                 .font(.caption)
-                                .foregroundStyle(.white.opacity(0.5))
+                                .foregroundStyle(.ink.opacity(0.5))
                                 .padding(.top, 12)
                         }
                         ForEach(files) { file in
@@ -225,7 +225,7 @@ struct AnalyzeView: View {
 
             Text("Para apagar com segurança, use o botão Terminal: lá os itens vão para a Lixeira.")
                 .font(.system(size: 11))
-                .foregroundStyle(.white.opacity(0.4))
+                .foregroundStyle(.ink.opacity(0.4))
                 .padding(.top, 8)
         }
     }
@@ -250,24 +250,24 @@ private struct PathRow: View {
             HStack(spacing: 10) {
                 Image(systemName: icon)
                     .font(.system(size: 13))
-                    .foregroundStyle(.white.opacity(0.6))
+                    .foregroundStyle(.ink.opacity(0.6))
                     .frame(width: 18)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(name).font(.system(size: 13, weight: .semibold)).lineLimit(1)
-                    Text(detail).font(.system(size: 11)).foregroundStyle(.white.opacity(0.55))
+                    Text(detail).font(.system(size: 11)).foregroundStyle(.ink.opacity(0.55))
                 }
                 Spacer()
                 if isDir {
                     Image(systemName: "chevron.right")
                         .font(.system(size: 10, weight: .bold))
-                        .foregroundStyle(.white.opacity(0.4))
+                        .foregroundStyle(.ink.opacity(0.4))
                 }
             }
             .padding(.horizontal, 10)
             .padding(.vertical, 8)
             .background(
                 RoundedRectangle(cornerRadius: GlassRadius.row, style: .continuous)
-                    .fill(.white.opacity(highlighted || hovering ? 0.09 : 0))
+                    .fill(.ink.opacity(highlighted || hovering ? 0.09 : 0))
             )
             .contentShape(Rectangle())
         }
@@ -317,7 +317,7 @@ private struct Treemap: View {
                 RoundedRectangle(cornerRadius: 12, style: .continuous)
                     .fill(color.opacity(isHovered ? 0.95 : 0.75))
                 RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .strokeBorder(.white.opacity(isHovered ? 0.5 : 0.08), lineWidth: 1)
+                    .strokeBorder(.ink.opacity(isHovered ? 0.5 : 0.08), lineWidth: 1)
                 if size.width > 80, size.height > 38 {
                     VStack(spacing: 2) {
                         Label(entry.name, systemImage: entry.isDir ? "folder" : "doc")
@@ -327,7 +327,7 @@ private struct Treemap: View {
                             .font(.system(size: 11, weight: .medium, design: .rounded))
                             .opacity(0.8)
                     }
-                    .foregroundStyle(.white)
+                    .foregroundStyle(.ink)
                     .padding(6)
                 }
             }

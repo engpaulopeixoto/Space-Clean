@@ -134,7 +134,7 @@ struct AppsView: View {
                     HStack(spacing: 5) {
                         Text(tab.rawValue)
                         if tab == .leftovers, !AppWatcher.shared.pending.isEmpty {
-                            Circle().fill(Color(hex: 0xF5C26B)).frame(width: 6, height: 6)
+                            Circle().fill(Theme.warn).frame(width: 6, height: 6)
                         }
                         if tab == .update, model.updates.phase == .ready, !model.updates.updates.isEmpty {
                             Text("\(model.updates.updates.count)")
@@ -149,10 +149,10 @@ struct AppsView: View {
                     .padding(.vertical, 6)
                     .background {
                         if model.tab == tab {
-                            Capsule().fill(.white.opacity(0.18)).overlay(Capsule().strokeBorder(.white.opacity(0.12)))
+                            Capsule().fill(.ink.opacity(0.18)).overlay(Capsule().strokeBorder(.ink.opacity(0.12)))
                         }
                     }
-                    .foregroundStyle(model.tab == tab ? .white : .white.opacity(0.68))
+                    .foregroundStyle(model.tab == tab ? .ink : .ink.opacity(0.68))
                     .contentShape(Capsule())
                 }
                 .buttonStyle(.plain)
@@ -233,7 +233,7 @@ struct AppsView: View {
             .glassSurface(Capsule())
 
             HStack(spacing: 5) {
-                Image(systemName: "magnifyingglass").foregroundStyle(.white.opacity(0.5))
+                Image(systemName: "magnifyingglass").foregroundStyle(.ink.opacity(0.5))
                 TextField("Buscar", text: $model.search)
                     .textFieldStyle(.plain)
                     .frame(width: 130)
@@ -251,11 +251,11 @@ struct AppsView: View {
             LazyVStack(spacing: 2) {
                 HStack {
                     Text("Apps instalados").font(.system(size: 12, weight: .semibold))
-                    Text("\(model.records.count)").font(.system(size: 12)).foregroundStyle(.white.opacity(0.5))
+                    Text("\(model.records.count)").font(.system(size: 12)).foregroundStyle(.ink.opacity(0.5))
                     Spacer()
                     Text(ByteFormat.string(model.totalBytes))
                         .font(.system(size: 12, weight: .semibold))
-                        .foregroundStyle(.white.opacity(0.7))
+                        .foregroundStyle(.ink.opacity(0.7))
                 }
                 .padding(.horizontal, 16)
                 .padding(.bottom, 6)
@@ -302,7 +302,7 @@ struct AppsView: View {
                     .font(.system(size: 14, weight: .semibold))
                 Text("\(ByteFormat.string(bytes)) mais os arquivos que eles deixam")
                     .font(.system(size: 11.5))
-                    .foregroundStyle(.white.opacity(0.6))
+                    .foregroundStyle(.ink.opacity(0.6))
             }
             Spacer()
             Toggle("Remoção completa", isOn: $uninstallWithData)
@@ -317,7 +317,7 @@ struct AppsView: View {
             } label: {
                 Label("Desinstalar", systemImage: "trash")
             }
-            .buttonStyle(PillButtonStyle(tint: Color(hex: 0xFF8A8A)))
+            .buttonStyle(PillButtonStyle(tint: Theme.bad))
         }
         .padding(.horizontal, 20)
         .padding(.vertical, 12)
@@ -352,23 +352,23 @@ private struct AppRow: View {
                     HStack(spacing: 0) {
                         Text(meta)
                         if running {
-                            Text(" · ").foregroundStyle(.white.opacity(0.4))
-                            Text("aberto agora").foregroundStyle(Color(hex: 0x5FD38D))
+                            Text(" · ").foregroundStyle(.ink.opacity(0.4))
+                            Text("aberto agora").foregroundStyle(Theme.good)
                         }
                     }
                     .font(.system(size: 11.5))
-                    .foregroundStyle(.white.opacity(0.55))
+                    .foregroundStyle(.ink.opacity(0.55))
                 }
                 Spacer()
                 Image(systemName: selected ? "checkmark.square.fill" : "square")
                     .font(.system(size: 18))
-                    .foregroundStyle(selected ? Theme.accent : .white.opacity(0.35))
+                    .foregroundStyle(selected ? Theme.accent : .ink.opacity(0.35))
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 10)
             .background(
                 RoundedRectangle(cornerRadius: GlassRadius.row, style: .continuous)
-                    .fill(.white.opacity(selected ? 0.10 : (hovering ? 0.05 : 0)))
+                    .fill(.ink.opacity(selected ? 0.10 : (hovering ? 0.05 : 0)))
             )
             .contentShape(Rectangle())
         }

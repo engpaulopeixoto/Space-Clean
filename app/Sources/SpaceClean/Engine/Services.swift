@@ -13,6 +13,7 @@ enum Prefs {
     static let lastLowDiskAlert = "lastLowDiskAlert"
     static let checkAppUpdates = "checkAppUpdates"
     static let lastAppUpdateCheck = "lastAppUpdateCheck"
+    static let appearance = "appearance"
 
     static func registerDefaults() {
         UserDefaults.standard.register(defaults: [
@@ -21,7 +22,43 @@ enum Prefs {
             lowDiskGB: 15,
             schedule: "off",
             checkAppUpdates: true,
+            appearance: AppAppearance.system.rawValue,
         ])
+    }
+}
+
+/// Clara, Escura or the system's choice (Ajustes do Sistema › Aparência).
+/// Set on the whole app, so the window, the menu bar panel and Ajustes
+/// change together.
+enum AppAppearance: String, CaseIterable, Identifiable {
+    case system, light, dark
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .system: "Automática (igual ao Mac)"
+        case .light: "Clara"
+        case .dark: "Escura"
+        }
+    }
+
+    /// The saved choice; SPACECLEAN_APPEARANCE=light|dark overrides it, a
+    /// development aid for screenshots.
+    static var current: AppAppearance {
+        if let forced = ProcessInfo.processInfo.environment["SPACECLEAN_APPEARANCE"].flatMap(AppAppearance.init) {
+            return forced
+        }
+        return UserDefaults.standard.string(forKey: Prefs.appearance).flatMap(AppAppearance.init) ?? .system
+    }
+
+    @MainActor
+    static func apply(_ choice: AppAppearance = current) {
+        switch choice {
+        case .system: NSApp.appearance = nil
+        case .light: NSApp.appearance = NSAppearance(named: .aqua)
+        case .dark: NSApp.appearance = NSAppearance(named: .darkAqua)
+        }
     }
 }
 
