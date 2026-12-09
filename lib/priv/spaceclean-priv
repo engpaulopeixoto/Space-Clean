@@ -1,0 +1,561 @@
+#!/bin/bash
+# Space Clean privileged runner.
+#
+# Installed once, root:wheel 0755, at
+#   /Library/Application Support/SpaceClean/spaceclean-priv
+# and allowed for one user without a password by /etc/sudoers.d/spaceclean-priv,
+# so the administrator password is asked once, ever, and only for Space Clean.
+#
+# Every user process can call it, so it runs only what Space Clean needs and
+# refuses the rest: removals of paths that are not part of the system, the
+# Trash staging moves, fixed maintenance commands, and read-only probes. It
+# never writes a file it was not asked to remove, never runs a program named by
+# the caller, and never sources anything the user can write.
+#
+#   spaceclean-priv --ping                 exit 0 when callable through sudo
+#   spaceclean-priv --version              print the runner version
+#   spaceclean-priv --check  CMD [ARG...]  exit 0 when CMD would be run, 3 when refused
+#   spaceclean-priv --run    CMD [ARG...]  run CMD as root after the same check
+#   spaceclean-priv --uninstall            remove this runner and its sudoers rule
+#
+# Bash 3.2 compatible: this runs under macOS /bin/bash.
+
+set -u
+export PATH=/usr/bin:/bin:/usr/sbin:/sbin
+export LC_ALL=C
+umask 022
+
+PRIV_VERSION=1
+PRIV_REFUSED=3
+STAGE_ROOT=/Library/MoleTrashStaging
+RUNNER_DIR="/Library/Application Support/SpaceClean"
+SUDOERS_FILE=/etc/sudoers.d/spaceclean-priv
+
+# The invoking user, as sudo reports it. A test may set these when the runner
+# is not root; root never reads anything but sudo's own values.
+INVOKER_UID="${SUDO_UID:-}"
+INVOKER_GID="${SUDO_GID:-}"
+INVOKER_USER="${SUDO_USER:-}"
+TEST_ROOT=""
+if [[ $EUID -ne 0 ]]; then
+    TEST_ROOT="${SPACECLEAN_PRIV_TEST_ROOT:-}"
+fi
+
+refuse() {
+    printf 'spaceclean-priv: refused: %s\n' "$*" >&2
+    exit "$PRIV_REFUSED"
+}
+
+# ---------------------------------------------------------------------------
+# Path policy
+# ---------------------------------------------------------------------------
+
+# A literal path is absolute, has no empty, "." or ".." component and no
+# control character.
+literal_path_ok() {
+    local p="$1"
+    [[ "$p" == /* ]] || return 1
+    [[ "$p" != *$'\n'* && "$p" != *$'\r'* && "$p" != *$'\t'* ]] || return 1
+    case "$p" in
+        */./* | */. | */../* | */.. | *//*) return 1 ;;
+    esac
+    return 0
+}
+
+# Strip a test root prefix so the policy reads the macOS layout.
+policy_path() {
+    local p="$1"
+    if [[ -n "$TEST_ROOT" && "$p" == "$TEST_ROOT"/* ]]; then
+        p="${p#"$TEST_ROOT"}"
+    fi
+    printf '%s' "$p"
+}
+
+# Whether a physical path (ancestors resolved) may be removed as root.
+removable_physical() {
+    local full
+    full=$(policy_path "$1")
+    [[ "$full" == /* && "$full" != "/" ]] || return 1
+
+    local rest="${full#/}" depth=1
+    local tmp="$rest"
+    while [[ "$tmp" == */* ]]; do
+        tmp="${tmp#*/}"
+        depth=$((depth + 1))
+    done
+
+    case "$full" in
+        /System | /System/* | /bin | /bin/* | /sbin | /sbin/* | /dev | /dev/*) return 1 ;;
+        /usr/local/*) ;;
+        /usr | /usr/*) return 1 ;;
+        /private/etc | /private/etc/* | /etc | /etc/*) return 1 ;;
+        /private/var/db/sudo* | /private/var/db/dslocal* | /private/var/db/SystemPolicy*) return 1 ;;
+        /private/var/db/TCC* | /private/var/db/ConfigurationProfiles*) return 1 ;;
+        /private/var/vm | /private/var/vm/*) return 1 ;;
+        /Library/Keychains | /Library/Keychains/* | /Library/Security | /Library/Security/*) return 1 ;;
+        "$RUNNER_DIR" | "$RUNNER_DIR"/*) return 1 ;;
+        "/Library/Application Support/com.apple.TCC" | "/Library/Application Support/com.apple.TCC"/*) return 1 ;;
+        "$STAGE_ROOT") return 1 ;;
+        /Users/Shared/*) ;;
+        /Users/*)
+            [[ -n "$INVOKER_USER" ]] || return 1
+            case "$full" in
+                "/Users/$INVOKER_USER"/*) ;;
+                *) return 1 ;;
+            esac
+            local home="/Users/$INVOKER_USER"
+            case "$full" in
+                "$home/Library" | "$home/Desktop" | "$home/Documents" | "$home/Downloads" | \
+                    "$home/Pictures" | "$home/Movies" | "$home/Music" | "$home/Public" | \
+                    "$home/Applications" | "$home/.Trash" | "$home/.ssh" | "$home/.ssh"/* | \
+                    "$home/Library/Keychains" | "$home/Library/Keychains"/*)
+                    return 1
+                    ;;
+            esac
+            ;;
+        /Volumes/*)
+            [[ $depth -ge 3 ]] || return 1
+            ;;
+    esac
+
+    # Top-level folders and their direct children are structure, except an
+    # app bundle in /Applications.
+    if [[ $depth -le 2 ]]; then
+        case "$full" in
+            /Applications/Utilities) return 1 ;;
+            /Applications/*) return 0 ;;
+            *) return 1 ;;
+        esac
+    fi
+    return 0
+}
+
+# A staging item directory the CLI created with mktemp under STAGE_ROOT.
+stage_item_dir() {
+    local p
+    p=$(policy_path "$1")
+    [[ "$p" =~ ^/Library/MoleTrashStaging/item\.[A-Za-z0-9]+$ ]]
+}
+
+# Whether a physical path is inside a staging item directory (or is one).
+inside_stage_item() {
+    local p
+    p=$(policy_path "$1")
+    [[ "$p" =~ ^/Library/MoleTrashStaging/item\.[A-Za-z0-9]+(/.*)?$ ]]
+}
+
+# The stage root and item directories must be root's and not writable by
+# anyone else, or a user could swap their contents.
+stage_dir_trusted() {
+    local d="$1" owner mode
+    [[ -d "$d" && ! -L "$d" ]] || return 1
+    [[ -n "$TEST_ROOT" ]] && return 0
+    owner=$(/usr/bin/stat -f%u "$d" 2> /dev/null) || return 1
+    mode=$(/usr/bin/stat -f%Lp "$d" 2> /dev/null) || return 1
+    [[ "$owner" == "0" ]] || return 1
+    (((8#$mode & 022) == 0))
+}
+
+# Resolve a literal path's parent physically. Prints "<physical parent>/<leaf>"
+# on stdout; returns 2 when the parent does not exist.
+resolve_parent() {
+    local p="$1" parent leaf phys
+    literal_path_ok "$p" || return 1
+    leaf="${p##*/}"
+    parent="${p%/*}"
+    [[ -n "$parent" ]] || parent="/"
+    [[ -n "$leaf" && "$leaf" != "." && "$leaf" != ".." ]] || return 1
+    phys=$(cd -P -- "$parent" 2> /dev/null && pwd -P) || return 2
+    if [[ "$phys" == "/" ]]; then
+        printf '/%s' "$leaf"
+    else
+        printf '%s/%s' "$phys" "$leaf"
+    fi
+}
+
+# ---------------------------------------------------------------------------
+# Commands
+# ---------------------------------------------------------------------------
+
+CHECK_ONLY=0
+
+# rm / rmdir: each operand is removed from inside its physically resolved
+# parent, so swapping an ancestor for a link after the check cannot redirect
+# the removal; rm never follows a link at the leaf.
+do_remove() {
+    local tool="$1"
+    shift
+    local -a opts=()
+    local force=0
+    while [[ $# -gt 0 ]]; do
+        case "$1" in
+            --)
+                shift; break
+                ;;
+            -f)
+                opts+=("$1")
+                force=1; shift
+                ;;
+            -r | -R | -d | -rf | -fr | -Rf | -fR | -v)
+                [[ "$tool" == /bin/rm ]] || refuse "option $1"
+                [[ "$1" == *f* ]] && force=1
+                opts+=("$1")
+                shift
+                ;;
+            -*) refuse "option $1" ;;
+            *) break ;;
+        esac
+    done
+    [[ $# -gt 0 ]] || refuse "no operand"
+
+    local p resolved rc=0 status
+    for p in "$@"; do
+        status=0
+        resolved=$(resolve_parent "$p") || status=$?
+        if [[ $status -eq 2 ]]; then
+            # The parent is gone, so the target is too.
+            [[ $force -eq 1 ]] || rc=1
+            continue
+        fi
+        [[ $status -eq 0 ]] || refuse "path $p"
+        removable_physical "$resolved" || refuse "protected path $p"
+    done
+    [[ $CHECK_ONLY -eq 1 ]] && exit 0
+
+    for p in "$@"; do
+        local parent="${p%/*}" leaf="${p##*/}"
+        [[ -n "$parent" ]] || parent="/"
+        (
+            cd -P -- "$parent" 2> /dev/null || exit 0
+            here=$(pwd -P)
+            if [[ "$here" == "/" ]]; then full="/$leaf"; else full="$here/$leaf"; fi
+            removable_physical "$full" || refuse "protected path $p"
+            "$tool" "${opts[@]+"${opts[@]}"}" -- "./$leaf"
+        ) || rc=$?
+    done
+    exit "$rc"
+}
+
+# mv: only a removable item into a staging item directory.
+do_move() {
+    local -a opts=()
+    while [[ $# -gt 0 ]]; do
+        case "$1" in
+            -n | -f)
+                opts+=("$1"); shift
+                ;;
+            --)
+                shift; break
+                ;;
+            -*) refuse "option $1" ;;
+            *) break ;;
+        esac
+    done
+    [[ $# -eq 2 ]] || refuse "mv needs a source and a destination"
+    local src="$1" dest="$2" src_res dest_res
+    src_res=$(resolve_parent "$src") || refuse "path $src"
+    dest_res=$(resolve_parent "$dest") || refuse "path $dest"
+    removable_physical "$src_res" || refuse "protected path $src"
+    stage_item_dir "${dest_res%/*}" || refuse "destination outside the Trash staging area"
+    stage_dir_trusted "${dest_res%/*}" || refuse "untrusted staging directory"
+    [[ $CHECK_ONLY -eq 1 ]] && exit 0
+    local src_parent="${src%/*}" leaf="${src##*/}"
+    [[ -n "$src_parent" ]] || src_parent="/"
+    cd -P -- "$src_parent" || exit 1
+    local here
+    here=$(pwd -P)
+    removable_physical "$here/$leaf" || refuse "protected path $src"
+    exec /bin/mv "${opts[@]+"${opts[@]}"}" -- "./$leaf" "$dest_res"
+}
+
+do_mkdir() {
+    [[ "$*" == "-p $STAGE_ROOT" || "$*" == "-p ${TEST_ROOT}$STAGE_ROOT" ]] || refuse "mkdir $*"
+    [[ -L "${TEST_ROOT}$STAGE_ROOT" ]] && refuse "staging root is a link"
+    [[ $CHECK_ONLY -eq 1 ]] && exit 0
+    exec /bin/mkdir -p -- "${TEST_ROOT}$STAGE_ROOT"
+}
+
+do_mktemp() {
+    [[ $# -eq 2 && "$1" == "-d" && "$2" == "${TEST_ROOT}$STAGE_ROOT/item.XXXXXX" ]] || refuse "mktemp $*"
+    stage_dir_trusted "${TEST_ROOT}$STAGE_ROOT" || refuse "untrusted staging root"
+    [[ $CHECK_ONLY -eq 1 ]] && exit 0
+    exec /usr/bin/mktemp -d "$2"
+}
+
+do_chmod() {
+    [[ $# -eq 2 ]] || refuse "chmod $*"
+    local mode="$1" target="$2" resolved
+    resolved=$(resolve_parent "$target") || refuse "path $target"
+    if [[ "$(policy_path "$resolved")" == "$STAGE_ROOT" ]]; then
+        [[ "$mode" == "-N" || "$mode" == "711" ]] || refuse "chmod $mode on the staging root"
+    else
+        stage_item_dir "$resolved" || refuse "chmod outside the Trash staging area"
+        [[ "$mode" == "700" ]] || refuse "chmod $mode"
+    fi
+    [[ -L "$resolved" ]] && refuse "link"
+    [[ $CHECK_ONLY -eq 1 ]] && exit 0
+    exec /bin/chmod "$mode" -- "$resolved"
+}
+
+do_chown() {
+    local recursive=0
+    if [[ "${1:-}" == "-Rhx" ]]; then
+        recursive=1
+        shift
+    fi
+    [[ $# -ge 2 ]] || refuse "chown $*"
+    local owner="$1"
+    shift
+    local p resolved
+    local -a targets=()
+    for p in "$@"; do
+        resolved=$(resolve_parent "$p") || refuse "path $p"
+        targets+=("$resolved")
+        if [[ "$owner" == "0:0" ]]; then
+            [[ $recursive -eq 0 && "$(policy_path "$resolved")" == "$STAGE_ROOT" ]] || refuse "chown 0:0 $p"
+            [[ -L "$resolved" ]] && refuse "link"
+        else
+            [[ "$owner" =~ ^[0-9]+:[0-9]+$ ]] || refuse "owner $owner"
+            [[ "${owner%%:*}" == "$INVOKER_UID" ]] || refuse "owner $owner is not the invoking user"
+            inside_stage_item "$resolved" || refuse "chown outside the Trash staging area"
+        fi
+    done
+    if [[ "$owner" != "0:0" ]]; then
+        local gid="${owner#*:}" g ok=0
+        for g in $(/usr/bin/id -G "$INVOKER_USER" 2> /dev/null) "$INVOKER_GID"; do
+            [[ "$g" == "$gid" ]] && ok=1
+        done
+        [[ $ok -eq 1 ]] || refuse "group $gid"
+    fi
+    [[ $CHECK_ONLY -eq 1 ]] && exit 0
+    if [[ $recursive -eq 1 ]]; then
+        exec /usr/sbin/chown -Rhx "$owner" -- "${targets[@]}"
+    fi
+    exec /usr/sbin/chown "$owner" -- "${targets[@]}"
+}
+
+# find: read-only walks, -delete only under removable start paths, and -exec
+# only for /usr/bin/stat.
+do_find() {
+    local -a args=("$@")
+    local i=0 n=${#args[@]} has_delete=0
+    local -a starts=()
+    while [[ $i -lt $n ]]; do
+        case "${args[$i]}" in
+            -L | -H) refuse "find ${args[$i]} follows links" ;;
+            -P | -x | -E | -s | -X | -d) i=$((i + 1)) ;;
+            *) break ;;
+        esac
+    done
+    while [[ $i -lt $n ]]; do
+        case "${args[$i]}" in
+            -* | "(" | "!" | ")") break ;;
+        esac
+        starts+=("${args[$i]}")
+        i=$((i + 1))
+    done
+    [[ ${#starts[@]} -gt 0 ]] || refuse "find needs a start path"
+    while [[ $i -lt $n ]]; do
+        case "${args[$i]}" in
+            -delete) has_delete=1 ;;
+            -exec)
+                [[ "${args[$((i + 1))]:-}" == /usr/bin/stat ]] || refuse "find -exec ${args[$((i + 1))]:-}"
+                i=$((i + 2))
+                while [[ $i -lt $n && "${args[$i]}" != ";" && "${args[$i]}" != "+" ]]; do
+                    i=$((i + 1))
+                done
+                [[ $i -lt $n ]] || refuse "unterminated -exec"
+                ;;
+            -execdir | -ok | -okdir | -fprint | -fprint0 | -fprintf | -fls) refuse "find ${args[$i]}" ;;
+        esac
+        i=$((i + 1))
+    done
+    local s resolved status
+    for s in "${starts[@]}"; do
+        literal_path_ok "$s" || refuse "path $s"
+        if [[ $has_delete -eq 1 ]]; then
+            status=0
+            resolved=$(resolve_parent "$s") || status=$?
+            [[ $status -eq 2 ]] && continue
+            [[ $status -eq 0 ]] || refuse "path $s"
+            removable_physical "$resolved" || refuse "protected path $s"
+        fi
+    done
+    [[ $CHECK_ONLY -eq 1 ]] && exit 0
+    exec /usr/bin/find "$@"
+}
+
+# The batch unlink worker of safe_sudo_find_delete. Only that exact script is
+# accepted, and every record it would remove is checked here first.
+BATCH_SCRIPT_SHA256=62fb7ef69bc1f8b4250b1b94267179ab27805dd8a884aad44c3f8544af0390a6
+do_batch_unlink() {
+    # xargs -0 /bin/sh -c SCRIPT sh STAT AGE_TEST AGE_VALUE
+    [[ $# -eq 8 && "$1" == "-0" && "$2" == "/bin/sh" && "$3" == "-c" && "$5" == "sh" ]] || refuse "xargs $*"
+    local script="$4" stat_tool="$6" age_test="$7" age_value="$8" sum
+    sum=$(printf '%s' "$script" | /usr/bin/shasum -a 256 2> /dev/null) || refuse "cannot hash the worker"
+    sum="${sum%% *}"
+    [[ "$sum" == "$BATCH_SCRIPT_SHA256" ]] || refuse "unknown batch worker"
+    [[ "$stat_tool" == /usr/bin/stat || (-n "$TEST_ROOT" && "$stat_tool" == stat) ]] || refuse "stat tool $stat_tool"
+    [[ "$age_test" =~ ^-(m|a|c)(time|min)$ ]] || refuse "age test $age_test"
+    [[ "$age_value" =~ ^[0-9]+$ ]] || refuse "age value $age_value"
+    [[ $CHECK_ONLY -eq 1 ]] && exit 0
+
+    local record path resolved status
+    {
+        while IFS= read -r -d '' record; do
+            path="${record#*:}"
+            path="${path#*:}"
+            path="${path#*:}"
+            status=0
+            resolved=$(resolve_parent "$path") || status=$?
+            [[ $status -eq 0 ]] || continue
+            removable_physical "$resolved" || continue
+            [[ -L "$path" ]] && continue
+            printf '%s\0' "$record"
+        done
+    } | /usr/bin/xargs -0 /bin/sh -c "$script" sh "$stat_tool" "$age_test" "$age_value"
+}
+
+LAUNCH_DIRS_RE='^/Library/(LaunchDaemons|LaunchAgents|PrivilegedHelperTools)/[^/]+$'
+
+do_plistbuddy() {
+    local -a args=("$@")
+    local i=0 n=${#args[@]} file=""
+    while [[ $i -lt $n ]]; do
+        case "${args[$i]}" in
+            -c)
+                [[ "${args[$((i + 1))]:-}" =~ ^Print($|\ ) ]] || refuse "PlistBuddy command ${args[$((i + 1))]:-}"
+                i=$((i + 2))
+                ;;
+            -x) i=$((i + 1)) ;;
+            -*) refuse "PlistBuddy option ${args[$i]}" ;;
+            *)
+                file="${args[$i]}"
+                i=$((i + 1))
+                ;;
+        esac
+    done
+    local resolved
+    resolved=$(resolve_parent "$file") || refuse "plist $file"
+    [[ "$(policy_path "$resolved")" =~ $LAUNCH_DIRS_RE ]] || refuse "plist outside the launchd folders"
+    [[ $CHECK_ONLY -eq 1 ]] && exit 0
+    exec /usr/libexec/PlistBuddy "$@"
+}
+
+do_launchctl() {
+    case "${1:-}" in
+        unload)
+            [[ $# -eq 2 ]] || refuse "launchctl $*"
+            local resolved
+            resolved=$(resolve_parent "$2") || refuse "plist $2"
+            [[ "$(policy_path "$resolved")" =~ ^/Library/(LaunchDaemons|LaunchAgents)/[^/]+\.plist$ ]] ||
+                refuse "plist outside the launchd folders"
+            ;;
+        kill)
+            [[ $# -eq 3 && "$2" == "SIGHUP" && "$3" =~ ^system/[A-Za-z0-9._-]+$ ]] || refuse "launchctl $*"
+            ;;
+        *) refuse "launchctl ${1:-}" ;;
+    esac
+    [[ $CHECK_ONLY -eq 1 ]] && exit 0
+    exec /bin/launchctl "$@"
+}
+
+do_pkill() {
+    [[ $# -eq 3 && "$1" == "-9" && "$2" == "-x" && -n "$3" ]] || refuse "pkill $*"
+    case "$3" in
+        launchd | kernel_task | WindowServer | loginwindow | sudo | spaceclean-priv) refuse "pkill $3" ;;
+    esac
+    [[ $CHECK_ONLY -eq 1 ]] && exit 0
+    exec /usr/bin/pkill -9 -x "$3"
+}
+
+# Fixed maintenance commands, accepted only word for word.
+do_fixed() {
+    local line="$*"
+    case "$line" in
+        "dscacheutil -flushcache") set -- /usr/bin/dscacheutil -flushcache ;;
+        "route -n flush") set -- /sbin/route -n flush ;;
+        "arp -a -d") set -- /usr/sbin/arp -a -d ;;
+        "mdutil -E /") set -- /usr/bin/mdutil -E / ;;
+        "periodic daily weekly monthly") set -- /usr/sbin/periodic daily weekly monthly ;;
+        "sfltool dumpbtm") set -- /usr/bin/sfltool dumpbtm ;;
+        "diskutil resetUserPermissions / $INVOKER_UID")
+            [[ -n "$INVOKER_UID" ]] || refuse "$line"
+            set -- /usr/sbin/diskutil resetUserPermissions / "$INVOKER_UID"
+            ;;
+        *) refuse "$line" ;;
+    esac
+    [[ $CHECK_ONLY -eq 1 ]] && exit 0
+    exec "$@"
+}
+
+# Read-only probes: metadata and sizes, never file contents.
+do_probe() {
+    local tool="$1"
+    shift
+    [[ $CHECK_ONLY -eq 1 ]] && exit 0
+    exec "$tool" "$@"
+}
+
+dispatch() {
+    [[ $# -gt 0 ]] || refuse "no command"
+    local cmd="$1"
+    shift
+    case "$cmd" in
+        true | /usr/bin/true) exit 0 ;;
+        test | /bin/test | /usr/bin/test) do_probe /bin/test "$@" ;;
+        stat | /usr/bin/stat) do_probe /usr/bin/stat "$@" ;;
+        du | /usr/bin/du) do_probe /usr/bin/du "$@" ;;
+        lsof | /usr/sbin/lsof) do_probe /usr/sbin/lsof "$@" ;;
+        rm | /bin/rm) do_remove /bin/rm "$@" ;;
+        rmdir | /bin/rmdir) do_remove /bin/rmdir "$@" ;;
+        mv | /bin/mv) do_move "$@" ;;
+        mkdir | /bin/mkdir) do_mkdir "$@" ;;
+        mktemp | /usr/bin/mktemp) do_mktemp "$@" ;;
+        chmod | /bin/chmod) do_chmod "$@" ;;
+        chown | /usr/sbin/chown) do_chown "$@" ;;
+        find | /usr/bin/find) do_find "$@" ;;
+        xargs | /usr/bin/xargs) do_batch_unlink "$@" ;;
+        /usr/libexec/PlistBuddy) do_plistbuddy "$@" ;;
+        launchctl | /bin/launchctl) do_launchctl "$@" ;;
+        pkill | /usr/bin/pkill) do_pkill "$@" ;;
+        dscacheutil | route | arp | mdutil | periodic | sfltool | diskutil | \
+            /usr/bin/dscacheutil | /sbin/route | /usr/sbin/arp | /usr/bin/mdutil | \
+            /usr/sbin/periodic | /usr/bin/sfltool | /usr/sbin/diskutil)
+            do_fixed "${cmd##*/}" "$@"
+            ;;
+        *) refuse "command $cmd" ;;
+    esac
+}
+
+do_uninstall() {
+    [[ $EUID -eq 0 ]] || refuse "--uninstall needs sudo"
+    /bin/rm -f -- "$SUDOERS_FILE"
+    /bin/rm -f -- "$RUNNER_DIR/spaceclean-priv"
+    /bin/rmdir -- "$RUNNER_DIR" 2> /dev/null || true
+    exit 0
+}
+
+case "${1:-}" in
+    --ping)
+        [[ $EUID -eq 0 ]] || exit 1
+        exit 0
+        ;;
+    --version)
+        printf '%s\n' "$PRIV_VERSION"
+        exit 0
+        ;;
+    --check)
+        shift
+        CHECK_ONLY=1
+        dispatch "$@"
+        ;;
+    --run)
+        shift
+        [[ $EUID -eq 0 || -n "$TEST_ROOT" ]] || refuse "--run needs sudo"
+        [[ "${1:-}" == "--" ]] && shift
+        dispatch "$@"
+        ;;
+    --uninstall) do_uninstall ;;
+    *) refuse "usage: --ping | --version | --check CMD... | --run CMD... | --uninstall" ;;
+esac

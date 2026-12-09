@@ -10,6 +10,8 @@ struct SettingsView: View {
     @AppStorage("uninstallWithData") private var uninstallWithData = true
     @AppStorage(Prefs.appearance) private var appearance = AppAppearance.system.rawValue
     @State private var versions = AppVersionCheck.shared
+    @State private var authorization = PrivilegedRunner.Status.notInstalled
+    @State private var authorizing = false
 
     var body: some View {
         Form {
@@ -59,6 +61,26 @@ struct SettingsView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
 
+            Section("Autorização de administrador") {
+                HStack {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(authorizationTitle)
+                        Text("Com a autorização, o Space Clean limpa os arquivos do sistema sem pedir a senha de novo, mesmo depois de reiniciar. Ela vale só para o Space Clean.")
+                            .font(.caption).foregroundStyle(.secondary)
+                    }
+                    Spacer()
+                    switch authorization {
+                    case .ready:
+                        Button("Remover") {
+                            PrivilegedRunner.uninstall()
+                            authorization = PrivilegedRunner.status()
+                        }
+                    case .notInstalled, .outdated:
+                        Button(authorization == .outdated ? "Atualizar" : "Autorizar") { authorizing = true }
+                    }
+                }
+            }
+
             Section("Atualizações") {
                 Toggle("Procurar novas versões do app uma vez por dia", isOn: $checkAppUpdates)
                 HStack {
@@ -76,8 +98,20 @@ struct SettingsView: View {
             }
         }
         .formStyle(.grouped)
+        .task { authorization = await Task.detached { PrivilegedRunner.status() }.value }
+        .sheet(isPresented: $authorizing) {
+            AdminAuthSheet { authorization = PrivilegedRunner.status() }
+        }
         .onChange(of: appearance) { AppAppearance.apply(AppAppearance(rawValue: appearance) ?? .system) }
         .frame(width: 520)
         .frame(minHeight: 560)
+    }
+
+    private var authorizationTitle: String {
+        switch authorization {
+        case .ready: return "Autorizado: o Space Clean não pede mais a senha"
+        case .outdated: return "Esta versão do app precisa autorizar de novo"
+        case .notInstalled: return "Pede a senha quando precisa limpar o sistema"
+        }
     }
 }

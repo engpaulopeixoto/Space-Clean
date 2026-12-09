@@ -27,6 +27,7 @@ for arg in "$@"; do
 done
 
 APP_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(cd "$APP_DIR/.." && pwd)"
 OUT="$APP_DIR/build/Space Clean.app"
 VERSION="1.0.0"
 BUILD_NUMBER="100"
@@ -44,6 +45,13 @@ trap 'rm -rf "$STAGE"' EXIT # SAFE: scratch folder this script created
 APP="$STAGE/Space Clean.app"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BIN" "$APP/Contents/MacOS/SpaceClean"
+
+# The one-time administrator authorization: the runner, its installer and the
+# sudo shim the app puts first on the CLI's PATH (Engine/PrivilegedRunner.swift).
+cp "$REPO_ROOT/lib/priv/spaceclean-priv" "$REPO_ROOT/lib/priv/install-priv.sh" "$APP/Contents/Resources/"
+mkdir -p "$APP/Contents/Resources/priv-shim"
+cp "$REPO_ROOT/lib/priv/shim/sudo" "$APP/Contents/Resources/priv-shim/sudo"
+chmod 755 "$APP/Contents/Resources/spaceclean-priv" "$APP/Contents/Resources/install-priv.sh" "$APP/Contents/Resources/priv-shim/sudo"
 
 # App icon: render the logo once at 1024 px, then let macOS make every size.
 ICONSET="$STAGE/AppIcon.iconset"

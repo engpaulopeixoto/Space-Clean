@@ -69,3 +69,15 @@ O ícone também é Liquid Glass: `design/AppIcon.icon/icon.json` guarda os ajus
 Na aba **Apps › Desinstalar**, a opção **Remoção completa** (ligada por padrão) roda `spaceclean uninstall --with-data`: o app vai para a Lixeira junto com os dados, preferências, caches, contêineres e agentes dele. Ficam marcados com ⊙ só os itens que podem ser de outro app ou guardar coisas suas (perfis de navegador, bibliotecas de jogos e de máquinas virtuais, Group Containers compartilhados). Desligada, só saem o app e os dados com o identificador exato dele.
 
 Depois da remoção, o app confere o que restou (`Engine/Residue.swift`): procura só caminhos exatos (o identificador do app como nome inteiro, ou o nome completo do app em `Application Support`, `Caches` e `Logs`) e mostra cada item com a origem. Os do próprio app já vêm marcados; os compartilhados e os achados pelo nome ficam para você decidir; os de `/Library` só aparecem, porque pedem administrador. Nada é oferecido se ainda existir outra cópia do app instalada ou aberta. Os itens escolhidos vão para a Lixeira e ficam registrados em `~/Library/Logs/spaceclean/operations.log`.
+
+## Autorização de administrador (uma única vez)
+
+Na primeira vez que o Space Clean precisa limpar arquivos do sistema, ele pede a
+senha do Mac uma única vez. Com ela, instala um executor pequeno do Space Clean
+(`/Library/Application Support/SpaceClean/spaceclean-priv`) e uma regra do
+macOS que deixa só esse executor rodar sem senha. A partir daí o app não pede
+mais a senha, nem depois de reiniciar. O executor só faz o que o Space Clean
+faz: apaga caminhos que não são do sistema, roda os comandos de otimização e lê
+tamanhos. Qualquer outra coisa ele recusa. Para desfazer, abra Ajustes →
+Autorização de administrador → Remover.
+

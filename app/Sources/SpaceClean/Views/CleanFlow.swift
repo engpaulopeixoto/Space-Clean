@@ -388,66 +388,65 @@ private struct AdminBanner: View {
     }
 }
 
-/// Asks for the administrator password and hands it to `sudo -S -v`, which
-/// opens the sudo session the CLI then reuses. The password goes only to sudo,
-/// through a pipe, and is not kept.
+/// Asks, once, for the administrator authorization that lets Space Clean do
+/// its privileged steps from now on without a password: macOS shows its own
+/// prompt, and the app installs the Space Clean runner and its sudoers rule
+/// (`PrivilegedRunner`). The password goes only to macOS and is not kept.
 struct AdminAuthSheet: View {
     let onSuccess: () -> Void
     @Environment(\.dismiss) private var dismiss
-    @State private var password = ""
     @State private var working = false
-    @State private var failed = false
+    @State private var problem: String?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 10) {
                 LogoView(size: 36, shadow: false)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Permissão de administrador").font(.headline)
+                    Text("Autorizar uma única vez").font(.headline)
                     Text("Para ler e limpar os caches do sistema.")
                         .font(.subheadline).foregroundStyle(.secondary)
                 }
             }
-            SecureField("Senha do Mac", text: $password)
-                .textFieldStyle(.roundedBorder)
-                .onSubmit(authenticate)
-            if failed {
-                Text("Senha incorreta. Tente de novo.").font(.caption).foregroundStyle(.red)
+            Text("O macOS vai pedir sua senha agora. Depois disso o Space Clean não pede mais, nem depois de reiniciar o Mac. A autorização vale só para o Space Clean e só para o que ele faz. Você pode removê-la em Ajustes.")
+                .font(.callout)
+                .fixedSize(horizontal: false, vertical: true)
+            if let problem {
+                Text(problem).font(.caption).foregroundStyle(.red)
             }
             HStack {
                 Spacer()
                 Button("Cancelar") { dismiss() }
-                Button("Autorizar", action: authenticate)
+                Button(working ? "Autorizando…" : "Autorizar", action: authorize)
                     .keyboardShortcut(.defaultAction)
-                    .disabled(password.isEmpty || working)
+                    .disabled(working)
             }
         }
         .padding(20)
-        .frame(width: 360)
+        .frame(width: 400)
     }
 
-    private func authenticate() {
-        guard !password.isEmpty else { return }
+    private func authorize() {
         working = true
-        failed = false
-        let secret = password
-        Task.detached {
-            let ok = Self.sudoValidate(secret)
-            await MainActor.run {
-                working = false
-                password = ""
-                if ok {
-                    dismiss()
-                    onSuccess()
-                } else {
-                    failed = true
-                }
+        problem = nil
+        // NSAppleScript belongs on the main thread; the macOS prompt is modal anyway.
+        Task { @MainActor in
+            await Task.yield()
+            let failure = PrivilegedRunner.install()
+            working = false
+            if let failure {
+                problem = failure
+            } else {
+                dismiss()
+                onSuccess()
             }
         }
     }
 
-    /// True when sudo already has a session (no password needed now).
+    /// True when the CLI can do its privileged steps now without asking: the
+    /// Space Clean runner is authorized, or sudo already has a session.
     nonisolated static func sudoReady() -> Bool {
+        if PrivilegedRunner.status() == .ready { return true }
         let process = Process()
         process.executableURL = URL(fileURLWithPath: "/usr/bin/sudo")
         process.arguments = ["-n", "true"]
@@ -457,25 +456,6 @@ struct AdminAuthSheet: View {
         guard (try? process.run()) != nil else { return false }
         process.waitUntilExit()
         return process.terminationStatus == 0
-    }
-
-    nonisolated static func sudoValidate(_ secret: String) -> Bool {
-        let process = Process()
-        process.executableURL = URL(fileURLWithPath: "/usr/bin/sudo")
-        process.arguments = ["-S", "-v", "-p", ""]
-        let input = Pipe()
-        process.standardInput = input
-        process.standardOutput = FileHandle.nullDevice
-        process.standardError = FileHandle.nullDevice
-        do {
-            try process.run()
-            input.fileHandleForWriting.write(Data((secret + "\n").utf8))
-            try? input.fileHandleForWriting.close()
-            process.waitUntilExit()
-            return process.terminationStatus == 0
-        } catch {
-            return false
-        }
     }
 }
 

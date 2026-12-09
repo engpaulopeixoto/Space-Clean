@@ -52,6 +52,12 @@ final class SCEngine {
         // Apps started from Finder get a minimal PATH; the CLI needs brew, go and friends.
         let extra = "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
         env["PATH"] = [env["PATH"], extra].compactMap { $0 }.joined(separator: ":")
+        // With the one-time authorization installed, the CLI's sudo steps go
+        // to the Space Clean runner and need no password.
+        if FileManager.default.fileExists(atPath: PrivilegedRunner.installedPath),
+           let shim = PrivilegedRunner.shimDirectory() {
+            env["PATH"] = shim + ":" + (env["PATH"] ?? "")
+        }
         return env
     }
 
