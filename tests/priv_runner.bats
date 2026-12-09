@@ -16,8 +16,17 @@ setup() {
         "$ROOT/Users/me/Library/Caches/foo" "$ROOT/Users/me/Documents" \
         "$ROOT/Users/other/Library/Caches/bar" "$ROOT/private/etc" \
         "$ROOT/Library/Application Support/SpaceClean" "$ROOT/Applications/Demo.app" \
-        "$ROOT/Library/LaunchDaemons" "$ROOT/Library/MoleTrashStaging/item.Ab12Cd" "$ROOT/usr/bin"
-    touch "$ROOT/Library/Caches/com.example.app/blob" "$ROOT/private/etc/hosts"
+        "$ROOT/Library/LaunchDaemons" "$ROOT/Library/MoleTrashStaging/item.Ab12Cd" "$ROOT/usr/bin" \
+        "$ROOT/private/var/db/diagnostics/Persist" "$ROOT/private/var/db/dslocal/nodes" \
+        "$ROOT/private/var/root/.ssh" "$ROOT/private/var/log" "$ROOT/Library/Preferences/SystemConfiguration" \
+        "$ROOT/Library/Logs/DiagnosticReports" "$ROOT/Library/Keychains" "$ROOT/usr/local/bin"
+    touch "$ROOT/Library/Caches/com.example.app/blob" "$ROOT/private/etc/hosts" \
+        "$ROOT/private/var/db/.AppleSetupDone" "$ROOT/private/var/db/diagnostics/Persist/a.tracev3" \
+        "$ROOT/private/var/log/system.log.0.gz" "$ROOT/Library/Preferences/com.apple.alf.plist" \
+        "$ROOT/Library/Logs/DiagnosticReports/x.ips" "$ROOT/usr/local/bin/spaceclean"
+    # The runner acts only below directories nobody but root can change; in
+    # the fixture that is the mode bits (ownership is the test user's).
+    chmod -R go-w "$ROOT"
     export SPACECLEAN_PRIV_TEST_ROOT="$ROOT" SUDO_USER=me SUDO_UID=501 SUDO_GID=20
 }
 
@@ -30,8 +39,46 @@ priv_check() {
     [ "$status" -eq 0 ]
     run priv_check /bin/rm -rf "$ROOT/Applications/Demo.app"
     [ "$status" -eq 0 ]
-    run priv_check rm -rf "$ROOT/Users/me/Library/Caches/foo"
-    [ "$status" -eq 0 ]
+}
+
+@test "runner allows the system folders Space Clean cleans" {
+    local p
+    for p in "$ROOT/private/var/db/diagnostics/Persist/a.tracev3" "$ROOT/private/var/log/system.log.0.gz" \
+        "$ROOT/Library/Logs/DiagnosticReports/x.ips" "$ROOT/usr/local/bin/spaceclean"; do
+        run priv_check rm -f "$p"
+        [ "$status" -eq 0 ] || {
+            echo "refused: $p ($status)"
+            return 1
+        }
+    done
+}
+
+@test "runner refuses every path outside its allowlist" {
+    local p
+    for p in "$ROOT/private/var/db/.AppleSetupDone" "$ROOT/private/var/db/dslocal/nodes" \
+        "$ROOT/private/var/root/.ssh" "$ROOT/Library/Preferences/com.apple.alf.plist" \
+        "$ROOT/Library/Preferences/SystemConfiguration" "$ROOT/Library/Keychains/System.keychain" \
+        "$ROOT/Users/me/Library/Caches/foo" "$ROOT/private/var/db/diagnostics" "$ROOT/usr/local/bin"; do
+        run priv_check rm -rf "$p"
+        [ "$status" -eq 3 ] || {
+            echo "not refused: $p ($status)"
+            return 1
+        }
+    done
+}
+
+@test "runner refuses a removal below a directory the user can change" {
+    chmod 775 "$ROOT/Library/Caches/com.example.app"
+    run priv_check rm -f "$ROOT/Library/Caches/com.example.app/blob"
+    [ "$status" -eq 3 ]
+    run "$RUNNER" --run rm -f "$ROOT/Library/Caches/com.example.app/blob"
+    [ "$status" -eq 3 ]
+    [ -f "$ROOT/Library/Caches/com.example.app/blob" ]
+    run priv_check /bin/mv "$ROOT/Library/Caches/com.example.app/blob" "$ROOT/Library/MoleTrashStaging/item.Ab12Cd/blob"
+    [ "$status" -eq 3 ]
+    chmod 777 "$ROOT/Library"
+    run priv_check rm -rf "$ROOT/Library/Logs/DiagnosticReports/x.ips"
+    [ "$status" -eq 3 ]
 }
 
 @test "runner refuses system, structural, other users' and its own paths" {
@@ -84,6 +131,12 @@ priv_check() {
     [ "$status" -eq 3 ]
     run priv_check pkill -9 -x loginwindow
     [ "$status" -eq 3 ]
+    run priv_check pkill -x Demo
+    [ "$status" -eq 3 ]
+    run priv_check /bin/launchctl kill SIGHUP system/com.crowdstrike.falcond
+    [ "$status" -eq 3 ]
+    run priv_check /bin/launchctl kill SIGKILL system/com.apple.mDNSResponder
+    [ "$status" -eq 3 ]
     run priv_check rm -rf --no-preserve-root /
     [ "$status" -eq 3 ]
 }
@@ -103,7 +156,7 @@ priv_check() {
     [ "$status" -eq 0 ]
 }
 
-@test "runner find runs only stat through -exec and deletes only removable roots" {
+@test "runner find is read-only: stat through -exec, never -delete" {
     run priv_check find "$ROOT/Library/Caches" -type f -exec /usr/bin/stat -f %z {} +
     [ "$status" -eq 0 ]
     run priv_check find "$ROOT/Library/Caches" -exec /bin/sh -c "id" \;
@@ -111,9 +164,11 @@ priv_check() {
     run priv_check find -L "$ROOT/Library/Caches/com.example.app" -delete
     [ "$status" -eq 3 ]
     run priv_check find "$ROOT/Library/Caches/com.example.app" -name "*.tmp" -delete
-    [ "$status" -eq 0 ]
+    [ "$status" -eq 3 ]
     run priv_check find "$ROOT/private/etc" -delete
     [ "$status" -eq 3 ]
+    run priv_check find "$ROOT/Library/Caches" -exec /usr/bin/stat -f %z -delete \;
+    [ "$status" -eq 0 ]
 }
 
 @test "runner moves only removable items into a Trash staging directory" {

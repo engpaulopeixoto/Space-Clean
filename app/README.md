@@ -74,10 +74,25 @@ Depois da remoção, o app confere o que restou (`Engine/Residue.swift`): procur
 
 Na primeira vez que o Space Clean precisa limpar arquivos do sistema, ele pede a
 senha do Mac uma única vez. Com ela, instala um executor pequeno do Space Clean
-(`/Library/Application Support/SpaceClean/spaceclean-priv`) e uma regra do
-macOS que deixa só esse executor rodar sem senha. A partir daí o app não pede
-mais a senha, nem depois de reiniciar. O executor só faz o que o Space Clean
-faz: apaga caminhos que não são do sistema, roda os comandos de otimização e lê
-tamanhos. Qualquer outra coisa ele recusa. Para desfazer, abra Ajustes →
-Autorização de administrador → Remover.
+(`/Library/Application Support/SpaceClean/spaceclean-priv`, de root) e uma regra
+em `/etc/sudoers.d/spaceclean-priv` que deixa **só esse executor** rodar sem
+senha, e só para o seu usuário. A partir daí o app não pede mais a senha, nem
+depois de reiniciar.
 
+O executor só faz o que o Space Clean faz como administrador e recusa o resto:
+apaga apenas dentro de uma lista fixa de pastas (caches e logs de `/Library`,
+`/private/var/log`, alguns diagnósticos de `/private/var/db`, `/usr/local`) e só
+abaixo de pastas que você não consegue alterar, roda os comandos fixos do
+Otimizar e lê tamanhos. Não copia, não escreve conteúdo, não roda programas
+escolhidos por quem chama. O que ele recusa volta para o `sudo` normal, que pede
+a senha como antes. Detalhes em `.claude/rules/priv-runner.md`.
+
+Instalar ou remover pelo Terminal (na pasta do repositório):
+
+```bash
+sudo /bin/bash lib/priv/install-priv.sh "$(id -un)" lib/priv/spaceclean-priv   # instalar
+sudo "/Library/Application Support/SpaceClean/spaceclean-priv" --uninstall      # remover (sem senha)
+sudo /bin/bash lib/priv/install-priv.sh --uninstall                              # remover (alternativa)
+```
+
+No app: Ajustes → Autorização de administrador → Autorizar / Remover.

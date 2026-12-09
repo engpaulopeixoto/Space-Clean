@@ -7,10 +7,12 @@
 # so the administrator password is asked once, ever, and only for Space Clean.
 #
 # Every user process can call it, so it runs only what Space Clean needs and
-# refuses the rest: removals of paths that are not part of the system, the
-# Trash staging moves, fixed maintenance commands, and read-only probes. It
-# never writes a file it was not asked to remove, never runs a program named by
-# the caller, and never sources anything the user can write.
+# refuses the rest: removals inside the folders Space Clean cleans as root (an
+# allowlist, see removable_physical) and only below directories the user cannot
+# change, the Trash staging moves, fixed maintenance commands, and read-only
+# probes. It never writes a file it was not asked to remove, never runs a
+# program named by the caller, and never sources anything the user can write.
+# Anything it refuses goes back to the real sudo, which asks for the password.
 #
 #   spaceclean-priv --ping                 exit 0 when callable through sudo
 #   spaceclean-priv --version              print the runner version
@@ -23,9 +25,11 @@
 set -u
 export PATH=/usr/bin:/bin:/usr/sbin:/sbin
 export LC_ALL=C
+unset CDPATH ENV BASH_ENV GLOBIGNORE
+IFS=$' \t\n'
 umask 022
 
-PRIV_VERSION=1
+PRIV_VERSION=2
 PRIV_REFUSED=3
 STAGE_ROOT=/Library/MoleTrashStaging
 RUNNER_DIR="/Library/Application Support/SpaceClean"
@@ -72,10 +76,27 @@ policy_path() {
 }
 
 # Whether a physical path (ancestors resolved) may be removed as root.
+#
+# An allowlist, not a denylist: only the places Space Clean cleans as root are
+# accepted, and anything else is refused, so a path nobody thought of (such as
+# /private/var/db/.AppleSetupDone, whose removal brings back Setup Assistant and
+# a new administrator account) is refused by default.
+#   /Applications/<app>[/...]          apps and macOS installers
+#   /Library/<folder>/<item>[/...]     caches, logs, leftovers, launchd items,
+#                                      the Trash staging items, except the
+#                                      security and system folders below
+#   /private/var/log/<item>[/...]
+#   /private/var/folders/<a>/<b>/<c>/<item>[/...]
+#   /private/var/db/<diagnostics|DiagnosticPipeline|powerlog|
+#                   reportmemoryexception|uuidtext>/<item>[/...]
+#   /usr/local/<folder>/<item>[/...]
 removable_physical() {
     local full
     full=$(policy_path "$1")
     [[ "$full" == /* && "$full" != "/" ]] || return 1
+    case "$full" in
+        */.. | */../* | */. | */./* | *//*) return 1 ;;
+    esac
 
     local rest="${full#/}" depth=1
     local tmp="$rest"
@@ -85,49 +106,120 @@ removable_physical() {
     done
 
     case "$full" in
-        /System | /System/* | /bin | /bin/* | /sbin | /sbin/* | /dev | /dev/*) return 1 ;;
-        /usr/local/*) ;;
-        /usr | /usr/*) return 1 ;;
-        /private/etc | /private/etc/* | /etc | /etc/*) return 1 ;;
-        /private/var/db/sudo* | /private/var/db/dslocal* | /private/var/db/SystemPolicy*) return 1 ;;
-        /private/var/db/TCC* | /private/var/db/ConfigurationProfiles*) return 1 ;;
-        /private/var/vm | /private/var/vm/*) return 1 ;;
-        /Library/Keychains | /Library/Keychains/* | /Library/Security | /Library/Security/*) return 1 ;;
-        "$RUNNER_DIR" | "$RUNNER_DIR"/*) return 1 ;;
-        "/Library/Application Support/com.apple.TCC" | "/Library/Application Support/com.apple.TCC"/*) return 1 ;;
-        "$STAGE_ROOT") return 1 ;;
-        /Users/Shared/*) ;;
-        /Users/*)
-            [[ -n "$INVOKER_USER" ]] || return 1
+        /Applications/*)
             case "$full" in
-                "/Users/$INVOKER_USER"/*) ;;
-                *) return 1 ;;
-            esac
-            local home="/Users/$INVOKER_USER"
-            case "$full" in
-                "$home/Library" | "$home/Desktop" | "$home/Documents" | "$home/Downloads" | \
-                    "$home/Pictures" | "$home/Movies" | "$home/Music" | "$home/Public" | \
-                    "$home/Applications" | "$home/.Trash" | "$home/.ssh" | "$home/.ssh"/* | \
-                    "$home/Library/Keychains" | "$home/Library/Keychains"/*)
+                /Applications/Utilities | \
+                    /Applications/Finder.app | /Applications/Finder.app/* | \
+                    /Applications/Safari.app | /Applications/Safari.app/*)
                     return 1
                     ;;
             esac
+            [[ $depth -ge 2 ]]
+            return
             ;;
-        /Volumes/*)
+        /Library/*)
             [[ $depth -ge 3 ]] || return 1
+            case "$full" in
+                /Library/Apple/* | /Library/Keychains/* | /Library/Security/* | \
+                    /Library/Extensions/* | /Library/SystemExtensions/* | \
+                    /Library/StagedExtensions/* | /Library/Sandbox/* | \
+                    "/Library/Managed Preferences"/* | /Library/Updates/* | \
+                    /Library/Preferences/com.apple.* | /Library/Preferences/SystemConfiguration | \
+                    /Library/Preferences/SystemConfiguration/* | \
+                    /Library/LaunchDaemons/com.apple.* | /Library/LaunchAgents/com.apple.* | \
+                    "/Library/Application Support/com.apple.TCC"/* | \
+                    "$RUNNER_DIR"/*)
+                    return 1
+                    ;;
+                "$RUNNER_DIR" | "/Library/Application Support/com.apple.TCC") return 1 ;;
+            esac
+            return 0
+            ;;
+        /private/var/log/*)
+            [[ $depth -ge 4 ]]
+            return
+            ;;
+        /private/var/folders/*)
+            [[ $depth -ge 7 ]]
+            return
+            ;;
+        /private/var/db/diagnostics/* | /private/var/db/DiagnosticPipeline/* | \
+            /private/var/db/powerlog/* | /private/var/db/reportmemoryexception/* | \
+            /private/var/db/uuidtext/*)
+            [[ $depth -ge 5 ]]
+            return
+            ;;
+        /usr/local/*)
+            [[ $depth -ge 4 ]]
+            return
             ;;
     esac
+    return 1
+}
 
-    # Top-level folders and their direct children are structure, except an
-    # app bundle in /Applications.
-    if [[ $depth -le 2 ]]; then
-        case "$full" in
-            /Applications/Utilities) return 1 ;;
-            /Applications/*) return 0 ;;
-            *) return 1 ;;
-        esac
+# The mode bits and owner of a directory, as "<uid> <octal mode>".
+dir_owner_mode() {
+    local out
+    if out=$(/usr/bin/stat -f '%u %Lp' -- "$1" 2> /dev/null) && [[ "$out" =~ ^[0-9]+\ [0-7]+$ ]]; then
+        printf '%s' "$out"
+        return 0
     fi
-    return 0
+    # GNU stat, only for the test fixture on Linux CI.
+    if [[ -n "$TEST_ROOT" ]] && out=$(stat -c '%u %a' -- "$1" 2> /dev/null) && [[ "$out" =~ ^[0-9]+\ [0-7]+$ ]]; then
+        printf '%s' "$out"
+        return 0
+    fi
+    return 1
+}
+
+# Whether the invoking user can change any directory from / down to this
+# physical directory: rename an entry, swap it for a link, or chmod it. A path
+# below such a directory can be redirected after the check, so the runner acts
+# only below directories that are root's, not group or other writable, and
+# not writable by the invoking user through an ACL. Same rule as
+# _mole_privileged_path_has_mutable_ancestor in lib/core/file_ops.sh, so
+# everything the CLI asks for passes and nothing else does. Results are cached
+# per directory for one call.
+TRUSTED_DIRS=$'\n'
+ancestors_immutable() {
+    local probe="$1" owner_mode owner mode acl_rc
+    [[ "$probe" == /* ]] || return 1
+    while true; do
+        case "$TRUSTED_DIRS" in
+            *$'\n'"$probe"$'\n'*) return 0 ;;
+        esac
+        [[ -d "$probe" && ! -L "$probe" ]] || return 1
+        owner_mode=$(dir_owner_mode "$probe") || return 1
+        owner="${owner_mode%% *}"
+        mode="${owner_mode##* }"
+        if [[ -z "$TEST_ROOT" ]]; then
+            [[ "$owner" == "0" ]] || return 1
+        fi
+        (((8#$mode & 022) == 0)) || return 1
+        if [[ -z "$TEST_ROOT" && -n "$INVOKER_UID" && "$INVOKER_UID" != "0" ]]; then
+            # Root may become any user without a password; only test's
+            # ordinary "false" proves the user cannot write here.
+            acl_rc=0
+            /usr/bin/sudo -n -u "#$INVOKER_UID" /bin/test -w "$probe" < /dev/null > /dev/null 2>&1 || acl_rc=$?
+            [[ $acl_rc -eq 1 ]] || return 1
+        fi
+        TRUSTED_DIRS="$TRUSTED_DIRS$probe"$'\n'
+        if [[ -n "$TEST_ROOT" && "$probe" == "$TEST_ROOT" ]]; then
+            return 0
+        fi
+        [[ "$probe" == "/" ]] && return 0
+        probe="${probe%/*}"
+        [[ -n "$probe" ]] || probe="/"
+    done
+}
+
+# Removable, and below directories the invoking user cannot change.
+removable_and_stable() {
+    local resolved="$1" parent
+    removable_physical "$resolved" || return 1
+    parent="${resolved%/*}"
+    [[ -n "$parent" ]] || parent="/"
+    ancestors_immutable "$parent"
 }
 
 # A staging item directory the CLI created with mktemp under STAGE_ROOT.
@@ -218,7 +310,7 @@ do_remove() {
             continue
         fi
         [[ $status -eq 0 ]] || refuse "path $p"
-        removable_physical "$resolved" || refuse "protected path $p"
+        removable_and_stable "$resolved" || refuse "protected path $p"
     done
     [[ $CHECK_ONLY -eq 1 ]] && exit 0
 
@@ -229,7 +321,7 @@ do_remove() {
             cd -P -- "$parent" 2> /dev/null || exit 0
             here=$(pwd -P)
             if [[ "$here" == "/" ]]; then full="/$leaf"; else full="$here/$leaf"; fi
-            removable_physical "$full" || refuse "protected path $p"
+            removable_and_stable "$full" || refuse "protected path $p"
             "$tool" "${opts[@]+"${opts[@]}"}" -- "./$leaf"
         ) || rc=$?
     done
@@ -255,7 +347,7 @@ do_move() {
     local src="$1" dest="$2" src_res dest_res
     src_res=$(resolve_parent "$src") || refuse "path $src"
     dest_res=$(resolve_parent "$dest") || refuse "path $dest"
-    removable_physical "$src_res" || refuse "protected path $src"
+    removable_and_stable "$src_res" || refuse "protected path $src"
     stage_item_dir "${dest_res%/*}" || refuse "destination outside the Trash staging area"
     stage_dir_trusted "${dest_res%/*}" || refuse "untrusted staging directory"
     [[ $CHECK_ONLY -eq 1 ]] && exit 0
@@ -264,7 +356,7 @@ do_move() {
     cd -P -- "$src_parent" || exit 1
     local here
     here=$(pwd -P)
-    removable_physical "$here/$leaf" || refuse "protected path $src"
+    removable_and_stable "$here/$leaf" || refuse "protected path $src"
     exec /bin/mv "${opts[@]+"${opts[@]}"}" -- "./$leaf" "$dest_res"
 }
 
@@ -334,11 +426,12 @@ do_chown() {
     exec /usr/sbin/chown "$owner" -- "${targets[@]}"
 }
 
-# find: read-only walks, -delete only under removable start paths, and -exec
-# only for /usr/bin/stat.
+# find: read-only walks only. Space Clean never runs `sudo find -delete` (its
+# privileged removals go through rm and the batch worker, one checked path at a
+# time), so -delete is refused, and -exec runs only /usr/bin/stat.
 do_find() {
     local -a args=("$@")
-    local i=0 n=${#args[@]} has_delete=0
+    local i=0 n=${#args[@]}
     local -a starts=()
     while [[ $i -lt $n ]]; do
         case "${args[$i]}" in
@@ -357,7 +450,7 @@ do_find() {
     [[ ${#starts[@]} -gt 0 ]] || refuse "find needs a start path"
     while [[ $i -lt $n ]]; do
         case "${args[$i]}" in
-            -delete) has_delete=1 ;;
+            -delete) refuse "find -delete" ;;
             -exec)
                 [[ "${args[$((i + 1))]:-}" == /usr/bin/stat ]] || refuse "find -exec ${args[$((i + 1))]:-}"
                 i=$((i + 2))
@@ -370,16 +463,9 @@ do_find() {
         esac
         i=$((i + 1))
     done
-    local s resolved status
+    local s
     for s in "${starts[@]}"; do
         literal_path_ok "$s" || refuse "path $s"
-        if [[ $has_delete -eq 1 ]]; then
-            status=0
-            resolved=$(resolve_parent "$s") || status=$?
-            [[ $status -eq 2 ]] && continue
-            [[ $status -eq 0 ]] || refuse "path $s"
-            removable_physical "$resolved" || refuse "protected path $s"
-        fi
     done
     [[ $CHECK_ONLY -eq 1 ]] && exit 0
     exec /usr/bin/find "$@"
@@ -409,7 +495,7 @@ do_batch_unlink() {
             status=0
             resolved=$(resolve_parent "$path") || status=$?
             [[ $status -eq 0 ]] || continue
-            removable_physical "$resolved" || continue
+            removable_and_stable "$resolved" || continue
             [[ -L "$path" ]] && continue
             printf '%s\0' "$record"
         done
@@ -450,9 +536,15 @@ do_launchctl() {
             resolved=$(resolve_parent "$2") || refuse "plist $2"
             [[ "$(policy_path "$resolved")" =~ ^/Library/(LaunchDaemons|LaunchAgents)/[^/]+\.plist$ ]] ||
                 refuse "plist outside the launchd folders"
+            removable_and_stable "$resolved" || refuse "protected plist $2"
             ;;
         kill)
-            [[ $# -eq 3 && "$2" == "SIGHUP" && "$3" =~ ^system/[A-Za-z0-9._-]+$ ]] || refuse "launchctl $*"
+            # Only the DNS cache reload of `sc optimize`.
+            [[ $# -eq 3 && "$2" == "SIGHUP" ]] || refuse "launchctl $*"
+            case "$3" in
+                system/com.apple.mDNSResponder | system/com.apple.mDNSResponder.reloaded) ;;
+                *) refuse "launchctl kill $3" ;;
+            esac
             ;;
         *) refuse "launchctl ${1:-}" ;;
     esac
@@ -460,13 +552,34 @@ do_launchctl() {
     exec /bin/launchctl "$@"
 }
 
+# pkill -9 -x NAME, for the app being uninstalled. The runner finds the
+# processes itself and refuses when any of them runs a system executable or
+# belongs to another account, so it cannot stop macOS services or a security
+# agent by naming them; it then kills exactly the processes it checked.
+SYSTEM_EXEC_RE='^/(System|usr/(bin|sbin|libexec|lib)|bin|sbin|Library/Apple|Library/SystemExtensions|private/var/db|Library/Application Support/SpaceClean)/'
 do_pkill() {
     [[ $# -eq 3 && "$1" == "-9" && "$2" == "-x" && -n "$3" ]] || refuse "pkill $*"
     case "$3" in
         launchd | kernel_task | WindowServer | loginwindow | sudo | spaceclean-priv) refuse "pkill $3" ;;
     esac
+    [[ "$3" != *$'\n'* ]] || refuse "pkill pattern"
     [[ $CHECK_ONLY -eq 1 ]] && exit 0
-    exec /usr/bin/pkill -9 -x "$3"
+
+    local pids pid exe uid
+    pids=$(/usr/bin/pgrep -x -- "$3" 2> /dev/null) || exit 1
+    local -a victims=()
+    for pid in $pids; do
+        [[ "$pid" =~ ^[0-9]+$ && "$pid" -gt 1 ]] || continue
+        uid=$(/bin/ps -o uid= -p "$pid" 2> /dev/null | /usr/bin/tr -d ' ') || continue
+        exe=$(/bin/ps -o comm= -p "$pid" 2> /dev/null) || continue
+        [[ -n "$uid" && -n "$exe" ]] || continue
+        [[ "$exe" == /* ]] || refuse "process $pid has no executable path"
+        [[ "$exe" =~ $SYSTEM_EXEC_RE ]] && refuse "process $pid runs $exe"
+        [[ "$uid" == "$INVOKER_UID" || "$uid" == "0" ]] || refuse "process $pid belongs to uid $uid"
+        victims+=("$pid")
+    done
+    [[ ${#victims[@]} -gt 0 ]] || exit 1
+    exec /bin/kill -9 "${victims[@]}"
 }
 
 # Fixed maintenance commands, accepted only word for word.

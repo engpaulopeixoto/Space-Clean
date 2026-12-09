@@ -151,8 +151,10 @@ final class SCEngine {
     func openInTerminal(_ arguments: [String], authenticateFirst: Bool = false) {
         guard let url = executableURL else { return }
         let quoted = ([url.path] + arguments).map(Self.shellQuote).joined(separator: " ")
-        let run = authenticateFirst
-            ? "echo 'O Space Clean precisa da senha de administrador para ver os caches do sistema.'\nsudo -v && \(quoted)"
+        // With the Space Clean runner authorized, the CLI's privileged steps
+        // need no password, so asking sudo for one up front would be noise.
+        let run = authenticateFirst && PrivilegedRunner.status() != .ready
+            ?"echo 'O Space Clean precisa da senha de administrador para ver os caches do sistema.'\nsudo -v && \(quoted)"
             : quoted
         let script = """
         #!/bin/bash
