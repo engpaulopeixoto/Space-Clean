@@ -38,8 +38,8 @@ chmod 755 "$runner_dir"
 probe="$runner_dir"
 while [[ "$probe" != "/" ]]; do
     [[ -L "$probe" ]] && fail "$probe is a link"
-    owner=$(stat -f%u "$probe")
-    mode=$(stat -f%Lp "$probe")
+    owner=$(/usr/bin/stat -f%u "$probe")
+    mode=$(/usr/bin/stat -f%Lp "$probe")
     [[ "$owner" == "0" ]] || fail "$probe is not owned by root"
     (((8#$mode & 022) == 0)) || fail "$probe is writable by others"
     probe=$(dirname "$probe")
