@@ -1,0 +1,78 @@
+#!/bin/bash
+# Space Clean sudo shim.
+#
+# Put first on PATH by lib/core/sudo.sh only when the Space Clean privileged
+# runner is installed. Every `sudo CMD ...` the CLI runs, through a shell, a
+# timeout wrapper or xargs, reaches this file and is handed to the runner,
+# which sudoers lets this user run without a password. What the runner refuses
+# goes to the real sudo unchanged, which asks for the password as before.
+#
+# Bash 3.2 compatible.
+
+set -u
+REAL_SUDO=/usr/bin/sudo
+RUNNER="/Library/Application Support/SpaceClean/spaceclean-priv"
+if [[ -n "${SPACECLEAN_PRIV_TEST_RUNNER:-}" && ("${MOLE_TEST_MODE:-0}" == "1" || "${MOLE_TEST_NO_AUTH:-0}" == "1") ]]; then
+    RUNNER="$SPACECLEAN_PRIV_TEST_RUNNER"
+    REAL_SUDO="${SPACECLEAN_PRIV_TEST_SUDO:-$REAL_SUDO}"
+fi
+
+original=("$@")
+validate=0
+reset=0
+target_user=""
+while [[ $# -gt 0 ]]; do
+    case "$1" in
+        --)
+            shift; break
+            ;;
+        -n | -S | -E | -H | -A | -B) shift ;;
+        -v)
+            validate=1; shift
+            ;;
+        -k | -K)
+            reset=1; shift
+            ;;
+        -p) shift 2 ;;
+        -u)
+            target_user="${2:-}"; shift 2
+            ;;
+        -u*)
+            target_user="${1#-u}"; shift
+            ;;
+        -*) exec "$REAL_SUDO" "${original[@]}" ;;
+        *) break ;;
+    esac
+done
+
+runner_call() {
+    "$REAL_SUDO" -n "$RUNNER" "$@"
+}
+
+# `sudo -k` only ends the real sudo ticket; the runner needs none.
+if [[ $reset -eq 1 && $# -eq 0 && $validate -eq 0 ]]; then
+    exec "$REAL_SUDO" -k
+fi
+
+# `sudo -v`, `sudo -n true`: ready when the runner answers.
+if [[ $validate -eq 1 && $# -eq 0 ]] || [[ $# -eq 1 && ("$1" == "true" || "$1" == "/usr/bin/true") && -z "$target_user" ]]; then
+    runner_call --ping < /dev/null > /dev/null 2>&1 && exit 0
+    exec "$REAL_SUDO" "${original[@]}"
+fi
+
+[[ $# -gt 0 ]] || exec "$REAL_SUDO" "${original[@]}"
+
+# `sudo -u <this user> CMD` is this user running CMD.
+if [[ -n "$target_user" ]]; then
+    self_uid=$(/usr/bin/id -u)
+    self_name=$(/usr/bin/id -un)
+    if [[ "$target_user" == "#$self_uid" || "$target_user" == "$self_name" ]]; then
+        exec "$@"
+    fi
+    exec "$REAL_SUDO" "${original[@]}"
+fi
+
+if runner_call --check "$@" < /dev/null > /dev/null 2>&1; then
+    exec "$REAL_SUDO" -n "$RUNNER" --run "$@"
+fi
+exec "$REAL_SUDO" "${original[@]}"

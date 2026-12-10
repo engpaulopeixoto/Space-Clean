@@ -52,6 +52,12 @@ final class SCEngine {
         // Apps started from Finder get a minimal PATH; the CLI needs brew, go and friends.
         let extra = "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
         env["PATH"] = [env["PATH"], extra].compactMap { $0 }.joined(separator: ":")
+        // With the one-time authorization installed, the CLI's sudo steps go
+        // to the Space Clean runner and need no password.
+        if FileManager.default.fileExists(atPath: PrivilegedRunner.installedPath),
+           let shim = PrivilegedRunner.shimDirectory() {
+            env["PATH"] = shim + ":" + (env["PATH"] ?? "")
+        }
         return env
     }
 
@@ -145,8 +151,10 @@ final class SCEngine {
     func openInTerminal(_ arguments: [String], authenticateFirst: Bool = false) {
         guard let url = executableURL else { return }
         let quoted = ([url.path] + arguments).map(Self.shellQuote).joined(separator: " ")
-        let run = authenticateFirst
-            ? "echo 'O Space Clean precisa da senha de administrador para ver os caches do sistema.'\nsudo -v && \(quoted)"
+        // With the Space Clean runner authorized, the CLI's privileged steps
+        // need no password, so asking sudo for one up front would be noise.
+        let run = authenticateFirst && PrivilegedRunner.status() != .ready
+            ?"echo 'O Space Clean precisa da senha de administrador para ver os caches do sistema.'\nsudo -v && \(quoted)"
             : quoted
         let script = """
         #!/bin/bash

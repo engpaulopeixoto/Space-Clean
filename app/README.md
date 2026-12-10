@@ -69,3 +69,30 @@ O ícone também é Liquid Glass: `design/AppIcon.icon/icon.json` guarda os ajus
 Na aba **Apps › Desinstalar**, a opção **Remoção completa** (ligada por padrão) roda `spaceclean uninstall --with-data`: o app vai para a Lixeira junto com os dados, preferências, caches, contêineres e agentes dele. Ficam marcados com ⊙ só os itens que podem ser de outro app ou guardar coisas suas (perfis de navegador, bibliotecas de jogos e de máquinas virtuais, Group Containers compartilhados). Desligada, só saem o app e os dados com o identificador exato dele.
 
 Depois da remoção, o app confere o que restou (`Engine/Residue.swift`): procura só caminhos exatos (o identificador do app como nome inteiro, ou o nome completo do app em `Application Support`, `Caches` e `Logs`) e mostra cada item com a origem. Os do próprio app já vêm marcados; os compartilhados e os achados pelo nome ficam para você decidir; os de `/Library` só aparecem, porque pedem administrador. Nada é oferecido se ainda existir outra cópia do app instalada ou aberta. Os itens escolhidos vão para a Lixeira e ficam registrados em `~/Library/Logs/spaceclean/operations.log`.
+
+## Autorização de administrador (uma única vez)
+
+Na primeira vez que o Space Clean precisa limpar arquivos do sistema, ele pede a
+senha do Mac uma única vez. Com ela, instala um executor pequeno do Space Clean
+(`/Library/Application Support/SpaceClean/spaceclean-priv`, de root) e uma regra
+em `/etc/sudoers.d/spaceclean-priv` que deixa **só esse executor** rodar sem
+senha, e só para o seu usuário. A partir daí o app não pede mais a senha, nem
+depois de reiniciar.
+
+O executor só faz o que o Space Clean faz como administrador e recusa o resto:
+apaga apenas dentro de uma lista fixa de pastas (caches e logs de `/Library`,
+`/private/var/log`, alguns diagnósticos de `/private/var/db`, `/usr/local`) e só
+abaixo de pastas que você não consegue alterar, roda os comandos fixos do
+Otimizar e lê tamanhos. Não copia, não escreve conteúdo, não roda programas
+escolhidos por quem chama. O que ele recusa volta para o `sudo` normal, que pede
+a senha como antes. Detalhes em `.claude/rules/priv-runner.md`.
+
+Instalar ou remover pelo Terminal (na pasta do repositório):
+
+```bash
+sudo /bin/bash lib/priv/install-priv.sh "$(id -un)" lib/priv/spaceclean-priv   # instalar
+sudo "/Library/Application Support/SpaceClean/spaceclean-priv" --uninstall      # remover (sem senha)
+sudo /bin/bash lib/priv/install-priv.sh --uninstall                              # remover (alternativa)
+```
+
+No app: Ajustes → Autorização de administrador → Autorizar / Remover.

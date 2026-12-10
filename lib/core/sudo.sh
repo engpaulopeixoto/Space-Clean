@@ -15,6 +15,41 @@ declare -F mole_tr > /dev/null 2>&1 || source "$(cd "$(dirname "${BASH_SOURCE[0]
 set -euo pipefail
 
 # ============================================================================
+# Space Clean privileged runner
+# ============================================================================
+
+# Installed once by the Space Clean app (lib/priv/install-priv.sh): a root-owned
+# runner that sudoers lets this user run without a password. When it is there,
+# lib/priv/shim goes first on PATH, so every `sudo CMD` below, including those
+# run through timeout wrappers and xargs, goes to the runner, which runs only
+# Space Clean's own operations. Anything it refuses reaches the real sudo.
+MOLE_PRIV_RUNNER_PATH="/Library/Application Support/SpaceClean/spaceclean-priv"
+MOLE_PRIV_SUDOERS_FILE="/etc/sudoers.d/spaceclean-priv"
+
+mole_priv_runner_installed() {
+    [[ -f "$MOLE_PRIV_RUNNER_PATH" && ! -L "$MOLE_PRIV_RUNNER_PATH" && -x "$MOLE_PRIV_RUNNER_PATH" ]] || return 1
+    [[ -f "$MOLE_PRIV_SUDOERS_FILE" ]]
+}
+
+mole_priv_shim_activate() {
+    [[ "${MOLE_PRIV_SHIM_ACTIVE:-0}" == "1" ]] && return 0
+    [[ ${EUID:-0} -ne 0 ]] || return 0
+    if [[ "${MOLE_TEST_MODE:-0}" == "1" || "${MOLE_TEST_NO_AUTH:-0}" == "1" ]]; then
+        [[ -n "${SPACECLEAN_PRIV_TEST_RUNNER:-}" ]] || return 0
+    else
+        mole_priv_runner_installed || return 0
+    fi
+    local shim_dir
+    shim_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/../priv/shim" 2> /dev/null && pwd)" || return 0
+    [[ -x "$shim_dir/sudo" ]] || return 0
+    PATH="$shim_dir:$PATH"
+    export PATH
+    MOLE_PRIV_SHIM_ACTIVE=1
+    export MOLE_PRIV_SHIM_ACTIVE
+}
+mole_priv_shim_activate
+
+# ============================================================================
 # Touch ID and Clamshell Detection
 # ============================================================================
 
