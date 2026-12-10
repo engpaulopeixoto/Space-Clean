@@ -32,6 +32,16 @@ struct HistoryTotals {
     }
 }
 
+/// Calls `onChange` with the window's visibility, at once and on every change.
+private struct VisibilityChangeReader: View {
+    let onChange: (Bool) -> Void
+    @Environment(\.windowVisible) private var visible
+
+    var body: some View {
+        Color.clear.onChange(of: visible, initial: true) { _, now in onChange(now) }
+    }
+}
+
 /// The live snapshot behind the menu bar panel. It only polls while the panel
 /// is open, so the menu bar icon costs nothing the rest of the time.
 @MainActor
@@ -110,8 +120,18 @@ struct MenuBarPanel: View {
         .background { PanelBackdrop() }
         .foregroundStyle(.ink)
         .environment(\.insideGlassPanel, true)
+        // Poll only while the panel is on screen. A menu bar panel keeps its
+        // view alive when it closes and SwiftUI does not reliably call
+        // onDisappear, so the window's own visibility drives the polling.
+        .background(VisibilityChangeReader { visible in
+            if visible {
+                model.start(engine: engine)
+                toggles.refresh()
+            } else {
+                model.stop()
+            }
+        })
         .tracksWindowVisibility()
-        .onAppear { model.start(engine: engine); toggles.refresh() }
         .onDisappear { model.stop() }
     }
 
