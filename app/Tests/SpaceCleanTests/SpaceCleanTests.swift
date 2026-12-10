@@ -219,3 +219,29 @@ final class VersionAndFinderTests: XCTestCase {
         XCTAssertTrue(result.duplicates.isEmpty)
     }
 }
+
+final class LaunchContextTests: XCTestCase {
+    func testLoginAppleEventAlwaysStartsHidden() {
+        XCTAssertTrue(LaunchContext.isLoginLaunch(appleEventSaysLogin: true, loginItemEnabled: false, secondsSinceConsoleLogin: nil))
+    }
+
+    func testLaunchSoonAfterLoginWithLoginItemOnStartsHidden() {
+        XCTAssertTrue(LaunchContext.isLoginLaunch(appleEventSaysLogin: false, loginItemEnabled: true, secondsSinceConsoleLogin: 10))
+        XCTAssertTrue(LaunchContext.isLoginLaunch(appleEventSaysLogin: false, loginItemEnabled: true, secondsSinceConsoleLogin: LaunchContext.loginGrace))
+    }
+
+    func testManualOpenShowsTheWindow() {
+        // Login item off: even right after login, a launch is the user's.
+        XCTAssertFalse(LaunchContext.isLoginLaunch(appleEventSaysLogin: false, loginItemEnabled: false, secondsSinceConsoleLogin: 10))
+        // Login item on, but long after login.
+        XCTAssertFalse(LaunchContext.isLoginLaunch(appleEventSaysLogin: false, loginItemEnabled: true, secondsSinceConsoleLogin: 3600))
+        // No console login record.
+        XCTAssertFalse(LaunchContext.isLoginLaunch(appleEventSaysLogin: false, loginItemEnabled: true, secondsSinceConsoleLogin: nil))
+    }
+
+    func testConsoleLoginDateIsInThePast() {
+        if let date = LaunchContext.consoleLoginDate() {
+            XCTAssertLessThan(date, Date().addingTimeInterval(1))
+        }
+    }
+}

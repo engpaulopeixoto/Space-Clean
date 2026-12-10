@@ -68,9 +68,13 @@ enum AppAppearance: String, CaseIterable, Identifiable {
 @MainActor
 enum WindowOpener {
     static var openMain: (() -> Void)?
+    /// Set once the user asks for the window, so a login launch stops
+    /// closing the windows that appear in its first seconds.
+    static var userAsked = false
 
     /// `request` is an `AppSection` raw value or "leftovers" (Apps › Resíduos).
     static func show(_ section: AppSection? = nil, request: String? = nil) {
+        userAsked = true
         if let wanted = request ?? section?.rawValue { UserDefaults.standard.set(wanted, forKey: "requestedSection") }
         if let window = NSApp.windows.first(where: { AppDelegate.isMainWindow($0) && $0.isVisible }) {
             window.makeKeyAndOrderFront(nil)
