@@ -101,9 +101,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var launchedAtLogin = false
 
     func applicationWillFinishLaunching(_ notification: Notification) {
-        let event = NSAppleEventManager.shared().currentAppleEvent
-        launchedAtLogin = event?.paramDescriptor(forKeyword: keyAEPropData)?.enumCodeValue == keyAELaunchedAsLogInItem
-            || ProcessInfo.processInfo.environment["SPACECLEAN_START_HIDDEN"] == "1"
+        launchedAtLogin = MainActor.assumeIsolated { LaunchContext.current() }
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -128,19 +126,31 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         if launchedAtLogin {
             NSApp.setActivationPolicy(.accessory)
-            // SwiftUI opens the window right after launch; close it once it exists.
-            DispatchQueue.main.async {
-                let windows = NSApp.windows.filter(Self.isMainWindow)
-                windows.forEach { $0.close() }
-                if ProcessInfo.processInfo.environment["SPACECLEAN_START_HIDDEN"] == "1" {
-                    FileHandle.standardError.write(Data("start-hidden: closed \(windows.count) of \(NSApp.windows.map { $0.identifier?.rawValue ?? "-" })\n".utf8))
-                }
-            }
+            // SwiftUI opens the window right after launch, and macOS may bring
+            // back a window saved at logout a moment later: close every main
+            // window that shows up in the first seconds.
+            Self.closeMainWindows(remainingChecks: 12)
         } else {
             NSApp.setActivationPolicy(.regular)
             NSApp.activate(ignoringOtherApps: true)
         }
         WindowSnapshot.scheduleIfRequested()
+    }
+
+    /// Closes the main windows now and checks again every half second.
+    private static func closeMainWindows(remainingChecks: Int) {
+        DispatchQueue.main.async {
+            guard !WindowOpener.userAsked else { return }
+            let windows = NSApp.windows.filter { isMainWindow($0) && $0.isVisible }
+            windows.forEach { $0.close() }
+            if !windows.isEmpty, ProcessInfo.processInfo.environment["SPACECLEAN_START_HIDDEN"] == "1" {
+                FileHandle.standardError.write(Data("start-hidden: closed \(windows.count) of \(NSApp.windows.map { $0.identifier?.rawValue ?? "-" })\n".utf8))
+            }
+            guard remainingChecks > 1 else { return }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                closeMainWindows(remainingChecks: remainingChecks - 1)
+            }
+        }
     }
 
     /// The app's own window, not the menu bar panel or a sheet.
@@ -154,7 +164,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     /// Clicking the Dock icon with no window open brings the window back.
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
-        true
+        WindowOpener.userAsked = true
+        return true
     }
 }
 
