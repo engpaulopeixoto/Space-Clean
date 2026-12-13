@@ -230,6 +230,7 @@ PY
     mkdir "$cache/sub"
     ln -s "$cache" "$ROOT/Library/Caches/link-dir"
     ln -s "$cache/blob" "$cache/blob-link"
+    # shellcheck disable=SC2016 # expanded by the inner bash, from its arguments
     run env SPACECLEAN_PRIV_TEST_BATCH_PRINT=1 bash -c '
         printf "1:2:3:%s\0" "$1/blob" "$2/blob" "$1/blob-link" "$1/sub" "$3" |
             "$4" --run xargs -0 /bin/sh -c "$5" sh stat -mtime 0
