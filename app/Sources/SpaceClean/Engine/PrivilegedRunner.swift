@@ -20,11 +20,14 @@ enum PrivilegedRunner {
     }
 
     /// The runner and installer shipped with this app: in the bundle's
-    /// Resources, or in the repository for development builds.
+    /// Resources, or in the repository for development (debug) builds only,
+    /// so a release build never runs a file from the source tree it was
+    /// built in.
     static func bundledFile(_ name: String) -> URL? {
         if let url = Bundle.main.url(forResource: name, withExtension: nil) {
             return url
         }
+        #if DEBUG
         let repoRoot = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent() // Engine
             .deletingLastPathComponent() // SpaceClean
@@ -33,6 +36,9 @@ enum PrivilegedRunner {
             .deletingLastPathComponent() // repository
         let url = repoRoot.appendingPathComponent("lib/priv/\(name)")
         return FileManager.default.fileExists(atPath: url.path) ? url : nil
+        #else
+        return nil
+        #endif
     }
 
     /// The folder holding the `sudo` shim that sends the CLI's privileged
@@ -74,9 +80,24 @@ enum PrivilegedRunner {
               let installer = bundledFile("install-priv.sh") else {
             return "Os arquivos de autorização não estão neste app."
         }
-        let command = ["/bin/bash", installer.path, NSUserName(), runner.path]
-            .map(shellQuoted)
-            .joined(separator: " ")
+        // As root: copy both files into a folder only root can write, check
+        // the copies against the hashes compiled into this app, and only then
+        // run the copied installer on the copied runner. A file in the bundle
+        // changed after the build (the bundle is writable by its owner) is
+        // refused instead of being run as root.
+        func sha(_ copy: String) -> String {
+            "$(/usr/bin/shasum -a 256 \"$d/\(copy)\" | /usr/bin/cut -c1-64)"
+        }
+        let command = [
+            "d=$(/usr/bin/mktemp -d /private/tmp/spaceclean-priv.XXXXXX) || exit 1",
+            "trap '/bin/rm -rf \"$d\"' EXIT", // SAFE: root-owned folder made just above
+            "/bin/cp -- \(shellQuoted(runner.path)) \"$d/runner\" || exit 1",
+            "/bin/cp -- \(shellQuoted(installer.path)) \"$d/installer\" || exit 1",
+            "[ \"\(sha("runner"))\" = \(PrivFiles.runnerSHA256) ] "
+                + "&& [ \"\(sha("installer"))\" = \(PrivFiles.installerSHA256) ] "
+                + "|| { echo 'Os arquivos de autorização deste app foram alterados. Reinstale o Space Clean.' >&2; exit 1; }",
+            "/bin/bash \"$d/installer\" \(shellQuoted(NSUserName())) \"$d/runner\"",
+        ].joined(separator: "; ")
         let source = "do shell script \(appleScriptString(command)) with prompt "
             + appleScriptString("O Space Clean quer sua autorização uma única vez para limpar arquivos do sistema.")
             + " with administrator privileges"

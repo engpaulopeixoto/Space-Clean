@@ -127,6 +127,10 @@ priv_check() {
     [ "$status" -eq 3 ]
     run priv_check /usr/libexec/PlistBuddy -c "Set :Program /bin/sh" "$ROOT/Library/LaunchDaemons/x.plist"
     [ "$status" -eq 3 ]
+    run priv_check /usr/libexec/PlistBuddy -c "Print" "$ROOT/private/etc/hosts" "$ROOT/Library/LaunchDaemons/x.plist"
+    [ "$status" -eq 3 ]
+    run priv_check /usr/libexec/PlistBuddy -c "Print :Program" "$ROOT/Library/LaunchDaemons/x.plist"
+    [ "$status" -eq 0 ]
     run priv_check dscacheutil -q user
     [ "$status" -eq 3 ]
     run priv_check pkill -9 -x loginwindow
@@ -172,18 +176,131 @@ priv_check() {
 }
 
 @test "runner moves only removable items into a Trash staging directory" {
-    run priv_check /bin/mv "$ROOT/Library/Caches/com.example.app" "$ROOT/Library/MoleTrashStaging/item.Ab12Cd/com.example.app"
+    run priv_check /bin/mv "$ROOT/Library/Caches/com.example.app" "$ROOT/Library/MoleTrashStaging/item.Ab12Cd/item"
     [ "$status" -eq 0 ]
     run priv_check /bin/mv "$ROOT/Library/Caches/com.example.app" "$ROOT/Library/LaunchDaemons/evil.plist"
     [ "$status" -eq 3 ]
     run priv_check /bin/mv "$ROOT/private/etc/hosts" "$ROOT/Library/MoleTrashStaging/item.Ab12Cd/hosts"
     [ "$status" -eq 3 ]
-    run priv_check /usr/sbin/chown -Rhx 501:20 "$ROOT/Library/MoleTrashStaging/item.Ab12Cd/com.example.app"
+    run priv_check /usr/sbin/chown -Rhx 501:20 "$ROOT/Library/MoleTrashStaging/item.Ab12Cd/item"
     [ "$status" -eq 0 ]
     run priv_check /usr/sbin/chown -Rhx 0:0 "$ROOT/Library/MoleTrashStaging/item.Ab12Cd"
     [ "$status" -eq 3 ]
     run priv_check /usr/sbin/chown 502:20 "$ROOT/Library/MoleTrashStaging/item.Ab12Cd"
     [ "$status" -eq 3 ]
+}
+
+@test "runner hands over only the staged item and its root-owned item directory" {
+    local item="$ROOT/Library/MoleTrashStaging/item.Ab12Cd"
+    mkdir "$item/item"
+    run priv_check /usr/sbin/chown -Rhx 501:20 "$item/item"
+    [ "$status" -eq 0 ]
+    run priv_check /usr/sbin/chown 501:20 "$item"
+    [ "$status" -eq 0 ]
+    # A link in the item directory would hand its target to the user.
+    ln -s "$ROOT/private/etc/hosts" "$item/hosts"
+    run priv_check /usr/sbin/chown 501:20 "$item/hosts"
+    [ "$status" -eq 3 ]
+    run priv_check /usr/sbin/chown -Rhx 501:20 "$item/hosts"
+    [ "$status" -eq 3 ]
+    run priv_check /usr/sbin/chown 501:20 "$item/item"
+    [ "$status" -eq 3 ]
+    # Through a linked ancestor, or once the item directory is the user's.
+    ln -s "$item" "$ROOT/Library/Caches/stage-link"
+    run priv_check /usr/sbin/chown -Rhx 501:20 "$ROOT/Library/Caches/stage-link/item"
+    [ "$status" -eq 3 ]
+    chmod 777 "$item"
+    run priv_check /usr/sbin/chown -Rhx 501:20 "$item/item"
+    [ "$status" -eq 3 ]
+    run priv_check /usr/sbin/chown 501:20 "$item"
+    [ "$status" -eq 3 ]
+    run priv_check /usr/sbin/chown 501:20 "$item" "$item"
+    [ "$status" -eq 3 ]
+}
+
+@test "runner batch worker gets only regular files on physical paths" {
+    local worker cache="$ROOT/Library/Caches/com.example.app"
+    worker=$(python3 - "$PROJECT_ROOT/lib/core/file_ops.sh" << 'PY'
+import sys
+text = open(sys.argv[1], encoding="utf-8").read()
+start = text.index("-n xargs -0 /bin/sh -c '") + len("-n xargs -0 /bin/sh -c '")
+sys.stdout.write(text[start:text.index("' sh \"$STAT_BSD\"", start)])
+PY
+    )
+    mkdir "$cache/sub"
+    ln -s "$cache" "$ROOT/Library/Caches/link-dir"
+    ln -s "$cache/blob" "$cache/blob-link"
+    run env SPACECLEAN_PRIV_TEST_BATCH_PRINT=1 bash -c '
+        printf "1:2:3:%s\0" "$1/blob" "$2/blob" "$1/blob-link" "$1/sub" "$3" |
+            "$4" --run xargs -0 /bin/sh -c "$5" sh stat -mtime 0
+    ' sh "$cache" "$ROOT/Library/Caches/link-dir" "$ROOT/private/etc/hosts" "$RUNNER" "$worker"
+    [ "$status" -eq 0 ]
+    [ "$output" = "1:2:3:$cache/blob" ]
+}
+
+@test "runner asks the user before removing another program's files" {
+    mkdir -p "$ROOT/Library/Application Support/Demo/data" "$ROOT/Applications/Other.app"
+    chmod -R go-w "$ROOT"
+    # Declined: nothing is removed.
+    run env SPACECLEAN_PRIV_TEST_CONFIRM=no "$RUNNER" --run rm -rf "$ROOT/Applications/Demo.app"
+    [ "$status" -eq 88 ]
+    [ -d "$ROOT/Applications/Demo.app" ]
+    # No dialog possible: nothing is removed, and the shim asks for the password.
+    run env SPACECLEAN_PRIV_TEST_CONFIRM=unavailable "$RUNNER" --run rm -rf "$ROOT/Library/Application Support/Demo/data"
+    [ "$status" -eq 89 ]
+    [ -d "$ROOT/Library/Application Support/Demo/data" ]
+    run env SPACECLEAN_PRIV_TEST_CONFIRM=no "$RUNNER" --run /bin/mv "$ROOT/Applications/Other.app" \
+        "$ROOT/Library/MoleTrashStaging/item.Ab12Cd/item"
+    [ "$status" -eq 88 ]
+    [ -d "$ROOT/Applications/Other.app" ]
+    # Approved: removed, and the same item does not ask again right away.
+    run env SPACECLEAN_PRIV_TEST_CONFIRM=yes "$RUNNER" --run rm -rf "$ROOT/Library/Application Support/Demo/data"
+    [ "$status" -eq 0 ]
+    [ ! -e "$ROOT/Library/Application Support/Demo/data" ]
+    run env SPACECLEAN_PRIV_TEST_CONFIRM=no "$RUNNER" --run rm -rf "$ROOT/Library/Application Support/Demo"
+    [ "$status" -eq 0 ]
+    [ ! -e "$ROOT/Library/Application Support/Demo" ]
+    run env SPACECLEAN_PRIV_TEST_CONFIRM=no "$RUNNER" --run rm -rf "$ROOT/Applications/Demo.app"
+    [ "$status" -eq 88 ]
+    # Caches, logs and the system's own folders are routine and never ask.
+    run env SPACECLEAN_PRIV_TEST_CONFIRM=no "$RUNNER" --run rm -f "$ROOT/Library/Logs/DiagnosticReports/x.ips" \
+        "$ROOT/private/var/log/system.log.0.gz"
+    [ "$status" -eq 0 ]
+    [ ! -e "$ROOT/Library/Logs/DiagnosticReports/x.ips" ]
+    # --check never asks, so the shim can still decide where a command goes.
+    run env SPACECLEAN_PRIV_TEST_CONFIRM=no "$RUNNER" --check rm -rf "$ROOT/Applications/Demo.app"
+    [ "$status" -eq 0 ]
+}
+
+@test "sudo shim asks for the password when the runner could not show its dialog" {
+    local log="$BATS_TEST_TMPDIR/sudo.log"
+    local fake_sudo="$BATS_TEST_TMPDIR/fake-sudo"
+    local fake_runner="$BATS_TEST_TMPDIR/fake-runner"
+    cat > "$fake_sudo" << EOF
+#!/bin/bash
+printf 'sudo %s\n' "\$*" >> "$log"
+[[ "\${1:-}" == "-n" ]] && shift
+[[ "\${1:-}" == "$fake_runner" ]] && exec "\$@"
+exit 0
+EOF
+    cat > "$fake_runner" << EOF
+#!/bin/bash
+printf 'runner %s\n' "\$*" >> "$log"
+[[ "\$1" == "--run" && "\$4" == "/Applications/A.app" ]] && exit 89
+[[ "\$1" == "--run" && "\$4" == "/Applications/B.app" ]] && exit 88
+exit 0
+EOF
+    chmod +x "$fake_sudo" "$fake_runner"
+    run env MOLE_TEST_MODE=1 SPACECLEAN_PRIV_TEST_RUNNER="$fake_runner" SPACECLEAN_PRIV_TEST_SUDO="$fake_sudo" \
+        "$PROJECT_ROOT/lib/priv/shim/sudo" rm -rf /Applications/A.app
+    [ "$status" -eq 0 ]
+    grep -qx "sudo rm -rf /Applications/A.app" "$log"
+    : > "$log"
+    run env MOLE_TEST_MODE=1 SPACECLEAN_PRIV_TEST_RUNNER="$fake_runner" SPACECLEAN_PRIV_TEST_SUDO="$fake_sudo" \
+        "$PROJECT_ROOT/lib/priv/shim/sudo" rm -rf /Applications/B.app
+    [ "$status" -eq 88 ]
+    run grep -cx "sudo rm -rf /Applications/B.app" "$log"
+    [ "$output" = "0" ]
 }
 
 @test "runner batch worker hash matches the worker in file_ops.sh" {
@@ -192,6 +309,17 @@ priv_check() {
     actual=$(sed -n 's/^BATCH_SCRIPT_SHA256=//p' "$RUNNER")
     [ -n "$expected" ]
     [ "$expected" = "$actual" ]
+}
+
+@test "app hashes of the runner and installer match the files" {
+    local swift="$PROJECT_ROOT/app/Sources/SpaceClean/Engine/PrivFiles.swift" runner installer
+    runner=$(shasum -a 256 "$PROJECT_ROOT/lib/priv/spaceclean-priv" | cut -c1-64)
+    installer=$(shasum -a 256 "$PROJECT_ROOT/lib/priv/install-priv.sh" | cut -c1-64)
+    grep -q "runnerSHA256 = \"$runner\"" "$swift" || {
+        echo "run scripts/priv_file_sha.sh"
+        return 1
+    }
+    grep -q "installerSHA256 = \"$installer\"" "$swift"
 }
 
 @test "runner refuses an unknown batch worker script" {

@@ -73,6 +73,12 @@ if [[ -n "$target_user" ]]; then
 fi
 
 if runner_call --check "$@" < /dev/null > /dev/null 2>&1; then
-    exec "$REAL_SUDO" -n "$RUNNER" --run "$@"
+    # 89: the runner wanted to ask the user before removing another program's
+    # files but could show no dialog (no login window); the real sudo asks
+    # for the password instead. 88 means the user said no, and stays a failure.
+    run_rc=0
+    "$REAL_SUDO" -n "$RUNNER" --run "$@" || run_rc=$?
+    [[ $run_rc -eq 89 ]] && exec "$REAL_SUDO" "${original[@]}"
+    exit "$run_rc"
 fi
 exec "$REAL_SUDO" "${original[@]}"
