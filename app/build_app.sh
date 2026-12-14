@@ -32,6 +32,11 @@ OUT="$APP_DIR/build/Space Clean.app"
 VERSION="1.0.0"
 BUILD_NUMBER="100"
 
+# The app checks the runner and its installer against hashes compiled into it
+# (Engine/PrivFiles.swift) before running them as root. Write those hashes
+# from the files being bundled, so the two always match.
+"$REPO_ROOT/scripts/priv_file_sha.sh" > /dev/null
+
 cd "$APP_DIR"
 swift build -c release
 BIN="$(swift build -c release --show-bin-path)/SpaceClean"

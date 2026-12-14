@@ -210,6 +210,16 @@ final class VersionAndFinderTests: XCTestCase {
         XCTAssertEqual(result.large.count, 3)
     }
 
+    func testFinderDoesNotCountHardLinksAsDuplicates() throws {
+        let home = try FakeHome()
+        let a = home.path + "/a.bin", link = home.path + "/link.bin"
+        try Data(repeating: 7, count: 1_500_000).write(to: URL(fileURLWithPath: a))
+        try FileManager.default.linkItem(atPath: a, toPath: link)
+        let result = FileFinder.scan(root: home.path)
+        // One file under two names: trashing one name frees nothing.
+        XCTAssertTrue(result.duplicates.isEmpty)
+    }
+
     func testFinderSkipsTheLibrary() throws {
         let home = try FakeHome()
         let payload = Data(repeating: 1, count: 1_500_000)

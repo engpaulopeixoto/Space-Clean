@@ -87,6 +87,20 @@ Otimizar e lê tamanhos. Não copia, não escreve conteúdo, não roda programas
 escolhidos por quem chama. O que ele recusa volta para o `sudo` normal, que pede
 a senha como antes. Detalhes em `.claude/rules/priv-runner.md`.
 
+Caches, logs e pastas temporárias do sistema são limpos sem perguntar. Para
+apagar ou mandar para a Lixeira um app de `/Applications`, arquivos de outro
+programa em `/Library` ou `/usr/local`, parar o serviço de outro programa ou
+encerrar um processo de administrador, o executor mostra antes uma janela do
+macOS com o que vai sair (Cancelar ou Remover). O "sim" vale 10 minutos para
+aquele item. Assim, nenhum outro programa do seu usuário consegue usar a
+autorização para apagar coisas sem você ver. Se não houver janela para mostrar
+(por exemplo, numa sessão SSH), o pedido volta para o `sudo` normal, que pede a
+senha.
+
+Antes de instalar, o app confere o executor e o instalador contra a impressão
+digital (SHA-256) gravada no próprio app; se algum arquivo tiver sido alterado
+depois da compilação, a instalação é recusada.
+
 Instalar ou remover pelo Terminal (na pasta do repositório):
 
 ```bash

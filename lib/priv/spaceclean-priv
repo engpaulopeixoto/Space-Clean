@@ -29,8 +29,14 @@ unset CDPATH ENV BASH_ENV GLOBIGNORE
 IFS=$' \t\n'
 umask 022
 
-PRIV_VERSION=2
+PRIV_VERSION=3
 PRIV_REFUSED=3
+# A removal the user declined in the confirmation dialog, and one that could
+# not ask (no login window). The shim sends the second to the real sudo,
+# which asks for the password instead.
+PRIV_DECLINED=88
+PRIV_NO_DIALOG=89
+CONFIRM_TTL_SECONDS=600
 STAGE_ROOT=/Library/MoleTrashStaging
 RUNNER_DIR="/Library/Application Support/SpaceClean"
 SUDOERS_FILE=/etc/sudoers.d/spaceclean-priv
@@ -241,10 +247,12 @@ inside_stage_item() {
 stage_dir_trusted() {
     local d="$1" owner mode
     [[ -d "$d" && ! -L "$d" ]] || return 1
-    [[ -n "$TEST_ROOT" ]] && return 0
-    owner=$(/usr/bin/stat -f%u "$d" 2> /dev/null) || return 1
-    mode=$(/usr/bin/stat -f%Lp "$d" 2> /dev/null) || return 1
-    [[ "$owner" == "0" ]] || return 1
+    local owner_mode
+    owner_mode=$(dir_owner_mode "$d") || return 1
+    owner="${owner_mode%% *}"
+    mode="${owner_mode##* }"
+    # The fixture's files are the test user's, so a test reads only the mode.
+    [[ -n "$TEST_ROOT" || "$owner" == "0" ]] || return 1
     (((8#$mode & 022) == 0))
 }
 
@@ -263,6 +271,156 @@ resolve_parent() {
     else
         printf '%s/%s' "$phys" "$leaf"
     fi
+}
+
+# ---------------------------------------------------------------------------
+# Confirmation of third-party removals
+# ---------------------------------------------------------------------------
+
+# Caches, logs, the system's own temporary folders and the Trash staging area
+# are cleaned routinely and come back by themselves. Everything else the
+# allowlist accepts (an app in /Applications, another app's files in /Library
+# or /usr/local, its launchd service or a root process) belongs to a program
+# the user installed, so the runner asks the user, in a macOS dialog, before
+# it removes or stops it. Any process of the user can call the runner, so
+# this is what keeps one from deleting another program's files unseen.
+#
+# Prints the item the user is asked about (the app, the /Library item or the
+# /usr/local item a path belongs to), or nothing for a routine path.
+CONFIRM_APP_RE='^(/Applications/[^/]+)'
+CONFIRM_LIBRARY_RE='^(/Library/[^/]+/[^/]+)'
+CONFIRM_LOCAL_RE='^(/usr/local/[^/]+/[^/]+)'
+confirm_item() {
+    local full
+    full=$(policy_path "$1")
+    case "$full" in
+        /Library/Caches/* | /Library/Logs/* | /private/var/* | "$STAGE_ROOT"/* | \
+            /Library/Developer/CoreSimulator/Caches/*)
+            return 0
+            ;;
+    esac
+    if [[ "$full" =~ $CONFIRM_APP_RE || "$full" =~ $CONFIRM_LIBRARY_RE || "$full" =~ $CONFIRM_LOCAL_RE ]]; then
+        printf '%s' "${BASH_REMATCH[1]}"
+    else
+        printf '%s' "$full"
+    fi
+}
+
+# Approvals last CONFIRM_TTL_SECONDS per user and item, in a folder only root
+# can write that macOS empties at every start, so a removal the CLI retries,
+# or the service and the file of one app, ask once.
+confirm_dir() {
+    printf '%s/private/var/run/spaceclean-priv/%s' "$TEST_ROOT" "${INVOKER_UID:-0}"
+}
+
+confirm_stamp() {
+    local key
+    key=$(printf '%s' "$1" | /usr/bin/shasum -a 256 2> /dev/null) || return 1
+    printf '%s/%s' "$(confirm_dir)" "${key%% *}"
+}
+
+file_mtime() {
+    local out
+    if out=$(/usr/bin/stat -f %m -- "$1" 2> /dev/null) && [[ "$out" =~ ^[0-9]+$ ]]; then
+        printf '%s' "$out"
+        return 0
+    fi
+    if [[ -n "$TEST_ROOT" ]] && out=$(stat -c %Y -- "$1" 2> /dev/null) && [[ "$out" =~ ^[0-9]+$ ]]; then
+        printf '%s' "$out"
+        return 0
+    fi
+    return 1
+}
+
+confirm_recent() {
+    local stamp mtime now
+    stamp=$(confirm_stamp "$1") || return 1
+    [[ -f "$stamp" && ! -L "$stamp" ]] || return 1
+    mtime=$(file_mtime "$stamp") || return 1
+    now=$(/bin/date +%s)
+    [[ $((now - mtime)) -ge 0 && $((now - mtime)) -lt $CONFIRM_TTL_SECONDS ]]
+}
+
+confirm_remember() {
+    local dir stamp
+    dir=$(confirm_dir)
+    /bin/mkdir -p -- "${dir%/*}" 2> /dev/null || return 0
+    [[ -d "$dir" ]] || /bin/mkdir -m 700 -- "$dir" 2> /dev/null || return 0
+    [[ -d "$dir" && ! -L "$dir" ]] || return 0
+    stamp=$(confirm_stamp "$1") || return 0
+    /bin/rm -f -- "$stamp" 2> /dev/null
+    : > "$stamp" 2> /dev/null || true
+}
+
+# Escape text for an AppleScript string literal.
+applescript_text() {
+    local t="$1"
+    t="${t//\\/\\\\}"
+    t="${t//\"/\\\"}"
+    printf '%s' "$t"
+}
+
+# Show the dialog in the invoking user's login session. Returns 0 when the
+# user chose Remover, PRIV_DECLINED when they chose Cancelar or let it time
+# out, PRIV_NO_DIALOG when no dialog could be shown.
+confirm_dialog() {
+    local action="$1"
+    shift
+    if [[ -n "$TEST_ROOT" ]]; then
+        case "${SPACECLEAN_PRIV_TEST_CONFIRM:-}" in
+            yes) return 0 ;;
+            no) return "$PRIV_DECLINED" ;;
+            *) return "$PRIV_NO_DIALOG" ;;
+        esac
+    fi
+    [[ "$INVOKER_UID" =~ ^[0-9]+$ && "$INVOKER_UID" != "0" ]] || return "$PRIV_NO_DIALOG"
+    local list="" item
+    for item in "$@"; do
+        list="$list"$'\n'"$item"
+    done
+    local text
+    text="O Space Clean pediu para $action, como administrador:"$'\n'"$list"$'\n\n'"Só confirme se foi você que pediu isso agora no Space Clean."
+    local script out rc=0
+    script="display dialog \"$(applescript_text "$text")\" with title \"Space Clean\" buttons {\"Cancelar\", \"Remover\"} default button \"Cancelar\" cancel button \"Cancelar\" with icon caution giving up after 120"
+    out=$(/bin/launchctl asuser "$INVOKER_UID" /usr/bin/sudo -n -u "#$INVOKER_UID" \
+        /usr/bin/osascript -e "$script" < /dev/null 2>&1) || rc=$?
+    if [[ $rc -eq 0 ]]; then
+        [[ "$out" == *"button returned:Remover"* && "$out" != *"gave up:true"* ]] && return 0
+        return "$PRIV_DECLINED"
+    fi
+    [[ "$out" == *"(-128)"* ]] && return "$PRIV_DECLINED"
+    return "$PRIV_NO_DIALOG"
+}
+
+# Ask once for every item of one command that needs it, or exit.
+confirm_or_exit() {
+    local action="$1"
+    shift
+    local -a pending=()
+    local item seen=$'\n'
+    for item in "$@"; do
+        [[ -n "$item" ]] || continue
+        case "$seen" in
+            *$'\n'"$item"$'\n'*) continue ;;
+        esac
+        seen="$seen$item"$'\n'
+        confirm_recent "$item" && continue
+        pending+=("$item")
+    done
+    [[ ${#pending[@]} -gt 0 ]] || return 0
+    local rc=0
+    confirm_dialog "$action" "${pending[@]}" || rc=$?
+    if [[ $rc -ne 0 ]]; then
+        if [[ $rc -eq $PRIV_DECLINED ]]; then
+            printf 'spaceclean-priv: the user declined: %s\n' "${pending[*]}" >&2
+        else
+            printf 'spaceclean-priv: no confirmation dialog for: %s\n' "${pending[*]}" >&2
+        fi
+        exit "$rc"
+    fi
+    for item in "${pending[@]}"; do
+        confirm_remember "$item"
+    done
 }
 
 # ---------------------------------------------------------------------------
@@ -301,6 +459,7 @@ do_remove() {
     [[ $# -gt 0 ]] || refuse "no operand"
 
     local p resolved rc=0 status
+    local -a confirm_items=()
     for p in "$@"; do
         status=0
         resolved=$(resolve_parent "$p") || status=$?
@@ -311,8 +470,10 @@ do_remove() {
         fi
         [[ $status -eq 0 ]] || refuse "path $p"
         removable_and_stable "$resolved" || refuse "protected path $p"
+        confirm_items+=("$(confirm_item "$resolved")")
     done
     [[ $CHECK_ONLY -eq 1 ]] && exit 0
+    confirm_or_exit "apagar de vez" "${confirm_items[@]+"${confirm_items[@]}"}"
 
     for p in "$@"; do
         local parent="${p%/*}" leaf="${p##*/}"
@@ -351,6 +512,7 @@ do_move() {
     stage_item_dir "${dest_res%/*}" || refuse "destination outside the Trash staging area"
     stage_dir_trusted "${dest_res%/*}" || refuse "untrusted staging directory"
     [[ $CHECK_ONLY -eq 1 ]] && exit 0
+    confirm_or_exit "mover para a Lixeira" "$(confirm_item "$src_res")"
     local src_parent="${src%/*}" leaf="${src##*/}"
     [[ -n "$src_parent" ]] || src_parent="/"
     cd -P -- "$src_parent" || exit 1
@@ -389,30 +551,42 @@ do_chmod() {
     exec /bin/chmod "$mode" -- "$resolved"
 }
 
+# chown: the Trash staging handoff only, in the order the CLI runs it:
+#   chown 0:0 STAGE_ROOT                  (the staging root, not recursive)
+#   chown -Rhx UID:GID STAGE_ROOT/item.X/item   (the moved item, while
+#                                         item.X is still root's)
+#   chown UID:GID STAGE_ROOT/item.X       (the item directory itself, last)
+# Every target is changed with -h, never through a link, and only while its
+# item directory is root's: once item.X belongs to the user they could put a
+# link to any file in it, and a chown that follows it would hand that file over.
 do_chown() {
     local recursive=0
     if [[ "${1:-}" == "-Rhx" ]]; then
         recursive=1
         shift
     fi
-    [[ $# -ge 2 ]] || refuse "chown $*"
-    local owner="$1"
-    shift
-    local p resolved
-    local -a targets=()
-    for p in "$@"; do
-        resolved=$(resolve_parent "$p") || refuse "path $p"
-        targets+=("$resolved")
-        if [[ "$owner" == "0:0" ]]; then
-            [[ $recursive -eq 0 && "$(policy_path "$resolved")" == "$STAGE_ROOT" ]] || refuse "chown 0:0 $p"
-            [[ -L "$resolved" ]] && refuse "link"
+    [[ $# -eq 2 ]] || refuse "chown $*"
+    local owner="$1" p="$2" resolved policy
+    resolved=$(resolve_parent "$p") || refuse "path $p"
+    [[ "$resolved" == "$p" ]] || refuse "path $p goes through a link"
+    [[ -L "$resolved" ]] && refuse "link"
+    policy=$(policy_path "$resolved")
+    if [[ "$owner" == "0:0" ]]; then
+        [[ $recursive -eq 0 && "$policy" == "$STAGE_ROOT" ]] || refuse "chown 0:0 $p"
+    else
+        [[ "$owner" =~ ^[0-9]+:[0-9]+$ ]] || refuse "owner $owner"
+        [[ "${owner%%:*}" == "$INVOKER_UID" ]] || refuse "owner $owner is not the invoking user"
+        if [[ $recursive -eq 1 ]]; then
+            # Only the item moved into a staging item directory, one level down.
+            [[ "$policy" =~ ^/Library/MoleTrashStaging/item\.[A-Za-z0-9]+/item$ ]] ||
+                refuse "chown -R outside a Trash staging item"
+            stage_dir_trusted "${resolved%/*}" || refuse "untrusted staging directory"
         else
-            [[ "$owner" =~ ^[0-9]+:[0-9]+$ ]] || refuse "owner $owner"
-            [[ "${owner%%:*}" == "$INVOKER_UID" ]] || refuse "owner $owner is not the invoking user"
-            inside_stage_item "$resolved" || refuse "chown outside the Trash staging area"
+            # Only the item directory itself, and only while it is root's.
+            stage_item_dir "$resolved" || refuse "chown outside the Trash staging area"
+            stage_dir_trusted "$resolved" || refuse "untrusted staging directory"
         fi
-    done
-    if [[ "$owner" != "0:0" ]]; then
+        stage_dir_trusted "${TEST_ROOT}$STAGE_ROOT" || refuse "untrusted staging root"
         local gid="${owner#*:}" g ok=0
         for g in $(/usr/bin/id -G "$INVOKER_USER" 2> /dev/null) "$INVOKER_GID"; do
             [[ "$g" == "$gid" ]] && ok=1
@@ -421,9 +595,9 @@ do_chown() {
     fi
     [[ $CHECK_ONLY -eq 1 ]] && exit 0
     if [[ $recursive -eq 1 ]]; then
-        exec /usr/sbin/chown -Rhx "$owner" -- "${targets[@]}"
+        exec /usr/sbin/chown -Rhx "$owner" -- "$resolved"
     fi
-    exec /usr/sbin/chown "$owner" -- "${targets[@]}"
+    exec /usr/sbin/chown -h "$owner" -- "$resolved"
 }
 
 # find: read-only walks only. Space Clean never runs `sudo find -delete` (its
@@ -495,32 +669,49 @@ do_batch_unlink() {
             status=0
             resolved=$(resolve_parent "$path") || status=$?
             [[ $status -eq 0 ]] || continue
+            # The worker removes "$path" itself, so the path must already be
+            # physical: an ancestor link could be swapped after this check
+            # and send the removal elsewhere. The CLI never searches through
+            # a link, so this skips nothing it asks for.
+            [[ "$resolved" == "$path" ]] || continue
             removable_and_stable "$resolved" || continue
-            [[ -L "$path" ]] && continue
+            [[ -f "$path" && ! -L "$path" ]] || continue
             printf '%s\0' "$record"
         done
-    } | /usr/bin/xargs -0 /bin/sh -c "$script" sh "$stat_tool" "$age_test" "$age_value"
+    } | if [[ -n "$TEST_ROOT" && "${SPACECLEAN_PRIV_TEST_BATCH_PRINT:-}" == "1" ]]; then
+        # Test only: show the records the worker would get, run nothing.
+        /usr/bin/tr '\0' '\n'
+    else
+        /usr/bin/xargs -0 /bin/sh -c "$script" sh "$stat_tool" "$age_test" "$age_value"
+    fi
 }
 
 LAUNCH_DIRS_RE='^/Library/(LaunchDaemons|LaunchAgents|PrivilegedHelperTools)/[^/]+$'
 
+# PlistBuddy reads one file with one Print command; PlistBuddy would act on
+# every file it is given, so a second file is refused, not only checked.
 do_plistbuddy() {
     local -a args=("$@")
-    local i=0 n=${#args[@]} file=""
+    local i=0 n=${#args[@]} file="" files=0 commands=0
     while [[ $i -lt $n ]]; do
         case "${args[$i]}" in
             -c)
                 [[ "${args[$((i + 1))]:-}" =~ ^Print($|\ ) ]] || refuse "PlistBuddy command ${args[$((i + 1))]:-}"
+                [[ "${args[$((i + 1))]}" != *$'\n'* && "${args[$((i + 1))]}" != *';'* ]] ||
+                    refuse "PlistBuddy command ${args[$((i + 1))]}"
+                commands=$((commands + 1))
                 i=$((i + 2))
                 ;;
             -x) i=$((i + 1)) ;;
             -*) refuse "PlistBuddy option ${args[$i]}" ;;
             *)
                 file="${args[$i]}"
+                files=$((files + 1))
                 i=$((i + 1))
                 ;;
         esac
     done
+    [[ $files -eq 1 && $commands -le 1 ]] || refuse "PlistBuddy needs one file and one command"
     local resolved
     resolved=$(resolve_parent "$file") || refuse "plist $file"
     [[ "$(policy_path "$resolved")" =~ $LAUNCH_DIRS_RE ]] || refuse "plist outside the launchd folders"
@@ -537,6 +728,8 @@ do_launchctl() {
             [[ "$(policy_path "$resolved")" =~ ^/Library/(LaunchDaemons|LaunchAgents)/[^/]+\.plist$ ]] ||
                 refuse "plist outside the launchd folders"
             removable_and_stable "$resolved" || refuse "protected plist $2"
+            [[ $CHECK_ONLY -eq 1 ]] && exit 0
+            confirm_or_exit "parar o serviço" "$(confirm_item "$resolved")"
             ;;
         kill)
             # Only the DNS cache reload of `sc optimize`.
@@ -568,6 +761,7 @@ do_pkill() {
     local pids pid exe uid
     pids=$(/usr/bin/pgrep -x -- "$3" 2> /dev/null) || exit 1
     local -a victims=()
+    local root_victim=0
     for pid in $pids; do
         [[ "$pid" =~ ^[0-9]+$ && "$pid" -gt 1 ]] || continue
         uid=$(/bin/ps -o uid= -p "$pid" 2> /dev/null | /usr/bin/tr -d ' ') || continue
@@ -576,9 +770,12 @@ do_pkill() {
         [[ "$exe" == /* ]] || refuse "process $pid has no executable path"
         [[ "$exe" =~ $SYSTEM_EXEC_RE ]] && refuse "process $pid runs $exe"
         [[ "$uid" == "$INVOKER_UID" || "$uid" == "0" ]] || refuse "process $pid belongs to uid $uid"
+        [[ "$uid" == "0" ]] && root_victim=1
         victims+=("$pid")
     done
     [[ ${#victims[@]} -gt 0 ]] || exit 1
+    # The user's own processes need no question; a root process does.
+    [[ $root_victim -eq 1 ]] && confirm_or_exit "encerrar o processo de administrador" "processo $3"
     exec /bin/kill -9 "${victims[@]}"
 }
 

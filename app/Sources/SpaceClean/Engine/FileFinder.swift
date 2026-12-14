@@ -48,6 +48,9 @@ enum FileFinder {
                      isCancelled: @Sendable () -> Bool = { false }) -> Result {
         var result = Result()
         var bySize: [Int64: [FoundFile]] = [:]
+        // Hard links are one file under several names: trashing one frees
+        // nothing, so only the first name of each file joins the duplicates.
+        var seenFiles: Set<String> = []
         let keys: [URLResourceKey] = [.isRegularFileKey, .isSymbolicLinkKey, .fileSizeKey,
                                       .contentAccessDateKey, .contentModificationDateKey, .isPackageKey,
                                       .isDirectoryKey]
@@ -78,7 +81,13 @@ enum FileFinder {
                used.map({ options.now.timeIntervalSince($0) >= options.notUsedFor }) ?? true {
                 result.large.append(file)
             }
-            if size >= options.minimumDuplicateSize { bySize[size, default: []].append(file) }
+            if size >= options.minimumDuplicateSize {
+                var info = stat()
+                let identity = lstat(url.path, &info) == 0 ? "\(info.st_dev):\(info.st_ino)" : url.path
+                if seenFiles.insert(identity).inserted {
+                    bySize[size, default: []].append(file)
+                }
+            }
         }
 
         result.large.sort { $0.size > $1.size }
