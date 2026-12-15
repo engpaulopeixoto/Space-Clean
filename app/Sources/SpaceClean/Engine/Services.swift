@@ -76,7 +76,8 @@ enum WindowOpener {
     static func show(_ section: AppSection? = nil, request: String? = nil) {
         userAsked = true
         if let wanted = request ?? section?.rawValue { UserDefaults.standard.set(wanted, forKey: "requestedSection") }
-        if let window = NSApp.windows.first(where: { AppDelegate.isMainWindow($0) && $0.isVisible }) {
+        if let window = NSApp.windows.first(where: { AppDelegate.isMainWindow($0) && ($0.isVisible || $0.isMiniaturized) }) {
+            if window.isMiniaturized { window.deminiaturize(nil) }
             window.makeKeyAndOrderFront(nil)
         } else {
             openMain?()

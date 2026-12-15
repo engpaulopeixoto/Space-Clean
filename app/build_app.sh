@@ -29,8 +29,8 @@ done
 APP_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$APP_DIR/.." && pwd)"
 OUT="$APP_DIR/build/Space Clean.app"
-VERSION="1.0.0"
-BUILD_NUMBER="100"
+VERSION="1.0.1"
+BUILD_NUMBER="101"
 
 # The app checks the runner and its installer against hashes compiled into it
 # (Engine/PrivFiles.swift) before running them as root. Write those hashes
@@ -107,6 +107,7 @@ cat > "$APP/Contents/Info.plist" << 'PLIST'
     <key>CFBundleVersion</key><string>BUILD_NUMBER</string>
     <key>CFBundleDevelopmentRegion</key><string>pt-BR</string>
     <key>LSMinimumSystemVersion</key><string>14.0</string>
+    <key>LSUIElement</key><true/>
     <key>NSHighResolutionCapable</key><true/>
     <key>LSApplicationCategoryType</key><string>public.app-category.utilities</string>
     <key>NSAppleEventsUsageDescription</key><string>O Space Clean usa os Eventos do Sistema para listar e remover itens de início de sessão de apps desinstalados.</string>

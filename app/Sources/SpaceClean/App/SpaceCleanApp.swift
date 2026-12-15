@@ -93,11 +93,13 @@ enum AppServices {
     }
 }
 
-/// Started with `swift run`, the process is not an app bundle yet, so it has to
-/// ask macOS for a Dock icon and keyboard focus itself.
+/// The app lives in the menu bar and never shows a Dock icon, with or without
+/// its window open. `LSUIElement` in the Info.plist (build_app.sh) says so from
+/// the first moment of the launch; the activation policy below repeats it for
+/// `swift run`, which has no Info.plist.
 final class AppDelegate: NSObject, NSApplicationDelegate {
     /// Opened by macOS at login (the "Abrir ao iniciar" switch): start in the
-    /// menu bar only, with no window and no Dock icon.
+    /// menu bar only, with no window.
     private var launchedAtLogin = false
 
     func applicationWillFinishLaunching(_ notification: Notification) {
@@ -110,28 +112,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if Bundle.main.bundleIdentifier == nil, let icon = AppIconView.image() {
             NSApp.applicationIconImage = icon
         }
-        let center = NotificationCenter.default
-        center.addObserver(forName: NSWindow.didBecomeKeyNotification, object: nil, queue: .main) { note in
-            guard let window = note.object as? NSWindow, Self.isMainWindow(window) else { return }
-            MainActor.assumeIsolated { NSApp.setActivationPolicy(.regular) }
-        }
-        center.addObserver(forName: NSWindow.willCloseNotification, object: nil, queue: .main) { note in
-            guard let closing = note.object as? NSWindow, Self.isMainWindow(closing) else { return }
-            MainActor.assumeIsolated {
-                let others = NSApp.windows.filter { $0 !== closing && $0.isVisible && Self.isMainWindow($0) }
-                // Last window gone: leave the Dock, stay in the menu bar.
-                if others.isEmpty { NSApp.setActivationPolicy(.accessory) }
-            }
-        }
-
+        NSApp.setActivationPolicy(.accessory)
         if launchedAtLogin {
-            NSApp.setActivationPolicy(.accessory)
             // SwiftUI opens the window right after launch, and macOS may bring
             // back a window saved at logout a moment later: close every main
             // window that shows up in the first seconds.
             Self.closeMainWindows(remainingChecks: 12)
         } else {
-            NSApp.setActivationPolicy(.regular)
             NSApp.activate(ignoringOtherApps: true)
         }
         WindowSnapshot.scheduleIfRequested()
@@ -162,10 +149,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         false
     }
 
-    /// Clicking the Dock icon with no window open brings the window back.
+    /// Opening the app again while it runs (Applications, Spotlight, Launchpad)
+    /// shows the window. SwiftUI does not bring back a closed window by itself
+    /// here, so open it explicitly and tell AppKit there is nothing left to do.
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
-        WindowOpener.userAsked = true
-        return true
+        MainActor.assumeIsolated {
+            WindowOpener.userAsked = true
+            guard WindowOpener.openMain != nil else { return true }
+            WindowOpener.show()
+            return false
+        }
     }
 }
 

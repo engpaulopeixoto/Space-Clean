@@ -8,7 +8,7 @@
 - **Apps › Resíduos**: restos de apps que já saíram do Mac (pastas com o identificador de um app que não está mais instalado, App Groups de fabricantes sem app, agentes e itens de início de sessão que apontam para nada). Também avisa quando um app é arrastado para o Lixo fora do Space Clean e oferece limpar o que ele deixou.
 - **Analisar**: mapa do disco, **Duplicados** (idênticos byte a byte), **Grandes e antigos** (acima de 100 MB sem uso há 6 meses), **Projetos** (prévia do `sc purge`) e **Instaladores** (prévia do `sc installer`). A limpeza de projetos e instaladores abre no Terminal, onde a linha de comando confirma.
 - **Histórico**: cada execução e cada item removido; o que ainda está na Lixeira volta para o lugar com um clique.
-- **Barra de menus**: aviso de pouco espaço, apps removidos com resíduos e atalhos para Limpar, Resíduos e Histórico.
+- **Barra de menus**: o app fica só nela, sem ícone no Dock; abrir o Space Clean pela pasta Aplicativos mostra a janela. Traz aviso de pouco espaço, apps removidos com resíduos e atalhos para Limpar, Resíduos e Histórico.
 - **Ajustes (⌘,)**: aviso de disco cheio, verificação agendada semanal ou mensal (só prévia, nunca apaga sozinha) e busca de novas versões do app (releases `app-v*` no GitHub).
 
 ## Testes
