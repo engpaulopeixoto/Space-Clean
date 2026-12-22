@@ -399,7 +399,7 @@ ${GRAY}Edit: ${display_config}, any path added there is protected too${NC}"
 
         cache_items+=("$display_name")
         cache_patterns+=("$pattern")
-        menu_options+=("$display_name")
+        menu_options+=("$(mole_tr "$display_name")")
 
         index=$((index + 1))
     done <<< "$items_source"

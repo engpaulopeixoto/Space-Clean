@@ -29,7 +29,7 @@ cd Space-Clean
 
 Depois adicione `export PATH="$HOME/.local/bin:$PATH"` ao seu `~/.zshrc`. Com o [Go](https://go.dev/dl/) instalado (`brew install go`), o instalador também compila os módulos `sc analyze` e `sc status`. Para testar sem instalar, rode `./sc` dentro da pasta do projeto.
 
-Enquanto o repositório for privado, `sc update` não funciona. Para atualizar, rode `git pull` e depois `./install.sh` de novo.
+O `sc update` passa a funcionar quando a primeira versão for publicada. Até lá, para atualizar, rode `git pull` e depois `./install.sh` de novo.
 
 ## Uso
 
@@ -60,7 +60,7 @@ sc optimize --dry-run
 sc purge --dry-run
 ```
 
-> ⚠️ **O `sc clean` esvazia a sua Lixeira por padrão**, e o que estava nela é apagado de vez. Para mantê-la, rode `sc clean --whitelist` e marque a opção `Trash`; a escolha fica salva. As Lixeiras de discos externos não são esvaziadas.
+> ⚠️ **O `sc clean` esvazia a sua Lixeira por padrão**, e o que estava nela é apagado de vez. Para mantê-la, rode `sc clean --whitelist` e marque a opção **Lixeira**; a escolha fica salva. As Lixeiras de discos externos não são esvaziadas.
 
 O comando principal também se chama `spaceclean`; `sc` é o atalho.
 

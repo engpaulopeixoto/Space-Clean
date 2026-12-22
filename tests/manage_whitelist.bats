@@ -789,6 +789,35 @@ EOF
     [[ "$output" == *"PROTECTED=.gradle/caches/build-cache-1/0123456789abcdef0123456789abcdef"* ]] || { echo "$output"; return 1; }
 }
 
+@test "Portuguese menu names the Trash row Lixeira and still protects ~/.Trash" {
+    rm -f "$WHITELIST_PATH"
+    run env HOME="$HOME" PROJECT_ROOT="$PROJECT_ROOT" SPACECLEAN_LANG=pt /bin/bash --noprofile --norc << 'EOF'
+set -euo pipefail
+source "$PROJECT_ROOT/lib/manage/whitelist.sh"
+paginated_multi_select() {
+    shift
+    local -a opts=("$@")
+    local idx
+    MOLE_SELECTION_RESULT=""
+    for ((idx = 0; idx < ${#opts[@]}; idx++)); do
+        if [[ "${opts[$idx]}" == "Lixeira" ]]; then
+            echo "LIXEIRA_ROW" >&2
+            MOLE_SELECTION_RESULT="$idx"
+        fi
+    done
+    return 0
+}
+manage_whitelist clean > /dev/null
+load_mole_whitelist "$HOME"
+is_path_whitelisted "$HOME/.Trash" && echo "TRASH_PROTECTED"
+exit 0
+EOF
+    [ "$status" -eq 0 ] || { echo "$output"; return 1; }
+    [[ "$output" == *"LIXEIRA_ROW"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"TRASH_PROTECTED"* ]] || { echo "$output"; return 1; }
+    grep -q '\.Trash$' "$WHITELIST_PATH" || { cat "$WHITELIST_PATH"; return 1; }
+}
+
 @test "a caches/* line kept as custom by an older menu shows checked and unchecking removes it" {
     # Before the row matched the default, saving the menu wrote the unmatched
     # default back as an absolute custom line that no row could clear.

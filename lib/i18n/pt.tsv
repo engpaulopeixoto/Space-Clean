@@ -1530,6 +1530,7 @@ Touch ID enabled, try: sudo ls	Touch ID ativado, teste com: sudo ls
 Touch ID enabled, via sudo_local, try: sudo ls	Touch ID ativado via sudo_local, teste com: sudo ls
 Touch ID migrated to sudo_local	Touch ID migrado para o sudo_local
 Transmission cache	Cache do Transmission
+Trash	Lixeira
 Trash move failed; item preserved for recovery at: %s	Falha ao mover para a Lixeira; item preservado para recuperação em: %s
 Trash move interrupted; item preserved for recovery at: %s	Mudança para a Lixeira interrompida; item preservado para recuperação em: %s
 Try 'spaceclean touchid' or check with 'ls -l'	Tente 'spaceclean touchid' ou verifique com 'ls -l'
