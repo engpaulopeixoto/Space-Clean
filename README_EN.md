@@ -77,7 +77,7 @@ sc analyze /private/tmp      # Review user-owned temporary directories
 
 The script normally installs to `/usr/local/bin`, which may ask for an administrator password. Install into a user-owned directory, as above, if you want future `sc update` runs to stay password-free, and add `export PATH="$HOME/.local/bin:$PATH"` to `~/.zshrc`. Commands that change system-owned files may still request administrator access.
 
-`sc update` and the one-line `curl … | bash` install fetch from this GitHub repository, so they only work while the repository is public. While it is private, update with `git pull` and run `./install.sh` again.
+`sc update` starts working once the first version is published. Until then, update with `git pull` and run `./install.sh` again.
 
 </details>
 
@@ -119,7 +119,7 @@ The examples below are shortened. Available items, sizes, and skip reasons depen
 
 ### Clean
 
-`sc clean` reviews known-safe caches, logs, temporary files, developer artifacts, and leftovers from apps that are no longer installed. It empties `~/.Trash` by default; to keep it, select Trash in `sc clean --whitelist`, the same menu that protects caches you want to keep. Volume Trashes such as `/Volumes/*/.Trashes` are not emptied with it. Selections persist in `~/.config/spaceclean/whitelist`. Before adding custom paths, open the menu and press Enter to save the selections, then append one path per line. An existing file replaces the optional defaults; built-in safety protections still apply.
+`sc clean` reviews known-safe caches, logs, temporary files, developer artifacts, and leftovers from apps that are no longer installed. It empties `~/.Trash` by default; to keep it, select **Lixeira** (shown as `Trash` with `SPACECLEAN_LANG=en`) in `sc clean --whitelist`, the same menu that protects caches you want to keep. Volume Trashes such as `/Volumes/*/.Trashes` are not emptied with it. Selections persist in `~/.config/spaceclean/whitelist`. Before adding custom paths, open the menu and press Enter to save the selections, then append one path per line. An existing file replaces the optional defaults; built-in safety protections still apply.
 
 ```text
 $ sc clean

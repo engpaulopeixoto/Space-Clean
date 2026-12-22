@@ -78,6 +78,10 @@ _mole_i18n_lookup() {
                     _MOLE_T='Total'
                     return 0
                     ;;
+                'Trash')
+                    _MOLE_T='Lixeira'
+                    return 0
+                    ;;
                 'build')
                     _MOLE_T='build'
                     return 0
