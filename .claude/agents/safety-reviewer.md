@@ -1,6 +1,6 @@
 ---
 name: safety-reviewer
-description: Audits Space-Clean changes for destructive-action regressions across deletion, app protection, privilege boundaries, dry-run behavior, operation logging, package-manager cleanup, and exact leftover matching. Use before merging changes under lib/clean/**, lib/uninstall/**, lib/manage/**, bin/clean.sh, bin/purge.sh, bin/uninstall.sh, bin/installer.sh, lib/core/file_ops.sh, or lib/core/app_protection*.sh.
+description: Audits Space-Clean changes for destructive-action regressions across deletion, app protection, privilege boundaries, dry-run behavior, operation logging, package-manager cleanup, and exact leftover matching. Use before merging changes under lib/clean/**, lib/uninstall/**, lib/manage/**, bin/clean.sh, bin/purge.sh, bin/uninstall.sh, bin/installer.sh, lib/priv/**, lib/core/sudo.sh, lib/core/file_ops.sh, or lib/core/app_protection*.sh.
 tools: Read, Grep, Glob, Bash
 ---
 

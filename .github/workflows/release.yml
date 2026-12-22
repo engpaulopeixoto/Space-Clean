@@ -147,7 +147,10 @@ jobs:
     needs: release
     # A prerelease must never move the stable Homebrew formula; only the
     # release job runs for a tag carrying a pre-release segment.
-    if: ${{ !contains(github.ref_name, '-') }}
+    # Turned off (maintainer 2026-12-22): the steps below push to the upstream
+    # author's homebrew-core fork, which this project cannot use. To turn it
+    # back on, point REMOTE and the PR head at an own fork, then drop `false &&`.
+    if: ${{ false && !contains(github.ref_name, '-') }}
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
