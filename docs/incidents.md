@@ -28,7 +28,7 @@ Layers, earliest first:
 - `field`: only a real user's machine, network or configuration shows it.
 
 When a review skill, its prompt or the model running it changes, rerun it on the files each fix touched as they were
-at `<Fixed>^` and record which rows it finds (`.claude/skills/weekly-audit`, Phase 3). `Introduced` is a commit only
+at `<Fixed>^` and record which rows it finds. `Introduced` is a commit only
 when it was confirmed by reading the history, otherwise `unknown`.
 
 ## Incidents

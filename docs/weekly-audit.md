@@ -1,6 +1,6 @@
 # Weekly Audit Log
 
-One entry per run of `.claude/skills/weekly-audit`, newest first, covering Space-Clean CLI (macOS) on `main`, Space-Clean CLI (Windows) on `windows` and, since 2026-11-10, Space-Clean CLI (Linux) on `linux`. The next run reads the newest entry for its commit window (`Next window from`), for the items it must not report again (`Decided, do not re-report`), and rechecks `Open` first. Facts here are a run record; lasting invariants live in `AGENTS.md` on each branch.
+Historical record: the weekly audit skill was removed from this fork on 2026-12-22, and no new entries are added. One entry per run, newest first, covering Space-Clean CLI (macOS) on `main`, Space-Clean CLI (Windows) on `windows` and, since 2026-11-10, Space-Clean CLI (Linux) on `linux`. The next run reads the newest entry for its commit window (`Next window from`), for the items it must not report again (`Decided, do not re-report`), and rechecks `Open` first. Facts here are a run record; lasting invariants live in `AGENTS.md` on each branch.
 
 ## 2026-11-27 Three-CLI pre-release review
 
